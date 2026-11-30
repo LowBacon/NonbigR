@@ -10,37 +10,36 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'im
 
 # (file, label, value, colour)
 BADGES = [
-    ('badge-shaders.svg', 'DXIL validator', '25,600 / 25,889 (98.9 %)', '#7cb342'),
+    ('badge-shaders.svg', 'DXIL validator', '25,693 / 25,694 (99.996 %)', '#2e9e4f'),
     ('badge-fps.svg', 'world fps', '14.2 median, 18 best', '#7cb342'),
     ('badge-fsr.svg', 'AMD FSR', '3.1.6 (earlier runtime)', '#7cb342'),
     ('badge-raytracing.svg', 'ray tracing', 'experimental', '#d9822b'),
     ('badge-tested.svg', 'tested on', 'RTX 4070 Ti · 32 GB', '#555'),
 ]
 
-# (area, percent done, note). Percentages are measured ratios where one exists
-# (programs, fps); otherwise the five-step scale of docs/STATUS.md (20 % a step).
-AREAS = [
-    ('Shader programs translate', 99.2, '25,671 of 25,889 (current runtime, offline)'),
-    ('Pass Microsoft\'s DXIL validator', 98.9, '25,600 of 25,889 (current runtime, offline)'),
-    ('Vertex/pixel pipelines on the card', 100.0, '14,247 of 14,247 (earlier runtime)'),
-    ('Compute pipelines on the card', 100.0, '2,682 of 2,682 (earlier runtime)'),
-    ('Mesh pipelines on the card', 100.0, '8,765 of 8,765 (earlier runtime)'),
-    ('Ray-tracing builder translates', 100.0, '52 of 52 programs'),
-    ('Menus at 30 fps', 100.0, '30 fps'),
-    ('World frame rate (goal 30)', 47.0, '14.2 fps median, 18.0 best (new base)'),
-    ('One-file launcher', 100.0, '0.3.0: five pages, setup, offline; 32 tests'),
-    ('Graphics memory', 90.0, '5.6 GB in use (was 9.2)'),
-    ('AMD FSR 3.1 upscaling', 80.0, 'ported to the new base; not yet run there'),
-    ('Characters and bodies', 100.0, 'whole in the prologue'),
-    ('Textures on time', 80.0, 'some still late'),
-    ('Interior light (stand-in)', 80.0, 'lit, costs ~1 fps'),
-    ('Boat mission', 80.0, 'boat moves, missions pass (tester)'),
-    ('Real ray tracing', 60.0, 'merged: rays see structures; very slow'),
-    ('Walls and surfaces textured', 60.0, '15 % fewer textures waiting'),
-    ('Clothes changes (bakes)', 60.0, 'bake sources first, not seen yet'),
-    ('Mouth animation', 80.0, '#927 on the new base, not yet seen in game'),
-    ('Black face / eyes (POPS)', 60.0, 'right in the isolated run, not yet on'),
-]
+# The road to a playable build: docs/progress.json (the launcher shows the same file).
+import json
+
+PROGRESS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'progress.json'), encoding='utf-8'))
+
+
+def percent(area):
+    if area['kind'] == 'measured':
+        return min(100.0, 100.0 * area['done'] / area['total'])
+    return 20.0 * area['step']
+
+
+def overall(progress):
+    total = sum(a['weight'] for a in progress['areas'])
+    return sum(a['weight'] * percent(a) for a in progress['areas']) / total
+
+
+def note(area):
+    if area['kind'] == 'measured':
+        d, t = area['done'], area['total']
+        fmt = (lambda v: f'{v:,}') if float(d).is_integer() and float(t).is_integer() else (lambda v: f'{v}')
+        return f'{fmt(d)} of {fmt(t)}'
+    return ['', 'found', 'cause known', 'fix in a build', 'seen in game', 'done'][area['step']]
 
 
 def text_width(s, size=11):
@@ -73,26 +72,39 @@ def colour_for(p):
     return '#c0392b'
 
 
-def chart(areas):
-    row, top, left, bar = 30, 46, 250, 380
-    h = top + row * len(areas) + 16
-    w = left + bar + 230
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="NonbigR progress">',
+def chart(progress):
+    areas = sorted(progress['areas'], key=lambda a: -a['weight'])
+    row, left, bar = 30, 300, 330
+    head = 118
+    h = head + row * len(areas) + 40
+    w = left + bar + 260
+    whole = overall(progress)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="NonbigR: {whole:.0f} % of the way to a playable build">',
+           '<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ff3ea5"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>',
            '<style>text{font-family:Segoe UI,Helvetica,Arial,sans-serif;font-size:13px;fill:#24292f}'
-           '.t{font-size:16px;font-weight:600}.n{fill:#57606a;font-size:12px}.p{font-weight:600}'
-           '@media (prefers-color-scheme:dark){text{fill:#e6edf3}.n{fill:#9198a1}.bg{fill:#30363d}}</style>',
-           f'<rect width="{w}" height="{h}" rx="8" fill="none" stroke="#d0d7de"/>',
-           '<text x="16" y="28" class="t">NonbigR progress</text>']
-    for i, (name, p, note) in enumerate(areas):
-        y = top + i * row
+           '.t{font-size:17px;font-weight:700}.big{font-size:30px;font-weight:800}.n{fill:#57606a;font-size:11.5px}.p{font-weight:600}.w{fill:#57606a;font-size:11px}'
+           '@media (prefers-color-scheme:dark){text{fill:#e6edf3}.n,.w{fill:#9198a1}.bg{fill:#30363d}}</style>',
+           f'<rect width="{w}" height="{h}" rx="10" fill="none" stroke="#d0d7de"/>',
+           f'<text x="18" y="32" class="t">{progress["title"]}</text>',
+           f'<text x="{w - 18}" y="32" class="n" text-anchor="end">updated {progress["updated"]}</text>',
+           f'<rect class="bg" x="18" y="48" width="{w - 150}" height="26" rx="13" fill="#eaeef2"/>',
+           f'<rect x="18" y="48" width="{(w - 150) * whole / 100:.1f}" height="26" rx="13" fill="url(#g)"/>',
+           f'<text x="{w - 18}" y="72" class="big" text-anchor="end">{whole:.0f} %</text>',
+           '<text x="18" y="96" class="n">Weighted average of the areas below. Measured ratios where one exists; otherwise the step on docs/STATUS.md (20 % a step).</text>',
+           f'<text x="{left - 10}" y="{head - 6}" class="w" text-anchor="end">weight</text>']
+    for i, a in enumerate(areas):
+        y = head + i * row
+        p = percent(a)
         filled = bar * p / 100
-        out.append(f'<text x="16" y="{y + 14}">{name}</text>')
-        out.append(f'<rect class="bg" x="{left}" y="{y + 2}" width="{bar}" height="16" rx="4" fill="#eaeef2"/>')
+        out.append(f'<text x="18" y="{y + 14}">{a["name"]}</text>')
+        out.append(f'<text x="{left - 10}" y="{y + 14}" class="w" text-anchor="end">{a["weight"]}</text>')
+        out.append(f'<rect class="bg" x="{left}" y="{y + 2}" width="{bar}" height="16" rx="5" fill="#eaeef2"/>')
         if filled > 0:
-            out.append(f'<rect x="{left}" y="{y + 2}" width="{filled:.1f}" height="16" rx="4" fill="{colour_for(p)}"/>')
-        shown = f'{p:.0f}' if p == int(p) else f'{p:.1f}'
+            out.append(f'<rect x="{left}" y="{y + 2}" width="{filled:.1f}" height="16" rx="5" fill="{colour_for(p)}"/>')
+        # Never rounded up to 100: 99.996 shows as 99.99.
+        shown = f'{int(p * 100) / 100:.2f}' if 99 <= p < 100 else f'{p:.0f}'
         out.append(f'<text x="{left + bar + 10}" y="{y + 15}" class="p">{shown} %</text>')
-        out.append(f'<text x="{left + bar + 56}" y="{y + 15}" class="n">{note}</text>')
+        out.append(f'<text x="{left + bar + 60}" y="{y + 15}" class="n">{note(a)}</text>')
     out.append('</svg>\n')
     return '\n'.join(out)
 
@@ -147,7 +159,11 @@ def main():
         with open(os.path.join(OUT, name), 'w', encoding='utf8') as f:
             f.write(badge(label, value, colour))
     with open(os.path.join(OUT, 'progress.svg'), 'w', encoding='utf8') as f:
-        f.write(chart(AREAS))
+        f.write(chart(PROGRESS))
+    whole = overall(PROGRESS)
+    with open(os.path.join(OUT, 'badge-playable.svg'), 'w', encoding='utf8') as f:
+        f.write(badge('playable build', f'{whole:.0f} %', colour_for(whole)))
+    print(f'playable: {whole:.1f} %')
     with open(os.path.join(OUT, 'fps-history.svg'), 'w', encoding='utf8') as f:
         f.write(fps_chart(FPS_HISTORY))
     print('wrote', len(BADGES), 'badges, progress.svg and fps-history.svg to', os.path.normpath(OUT))

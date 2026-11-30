@@ -11,15 +11,18 @@
 
 <p align="center">
   <a href="https://discord.gg/g6FZ9XwW8j"><img src="https://img.shields.io/badge/Discord-Join%20the%20Community-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://fluxer.gg/Z36ZMTp9"><img src="https://img.shields.io/badge/Fluxer-Community-ff3ea5" alt="Fluxer"></a>
   <a href="https://github.com/LowBacon/NonbigR/releases/latest"><img src="https://img.shields.io/github/v/release/LowBacon/NonbigR?label=download&color=ff3ea5" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8b5cf6" alt="License"></a>
   <a href="docs/WINDOWS_COMPATIBILITY.md"><img src="https://img.shields.io/badge/Windows-10%201809%2B%20%7C%2011%20x64-2de2e6" alt="Platform"></a>
   <a href="docs/dev/DEVELOPMENT.md"><img src="https://img.shields.io/badge/Rust-2024%20edition-b7410e?logo=rust" alt="Rust"></a>
+  <a href="#road-to-a-100--playable-build"><img src="docs/img/badge-playable.svg" alt="Playable build progress"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/LowBacon/NonbigR/releases/latest"><b>Download</b></a> ·
   <a href="https://discord.gg/g6FZ9XwW8j">Discord Community</a> ·
+  <a href="https://fluxer.gg/Z36ZMTp9">Fluxer Community</a> ·
   <a href="#quick-start-players">Quick start</a> ·
   <a href="#build-from-source-developers">Build from source</a> ·
   <a href="#current-status">Status</a> ·
@@ -40,8 +43,22 @@
 
 ---
 
+## Road to a 100 % playable build
+
+<p align="center"><img src="docs/img/progress.svg" alt="Road to a 100 % playable build" width="100%"></p>
+
+The bar is the weighted average of the areas under it, from [docs/progress.json](docs/progress.json)
+(the launcher's Home page shows the same file). Each area is a **measured ratio** where one exists
+(frame rate against 30 fps, shaders that pass Microsoft's validator, tests) and otherwise its step on
+the five-step scale of [docs/STATUS.md](docs/STATUS.md): found 20 %, cause known 40 %, fix in a build
+60 %, seen in game 80 %, done 100 %. Frame rate weighs most, because the goal is 30 fps. Nothing is
+counted as done until it is measured or seen.
+
+---
+
 ## Contents
 
+1. [Road to a 100 % playable build](#road-to-a-100--playable-build)
 1. [What NonbigR is](#what-nonbigr-is)
 2. [Current status](#current-status)
 3. [System requirements](#system-requirements)
@@ -75,18 +92,63 @@ NonbigR is two things:
 | Part | What it is |
 |---|---|
 | **NonbigR.exe** (the launcher) | One Rust program, about 24 MB, with the runtime inside. It finds your game, gets what your PC is missing (NVIDIA DLSS, AMD FSR 3), prepares the shader and pipeline caches, builds the runtime from source if you want, updates itself from GitHub Releases, shows live CPU, GPU, VRAM and RAM graphs, and starts the game with a tested preset. |
-| **The runtime** (`victory.exe`) | [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) at `84bd61e2` (30 Nov 2026), which stands on [foxhound](https://github.com/readmet3xt-lab/foxhound) and Marvisak's [VIctory](https://github.com/Marvisak/VIctory), plus NonbigR's own patch: [10 commits](patches/victory-nvidia/COMMITS-84bd61e2.txt), [one patch file](patches/victory-nvidia/nonbigr-on-victory-nvidia-84bd61e2.patch). |
+| **The runtime** (`NonbigR-Runtime.exe`) | [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) at `e1251c31` (30 Nov 2026), which stands on [foxhound](https://github.com/readmet3xt-lab/foxhound) and Marvisak's [VIctory](https://github.com/Marvisak/VIctory), plus NonbigR's own patch: [10 commits](patches/victory-nvidia/COMMITS-e1251c31.txt), [one patch file](patches/victory-nvidia/nonbigr-on-victory-nvidia-e1251c31.patch). |
 
 ---
 
 ## Current status
 
-Every number below was measured or counted on the stated date; nothing is estimated.
+### Overall: **61 %** of the way to a playable build
 
-| Area | State (30 Nov 2026) | Evidence |
+`████████████████████████░░░░░░░░░░░░░░░░` **61.1 %**
+
+| Area | Progress | Weight | Evidence |
+|---|---|---|---|
+| 🟡 World frame rate (goal 30 fps) | `█████████░░░░░░░░░░░` **47 %** | 30 | 14.2 fps median in the world, RTX 4070 Ti / Ryzen 7 5800X3D (2026-11-27, docs/PERFORMANCE.md). Not yet measured on 0.4.x. |
+| 🟢 Shader programs pass Microsoft's validator | `████████████████████` **99.99 %** | 12 | Offline census on 0.4.2's runtime with mesh linking (2026-11-30). Left: one adaptive shadow tracer. |
+| 🟡 Black or late textures | `████████████░░░░░░░░` **60 %** | 8 | Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game. |
+| 🟢 Crash after loading a save | `████████████████░░░░` **80 %** | 8 | Fixed in 0.3.0; a session ran 12 minutes past the old crash point. |
+| 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** | 6 | Found; suspected DLSS history. Not confirmed. |
+| 🔴 Pipelines made ahead (no stutter) | `██████░░░░░░░░░░░░░░` **31 %** | 5 | warm-done.txt on 0.3.0's runtime. A new runtime makes them again. |
+| 🟡 Reflections | `████████░░░░░░░░░░░░` **40 %** | 5 | Cause known: reflection rays miss without the game's ray-tracing structures; the estimate covers opaque surfaces only. |
+| 🟢 Launcher: one file, setup, builds, updates | `████████████████░░░░` **80 %** | 5 | 0.4.x released; every page seen running on the test PC (window up in 190 ms, 117 MB). |
+| 🟡 Characters' heads (0.4.0 base) | `████████████░░░░░░░░` **60 %** | 4 | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
+| 🟡 Hardware ray tracing (DXR 1.1) | `████████████░░░░░░░░` **60 %** | 4 | In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game. |
+| 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70 %** | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. |
+| ✅ Runtime tests | `████████████████████` **100 %** | 3 | cargo test --release on the runtime with the patch: every suite passes (pending the e1251c31 run). |
+| 🟡 Mouth animation | `████████████░░░░░░░░` **60 %** | 3 | #927 is upstream's own now. Not yet seen in game on 0.4.x. |
+| 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
+| ✅ Launcher and tool tests | `████████████████████` **100 %** | 2 | cargo test --workspace (2026-11-30). |
+
+### What is done, what is not, what is not tested
+
+| | Component | State |
 |---|---|---|
-| Runtime base | **VIctory-NVIDIA `84bd61e2`**, 529 upstream merges newer than 0.3.0's base; fixes 0.4.0's broken heads and a 3 fps in-place-memory case | [COMMITS-84bd61e2.txt](patches/victory-nvidia/COMMITS-84bd61e2.txt) |
-| NonbigR runtime patch | 10 commits, 17 files, applies cleanly to `84bd61e2` (`git apply --check`) | [patch](patches/victory-nvidia/nonbigr-on-victory-nvidia-84bd61e2.patch) |
+| ✅ | **Launcher** (Rust, egui): 7 pages, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running |
+| ✅ | **Runtime on the newest upstream** (VIctory-NVIDIA `e1251c31`, ranked first on PortWatch at 90 %) | Done, builds clean |
+| ✅ | **Shader translation**: 25,693 of 25,694 programs pass Microsoft's validator | Done offline |
+| ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
+| ✅ | **Tests**: launcher and tools 94 of 94; runtime suites, see [Testing](#testing) | Passing |
+| ✅ | **No game files shipped**, game reaches only this PC (loopback) | Done |
+| 🟢 | **Crash after loading a save** | Fixed, seen in game (0.3.0) |
+| 🟡 | **Black or late textures**: gray stand-ins instead of black; Memory: Balanced | In a build, not tested in game |
+| 🟡 | **Broken heads** (0.4.0's base) | Fixed upstream, not tested in game |
+| 🟡 | **Hardware ray tracing** (DXR 1.1, Ray tracing preset) | In a build, not tested in game |
+| 🟡 | **Stutter**: Prepare's cache now matches play; the pipeline book survives updates | In a build, not tested in game |
+| 🟡 | **F1 menu redesign** (NonbigR colours) | Rendered offline, not seen in game |
+| ⚪ | **Frame rate of 0.4.x** | Not measured yet (last: 14.2 fps median, 0.2.0) |
+| ⚪ | **Cutscenes, missions, loading times** on 0.4.x | Not tested |
+| ⚪ | **Input lag** | Not measured |
+| 🔴 | **30 fps without frame generation** | Not reached in any measured run |
+| 🔴 | **Reflections** on glass and water | Cause known, not fixed |
+| 🔴 | **White screen while driving** | Found, cause not confirmed |
+| 🔴 | **One shadow tracer** (`CS_TraceShadowRays_FullAdaptive`) | Refused by the translator |
+
+✅ done · 🟢 seen working in game · 🟡 fixed in a build, not yet tested in game · ⚪ not tested or not measured · 🔴 not done
+
+---|---|---|
+| Runtime base | **VIctory-NVIDIA `84bd61e2`**, 529 upstream merges newer than 0.3.0's base; fixes 0.4.0's broken heads and a 3 fps in-place-memory case | [COMMITS-e1251c31.txt](patches/victory-nvidia/COMMITS-e1251c31.txt) |
+| NonbigR runtime patch | 10 commits, 17 files, applies cleanly to `84bd61e2` (`git apply --check`) | [patch](patches/victory-nvidia/nonbigr-on-victory-nvidia-e1251c31.patch) |
 | Runtime tests | **2,239 passed, 1 failed, 94 ignored** on `84bd61e2` with the patch (`victory-shader`, `victory-gpu`, `victory-hle`, `victory`). The failure is upstream's barrier-coalescing hardware test `split_lds_wave32_read_after_read_barrier_coalescing_and_parity`, in code NonbigR's patch does not touch. | `cargo test --release`, see [Testing](#testing) |
 | Launcher tests | **66 passed, 0 failed** | `cargo test -p nonbigr-launcher` |
 | Shader translation (offline, 84bd61e2) | **25,693 of 25,694 programs validate (99.996 %)** with mesh linking, on by default since 0.4.2: vertex and pixel 14,247 of 14,247, mesh 8,765 of 8,765, compute 2,681 of 2,682. The 71 mesh programs whose outputs pass D3D12's 32 KB (characters with decals, blood spatter or fire; some mirror reflections) are fitted to the pixel program they draw with; all 85 pairs recorded in play link, validate and make pipelines on an RTX 4070 Ti ([tools/book_pairs.py](tools/book_pairs.py)). One compute shadow tracer (`CS_TraceShadowRays_FullAdaptive`) is still refused: a lane mask read as a number. | `cargo test --release -p victory every_shader -- --ignored` with `VICTORY_TEST_SHADERS` set to your own `shaders.rpf` (and `VICTORY_MESH_LINK=1`, `VICTORY_PAIRS`) |
@@ -119,7 +181,7 @@ RX 7900 XTX) but are not tested by this project. Hardware ray tracing needs a DX
 1. **Download** `NonbigR.exe` from [Releases](https://github.com/LowBacon/NonbigR/releases/latest)
    into a folder of its own, for example `C:\Games\NonbigR\`. Each release lists the file's SHA-256:
    you can check it with `Get-FileHash .\NonbigR.exe` in PowerShell.
-2. **Start NonbigR.exe.** It unpacks its runtime to `%LOCALAPPDATA%\NonbigR\runtime\` and scans
+2. **Start NonbigR.exe.** It unpacks its runtime (`NonbigR-Runtime.exe`) to `%LOCALAPPDATA%\NonbigR\runtime\` and scans
    your drives for the game. If the scan does not find it, open **Settings → Game** and paste the
    folder that holds `game_scarlett_master.exe`.
 3. **Home → Step 1: Get everything.** One button. It checks what your PC already has and fetches only
@@ -135,9 +197,12 @@ RX 7900 XTX) but are not tested by this project. Hardware ray tracing needs a DX
    and the next Prepare makes them ahead, so later sessions stutter less.
 5. **Pick a preset** under *How to play* (start with **Performance** on an NVIDIA RTX card) and press
    **Play**.
-6. In game, **F1** opens the runtime's own settings menu (DLSS mode, frame generation 2x, upscaler,
-   ambient light, hardware ray tracing). It saves and applies at every start. **F3** shows the stats
-   panel.
+6. In game, **F1** opens NonbigR's settings menu (DLSS mode, frame generation, upscaler, light,
+   hardware ray tracing, controls). It is drawn in NonbigR's colours: the title on a pink band, the
+   picked line on a violet band, values in gold, changes marked in pink. It saves and applies at every
+   start. **F3** shows the stats panel.
+
+   <img src="docs/img/f1-menu.png" alt="The F1 settings menu" width="560">
 
 ---
 
@@ -299,8 +364,8 @@ cargo build --release -p nonbigr-launcher
 ```powershell
 git clone https://github.com/trustno1-coder/VIctory-NVIDIA
 cd VIctory-NVIDIA
-git checkout 84bd61e2
-git apply ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-84bd61e2.patch
+git checkout e1251c31
+git apply ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-e1251c31.patch
 cargo build --release -p victory        # about 6 minutes on 16 threads
 # -> target\release\victory.exe
 ```
@@ -406,4 +471,4 @@ NonbigR is free software under the [GNU General Public License v3.0 or later](LI
 the project owner's artwork. NVIDIA DLSS and Streamline, and AMD FidelityFX, belong to their makers
 and are not part of this repository or of `NonbigR.exe`.
 
-<p align="center"><a href="https://discord.gg/g6FZ9XwW8j"><b>Join the NonbigR Discord</b></a></p>
+<p align="center"><a href="https://discord.gg/g6FZ9XwW8j"><b>Join the NonbigR Discord</b></a> · <a href="https://fluxer.gg/Z36ZMTp9"><b>Join us on Fluxer</b></a></p>

@@ -152,7 +152,7 @@ impl App {
         style::card(ui, |ui| {
             style::heading(ui, "Runtimes and folders");
             for (label, value) in [
-                ("Runtime (victory.exe)", &mut self.config.runtime_exe),
+                ("Runtime (NonbigR-Runtime.exe)", &mut self.config.runtime_exe),
                 ("Classic runtime (optional)", &mut self.config.classic_exe),
                 ("Shader and pipeline cache", &mut self.config.cache_dir),
                 ("Saves and settings", &mut self.config.data_dir),

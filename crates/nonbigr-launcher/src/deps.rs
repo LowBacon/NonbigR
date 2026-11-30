@@ -103,7 +103,7 @@ pub fn check(config: &Config, sys: &System) -> Vec<Check> {
     );
     let (exe, cache, _) = config.folders_for(config.preset);
     add(
-        "Runtime (victory.exe)",
+        "Runtime (NonbigR-Runtime.exe)",
         Need::Required,
         is_ours(Path::new(exe)),
         false,
@@ -192,7 +192,7 @@ mod tests {
     fn a_blank_config_is_blocked_by_the_game_folder_and_runtime() {
         let checks = check(&Config::default(), &system::read());
         let blocked: Vec<_> = checks.iter().filter(|c| c.blocks()).map(|c| c.name).collect();
-        assert!(blocked.contains(&"Game folder") && blocked.contains(&"Runtime (victory.exe)"), "{blocked:?}");
+        assert!(blocked.contains(&"Game folder") && blocked.contains(&"Runtime (NonbigR-Runtime.exe)"), "{blocked:?}");
         assert!(checks.iter().filter(|c| c.need == Need::Optional).all(|c| !c.blocks()));
     }
 

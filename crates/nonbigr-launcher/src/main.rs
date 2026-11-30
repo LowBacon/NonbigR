@@ -24,6 +24,7 @@ mod net;
 mod offline;
 mod pages;
 mod presets;
+mod progress;
 mod scan;
 mod setup;
 mod style;
@@ -124,6 +125,8 @@ pub struct App {
     pub log_filter: u8,
     pub log_summary: Option<diagnostics::LogSummary>,
     pub show_build_log: bool,
+    /// Every area of the road to a playable build, not only the heaviest.
+    pub show_all_progress: bool,
     pub confirm_clear: bool,
     pub report: Option<PathBuf>,
     polled: Instant,
@@ -169,6 +172,7 @@ impl App {
             log_filter: 0,
             log_summary: None,
             show_build_log: false,
+            show_all_progress: false,
             confirm_clear: false,
             report: None,
             polled: Instant::now(),
@@ -340,7 +344,7 @@ impl App {
         let game_exe = Path::new(&self.config.game_dir).join(&self.game.executable).display().to_string();
         // Only NonbigR's own runtime is started (`deps::is_ours`).
         if !deps::is_ours(Path::new(&exe)) {
-            self.message = "That victory.exe is not NonbigR's runtime: set NonbigR's under Settings, or build it.".into();
+            self.message = "That program is not NonbigR's runtime: set NonbigR's under Settings, or build it.".into();
             return;
         }
         // The current runtime through `victory play`, so its F1 menu saves and applies its
@@ -592,21 +596,30 @@ pub fn capitalized(s: &str) -> String {
     c.next().map_or(String::new(), |f| f.to_uppercase().collect::<String>() + c.as_str())
 }
 
+/// The file name NonbigR gives its runtime (the runtime's own build calls it `victory.exe`).
+pub const RUNTIME_NAME: &str = "NonbigR-Runtime.exe";
+
 /// With a runtime inside this executable (`NONBIGR_RUNTIME_EXE` at build time), it is unpacked
-/// to `%LOCALAPPDATA%\NonbigR\runtime\victory.exe` when missing or different, and used when no
-/// other runtime is set.
+/// to `%LOCALAPPDATA%\NonbigR\runtime\NonbigR-Runtime.exe` when missing or different (byte for
+/// byte), and used when no other runtime is set. The `victory.exe` earlier versions unpacked
+/// there is removed and the setting moved to the new name.
 fn unpack_runtime(config: &mut Config) {
     #[cfg(embedded_runtime)]
     {
         static RUNTIME: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/runtime.bin"));
         let dir = config::app_dir().join("runtime");
-        let exe = dir.join("victory.exe");
-        let same = std::fs::metadata(&exe).is_ok_and(|m| m.len() == RUNTIME.len() as u64);
+        let exe = dir.join(RUNTIME_NAME);
+        let same = std::fs::read(&exe).is_ok_and(|b| b == RUNTIME);
         if !same {
             let _ = std::fs::create_dir_all(&dir);
             let _ = std::fs::write(&exe, RUNTIME);
         }
-        if config.runtime_exe.is_empty() || !Path::new(&config.runtime_exe).is_file() || !deps::is_ours(Path::new(&config.runtime_exe)) {
+        let old = dir.join("victory.exe");
+        if old.is_file() {
+            let _ = std::fs::remove_file(&old);
+        }
+        let set = Path::new(&config.runtime_exe);
+        if config.runtime_exe.is_empty() || set == old || !set.is_file() || !deps::is_ours(set) {
             config.runtime_exe = exe.display().to_string();
         }
     }

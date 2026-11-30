@@ -11,6 +11,8 @@ pub const GITHUB: &str = "https://github.com/LowBacon/NonbigR";
 pub const RELEASES: &str = "https://github.com/LowBacon/NonbigR/releases";
 /// The project's Discord, made by its owner. Kept exactly as it is.
 pub const DISCORD: &str = "https://discord.gg/g6FZ9XwW8j";
+/// The project's Fluxer community, made by its owner. Kept exactly as it is.
+pub const FLUXER: &str = "https://fluxer.gg/Z36ZMTp9";
 
 const CREDITS: &[(&str, &str)] = &[
     ("VIctory", "Marvisak and contributors: the Xbox Series runtime NonbigR's runtime descends from (GPL-3.0-or-later)"),
@@ -163,6 +165,7 @@ impl App {
                     ("GitHub", GITHUB, "source, issues and documentation"),
                     ("Releases", RELEASES, "every version, with notes and checksums"),
                     ("Discord", DISCORD, "the community: help, test results, news"),
+                    ("Fluxer", FLUXER, "the community on Fluxer"),
                 ] {
                     ui.horizontal(|ui| {
                         ui.vertical(|ui| {
@@ -218,5 +221,6 @@ mod tests {
     #[test]
     fn the_discord_invite_is_the_owners() {
         assert_eq!(super::DISCORD, "https://discord.gg/g6FZ9XwW8j");
+        assert_eq!(super::FLUXER, "https://fluxer.gg/Z36ZMTp9");
     }
 }

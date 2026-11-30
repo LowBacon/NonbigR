@@ -34,6 +34,7 @@ mod tests {
         ("monitor.rs", include_str!("monitor.rs")),
         ("net.rs", include_str!("net.rs")),
         ("presets.rs", include_str!("presets.rs")),
+        ("progress.rs", include_str!("progress.rs")),
         ("scan.rs", include_str!("scan.rs")),
         ("setup.rs", include_str!("setup.rs")),
         ("style.rs", include_str!("style.rs")),
@@ -48,7 +49,7 @@ mod tests {
     ];
 
     /// Links shown to the player (copied, never fetched).
-    const SHOWN_ONLY: &[&str] = &["https://github.com/LowBacon/NonbigR", "https://discord.gg/g6FZ9XwW8j"];
+    const SHOWN_ONLY: &[&str] = &["https://github.com/LowBacon/NonbigR", "https://discord.gg/g6FZ9XwW8j", "https://fluxer.gg/Z36ZMTp9"];
 
     #[test]
     fn the_only_network_crates_are_https_through_windows_tls() {

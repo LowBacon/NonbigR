@@ -559,7 +559,7 @@ impl Build {
                     self.set(stage, Status::Blocked("nothing to install".into()));
                     return;
                 };
-                let name = format!("victory-{}.exe", self.commit.clone().unwrap_or_else(|| crate::library::now().to_string()));
+                let name = format!("NonbigR-Runtime-{}.exe", self.commit.clone().unwrap_or_else(|| crate::library::now().to_string()));
                 let dir = crate::config::app_dir().join("runtimes");
                 let dest = dir.join(name);
                 match std::fs::create_dir_all(&dir).and_then(|_| std::fs::copy(&exe, &dest)) {

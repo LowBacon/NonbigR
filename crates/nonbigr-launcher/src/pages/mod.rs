@@ -402,6 +402,8 @@ impl App {
             style::tile(ui, w, "Graphics", &g, &v, style::PINK);
         });
         ui.add_space(16.0);
+        self.progress_panel(ui, t);
+        ui.add_space(14.0);
         self.install_panel(ui, t);
         ui.add_space(14.0);
         self.setup_panel(ui, t);
@@ -446,6 +448,55 @@ impl App {
                 }
             }
         });
+    }
+
+    /// The road to a playable build: the whole as a ring and a bar, then the areas.
+    fn progress_panel(&mut self, ui: &mut egui::Ui, t: f32) {
+        let Some(p) = crate::progress::Progress::load() else { return };
+        let whole = p.overall();
+        let show_all = self.show_all_progress;
+        let mut toggle = false;
+        style::card_tinted(ui, style::CYAN, |ui| {
+            ui.horizontal(|ui| {
+                let (r, _) = ui.allocate_exact_size(Vec2::splat(112.0), Sense::hover());
+                let painter = ui.painter();
+                style::radial(painter, r.center(), 66.0, style::alpha(style::PINK, 0.16));
+                style::ring(painter, r.center(), 46.0, 8.0, Some(whole / 100.0), style::PINK, t);
+                painter.text(r.center() - Vec2::new(0.0, 5.0), Align2::CENTER_CENTER, format!("{whole:.0}%"), style::bold(26.0), Color32::WHITE);
+                painter.text(r.center() + Vec2::new(0.0, 18.0), Align2::CENTER_CENTER, "playable", style::regular(10.5), style::MUTED);
+                ui.add_space(14.0);
+                ui.vertical(|ui| {
+                    style::overline(ui, &format!("Updated {}", p.updated));
+                    style::heading(ui, &p.title);
+                    style::bar(ui, Some(whole / 100.0), 12.0, style::PINK, t);
+                    ui.label(RichText::new(format!("{whole:.1} % of the way. ") + &p.rule).size(12.0).color(style::SOFT));
+                });
+            });
+            ui.add_space(8.0);
+            let areas = p.by_weight();
+            let n = if show_all { areas.len() } else { 6.min(areas.len()) };
+            for a in areas.iter().take(n) {
+                let pc = a.percent();
+                let color = if pc >= 99.5 { style::GOOD } else if pc >= 60.0 { style::CYAN } else if pc >= 40.0 { style::WARN } else { style::STOP };
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(&a.name).font(style::semibold(13.0)).color(Color32::WHITE));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        // Never rounded up to 100: 99.996 shows as 99.99.
+                        let shown = if pc < 100.0 && pc >= 99.0 { format!("{:.2}", (pc * 100.0).floor() / 100.0) } else { format!("{pc:.0}") };
+                        ui.label(RichText::new(format!("{shown} %  ·  weight {:.0}  ·  {}", a.weight, a.note())).size(12.0).color(style::SOFT));
+                    });
+                });
+                style::bar(ui, Some(pc / 100.0), 6.0, color, t);
+                ui.add(egui::Label::new(RichText::new(&a.evidence).size(11.5).color(style::MUTED)).wrap());
+                ui.add_space(4.0);
+            }
+            if style::pill(ui, if show_all { "Show the heaviest six" } else { "Show every area" }, false).clicked() {
+                toggle = true;
+            }
+        });
+        if toggle {
+            self.show_all_progress = !self.show_all_progress;
+        }
     }
 
     pub fn page_library(&mut self, ui: &mut egui::Ui, t: f32) {

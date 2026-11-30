@@ -84,10 +84,14 @@ pub fn scan(progress: impl Fn(usize)) -> Found {
         if found.game_dir.is_none() && is_game_dir(&dir) {
             found.game_dir = Some(dir.clone());
         }
-        let exe = dir.join("victory.exe");
         // NonbigR's own runtimes only (`deps::is_ours`): other builds of VIctory are passed by.
-        if exe.is_file() && dir.ends_with(Path::new("target").join("release")) && !runtimes.contains(&exe) && crate::deps::is_ours(&exe) {
-            runtimes.push(exe);
+        // A build's output is `victory.exe`; NonbigR names the ones it installs `NonbigR-Runtime*.exe`.
+        for exe in [dir.join("victory.exe"), dir.join(crate::RUNTIME_NAME)] {
+            let in_build = dir.ends_with(Path::new("target").join("release"));
+            let named = exe.file_name().is_some_and(|n| n == crate::RUNTIME_NAME);
+            if exe.is_file() && (in_build || named) && !runtimes.contains(&exe) && crate::deps::is_ours(&exe) {
+                runtimes.push(exe);
+            }
         }
         if depth >= DEPTH {
             continue;
