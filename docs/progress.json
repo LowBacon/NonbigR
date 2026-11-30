@@ -17,7 +17,7 @@
       "done": 25693,
       "total": 25694,
       "kind": "measured",
-      "evidence": "Offline census on 0.4.2's runtime with mesh linking (2026-11-30). Left: one adaptive shadow tracer."
+      "evidence": "Offline census with mesh linking (2026-11-30). Left: one adaptive shadow tracer."
     },
     {
       "name": "Black or late textures",
@@ -87,10 +87,10 @@
     {
       "name": "Runtime tests",
       "weight": 3,
-      "done": 2320,
-      "total": 2320,
+      "done": 2321,
+      "total": 2321,
       "kind": "measured",
-      "evidence": "cargo test --release on the runtime with the patch: every suite passes (pending the e1251c31 run)."
+      "evidence": "cargo test --release on VIctory-NVIDIA e1251c31 + NonbigR patch (shader, GPU, HLE, loader, app): 2,321 passed, 0 failed, 95 ignored (2026-11-30)."
     },
     {
       "name": "Mouth animation",

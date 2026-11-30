@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-11-30 - NonbigR 0.4.3: every test passes, progress board, NonbigR everywhere
+
+- **Every test passes.** Runtime: 2,321 passed, 0 failed, 95 ignored (shader, GPU, HLE, loader,
+  app). Launcher and tools: 96 passed, 0 failed. Two tests were made exact: the barrier test
+  now knows a UAV load nothing reads is removed first (checked with dxc: zero loads left), and
+  the range-read test no longer counts other tests' remappings against itself.
+- **Runtime on VIctory-NVIDIA `e1251c31`** (two upstream commits newer: the pipeline book survives
+  a translator update; shaders preload on a new version's first start). PortWatch ranks this
+  base first (90 %).
+- **NonbigR everywhere a player looks**: the runtime file is `NonbigR-Runtime.exe`; the game
+  window, the title bar's fps counter, the GPU name the game reads, Windows' power request, the
+  runtime's messages and its help all say NonbigR. The launcher replaces the unpacked runtime
+  whenever it differs byte for byte (it compared only sizes before).
+- **F1 menu redesigned**: NonbigR's colours by kind of line (pink title band, violet band on the
+  picked line, gold values, pink changes, cyan note) for every swap-chain format.
+- **Progress board**: "Road to a 100 % playable build" (61 %) in the README and on Home, from
+  `docs/progress.json`; a done / not done / not tested table.
+- Fluxer community link (https://fluxer.gg/Z36ZMTp9) beside Discord.
+
 ## 2026-11-30 - NonbigR 0.4.2: every character effect draws
 
 - **Mesh linking on by default** (`VICTORY_MESH_LINK=1`, VIctory-NVIDIA #854; Settings → Graphics →
