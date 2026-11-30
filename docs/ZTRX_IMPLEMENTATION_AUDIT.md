@@ -18,8 +18,8 @@ https://github.com/Zettrox/ztrx and its pull-request refs). No game files were r
 
 ## What ZTRX is
 
-ZTRX is the same code line HybridGt already runs. Its history contains `16849898f`, the
-fxceless/victory-gta6 commit HybridGt's patches were built on. On top of that, ZTRX has six commits:
+ZTRX is the same code line NonbigR already runs. Its history contains `16849898f`, the
+fxceless/victory-gta6 commit NonbigR's patches were built on. On top of that, ZTRX has six commits:
 
 | Commit | Content | Code? |
 |---|---|---|
@@ -42,7 +42,7 @@ plus a launcher. The fxceless fork (`origin/main` = `a26859f`) has since gone **
 | `8dd30ab` | Writes through one view of a page seen at its other views; levels on demand (off); `translate --warm all` |
 | `a26859f` | Byte-copied descriptor records mirrored before each submission; own bytes for views off their copy's elements; card room for first-frame bursts |
 
-## Reported results (not verified by HybridGt)
+## Reported results (not verified by NonbigR)
 
 The ZTRX README reports the following, on an RTX 3050 8 GB:
 - boot, intro and credits work;
@@ -60,7 +60,7 @@ Issues filed by other testers (data points, not verified here):
 | #37 | RTX 5070 Ti | speed settings: none 2.9 fps, `RELAY=1` 3.4, `LATE_WAIT+WIDE_BACK+CARD_BUFFERS` 4.1–4.2, plus fork PRs 4.6; `INPLACE=1` slower |
 | #28, #39 | RTX 5060 / 4060 Ti | int3 after ~6 min with an unsignalled cross-queue barrier |
 | #42 | — | 30 min run into Chapter I: 2–3 fps, flat black lighting, corrupted textures |
-| #24, #5 | — | intro movie jumps back and forth (= HybridGt's "startup flicker") |
+| #24, #5 | — | intro movie jumps back and forth (= NonbigR's "startup flicker") |
 
 ## Open pull requests and what was taken
 
@@ -71,19 +71,19 @@ Issues filed by other testers (data points, not verified here):
 | #43 | `ds_bpermute_b32` / `ds_permute_b32` across two host waves via a 64-dword table | **yes** (2 commits) | Shadow-mask trace programs; card tests pass on RTX 5070 Ti after fix |
 | #48 | Textures by index re-checked | already upstream (`a803c87`) | — |
 | #35 | Depth bounds | already upstream (`c96b4f2`) | — |
-| #49, #52 | `v_permlane16`, `v_cvt_f32_f64` | already upstream; HybridGt had its own | — |
+| #49, #52 | `v_permlane16`, `v_cvt_f32_f64` | already upstream; NonbigR had its own | — |
 | #30 | Drop group sync on divergent single-wave barriers | **no** | Conflicts in 4 files; its testers measured 0 of 4 refused pipelines fixed; weakens synchronisation |
 | #50 | Null-slot clamp of every view heap | already upstream (`31714de`) | — |
 | #54, #58, #59, #60, #61 | f64 ops, buffer record counts, XBCH inflate, signature order, AMD reuse pass | not yet | to evaluate next |
 
 ## Diagnostics (from source, `apps/victory` and `victory-gpu`)
 
-| Switch | Effect | HybridGt equivalent |
+| Switch | Effect | NonbigR equivalent |
 |---|---|---|
 | `VICTORY_CAPTURE` + `VICTORY_CAPTURE_FRAMES` | PNG of listed frames (diagnostics build) | none of its own; uses the same switch |
 | `VICTORY_KEYS` | scheduled key presses (diagnostics build) | same switch |
 | `VICTORY_D3D12_DRED` | DRED breadcrumbs on device removal | same switch |
 | `VICTORY_PIPELINE_WAIT_MS` | per-frame wait for pipelines still building | same switch |
-| `VICTORY_TRANSLATE_ONLY`, `VICTORY_HOST_MAX_WAVE` | offline translate limited to hashes / as a 32-lane host | HybridGt `VICTORY_SAVE_HASHES` (patch), now superseded |
+| `VICTORY_TRANSLATE_ONLY`, `VICTORY_HOST_MAX_WAVE` | offline translate limited to hashes / as a 32-lane host | NonbigR `VICTORY_SAVE_HASHES` (patch), now superseded |
 
 The diagnostics build is `cargo build --profile diag -p victory --features diagnostics`.

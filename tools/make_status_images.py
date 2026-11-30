@@ -77,12 +77,12 @@ def chart(areas):
     row, top, left, bar = 30, 46, 250, 380
     h = top + row * len(areas) + 16
     w = left + bar + 230
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="HybridGt progress">',
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="NonbigR progress">',
            '<style>text{font-family:Segoe UI,Helvetica,Arial,sans-serif;font-size:13px;fill:#24292f}'
            '.t{font-size:16px;font-weight:600}.n{fill:#57606a;font-size:12px}.p{font-weight:600}'
            '@media (prefers-color-scheme:dark){text{fill:#e6edf3}.n{fill:#9198a1}.bg{fill:#30363d}}</style>',
            f'<rect width="{w}" height="{h}" rx="8" fill="none" stroke="#d0d7de"/>',
-           '<text x="16" y="28" class="t">HybridGt progress</text>']
+           '<text x="16" y="28" class="t">NonbigR progress</text>']
     for i, (name, p, note) in enumerate(areas):
         y = top + i * row
         filled = bar * p / 100

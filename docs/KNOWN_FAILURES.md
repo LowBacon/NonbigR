@@ -19,7 +19,7 @@ Loop cap 4096; dynamic slots; heap index limit as hang cause; garbage indirect a
 GPU_UPLOAD shadows (14–48 s/frame); video-memory mirrors (patch 0009, worse);
 compute-only wave64 emulation alone (still hung until queue waits were added).
 
-## Fork runs (fxceless/victory-gta6 + HybridGt patches), 2026-11-24
+## Fork runs (fxceless/victory-gta6 + NonbigR patches), 2026-11-24
 
 | Finding | Evidence | Status |
 |---|---|---|

@@ -1,8 +1,8 @@
 [← Documentation](README.md)
 
-> Research only: nothing here has been merged or measured by HybridGt. Every figure is the other project's own, from its own machine.
+> Research only: nothing here has been merged or measured by NonbigR. Every figure is the other project's own, from its own machine.
 
-# HybridGt merge candidates and new ports, 2026-11-28
+# NonbigR merge candidates and new ports, 2026-11-28
 
 **Short answer:** fast-forward our runtime base from `df2daafe` to `trustno1-coder/VIctory-NVIDIA` main first. Then port four focused items on top:
 - the VRAM gate from fxceless (black/late textures)
@@ -104,7 +104,7 @@ Ambient clamping (#6) is the realistic short-term fix for sky light on glass.
 - **Zettrox/ztrx:** 404, account gone. Mirrors exist: random-archives/ztrx, grosterr/ztrx, MiKom/ztrx.
 - **codec-d/cool_fox (CGBJ):** 404. Only the part pepezin merged in 63957271 can be traced. PCGH warns that re-uploads may carry malware.
 - **Removed by GitHub, per trackers:** avatarmanz/VIctory-7900XTX and Belobug/VIctory-Belobug-AMD (reason second-hand from PortWatch: ToS). Op-lite/victory-scarlett, proneonn/Vertex, realdody/americas-recomp, victory-perf and keylime are also gone. Ports from avatarmanz now only reach us through trustno1/fxceless cherry-picks.
-- **ItsNotRexed/Leonida and about 3,007 forks:** disabled by a Take-Two DMCA on 2026-11-24. This is a takedown risk for the whole fork network, HybridGt included.
+- **ItsNotRexed/Leonida and about 3,007 forks:** disabled by a Take-Two DMCA on 2026-11-24. This is a takedown risk for the whole fork network, NonbigR included.
 - **vuyp/gta6-pc-race tracker:** stopped at 2026-11-28 00:17 UTC. The live tracker is portwatch-vi.xyz.
 
 **Not checked:** trustno1 open PRs #919-#971 were listed but not read; fxceless main moved again to 368967f8 (13:25Z) after the reviewed head 6b3ce6ce.

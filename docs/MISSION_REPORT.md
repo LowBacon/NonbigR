@@ -6,7 +6,7 @@ started; nothing was downloaded; nothing was pushed. Builds ran at low priority 
 
 ## 1. Summary
 
-The launcher (`HybridGt.exe`, 0.3.0) was rebuilt:
+The launcher (`NonbigR.exe`, 0.3.0) was rebuilt:
 
 - **Pages:** five pages (Home, Library, Performance, Settings, Diagnostics).
 - **Setup:** a one-click environment setup whose progress counts real work.
@@ -22,7 +22,7 @@ The graphics investigation was done from the logs of the last measured sessions.
 
 ## 2. Files
 
-**New** in `crates/hgt-launcher`:
+**New** in `crates/nonbigr-launcher`:
 
 | File | Role |
 |---|---|
@@ -35,7 +35,7 @@ The graphics investigation was done from the logs of the last measured sessions.
 | `src/diagnostics.rs` | Newest log, errors and warnings grouped and counted, how the run ended |
 | `src/offline.rs` | The offline policy and the tests that enforce it |
 | `src/pages.rs` | The five pages |
-| `src/mark.rs` | HybridGt's mark as pixels (window icon and exe icon) |
+| `src/mark.rs` | NonbigR's mark as pixels (window icon and exe icon) |
 | `docs/LAUNCHER.md` | Launcher documentation |
 | `docs/MISSION_REPORT.md` | This report |
 
@@ -43,11 +43,11 @@ The graphics investigation was done from the logs of the last measured sessions.
 
 | File | Change |
 |---|---|
-| `crates/hgt-launcher/src/main.rs` | App shell: navigation, processes, scanning, setup, playtime |
-| `crates/hgt-launcher/src/style.rs` | Brand, hero banner, chips, progress bars, status rows |
-| `crates/hgt-launcher/src/presets.rs` | `environment()`: every switch a run gets, from preset and settings |
-| `crates/hgt-launcher/build.rs` | `.ico` and VERSIONINFO via the Windows SDK's `rc.exe`, with a graceful fallback |
-| `crates/hgt-launcher/Cargo.toml` | 0.3.0; `serde_json`, `image` (png only), `windows-sys` features |
+| `crates/nonbigr-launcher/src/main.rs` | App shell: navigation, processes, scanning, setup, playtime |
+| `crates/nonbigr-launcher/src/style.rs` | Brand, hero banner, chips, progress bars, status rows |
+| `crates/nonbigr-launcher/src/presets.rs` | `environment()`: every switch a run gets, from preset and settings |
+| `crates/nonbigr-launcher/build.rs` | `.ico` and VERSIONINFO via the Windows SDK's `rc.exe`, with a graceful fallback |
+| `crates/nonbigr-launcher/Cargo.toml` | 0.3.0; `serde_json`, `image` (png only), `windows-sys` features |
 | `Cargo.lock` | Resolved offline from the local registry |
 | `README.md` | Launcher section |
 
@@ -75,14 +75,14 @@ The graphics investigation was done from the logs of the last measured sessions.
 
 | Check | Result |
 |---|---|
-| `cargo build --release --offline -p hgt-launcher` | ok, 0 warnings |
-| `cargo clippy --release --offline -p hgt-launcher --all-targets` | ok, 0 warnings |
-| Exe metadata, read from the file (not run) | ProductName HybridGt, FileDescription "HybridGt launcher", FileVersion 0.3.0, LegalCopyright GPL-3.0-or-later; icon present |
-| Size | 5.4 MB, without an embedded runtime. A release build with `HGT_RUNTIME_EXE` was not made this mission |
+| `cargo build --release --offline -p nonbigr-launcher` | ok, 0 warnings |
+| `cargo clippy --release --offline -p nonbigr-launcher --all-targets` | ok, 0 warnings |
+| Exe metadata, read from the file (not run) | ProductName NonbigR, FileDescription "NonbigR launcher", FileVersion 0.3.0, LegalCopyright GPL-3.0-or-later; icon present |
+| Size | 5.4 MB, without an embedded runtime. A release build with `NONBIGR_RUNTIME_EXE` was not made this mission |
 
 ## 5. Offline test results
 
-`cargo test --release --offline -p hgt-launcher`: **30 passed, 0 failed**.
+`cargo test --release --offline -p nonbigr-launcher`: **30 passed, 0 failed**.
 
 The tests cover:
 
@@ -175,7 +175,7 @@ None of this was seen running in this mission.
 ## 9. Safe testing, when you choose to
 
 1. Close the game you are playing first. The launcher and the game must not compete for the card.
-2. Start `target\release\HybridGt.exe` from the repo, or copy it anywhere: it keeps its settings beside itself, or in `%LOCALAPPDATA%\HybridGt`.
+2. Start `target\release\NonbigR.exe` from the repo, or copy it anywhere: it keeps its settings beside itself, or in `%LOCALAPPDATA%\NonbigR`.
 3. Open **Diagnostics** first. Every requirement should read ok or optional.
 4. On **Home**, press **INITIALIZE**:
    - Shader cache takes minutes the first time; it is already prepared if you used 0.2.

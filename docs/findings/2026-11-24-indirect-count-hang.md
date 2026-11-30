@@ -15,12 +15,12 @@ This finding isolates the consumer side of that chain on a known, tiny workload,
 ## Observation (experimental, single run)
 
 - Hardware: NVIDIA GeForce RTX 4070 Ti, driver 32.0.16.2124, Windows 11 Pro 10.0.26300.
-- Workload: `hgt-gfxdiag`, an `ExecuteIndirect` of full-screen draws with a `D3D12_INDIRECT_ARGUMENT_TYPE_DRAW`
+- Workload: `nonbigr-gfxdiag`, an `ExecuteIndirect` of full-screen draws with a `D3D12_INDIRECT_ARGUMENT_TYPE_DRAW`
   signature. `MaxCommandCount` = 5, the argument buffer holds 5 commands, and the count buffer holds `0xFFFFFFFF`.
 - Result: the device was removed with `DXGI_ERROR_DEVICE_HUNG` (0x887A0006). In the same session, the same
   workload with counts 3 and 0 passed.
 - On WARP (Microsoft Basic Render Driver), the same workload draws exactly 5, as D3D12 requires: the GPU runs
-  `min(count, MaxCommandCount)` commands. With `HYBRIDGT_D3D12_DEBUG=1` the debug layer reports no errors for
+  `min(count, MaxCommandCount)` commands. With `NONBIGR_D3D12_DEBUG=1` the debug layer reports no errors for
   this command stream, only performance warnings.
 
 Not established:
@@ -52,12 +52,12 @@ and clamp what the title's own code hands to `ExecuteIndirect`.
 ## Reproduce
 
 ```powershell
-cargo build -p hgt-gfxdiag
-$env:HYBRIDGT_D3D12_DEBUG = "1"; .\target\debug\hgt-gfxdiag.exe                         # WARP
-$env:HYBRIDGT_ADAPTER = "hw"; .\target\debug\hgt-gfxdiag.exe                             # hardware, unguarded garbage counts skipped
+cargo build -p nonbigr-gfxdiag
+$env:NONBIGR_D3D12_DEBUG = "1"; .\target\debug\nonbigr-gfxdiag.exe                         # WARP
+$env:NONBIGR_ADAPTER = "hw"; .\target\debug\nonbigr-gfxdiag.exe                             # hardware, unguarded garbage counts skipped
 ```
 
-`HYBRIDGT_ALLOW_HANG_REPRO=1` also runs the unguarded cases on hardware. **This may reset the display driver.**
+`NONBIGR_ALLOW_HANG_REPRO=1` also runs the unguarded cases on hardware. **This may reset the display driver.**
 
 ## Next
 

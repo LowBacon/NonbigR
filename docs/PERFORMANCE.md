@@ -30,7 +30,7 @@ The method:
 
 | Runtime | Median fps | Best second | 10th percentile | Median frame time | Graphics memory at the end |
 |---|---:|---:|---:|---:|---:|
-| Earlier runtime: HybridGt on victory-gta6 (now *Classic*) | 5.8 | 7.4 | 1.9 | 174 ms | 9.2 GB |
+| Earlier runtime: NonbigR on victory-gta6 (now *Classic*) | 5.8 | 7.4 | 1.9 | 174 ms | 9.2 GB |
 | **VIctory-NVIDIA `9d6300fa` (the default at the time)** | **14.2** | **18.0** | **3.5** | **70 ms** | **5.6 GB** |
 
 What the numbers mean:
@@ -54,11 +54,11 @@ fps wasn't recorded separately. The tester described the new runtime as "a stabl
 different routes and settings, not back to back. Use them as indicative only. The 2026-11-27 table
 above remains the latest same-route benchmark.
 
-"Merged build" means HybridGt's patch on VIctory-NVIDIA `df2daafe`.
+"Merged build" means NonbigR's patch on VIctory-NVIDIA `df2daafe`.
 
 | Build | Where | Settings | Reading |
 |---|---|---|---|
-| Upstream VIctory-NVIDIA `df2daafe`, downloaded, without HybridGt | The open world, the tester's own session, 441 world seconds | DLSS on, frame generation on | Median 13.2 fps; 10th percentile 10.2; 90th percentile 16.6 |
+| Upstream VIctory-NVIDIA `df2daafe`, downloaded, without NonbigR | The open world, the tester's own session, 441 world seconds | DLSS on, frame generation on | Median 13.2 fps; 10th percentile 10.2; 90th percentile 16.6 |
 | Merged build | An interior, while pipelines were still being made (about 290 draws a frame skipped) | — | 17.3–17.9 fps per-second readings |
 | Merged build | The same interior, read from the F3 panel | Frame generation off | 12.8 fps, 77.9 ms frame, longest frame 103 ms |
 
@@ -118,7 +118,7 @@ What it means:
 | **Measured** | 14.2 fps median in the world, 18.0 best, 70 ms median frame, 5.6 GB graphics memory (`9d6300fa` build, 2026-11-27 table above) |
 | **Measured** | 30 fps in menus and videos (`9d6300fa` build and the earlier runtime; not yet re-checked on `df2daafe`) |
 | **Indicative** | 2026-11-28 readings on the upstream `df2daafe` build and the merged build (section above); not a same-route benchmark |
-| **Not yet measured** | A same-route benchmark of the merged `df2daafe` build, with and without DLSS and frame generation; the launcher's Performance preset (upstream measured its worker-pool and placed-order tuning at +22–29 % in heavy scenes on an RTX 4070 SUPER; HybridGt has not measured it); the launcher's Balanced and Low memory modes; the 30/60 frame caps; FSR 3.1 on the new runtime |
+| **Not yet measured** | A same-route benchmark of the merged `df2daafe` build, with and without DLSS and frame generation; the launcher's Performance preset (upstream measured its worker-pool and placed-order tuning at +22–29 % in heavy scenes on an RTX 4070 SUPER; NonbigR has not measured it); the launcher's Balanced and Low memory modes; the 30/60 frame caps; FSR 3.1 on the new runtime |
 | **Target** | 30 fps in the world, the game's own frame rate on console; not reached |
 
 ## Where a frame's time goes

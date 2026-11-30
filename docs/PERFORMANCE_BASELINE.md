@@ -1,6 +1,6 @@
 # Performance baseline
 
-## Run next1: `hybridgt/next` (victory-gta6 `a26859f` + HybridGt + ZTRX #32 #36 #43), 2026-11-25
+## Run next1: `hybridgt/next` (victory-gta6 `a26859f` + NonbigR + ZTRX #32 #36 #43), 2026-11-25
 
 RTX 4070 Ti, Windows 11. Series X profile, `VICTORY_DISPLAY_MODE=1920x1080`, fork defaults (relay
 stage 2, late wait 3, wide copy-back, card buffers 1–1,024 MB), `VICTORY_FFX_DIR` set. Shader
@@ -28,7 +28,7 @@ Other counts:
 - 2 compute pipelines refused by the driver (`2da4beb386509b77`, `02384a60fda6f2d0`); the old base had 5.
 - 22 calls to the unimplemented device methods `0x1c8` / `0x218` (the description carries 64-bit shader identifiers, likely ray-tracing state objects).
 
-**Compared with the old base** (fork `1684989` + HybridGt, best 3.5–3.8 fps with the same speed
+**Compared with the old base** (fork `1684989` + NonbigR, best 3.5–3.8 fps with the same speed
 switches set by hand): world fps is not better, at about 3.0. That is with up to 30 % more draws
 per frame, and with the new 50 ms of descriptor mirroring.
 

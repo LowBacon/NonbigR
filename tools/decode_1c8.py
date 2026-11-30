@@ -1,4 +1,4 @@
-"""HybridGt: decode saved device-method 0x1c8 descriptions (VICTORY_SAVE_PIPELINES).
+"""NonbigR: decode saved device-method 0x1c8 descriptions (VICTORY_SAVE_PIPELINES).
 
 decode_1c8.py <dump dir> <native-index.txt>
 

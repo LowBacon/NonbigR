@@ -1,6 +1,6 @@
-# Contributing to HybridGt
+# Contributing to NonbigR
 
-Thank you for helping. HybridGt is a compatibility research project: correctness and honest
+Thank you for helping. NonbigR is a compatibility research project: correctness and honest
 measurements come first.
 
 ## Ways to help
@@ -11,7 +11,7 @@ measurements come first.
 | **Benchmarks**, especially on AMD and other NVIDIA cards | [PERFORMANCE.md → Reporting a benchmark](docs/PERFORMANCE.md#reporting-a-benchmark) |
 | **Shader translation** | [SHADER_TRANSLATION.md](docs/dev/SHADER_TRANSLATION.md): the remaining programs and what each needs |
 | **Runtime fixes** | [KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), [ROADMAP.md](docs/ROADMAP.md) |
-| **Launcher** | [`crates/hgt-launcher`](crates/hgt-launcher), [LAUNCHER.md](docs/LAUNCHER.md) |
+| **Launcher** | [`crates/nonbigr-launcher`](crates/nonbigr-launcher), [LAUNCHER.md](docs/LAUNCHER.md) |
 | **Documentation** | Anything that was unclear to you is worth a fix |
 
 ## Development environment
@@ -23,9 +23,9 @@ launcher and the runtime, and running the tests.
 
 | Path | Contents |
 |---|---|
-| `crates/hgt-launcher` | The launcher (one module per concern; see [ARCHITECTURE.md](docs/dev/ARCHITECTURE.md#the-launcher)) |
-| `crates/hgt-gfxdiag` | D3D12 diagnostic harness, WARP by default |
-| `crates/hgt-texture` | Texture data paths |
+| `crates/nonbigr-launcher` | The launcher (one module per concern; see [ARCHITECTURE.md](docs/dev/ARCHITECTURE.md#the-launcher)) |
+| `crates/nonbigr-gfxdiag` | D3D12 diagnostic harness, WARP by default |
+| `crates/nonbigr-texture` | Texture data paths |
 | `patches/victory-nvidia` | The runtime patch on VIctory-NVIDIA `9d6300fa` |
 | `tools` | Log statistics, decoders, status images |
 | `docs` | User docs (`docs/user`), developer docs (`docs/dev`), status and measurements |
@@ -36,7 +36,7 @@ Runtime changes are made in a VIctory-NVIDIA checkout and exported to `patches/v
 ## Pull requests
 
 - **One change per pull request**, with a description of what it fixes and how you checked it.
-- **Tests.** `cargo test --release -p hgt-launcher` passes for launcher changes. Runtime changes pass the
+- **Tests.** `cargo test --release -p nonbigr-launcher` passes for launcher changes. Runtime changes pass the
   runtime's workspace tests, and for shader changes the offline translate-and-validate test shows no
   program lost.
 - **Measurements.** A performance change includes before and after on the same route, same settings.

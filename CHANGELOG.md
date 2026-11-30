@@ -1,5 +1,56 @@
 # Changelog
 
+## 2026-11-30 - NonbigR 0.4.0 (formerly HybridGt)
+
+### The project is NonbigR
+- HybridGt is now NonbigR: the repository, crates (`nonbigr-launcher`, `nonbigr-texture`,
+  `nonbigr-gfxdiag`), the executable (`NonbigR.exe`), window titles, folders
+  (`%LOCALAPPDATA%\NonbigR`), environment words (`NONBIGR_*`), the runtime's F1 menu
+  ("NONBIGR SETTINGS", "GITHUB.COM/LOWBACON/NONBIGR - BUILT ON VICTORY-NVIDIA") and the docs.
+- The launcher moves `%LOCALAPPDATA%\HybridGt` to `%LOCALAPPDATA%\NonbigR` on its first start
+  and reads the old settings file once, its paths pointed at the new folder. Nothing is deleted.
+  Runtimes of 0.3.0 (marked HYBRIDGT) are still recognised as the project's own.
+- New logo, from the owner's artwork: sunset and palms, a slanted glowing N with a small star
+  (`tools/make_logo_from_art.py`; the full set in `branding/`).
+
+### Runtime: VIctory-NVIDIA c71899d9
+- The base moved from VIctory-NVIDIA `df2daafe` to trustno1-coder/VIctory-NVIDIA `c71899d9`
+  (30 Nov 2026): 513 merges newer, among them hardware ray tracing through DXR 1.1
+  (`VICTORY_HW_RT`, #3706), shadow rays without structures treated as occluded (#3874), the
+  particle light atlas as local waves (#3896), folded light-atlas lane-mask joins (#3871), copies
+  that remember the ranges they took whole (#3818), page-mapping locks once a call (#3850),
+  copy-back by memory class (#3838), residency priority for 8 GB cards (#3804), occlusion queries
+  measured on the card (#3715), and the mouth fix #927.
+- NonbigR's patch replayed on it: 10 commits, 17 files
+  (`patches/victory-nvidia/nonbigr-on-victory-nvidia-c71899d9.patch`). Two earlier NonbigR
+  commits are upstream now in their own form (heap view addresses for the shadow tracers, the
+  level of detail without an array slice; the #927 mouth fix) and were dropped.
+- Tests brought up to the merged tree (upstream's own stale tests: the card compare's capture
+  argument, occlusion queries counted as work, the fuzzer's switch names).
+- Tests: 2,219 passed, 2 failed, 94 ignored in the full run; one failure fixed since; the other is
+  upstream's barrier-coalescing hardware test in code the patch does not touch.
+
+### Launcher 0.4.0: redesigned
+- A new look: a Miami night drawn in code (sunset sky, striped sun, sea, skyline, swaying palms,
+  slow neon glows) under dark frosted glass; a top bar; NonbigR Display, the project's own slanted
+  face (`tools/make_font.py`, from Poppins under the SIL OFL), for headings and buttons.
+- Seven pages: Home, Library, Performance, Build Manager, Settings, Diagnostics, About.
+- Live graphs of CPU, GPU 3D engine, video memory and system memory from Windows' performance
+  counters; the runtime's own memory and video memory while it runs.
+- Get everything: DLSS, FSR 3 and the MFG Unlocker where the PC needs them; with developer tools,
+  rustup (SHA-256 checked) and Visual Studio Build Tools (signature checked). Real sizes, speeds
+  and times left.
+- Build Manager: the runtime built in 13 stages with live progress from cargo's own messages,
+  a live log, cancel, history; the built runtime checked and installed.
+- Updates from GitHub Releases: a window with versions, notes and size; download checked against
+  GitHub's SHA-256 digest; a backup kept; roll back in Settings.
+- Network code in one file (`net.rs`), HTTPS through Windows' TLS to a fixed list of hosts,
+  enforced by tests. No telemetry.
+- The Ray tracing preset now runs the card's RT cores (`VICTORY_HW_RT=1`); All in one keeps the
+  compute tracer.
+- `--page <name>` opens on a page. Measured: window up in 190 ms, 117 MB of memory.
+- 64 tests.
+
 ## 2026-11-28 - HybridGt 0.3.0 on the merged runtime
 
 The coming release, v0.3.0, will be HybridGt.exe with the merged runtime

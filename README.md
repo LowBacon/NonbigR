@@ -1,421 +1,407 @@
-<img src="crates/hgt-launcher/assets/logo.png" alt="HybridGt logo" width="120" align="right">
+<p align="center">
+  <img src="branding/NonbigR-logo-256.png" alt="NonbigR logo" width="168">
+</p>
 
-# HybridGt
+<h1 align="center">NonbigR</h1>
 
-A launcher, a runtime patch set and an open measurement record for running the **Xbox Series X|S
-build of Grand Theft Auto VI on Windows PCs**, natively and offline, from your own copy of the game.
+<p align="center">
+  <b>Run your own copy of the Xbox Series build of GTA VI on a Windows PC.</b><br>
+  A premium Rust launcher, a merged and tested runtime, and an honest, measured record of what works.
+</p>
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/g6FZ9XwW8j) .
-[![license](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-[![platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078d4)](docs/WINDOWS_COMPATIBILITY.md)
-[![rust](https://img.shields.io/badge/Rust-2024%20edition-b7410e)](docs/dev/DEVELOPMENT.md)
-[![DXIL validator](docs/img/badge-shaders.svg)](docs/dev/SHADER_TRANSLATION.md)
-[![world fps](docs/img/badge-fps.svg)](docs/PERFORMANCE.md)
-[![tested on](docs/img/badge-tested.svg)](docs/PERFORMANCE.md#test-system)
+<p align="center">
+  <a href="https://discord.gg/g6FZ9XwW8j"><img src="https://img.shields.io/badge/Discord-Join%20the%20Community-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://github.com/LowBacon/NonbigR/releases/latest"><img src="https://img.shields.io/github/v/release/LowBacon/NonbigR?label=download&color=ff3ea5" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8b5cf6" alt="License"></a>
+  <a href="docs/WINDOWS_COMPATIBILITY.md"><img src="https://img.shields.io/badge/Windows-10%201809%2B%20%7C%2011%20x64-2de2e6" alt="Platform"></a>
+  <a href="docs/dev/DEVELOPMENT.md"><img src="https://img.shields.io/badge/Rust-2024%20edition-b7410e?logo=rust" alt="Rust"></a>
+</p>
 
-[**Download**](https://github.com/LowBacon/HybridGt/releases/latest) ·
-[Discord Community](https://discord.gg/g6FZ9XwW8j) .
-[Getting started](#getting-started) ·
-[Architecture](docs/dev/ARCHITECTURE.md) ·
-[Shader translation](docs/dev/SHADER_TRANSLATION.md) ·
-[Performance](docs/PERFORMANCE.md) ·
-[Known issues](docs/KNOWN_ISSUES.md) ·
-[Troubleshooting](docs/user/TROUBLESHOOTING.md) ·
-[Contributing](CONTRIBUTING.md) ·
-[All documentation](docs/README.md)
+<p align="center">
+  <a href="https://github.com/LowBacon/NonbigR/releases/latest"><b>Download</b></a> ·
+  <a href="https://discord.gg/g6FZ9XwW8j">Discord Community</a> ·
+  <a href="#quick-start-players">Quick start</a> ·
+  <a href="#build-from-source-developers">Build from source</a> ·
+  <a href="#current-status">Status</a> ·
+  <a href="docs/user/TROUBLESHOOTING.md">Troubleshooting</a> ·
+  <a href="docs/README.md">All docs</a>
+</p>
 
 > [!IMPORTANT]
-> HybridGt contains no game files and never modifies, uploads or redistributes them. You need your own
-> copy of the game's Xbox Series files. HybridGt doesn't bypass DRM, encryption or licensing.
+> NonbigR contains **no game files** and never modifies, uploads or redistributes them. You need
+> your own legally obtained copy of the game's Xbox Series files. NonbigR does not bypass DRM,
+> encryption or licensing. It is an independent project, not made, endorsed or supported by the
+> game's publisher or by Microsoft.
+
+> [!NOTE]
+> NonbigR was called **HybridGt** until version 0.3.0. Old links to `LowBacon/HybridGt` redirect
+> here, and the 0.4.0 launcher moves its old folder (`%LOCALAPPDATA%\HybridGt`) to
+> `%LOCALAPPDATA%\NonbigR` with your F1 settings, caches and saves kept.
+
+---
 
 ## Contents
 
-- [About](#about)
-- [How it works](#how-it-works)
-- [Development status](#development-status)
-- [Performance](#performance)
-- [Compatibility](#compatibility)
-- [Getting started](#getting-started)
-- [Documentation](#documentation)
-- [Known limitations](#known-limitations)
-- [Contributing](#contributing)
-- [Credits](#credits)
-- [Disclaimer and license](#disclaimer-and-license)
+1. [What NonbigR is](#what-nonbigr-is)
+2. [Current status](#current-status)
+3. [System requirements](#system-requirements)
+4. [Quick start (players)](#quick-start-players)
+5. [The launcher](#the-launcher)
+6. [Presets](#presets)
+7. [How it works](#how-it-works)
+8. [Graphics, ray tracing and upscaling](#graphics-ray-tracing-and-upscaling)
+9. [Performance](#performance)
+10. [Network, privacy and safety](#network-privacy-and-safety)
+11. [Build from source (developers)](#build-from-source-developers)
+12. [Testing](#testing)
+13. [Troubleshooting](#troubleshooting)
+14. [Known limitations](#known-limitations)
+15. [Roadmap](#roadmap)
+16. [Credits](#credits)
+17. [License](#license)
 
-## About
+---
 
-Xbox Series consoles use an x86-64 AMD processor, the same kind of processor a PC has. So the game's
-own machine code can run on a PC directly, without emulating a CPU. What a PC doesn't have is the
-console's operating system and its GPU. A **runtime** fills that gap. It loads the game's executable,
-answers its calls into the console's system libraries, and translates its graphics work, both
-commands and shaders, to **Direct3D 12**.
+## What NonbigR is
 
-HybridGt doesn't write that runtime from scratch. It builds on
-[VIctory-NVIDIA](https://github.com/pepezin-ai/VIctory-NVIDIA) (pepezin-ai), which is built on
-[foxhound](https://github.com/readmet3xt-lab/foxhound) (readmet3xt-lab), itself a fork of
-[VIctory](https://github.com/Marvisak/VIctory) (Marvisak). HybridGt contributes three things:
+Xbox Series consoles have an x86-64 AMD processor, the same kind of processor a PC has. The game's
+own machine code can therefore run on a PC directly, with no CPU emulation. What a PC lacks is the
+console's operating system and its GPU. A **runtime** fills that gap: it loads the game's
+executable, answers its calls into the console's system libraries, and translates its graphics
+work, both commands and shaders, to **Direct3D 12**.
 
-| | |
+NonbigR is two things:
+
+| Part | What it is |
 |---|---|
-| **The launcher** | `HybridGt.exe`, one file. It finds your game and the runtime, prepares shader and pipeline caches, starts the game with a tested preset, and reports problems in plain words. |
-| **The runtime patch** | HybridGt's changes on top of VIctory-NVIDIA: a stand-in for the game's AMD FSR 3.1 calls (used only when you point it to AMD's PC files), the mouth-animation fix, validator and level-of-detail fixes, a sound delay, offline shader tests. Kept as one reviewable diff: [patches/victory-nvidia](patches/victory-nvidia/README.md). |
-| **The measurement record** | Changes are measured on a real PC, including the ones that didn't help; what isn't measured yet is marked *not yet measured*. Progress figures are counts or measurements, never estimates. |
+| **NonbigR.exe** (the launcher) | One Rust program, about 24 MB, with the runtime inside. It finds your game, gets what your PC is missing (NVIDIA DLSS, AMD FSR 3), prepares the shader and pipeline caches, builds the runtime from source if you want, updates itself from GitHub Releases, shows live CPU, GPU, VRAM and RAM graphs, and starts the game with a tested preset. |
+| **The runtime** (`victory.exe`) | [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) at `c71899d9` (30 Nov 2026), which stands on [foxhound](https://github.com/readmet3xt-lab/foxhound) and Marvisak's [VIctory](https://github.com/Marvisak/VIctory), plus NonbigR's own patch: [10 commits](patches/victory-nvidia/COMMITS-c71899d9.txt), [one patch file](patches/victory-nvidia/nonbigr-on-victory-nvidia-c71899d9.patch). |
 
-**Scope today:** one game build (v1.0.2.1), Windows 10/11 x64, Direct3D 12 GPUs with mesh shaders.
-Verified on NVIDIA; AMD is expected to work but hasn't been tested.
+---
 
-### What is new in 0.3.0
+## Current status
 
-The runtime base moved from VIctory-NVIDIA `9d6300fa` to `df2daafe`, 50 upstream commits newer. The
-HybridGt patch was carried over as 9 commits
-([COMMITS-df2daafe.txt](patches/victory-nvidia/COMMITS-df2daafe.txt)).
+Every number below was measured or counted on the stated date; nothing is estimated.
 
-| Change | From | State |
+| Area | State (30 Nov 2026) | Evidence |
 |---|---|---|
-| In-game **F1 settings menu** and **F3 stats panel**. The F1 menu reads *HYBRIDGT SETTINGS* and credits VIctory-NVIDIA. | Upstream; HybridGt title | F3 seen in game; HybridGt title not yet seen in game |
-| **NVIDIA DLSS** Super Resolution and Frame Generation through NVIDIA Streamline | Upstream | DLSS seen taking the game's upscales; frame generation seen at 2x |
-| **AMD FSR 3 frame generation** for cards without DLSS Frame Generation | Upstream | Not yet seen in game |
-| MFG Unlocker option (someone else's MIT mod, for RTX 20/30, off by default) | Upstream | Tried by the tester; see [Performance](#performance) |
-| Upstream fixes: open water without dark blocks, "confetti on faces", ambient probe purple blotch, BC7 rotation, raw buffer views clamped | Upstream | Not yet checked one by one in game |
-| PS5 DualSense input, fullscreen/mouse/IME window options, optional Bink skip, `victory play` | Upstream | Not yet seen in game, except `victory play` |
-| **Crash fix:** a divide by zero in the game's code about 50 s after loading a save | HybridGt | Fixed; a session ran about 12 minutes past the old crash point |
-| F1 menu settings are kept across `victory play`'s first-start restart | HybridGt | Fixed |
-| Launcher **Performance** preset: DLSS Quality and frame generation 2x where NVIDIA's files are, worker pools by CPU count (16+ logical CPUs), placed order, High priority | HybridGt | Not yet measured by HybridGt |
-| Launcher **Get NVIDIA DLSS**, **Get AMD FSR 3**, **Get MFG Unlocker (mod)** buttons | HybridGt | Download only when pressed |
-| The launcher starts and picks only HybridGt's own runtimes | HybridGt | Unit-tested |
+| Runtime base | **VIctory-NVIDIA `c71899d9`**, 513 upstream merges newer than 0.3.0's base | [COMMITS-c71899d9.txt](patches/victory-nvidia/COMMITS-c71899d9.txt) |
+| NonbigR runtime patch | 10 commits, 17 files, applies cleanly to `c71899d9` (`git apply --check`) | [patch](patches/victory-nvidia/nonbigr-on-victory-nvidia-c71899d9.patch) |
+| Runtime tests | **2,219 passed, 2 failed, 94 ignored** in the last full run of `victory-shader`, `victory-gpu`, `victory-hle` and `victory`. Since then one failure was fixed (a stale name list; it passes now). One remains: upstream's barrier-coalescing hardware test `split_lds_wave32_read_after_read_barrier_coalescing_and_parity`, in code NonbigR's patch does not touch. | `cargo test --release`, see [Testing](#testing) |
+| Launcher tests | **64 passed, 0 failed** | `cargo test -p nonbigr-launcher` |
+| Hardware ray tracing | Upstream's DXR 1.1 path (`VICTORY_HW_RT`, PR #3706) is in the runtime and the **Ray tracing** preset turns it on. **Not yet verified in game by this project.** | [Graphics](#graphics-ray-tracing-and-upscaling) |
+| Frame rate on this merge | **Not measured yet.** This round was done without starting the game. 0.2.0 measured 14.2 fps median on an RTX 4070 Ti / Ryzen 7 5800X3D. | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
+| 30 fps target | **Not reached** in any measured run so far. Frame generation multiplies the frames shown (players report 80-100 shown), not the game's speed. | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
 
-The crash: HybridGt's FidelityFX module used to stand in for the game's upscaler even without AMD's
-PC files. The game's upscaler then failed, DLSS saw no upscaler to replace, and the game divided by
-zero. The module now loads only when `VICTORY_FFX_DIR` names a folder with
-`amd_fidelityfx_loader_dx12.dll` and `amd_fidelityfx_upscaler_dx12.dll`. Details:
-[What the HybridGt patch changes](docs/dev/ARCHITECTURE.md#what-the-hybridgt-patch-changes) and the
-[Changelog](CHANGELOG.md).
+---
+
+## System requirements
+
+| | Minimum | Recommended (what is tested) |
+|---|---|---|
+| Windows | Windows 10 version 1809 (build 17763), 64-bit | Windows 11 24H2 or later |
+| Processor | 64-bit, 8 threads | AMD Ryzen 7 5800X3D (16 threads) |
+| Graphics | Direct3D 12 with mesh shaders and Shader Model 6.6, 8 GB of video memory | NVIDIA GeForce RTX 4070 Ti, 12 GB |
+| Memory | 16 GB | 32 GB (the runtime uses 20-23 GB in the open world) |
+| Disk | The game's own size plus about 15 GB for caches and builds, on an SSD | NVMe SSD |
+| Graphics driver | A current one from your card's maker | |
+| Game | Your own Xbox Series X\|S copy: a folder with `game_scarlett_master.exe` and `MicrosoftGame.Config` | |
+
+NVIDIA cards are the tested ones. AMD cards run on the same base (foxhound was made on an
+RX 7900 XTX) but are not tested by this project. Hardware ray tracing needs a DXR 1.1 card
+(GeForce RTX, Radeon RX 6000 or later, Intel Arc).
+
+---
+
+## Quick start (players)
+
+1. **Download** `NonbigR.exe` from [Releases](https://github.com/LowBacon/NonbigR/releases/latest)
+   into a folder of its own, for example `C:\Games\NonbigR\`. Each release lists the file's SHA-256:
+   you can check it with `Get-FileHash .\NonbigR.exe` in PowerShell.
+2. **Start NonbigR.exe.** It unpacks its runtime to `%LOCALAPPDATA%\NonbigR\runtime\` and scans
+   your drives for the game. If the scan does not find it, open **Settings → Game** and paste the
+   folder that holds `game_scarlett_master.exe`.
+3. **Home → Step 1: Get everything.** One button. It checks what your PC already has and fetches only
+   what is missing, each from its maker's own server, each checked before use:
+   - NVIDIA DLSS and DLSS Frame Generation (about 70 MB, GeForce RTX only),
+   - AMD FSR 3 frame generation (about 30 MB, any card),
+   - the MFG Unlocker community mod (about 5 MB, only offered for RTX 20 and 30 cards).
+
+   You see each download's size, speed and time left as it runs.
+4. **Home → Step 2: Prepare.** Translates the game's shaders into the shader cache (once; it takes a
+   while, and the bar counts real shaders, not a guess) and makes the recorded pipelines ahead.
+   The pipeline step needs one game session first: the game writes down the pipelines it makes,
+   and the next Prepare makes them ahead, so later sessions stutter less.
+5. **Pick a preset** under *How to play* (start with **Performance** on an NVIDIA RTX card) and press
+   **Play**.
+6. In game, **F1** opens the runtime's own settings menu (DLSS mode, frame generation 2x, upscaler,
+   ambient light, hardware ray tracing). It saves and applies at every start. **F3** shows the stats
+   panel.
+
+---
+
+## The launcher
+
+The launcher is written in Rust with [egui](https://github.com/emilk/egui) on OpenGL. Measured on
+the test PC (release build, 30 Nov 2026): its window is up 190 ms after start, and it uses 117 MB of
+memory (working set) with the animated scene running. Its look is a Miami night drawn in code (a
+sunset sky, a striped sun over the sea, a skyline, palms that sway) under panels of dark frosted
+glass. The headings use **NonbigR Display**, the project's own slanted typeface (made by
+[tools/make_font.py](tools/make_font.py) from Poppins, SIL Open Font License).
+
+| Page | What it does |
+|---|---|
+| **Home** | The game (its own art, read from your folder), **Play**, live tiles (runtime, requirements, time played, graphics card), **Get everything** with per-component progress, **Prepare** with its eight steps, recent activity, system compatibility, and the presets. |
+| **Library** | The game's details, every runtime on this PC (yours to switch between; only NonbigR's own runtimes are started), and what NonbigR takes on disk: shader cache, pipeline cache, runtimes, downloads, logs. |
+| **Performance** | Live graphs of the processor, the graphics card's 3D engine, video memory and system memory, from Windows' own performance counters (the ones Task Manager reads), once a second. While the game runs: its frame rate and frame time from the runtime's log, and the runtime's own memory and video memory. |
+| **Build Manager** | Builds the runtime from its source in 13 stages (environment, dependencies, configuration, crate downloads, source, Rust compile, build scripts, shader translation, shader validation, pipelines, tests, output validation, installation). Each stage shows what it really did and how long it took; the compile counts units from cargo's own messages and gives a time left once the last build's total is known. Live log, build history, cancel and retry. |
+| **Settings** | Game folder, graphics (memory mode, frame cap, DLSS, estimated light, sound delay), downloads and dependencies (each with its own Get button), updates (check at start, check now, skip a version, roll back), folders, logging, animations, network policy, reset and repair. |
+| **Diagnostics** | Every requirement with what to do when it is missing, the last preparation, the last run's errors grouped by message, the game's log with an All / Warnings / Errors filter, and **Export a report** (a text file you can share; its path goes to the clipboard). |
+| **About** | Version, links (GitHub, Releases, Discord) with copy buttons, credits and licences. |
+
+**Updates.** When a newer release is on GitHub, the launcher shows a window with both versions, the
+release notes and the download size. **Download and install** fetches `NonbigR.exe` from the release,
+checks its size and its SHA-256 (GitHub's own digest of the uploaded file), keeps a backup of the
+running launcher, and swaps the new one in. Your settings are in a separate file and are not touched.
+If the swap fails, the old launcher is put back. **Settings → Updates → Roll back** restores the
+backup.
+
+**Where things are kept**
+
+| Path | What |
+|---|---|
+| `nonbigr-launcher.json` beside `NonbigR.exe` (or in `%LOCALAPPDATA%\NonbigR`) | The launcher's settings |
+| `%LOCALAPPDATA%\NonbigR\home` | The F1 menu's saved settings, DLSS, FSR and MFG files |
+| `%LOCALAPPDATA%\NonbigR\cache` | Shader and pipeline caches |
+| `%LOCALAPPDATA%\NonbigR\data` | The game's saves |
+| `%LOCALAPPDATA%\NonbigR\logs` | Logs and reports |
+| `%LOCALAPPDATA%\NonbigR\runtime`, `runtimes` | The unpacked runtime, and runtimes you built |
+| `%LOCALAPPDATA%\NonbigR\updates`, `downloads` | Launcher updates (with backups), installers |
+
+Command line: `NonbigR.exe --page <home|library|performance|builds|settings|diagnostics|about>` opens
+on a page.
+
+---
+
+## Presets
+
+| Preset | What it sets | Use it for |
+|---|---|---|
+| **Fast** | Series X profile at native 1440p, every speed switch the runtime offers | Any card, a first run |
+| **Performance** | Fast, plus DLSS Quality and DLSS Frame Generation 2x when the DLSS files are present, worker pools sized to your processor, the runtime at High priority | NVIDIA RTX cards: the best frame rate |
+| **All in one** | Series S profile with AMD FSR 3.1, the game's compute ray tracer, the reflections stand-in | Experiments; slow with rays |
+| **Series S + FSR 3.1** | 720p inside, AMD FSR 3.1 up to 1080p | Weaker or non-NVIDIA cards |
+| **Ray tracing** | The game's traced light on the card's own RT cores (DXR 1.1, `VICTORY_HW_RT=1`) | Experimental, being measured |
+| **Classic** | The earlier runtime (fxceless's victory-gta6), with its own saves | Comparison only |
+
+---
 
 ## How it works
 
-```mermaid
-flowchart LR
-    subgraph User["Your PC"]
-        G["Game folder<br/>(read only)"]
-        C["Caches, saves, logs<br/>(folders you choose)"]
-    end
-    subgraph HG["HybridGt"]
-        L["HybridGt.exe<br/>launcher"]
-        P["Runtime patch<br/>patches/victory-nvidia"]
-    end
-    subgraph RT["Runtime: VIctory-NVIDIA + patch"]
-        LD["Loader<br/>runs game code natively"]
-        HLE["System libraries<br/>files, audio, input,<br/>DirectStorage, network → loopback"]
-        GPU["GPU layer<br/>console commands → D3D12"]
-        SH["Shader translator<br/>RDNA → DXIL"]
-    end
-    D3D["Direct3D 12"]
-    L -->|starts with a preset| LD
-    P -. applied to .-> RT
-    G --> LD
-    LD --> HLE
-    LD --> GPU
-    GPU --> SH
-    SH --> GPU
-    GPU --> D3D
-    RT --> C
+```
+ your game folder                NonbigR.exe (launcher, Rust/egui)
+ game_scarlett_master.exe  ──►   finds the game · gets DLSS/FSR · prepares caches · builds · updates
+ *.rpf archives                          │  starts
+                                         ▼
+                                 victory.exe (runtime, Rust)
+   victory-loader   loads the console executable, maps its sections, resolves its imports
+   victory-hle      answers the console's system calls (memory, files, threads, audio, input,
+                    networking kept to this PC only), FidelityFX and Streamline bridges
+   victory-gpu      the console's D3D12.X command lists → Direct3D 12 on your card: resources,
+                    descriptors, copies, ray tracing structures, frame pacing, F1 menu, F3 panel
+   victory-shader   console RDNA 2 (GFX10) shader machine code → DXIL, checked by Microsoft's
+                    validator (dxil.dll), cached on disk
+                                         ▼
+                                 Direct3D 12 → your graphics card
 ```
 
-| Component | Origin | Role |
-|---|---|---|
-| Loader, system libraries, GPU layer, shader translator | VIctory → foxhound → VIctory-NVIDIA (upstream) | Running the game: see [ARCHITECTURE.md](docs/dev/ARCHITECTURE.md#the-runtime) |
-| FidelityFX (FSR 3.1) stand-in, sound delay, mouth fix, validator and LOD fixes, heap-descriptor reads, offline tests, F1 menu title | **HybridGt** patch | See [What the HybridGt patch changes](docs/dev/ARCHITECTURE.md#what-the-hybridgt-patch-changes) |
-| Launcher | **HybridGt** | Setup, presets, diagnostics: see [LAUNCHER.md](docs/LAUNCHER.md) |
+Deeper reading: [architecture](docs/dev/ARCHITECTURE.md),
+[shader translation](docs/dev/SHADER_TRANSLATION.md), [graphics memory](docs/GPU_MEMORY.md).
 
-Most of the work per frame isn't the GPU's. A console's CPU and GPU share one memory, while a PC has
-two, so the runtime spends most of each frame keeping copies of the game's memory on the graphics
-card. That is why the frame rate is CPU-bound today ([PERFORMANCE.md](docs/PERFORMANCE.md)).
+---
 
-## Development status
+## Graphics, ray tracing and upscaling
 
-<sub>Every figure below is a count from an offline run or a measurement from a game session on the
-[test system](docs/PERFORMANCE.md#test-system). Items marked *earlier runtime* were measured before
-the move to VIctory-NVIDIA.</sub>
+- **Shaders.** The console's GPU programs are translated from RDNA 2 machine code to DXIL, Direct3D
+  12's shader format, and every translated program is checked by Microsoft's DXIL validator before it
+  is cached. 64-lane console programs are fitted to 32-lane NVIDIA waves where their cross-lane code
+  allows ([details](docs/NVIDIA_WAVE64_COMPATIBILITY.md)).
+- **Ray tracing.** The game builds its own ray tracing structures for the console's hardware. The
+  runtime can (a) leave rays unanswered and light the scene with an estimate (the default, fast), (b)
+  run the game's own structure builder and traversal in compute (`VICTORY_BVH_BUILDER=1`, any card,
+  slow), or, new in this merge, (c) rebuild the structures as **DXR 1.1** acceleration structures and
+  run the traversal loops as `RayQuery` on the card's RT cores (`VICTORY_HW_RT=1`, the **Ray tracing**
+  preset, also in the F1 menu as HARDWARE RAY TRACING). Shadow rays with no structure are now treated
+  as occluded, which removes the grid of white dots in shade (upstream PR #3874).
+- **Upscaling and frame generation.** NVIDIA DLSS Super Resolution and DLSS Frame Generation through
+  NVIDIA Streamline; AMD FSR 3.1 through AMD's PC FidelityFX DLLs (the game's own FSR calls go to
+  them); MFG Unlocker for RTX 20 and 30 cards. RTX 40 cards do 2x frame generation; more needs an
+  RTX 50 card.
 
-[![progress](docs/img/progress.svg)](docs/STATUS.md)
-
-<sub>The shader figures in the image (marked *current runtime*) were measured on the `9d6300fa` build;
-re-checked on `df2daafe` on 2026-11-28: the same counts.</sub>
-
-**Runtime:** VIctory-NVIDIA `df2daafe` plus the HybridGt patch
-([hybridgt-on-victory-nvidia-df2daafe.patch](patches/victory-nvidia/hybridgt-on-victory-nvidia-df2daafe.patch),
-9 commits, 32 files), the default from 0.3.0. VIctory-NVIDIA has been the default since 0.2.0; the
-patch on `9d6300fa` stays in the repository for reference. The earlier runtime remains available as
-the *Classic* preset.
-
-**Shader translation** (offline, 2026-11-27, for a 32-lane NVIDIA GPU; measured on the `9d6300fa`
-build, re-checked on `df2daafe` on 2026-11-28: the same counts):
-
-| Stage | Programs | Pass Microsoft's DXIL validator |
-|---|---:|---:|
-| Vertex and pixel | 14,247 | **14,247 (100 %)** |
-| Mesh | 8,765 | 8,694 (99.2 %) |
-| Compute | 2,682 | 2,659 (99.1 %) |
-| Geometry | 195 | 0 |
-| **All** | **25,889** | **25,600 (98.9 %)** |
-
-The remaining 289 programs, why each fails and what it takes, are listed in
-[SHADER_TRANSLATION.md](docs/dev/SHADER_TRANSLATION.md#what-is-left-and-why).
-
-**Milestones:**
-
-| Date | Milestone |
-|---|---|
-| 2026-11-24 | First 3D world on an RTX 4070 Ti (0.4 fps) |
-| 2026-11-26 | Whole characters, lit interiors, AMD FSR 3.1.6 in game (earlier runtime) |
-| 2026-11-27 | Runtime moved to VIctory-NVIDIA: **14.2 fps median**, 5.6 GB graphics memory |
-| 2026-11-27 | Every vertex and pixel program passes Microsoft's validator; launcher 0.3.0 built and tested offline |
-| 2026-11-28 | Runtime moved to VIctory-NVIDIA `df2daafe`: F1 menu, F3 panel, DLSS and frame generation in game |
-| 2026-11-28 | Crash about 50 s after loading a save fixed; a session ran about 12 minutes past the old crash point |
-
-**Tests:** runtime suite on the `9d6300fa` build: 1,031 of 1,032 pass (one upstream test fails only
-when tests run in parallel, and passes alone). On the `df2daafe` build: 1,078 passed, 0 failed, 52 ignored (2026-11-28). Launcher: 34 unit
-tests pass.
-
-Every problem's progress, from *found* to *seen fixed in game*, is tracked in
-[STATUS.md](docs/STATUS.md). What comes next is in [ROADMAP.md](docs/ROADMAP.md).
+---
 
 ## Performance
 
-Measured on an RTX 4070 Ti 12 GB, Ryzen 7 5800X3D and 32 GB RAM, Windows 11.
+What the merge brought (upstream's own measurements, not repeated here yet): particle light atlas
+programs run as local waves (#3896, upstream measured indoor scenes on NVIDIA at 26-31 fps where they
+were 4-8), page-mapping copies take their locks once per call (#3850, worst streaming frame 170-210 ms
+where it was 300-555 ms), copies remember the ranges they took whole (#3818), copy-back by memory
+class (#3838), residency priority for 8 GB cards (#3804), and a texture census on its own thread
+(#3267).
 
-**Same-route measurement (2026-11-27, VIctory-NVIDIA `9d6300fa` base).** Both runtimes ran the same
-scripted open-world route back to back, with caches warmed. The game rendered at 1440p and upscaled
-to 4K with its own temporal upscaler.
+What this project measured, and how: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). The next measured
+run of this merge will be published there with its method; until then no frame rate is claimed for
+0.4.0.
 
-| Runtime | Median fps | Best | 10th percentile | Median frame time | Graphics memory |
-|---|---:|---:|---:|---:|---:|
-| Earlier runtime (now *Classic*) | 5.8 | 7.4 | 1.9 | 174 ms | 9.2 GB |
-| **VIctory-NVIDIA `9d6300fa` + HybridGt (the default at the time)** | **14.2** | **18.0** | **3.5** | **70 ms** | **5.6 GB** |
+---
 
-[![world frame rate over time](docs/img/fps-history.svg)](docs/PERFORMANCE_OPTIMIZATION.md)
+## Network, privacy and safety
 
-- **Median fps** is the typical speed: half the measured seconds were faster.
-- **10th percentile** is the speed the slowest tenth of seconds stayed under. True 1 % lows weren't
-  measured, because the runtime logs once a second.
-- Menus and videos run at the game's own 30 fps.
-- **The bottleneck is the CPU side:** copying and checking the game's memory for the GPU, not the GPU itself.
+- **The game reaches only this PC.** The runtime refuses every outside connection and name lookup the
+  game tries (always on; no switch turns it off).
+- **The launcher's network code is one file** ([net.rs](crates/nonbigr-launcher/src/net.rs)): HTTPS
+  through Windows' own TLS, to a fixed list of hosts, enforced by tests. At start it asks
+  `api.github.com` for NonbigR's latest release (turn this off in Settings). Everything else is
+  downloaded only when you press a button: updates (SHA-256 checked), rustup (SHA-256 checked),
+  Visual Studio Build Tools (Authenticode signature checked), and DLSS, FSR and MFG Unlocker through
+  the runtime's own `get-dlss`, `get-fsr` and `get-mfg` commands (from NVIDIA's, AMD's and the mod
+  author's GitHub). No telemetry, no accounts, no personal data, a generic user agent.
+- **Only NonbigR's runtimes are started.** The launcher reads a runtime file and starts it only if it
+  carries NonbigR's mark; other builds of VIctory are listed but not run.
 
-**Indicative readings (2026-11-28, `df2daafe` base).** These were not a same-route back-to-back
-benchmark, so they can't be compared directly with the table above.
+---
 
-| Session | Reading |
-|---|---|
-| Upstream `df2daafe` build as downloaded, DLSS and frame generation on (the tester's own session) | World median 13.2 fps, 10th percentile 10.2, 90th percentile 16.6, over 441 world seconds. The "20 fps" remembered was the best moments. |
-| Merged HybridGt build, an interior, while pipelines were still being made (about 290 draws a frame skipped) | 17.3–17.9 fps per-second readings |
-| Merged build, F3 panel, the same interior, frame generation off | 12.8 fps, 77.9 ms a frame, longest 103 ms. The runtime's submitting thread is busy 65.7 ms a frame; the GPU is busy 37.5 ms and idle 35.6 ms waiting for the runtime. Copy-back of what the GPU wrote: 16.5 ms. VRAM 7.7 of 11.0 GB plus 6.0 GB shared; RAM 23.1 GB. |
+## Build from source (developers)
 
-- **Frame generation** shows extra frames; it doesn't raise the game's own rate, and generated frames
-  guess motion. On the RTX 4070 Ti, DLSS Frame Generation runs at 2x (the runtime reports *MORE THAN
-  2X NEEDS AN RTX 50 CARD*). With 6x through the MFG Unlocker the tester saw 80–100+ fps shown, while
-  cars looked and handled oddly when driving.
-- The F3 figures show the same limit as before: preparing the game's memory for the GPU and copying
-  it back, on the CPU side.
+### What you need
 
-**Not yet measured:** a same-route benchmark on `df2daafe`, the Performance preset (upstream measured
-its worker-pool and placed-order tuning at +22–29 % in heavy scenes on an RTX 4070 SUPER), FSR 3.1 and
-FSR 3 frame generation on the current runtime, the launcher's memory modes and frame caps, AMD GPUs.
-**Target:** 30 fps in the world; not reached. Method, frame breakdown and how to report a benchmark:
-[PERFORMANCE.md](docs/PERFORMANCE.md).
-
-## Compatibility
-
-| Category | Meaning |
-|---|---|
-| **Verified** | Seen working in a game session on the test system |
-| **Partially working** | Works, with a visible flaw |
-| **Experimental** | Available behind a preset or switch, not verified on the current runtime |
-| **Not implemented** | No path exists yet |
-| **Known issue** | Reproducible problem under investigation |
-
-| Area | State | Notes |
+| Tool | Why | How to install |
 |---|---|---|
-| Boot, menus, videos | Verified | 30 fps |
-| Open world | Verified | 14.2 fps median (2026-11-27, `9d6300fa`); merged `df2daafe` build: not yet measured in the world (upstream's own build read 13.2 median, indicative) |
-| Characters, interiors | Verified | Interiors use an estimate of the game's traced light |
-| Saves | Verified | One saves folder per runtime. The save body is encrypted; HybridGt doesn't edit saves. |
-| F1 settings menu, F3 stats panel | Verified | F3 read in game. Started through `victory play`, F1 settings are saved in the home folder (`VICTORY_HOME`); keeping it across the first-start restart is fixed, not yet seen in game |
-| Boats, first boat mission | Verified (earlier runtime) | Seen by the tester on the Classic runtime; not yet replayed on the current one |
-| Cutscenes | Partially working | Eyes and close-ups can look wrong while textures load |
-| Textures | Known issue | Black or late when graphics memory is full, more often with frame generation on: [KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md#rendering) |
-| Reflections | Known issue | The runtime doesn't build the game's ray-tracing structures, so reflection rays get the sky light. The runtime's estimate replaces it on opaque surfaces only; glass shows a cyan sparkle; floors keep grainy reflection noise. |
-| White screen while driving | Known issue | Sometimes, fading slowly. Suspected: DLSS history after a bad frame; not confirmed. To test: F1 → DLSS off. |
-| First minutes of a new area | Partially working | Draws are skipped until their pipelines are made; `victory warm` makes them ahead (about 35 minutes, game closed) |
-| Mouth animation | Partially working | The #927 fix was seen working on the earlier runtime. On the current runtime it is ported but not yet seen, and mouths trail the voice at low fps (Settings → Sound delay). |
-| Water | Known issue | Dark pixels on the earlier base; upstream's open-water fix is in `df2daafe`, not yet checked in game by HybridGt |
-| NVIDIA DLSS Super Resolution | Verified | Takes the game's upscales in game (log count). The white screen while driving may come from it (suspected, not confirmed) |
-| NVIDIA DLSS Frame Generation | Partially working | 2x on an RTX 4070 Ti; generated frames guess motion. With 6x through the MFG Unlocker, cars looked and handled oddly |
-| AMD FSR 3 frame generation | Experimental | For cards without DLSS Frame Generation; not yet seen in game |
-| AMD FSR 3.1 (game's upscaler stand-in) | Experimental | Verified on the earlier runtime (FSR 3.1.6). Now used only when `VICTORY_FFX_DIR` holds AMD's two PC DLLs; not yet run on this runtime |
-| The game's ray tracing | Experimental | Ray tracing and All in one presets |
-| Voxelized lighting (geometry stage) | Not implemented | 195 programs |
-| Xbox controllers, keyboard | Verified | Keyboard: Enter = A, Esc = Menu, W A S D = left stick |
-| PS5 DualSense | Experimental | Upstream support; not yet seen in game |
-| NVIDIA RTX 40 | Verified | RTX 4070 Ti |
-| AMD Radeon | Not verified | Expected to work; see [WINDOWS_COMPATIBILITY.md](docs/WINDOWS_COMPATIBILITY.md#graphics-cards) |
+| **Rust** (stable, 1.88 or newer) | Compiles the launcher and the runtime | Run `rustup-init.exe` from [rustup.rs](https://rustup.rs) and accept the defaults (target `x86_64-pc-windows-msvc`). Or let the launcher do it: Settings → Developer tools on, then Home → Get everything. |
+| **Visual Studio 2022 Build Tools** with the *Desktop development with C++* workload | The MSVC linker and the Windows SDK, which Rust uses on Windows | [Download the Build Tools](https://aka.ms/vs/17/release/vs_BuildTools.exe), tick *Desktop development with C++*. The launcher's Developer tools option installs exactly this workload. |
+| **Windows SDK** (comes with the workload) | `rc.exe` puts the icon and version details in `NonbigR.exe` | Part of the workload above |
+| **Git** | Fetches the source | [git-scm.com](https://git-scm.com/download/win) |
+| Python 3 with Pillow, numpy, fontTools | Only to redraw the logo or the font | `pip install pillow numpy fonttools` |
 
-**How compatibility is tested:**
-- *Offline*: every shader is translated and validated, and the unit and GPU tests are run (WARP, the
-  software renderer, and the hardware GPU).
-- *In game*: benchmarks on the test system follow a fixed route; other sessions (such as the
-  2026-11-28 readings) are labelled indicative, and a tester reports what is seen.
-- An item is *Verified* only after a game session. Offline results alone stay *Experimental*.
-
-## Getting started
-
-### Requirements
-
-| | |
-|---|---|
-| OS | Windows 10 version 2004 (build 19041) or later, x64. Tested on Windows 11. |
-| GPU | Direct3D 12 with mesh shaders and Shader Model 6.6, 8 GB or more. Tested: RTX 4070 Ti 12 GB. |
-| RAM | 32 GB recommended (tested) |
-| Disk | About 20 GB free for shader and pipeline caches, preferably on an SSD |
-| Libraries | Microsoft Visual C++ 2015–2022 Redistributable (x64) |
-
-Details: [WINDOWS_COMPATIBILITY.md](docs/WINDOWS_COMPATIBILITY.md).
-
-### Using the release
-
-1. Download `HybridGt.exe` from [Releases](https://github.com/LowBacon/HybridGt/releases/latest) into
-   a folder of its own. Settings are saved beside it.
-2. Start it. It scans your drives for the game folder, the runtime, caches and saves (about half a
-   minute). You can also set them under **Settings**.
-3. Optional: under **Settings**, press **Get NVIDIA DLSS** (RTX cards), **Get AMD FSR 3**, or **Get
-   MFG Unlocker (mod)**. Each runs the runtime's own `get-dlss`, `get-fsr` or `get-mfg`, which fetches
-   from NVIDIA's, AMD's or the mod author's own GitHub (AMD's files and the MFG Unlocker are checked
-   against SHA-256; NVIDIA's against the sizes in NVIDIA's archive). The launcher itself has no network
-   code. The runtime downloads only when you ask: a Get button, `victory get-…`, or turning on
-   F1 > MFG UNLOCKER (fetched at the next start).
-4. Open **Diagnostics** and check that every requirement reads *ok* or *optional*.
-5. On **Home**, press **INITIALIZE**. It runs eight steps (dependencies, game files, configuration,
-   shader cache, pipeline cache, assets, compatibility, integrity), each with its result and reason.
-6. Press **PLAY**. In game, **F1** opens the settings menu and **F3** the stats panel. After your
-   first session, run INITIALIZE again so the pipeline step makes the recorded pipelines ahead of time.
-
-### Building from source
+### The launcher
 
 ```powershell
-git clone https://github.com/LowBacon/HybridGt
-cd HybridGt
-cargo build --release -p hgt-launcher
+git clone https://github.com/LowBacon/NonbigR
+cd NonbigR
+cargo test -p nonbigr-launcher          # 64 tests
+cargo build --release -p nonbigr-launcher
+# -> target\release\NonbigR.exe (without a runtime inside)
 ```
+
+### The runtime
 
 ```powershell
-cargo test --release -p hgt-launcher
+git clone https://github.com/trustno1-coder/VIctory-NVIDIA
+cd VIctory-NVIDIA
+git checkout c71899d9
+git apply ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-c71899d9.patch
+cargo build --release -p victory        # about 6 minutes on 16 threads
+# -> target\release\victory.exe
 ```
 
-These need the Rust MSVC toolchain (1.88+) and the Windows SDK. The runtime is built from VIctory-NVIDIA
-`df2daafe` with `patches/victory-nvidia/hybridgt-on-victory-nvidia-df2daafe.patch` applied. Every step, every test command and the offline shader
-check are in [DEVELOPMENT.md](docs/dev/DEVELOPMENT.md).
+Or point **Settings → Runtime source** at that folder and press **Build runtime** in the Build
+Manager: it runs the same steps with live progress and installs the result.
 
-### Configuration
+### One file with the runtime inside (as released)
 
-The launcher passes folders and switches to the runtime as environment variables, so nothing is
-written into the game folder. Every preset except Classic starts through `victory play`, so the F1
-menu's settings are saved and applied at each start; they live in HybridGt's home folder,
-`%LOCALAPPDATA%\HybridGt\home`. Settings the F1 menu owns (DLSS, frame generation, frame cap, Series S
-profile) are passed as `victory play` options, so what you change in F1 wins. The launcher starts and
-picks only HybridGt's own runtimes: it reads the file for HybridGt's markers, without running it.
+```powershell
+cd NonbigR
+$env:NONBIGR_RUNTIME_EXE = "C:\path\to\VIctory-NVIDIA\target\release\victory.exe"
+cargo build --release -p nonbigr-launcher
+```
 
-NVIDIA's DLSS files and AMD's FSR 3 files aren't included. Use the **Get** buttons above, or run
-`tools\vendor\Get-NVIDIA-DLSS.cmd` or `Get-AMD-FSR.cmd` (VIctory-NVIDIA's download scripts, unchanged;
-the two .cmd wrappers are adapted to put the files under `%LOCALAPPDATA%\victory`). The
-launcher's scan finds the files in HybridGt's home, `%LOCALAPPDATA%\victory`, or a runtime checkout
-([details](tools/vendor/README.md)). Presets and settings are documented in [LAUNCHER.md](docs/LAUNCHER.md).
-Memory modes are explained in [GPU_MEMORY.md](docs/GPU_MEMORY.md).
+More: [docs/dev/DEVELOPMENT.md](docs/dev/DEVELOPMENT.md) and the patch's
+[README](patches/victory-nvidia/README.md).
 
-| Preset | Inside resolution | Upscaling | Status |
-|---|---|---|---|
-| **Fast** (default) | 1440p (Series X profile) | DLSS Quality where NVIDIA's files are found (F1 can turn it off), otherwise the game's own | Measured on `9d6300fa` with the game's own upscaler: 14.2 fps median; with DLSS on `df2daafe` not yet measured |
-| Performance | 1440p (Series X profile) | DLSS Quality and frame generation 2x, where NVIDIA's files are | Worker pools by CPU count (16 or more logical CPUs), placed order, High priority. Upstream measured this tuning at +22–29 % in heavy scenes on an RTX 4070 SUPER. Not yet measured by HybridGt |
-| Series S + FSR 3.1 | 720p (Series S profile) | AMD FSR 3.1 → 1080p, when you set the folder with AMD's PC DLLs | Experimental on this runtime |
-| All in one | 720p (Series S profile) | AMD FSR 3.1, as above | Experimental: adds the game's ray tracing |
-| Ray tracing | 1440p (Series X profile) | DLSS Quality where NVIDIA's files are found (F1 can turn it off), otherwise the game's own | Experimental |
-| Classic | The game's choice | The game's own | The earlier runtime, with its own saves; started without `victory play` |
+---
 
-### Troubleshooting
+## Testing
 
-The launcher's **Diagnostics** page is the first stop. Common cases (a black first run, saves that
-don't load, a blocked setup step, memory pressure, mouths out of sync) are covered in
-[TROUBLESHOOTING.md](docs/user/TROUBLESHOOTING.md).
+Everything here runs without the game.
 
-> [!NOTE]
-> Game-specific setup stays on your machine. Where your copy comes from, and your right to use it, is
-> your responsibility. HybridGt's documentation only refers to the folder you point it to.
+| Suite | Command | Last result |
+|---|---|---|
+| Launcher | `cargo test -p nonbigr-launcher` | 64 passed, 0 failed |
+| Runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | 538 passed, 1 failed (upstream's barrier test, see Status) |
+| Runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | 1,115 passed, 1 failed; that one (a stale name list) was fixed and passes on its own run |
+| Runtime: HLE, app | `cargo test --release -p victory-hle -p victory` | passed |
+| Graphics checks (WARP or your card) | `cargo test -p nonbigr-gfxdiag` (`NONBIGR_ADAPTER=hw` for your card) | see [docs/STATUS.md](docs/STATUS.md) |
 
-## Documentation
+The launcher's tests cover the update check (version order, digests, the swap and its backup),
+downloads (allowed hosts only, size and SHA-256 checks), the dependency installer (nothing is started
+when a component is present or not for this PC), the build stages (cargo's messages counted; a blank
+source folder blocks with a reason and starts nothing), the live counters, presets, migration from
+HybridGt, and the network policy.
 
-| For | Documents |
+---
+
+## Troubleshooting
+
+| Symptom | What to do |
 |---|---|
-| Players | [Troubleshooting](docs/user/TROUBLESHOOTING.md) · [Launcher](docs/LAUNCHER.md) · [Windows compatibility](docs/WINDOWS_COMPATIBILITY.md) · [GPU memory](docs/GPU_MEMORY.md) · [Known issues](docs/KNOWN_ISSUES.md) |
-| Developers | [Architecture](docs/dev/ARCHITECTURE.md) · [Shader translation](docs/dev/SHADER_TRANSLATION.md) · [Development](docs/dev/DEVELOPMENT.md) · [NVIDIA and 64-lane waves](docs/NVIDIA_WAVE64_COMPATIBILITY.md) · [Contributing](CONTRIBUTING.md) |
-| Status | [Performance](docs/PERFORMANCE.md) · [Status of every fix](docs/STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Run log](docs/PERFORMANCE_OPTIMIZATION.md) · [Changelog](CHANGELOG.md) |
+| Black screen at the first start | Pipelines are not made yet: play once, then Home → Prepare again, so the pipeline step makes them ahead. |
+| "No runtime" in the top bar | Download `NonbigR.exe` again (it carries the runtime), or build it in the Build Manager. |
+| Black or late textures | Video memory is full, often with frame generation on: Settings → Graphics → Memory: Balanced or Low. |
+| White screen while driving | Turn DLSS off in F1 to see whether its history is the cause, and report it on Discord with a report from Diagnostics. |
+| Stutter in new areas | Shaders and pipelines being made: Prepare again after playing. |
+| The update check failed | Check your connection; or turn it off in Settings → Updates. |
 
-The full index is in [docs/README.md](docs/README.md).
+Full guide: [docs/user/TROUBLESHOOTING.md](docs/user/TROUBLESHOOTING.md). Ask on
+[Discord](https://discord.gg/g6FZ9XwW8j), and attach the report from **Diagnostics → Export a report**.
+
+---
 
 ## Known limitations
 
-- **Frame rate.** 14.2 fps median in the open world on the `9d6300fa` build (13.2 on upstream's
-  `df2daafe` build, indicative; HybridGt's merged build not yet measured in the world), bound by the CPU side: preparing the game's
-  memory for the GPU and copying back what it wrote. The target is 30; not reached. Frame generation
-  shows more frames but doesn't raise the game's own rate.
-- **Rendering.** Reflections are wrong: rays get the sky light, glass shows a cyan sparkle, floors
-  keep grainy noise. A white screen sometimes appears while driving and fades slowly (cause not
-  confirmed). Textures can arrive late, black, or in the wrong colour. Some descriptor views past
-  Direct3D 12's 1,000,000-view cap read an empty slot, a likely cause of wrong-looking eyes. Draws are
-  skipped until their pipelines are made (`victory warm` makes them ahead). Upstream's open-water fix
-  is not yet checked in game.
-- **Shaders.** 195 geometry programs, 71 oversized mesh programs and 23 compute programs that need
-  64-lane waves don't run yet (measured on the `9d6300fa` build; re-checked on `df2daafe` on 2026-11-28: the same counts;
-  [details](docs/dev/SHADER_TRANSLATION.md#what-is-left-and-why)).
-- **Memory.** The texture cache fills most of the graphics card by design. Frame generation takes
-  1.5–2 GB more, and the card then runs out of room for new textures. The game process uses about
-  20–23 GB of RAM on a 32 GB PC.
-- **Hardware.** Verified on one NVIDIA card. AMD and Intel are untested. GPUs without mesh shaders
-  can't run the game. The runtime reports that DLSS Frame Generation above 2x needs an RTX 50 card;
-  the tester reached 6x on the RTX 4070 Ti only through the MFG Unlocker mod.
-- **Unverified on the current runtime:** FSR 3.1, FSR 3 frame generation, DualSense input, ray
-  tracing, the memory modes, the frame caps, and the Performance preset's speed. Launcher 0.3.0 is
-  built and unit-tested (34 tests), but its interface hasn't been seen running.
+- 30 fps without frame generation has not been reached in any measured run.
+- Reflections on glass and water are approximations (sky light where rays miss); hardware ray
+  tracing is new and not yet checked in game by this project.
+- On the 0.3.0 base, 195 geometry, 71 mesh and 23 wave64 programs were still refused by the
+  translator offline (their draws are skipped); not yet counted again on this merge.
+- Memory use is high (20-23 GB of RAM in the open world).
+- Saves are kept per runtime; Classic cannot read the current runtime's saves.
 
-Everything under investigation, with its evidence, is in [KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+More: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 
-## Contributing
+---
 
-Bug reports, benchmarks (especially on AMD), shader work and documentation fixes are welcome. Please
-read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers the development environment, testing
-expectations, how to report a benchmark, and the one absolute rule: **no game files or anything
-derived from them, ever**.
+## Roadmap
+
+1. Measure this merge in game (frame rate, frame time, VRAM, RAM) and publish it with its method.
+2. Check hardware ray tracing in game: reflections, shadows, sun light; compare with the estimate.
+3. The remaining geometry, mesh and wave64 programs in the translator.
+4. Lower the CPU-side copy work (submit and copy-back time on the F3 panel).
+5. Launcher: per-preset benchmarks recorded from the runtime's log.
+
+Details: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+---
 
 ## Credits
 
-| Project | Author | Used for |
-|---|---|---|
-| [VIctory-NVIDIA](https://github.com/pepezin-ai/VIctory-NVIDIA) | pepezin-ai (trustno1-coder) | The runtime since 0.2.0 (`df2daafe` from 0.3.0), including the F1 menu, F3 panel, DLSS and frame generation; the download scripts in `tools/vendor` |
-| [foxhound](https://github.com/readmet3xt-lab/foxhound) | readmet3xt-lab | VIctory-NVIDIA's base |
-| [VIctory](https://github.com/Marvisak/VIctory) | Marvisak | The original runtime |
-| [victory-gta6](https://github.com/fxceless/victory-gta6) | fxceless | The Classic runtime; the boat fix; the mouth fix #927 by tippythetaidum |
-| [ZTRX](https://github.com/Zettrox/ztrx) and other forks | ZTRX contributors, DexNom, VIctory-7900XTX, VInAMD, cool_fox | Merged into the Classic runtime |
-| AMD FidelityFX API | AMD (MIT) | The FSR 3.1 interface. AMD's signed DLLs are loaded at run time, not included. |
-| NVIDIA Streamline, DLSS | NVIDIA | DLSS and frame generation. Fetched from NVIDIA's GitHub only when you ask (Get NVIDIA DLSS, `victory get-dlss` or `tools\vendor\Get-NVIDIA-DLSS.cmd`); not included. |
-| [MFG Unlocker](https://github.com/dashdogy/MFG-Unlocker) | dashdogy (MIT) | Optional mod for more generated frames on RTX 20/30; off by default; fetched only when you ask (its Get button, `victory get-mfg`, or turning it on in F1); not included |
+- **[VIctory](https://github.com/Marvisak/VIctory)**: Marvisak and contributors, the runtime everything
+  here descends from (GPL-3.0-or-later).
+- **[foxhound](https://github.com/readmet3xt-lab/foxhound)**: readmet3xt-lab.
+- **[VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA)**: pepezin-ai and trustno1-coder,
+  and the hundreds of contributors whose pull requests it merges.
+- **[victory-gta6](https://github.com/fxceless/victory-gta6)**: fxceless and contributors (Classic, the
+  mouth fix #927).
+- **Poppins**: Indian Type Foundry and Jonny Pinhorn, SIL Open Font License 1.1 (the launcher's text,
+  and the base of NonbigR Display).
+- **egui / eframe**, **ureq**, **native-tls**, **sha2**, **serde**, **image**, **windows-sys**: their
+  authors (MIT or Apache-2.0).
 
-Every merged commit keeps its author. The full list with licences is in [THIRD_PARTY.md](THIRD_PARTY.md).
+Everything outside this repository, with versions and licences: [THIRD_PARTY.md](THIRD_PARTY.md).
 
-## Disclaimer and license
+## License
 
-HybridGt is an independent interoperability and research project. It is not affiliated with, authorized
-or endorsed by Rockstar Games, Take-Two Interactive, Microsoft, AMD or NVIDIA. "Grand Theft Auto" is a
-trademark of Take-Two Interactive and "Xbox" is a trademark of Microsoft. Other names belong to their
-owners. The repository contains no game code, assets, keys or proprietary libraries. Third-party
-components keep their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+NonbigR is free software under the [GNU General Public License v3.0 or later](LICENSE). The logo is
+the project owner's artwork. NVIDIA DLSS and Streamline, and AMD FidelityFX, belong to their makers
+and are not part of this repository or of `NonbigR.exe`.
 
-HybridGt is licensed under the [GNU General Public License, version 3 or later](LICENSE), like VIctory
-and the runtimes built on it. XCL (GPL-2.0-only) was studied as a reference only, and none of its code
-is used.
+<p align="center"><a href="https://discord.gg/g6FZ9XwW8j"><b>Join the NonbigR Discord</b></a></p>

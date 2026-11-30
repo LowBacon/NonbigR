@@ -1,5 +1,5 @@
 @echo off
-rem combined build (hybridgt/on-coolfox): cool_fox settings + HybridGt pipelines
+rem combined build (hybridgt/on-coolfox): cool_fox settings + NonbigR pipelines
 set VICTORY_GAME_DIR=E:\GTA\GTA6.Xbox.v1.0.2.1
 set VICTORY_DATA_DIR=E:\GTA\HybridGt-work\data
 set VICTORY_CACHE_DIR=E:\GTA\HybridGt-work\cache-merged

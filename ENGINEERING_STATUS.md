@@ -17,7 +17,7 @@ Updated 2026-11-24. Every result below is labelled:
 | E. Performance: 30–60 fps | **Not reached** | measured: about 1 fps in the world (0.6–2.4 s/frame) |
 
 Setup:
-- Runtime under test: VIctory `ffe310e` plus the HybridGt patches in `patches/victory/`, built from an isolated clone
+- Runtime under test: VIctory `ffe310e` plus the NonbigR patches in `patches/victory/`, built from an isolated clone
   (`E:\GTA\HybridGt-work\victory`, branch `hybridgt/count-guard`).
 - Game: the user's own dump, read only. File list, sizes and times are verified unchanged after the runs.
 - XCL: not run yet.
@@ -36,7 +36,7 @@ Setup:
    different pipeline each time, with no page fault. Suspected cause: the descriptor shortage below (VIctory's own
    comment links 2^16 dynamic slots to device removals on AMD, #59).
 2. **Descriptor heap on NVIDIA** (measured).
-   - The title's view heap is 1,245,184 slots. The RTX 4070 Ti's limit is exactly 1,000,000 (hgt-gfxdiag probe;
+   - The title's view heap is 1,245,184 slots. The RTX 4070 Ti's limit is exactly 1,000,000 (nonbigr-gfxdiag probe;
      WARP allows 2,097,152).
    - VIctory capped the heap at 934,464 title slots plus 65,536 dynamic slots.
    - Draws were dropped with "no dynamic slots for its tables", 16,384+ by the end of run6.
@@ -54,15 +54,15 @@ Setup:
    - device slots 0x218 and 0x1c8 not implemented;
    - UAV format 53;
    - 2 title textures released while still in use.
-8. Indirect counts are not clamped in VIctory (source). An unclamped count hung the RTX once in hgt-gfxdiag;
+8. Indirect counts are not clamped in VIctory (source). An unclamped count hung the RTX once in nonbigr-gfxdiag;
    `CountGuard::Clamp` is verified there, not yet in VIctory.
 9. A zlib stream that ends short of its destination passes in VIctory's DirectStorage (source).
 10. XCL is not investigated beyond the source read and #878.
 
 ## Tests
 
-- `cargo test --workspace` (HybridGt): 24 passed, 0 failed (WARP).
-- `hgt-gfxdiag` on the RTX 4070 Ti: 10 passed, 2 skipped (unguarded garbage counts, which hang this GPU).
+- `cargo test --workspace` (NonbigR): 24 passed, 0 failed (WARP).
+- `nonbigr-gfxdiag` on the RTX 4070 Ti: 10 passed, 2 skipped (unguarded garbage counts, which hang this GPU).
 - VIctory work clone: `cargo test -p victory-gpu epoch` 1 passed; `cargo test -p victory-gpu descriptor` 7 passed.
   The full VIctory suite has not been run on the work clone yet.
 

@@ -2,7 +2,7 @@
 
 [← Documentation](../../docs/README.md)
 
-HybridGt doesn't carry NVIDIA's or AMD's files, and its launcher never downloads them. These scripts,
+NonbigR doesn't carry NVIDIA's or AMD's files, and its launcher never downloads them. These scripts,
 from [VIctory-NVIDIA](https://github.com/pepezin-ai/VIctory-NVIDIA) (pepezin-ai, GPL-3.0-or-later,
 copied unchanged at `df2daafe`), fetch them from the vendors' own GitHub when **you** run them:
 

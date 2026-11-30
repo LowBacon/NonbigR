@@ -2,13 +2,13 @@
 
 [← README](../README.md) · [Status of every fix](STATUS.md) · [Troubleshooting](user/TROUBLESHOOTING.md)
 
-These are the issues on HybridGt's runtimes, with what is known about each. Older issues from earlier
+These are the issues on NonbigR's runtimes, with what is known about each. Older issues from earlier
 runtimes are kept in [KNOWN_FAILURES.md](KNOWN_FAILURES.md) and
 [ROOT_CAUSE_ANALYSIS.md](ROOT_CAUSE_ANALYSIS.md).
 
 **Runtimes:**
-- **df2daafe** (current, the merged build for v0.3.0): VIctory-NVIDIA `df2daafe` plus the HybridGt patch.
-- **9d6300fa** (previous): VIctory-NVIDIA `9d6300fa` plus the HybridGt patch.
+- **df2daafe** (current, the merged build for v0.3.0): VIctory-NVIDIA `df2daafe` plus the NonbigR patch.
+- **9d6300fa** (previous): VIctory-NVIDIA `9d6300fa` plus the NonbigR patch.
 
 The first two sections (Seen on the merged build, Fixed) are from the merged build on 2026-11-28. The
 sections after them were found on `9d6300fa` unless a row says otherwise, and have not all been
@@ -36,7 +36,7 @@ re-checked on `df2daafe`.
 
 | Issue | Runtime | What happened | Fix |
 |---|---|---|---|
-| Crash about 50 s after loading a save (integer divide by zero, `0xc0000094`, in the game's own code) | df2daafe, before the fix | Seen twice at the same place. HybridGt's FidelityFX module claimed `amd_fidelityfx_upscaler_xbox.dll` with no AMD PC files, so the title's upscaler context failed. Upstream's DLSS interposer saw no context (0 upscales by DLSS; log: *"an upscale dispatch on a context we did not see made"*), and the title divided by zero. | Fixed 2026-11-28. The FidelityFX stand-in now runs only when `VICTORY_FFX_DIR` names a folder with `amd_fidelityfx_loader_dx12.dll` and `amd_fidelityfx_upscaler_dx12.dll`. After the fix DLSS took the upscales (324 and counting), the warning did not appear, and a session ran about 12 minutes past the old crash point and closed normally. |
+| Crash about 50 s after loading a save (integer divide by zero, `0xc0000094`, in the game's own code) | df2daafe, before the fix | Seen twice at the same place. NonbigR's FidelityFX module claimed `amd_fidelityfx_upscaler_xbox.dll` with no AMD PC files, so the title's upscaler context failed. Upstream's DLSS interposer saw no context (0 upscales by DLSS; log: *"an upscale dispatch on a context we did not see made"*), and the title divided by zero. | Fixed 2026-11-28. The FidelityFX stand-in now runs only when `VICTORY_FFX_DIR` names a folder with `amd_fidelityfx_loader_dx12.dll` and `amd_fidelityfx_upscaler_dx12.dll`. After the fix DLSS took the upscales (324 and counting), the warning did not appear, and a session ran about 12 minutes past the old crash point and closed normally. |
 | F1 menu settings saved to the wrong folder after the first start | df2daafe, before the fix | Started through `victory play`, settings save to the home folder (`VICTORY_HOME`). The planned first-start restart dropped `VICTORY_HOME` and fell back to `%LOCALAPPDATA%\victory`. | Fixed: `victory play` keeps `VICTORY_HOME` across its restarts. |
 
 ## Rendering
@@ -75,10 +75,10 @@ measured on the 9d6300fa build; re-checked on df2daafe on 2026-11-28: the same c
 
 | Feature | State |
 |---|---|
-| AMD FSR 3.1 (HybridGt's FidelityFX stand-in) | Ported; verified only on the earlier runtime. On `df2daafe` it runs only when `VICTORY_FFX_DIR` names a folder with AMD's PC DLLs. |
+| AMD FSR 3.1 (NonbigR's FidelityFX stand-in) | Ported; verified only on the earlier runtime. On `df2daafe` it runs only when `VICTORY_FFX_DIR` names a folder with AMD's PC DLLs. |
 | The game's ray tracing | Experimental presets. On the earlier runtime, ray-traced shadows ran at 0.2–3 fps while the structure builder worked. The merged runtime does not build the title's ray-tracing structures (see reflections above). |
-| NVIDIA DLSS | Takes the title's upscales on the merged build (seen in the log after the crash fix); its speed is not yet measured by HybridGt |
-| Performance preset (worker pools, placed order) | Upstream measured +22–29 % in heavy scenes on an RTX 4070 SUPER; not yet measured by HybridGt |
+| NVIDIA DLSS | Takes the title's upscales on the merged build (seen in the log after the crash fix); its speed is not yet measured by NonbigR |
+| Performance preset (worker pools, placed order) | Upstream measured +22–29 % in heavy scenes on an RTX 4070 SUPER; not yet measured by NonbigR |
 | Launcher 0.3.0 | Built; 34 unit tests pass; its interface hasn't been seen running |
 | Memory modes and frame caps | Built and unit-tested; not measured |
 | Ray-traced shadow programs read from the heap (4 programs) | Translate and validate offline; not seen in game |
@@ -88,4 +88,4 @@ measured on the 9d6300fa build; re-checked on df2daafe on 2026-11-28: the same c
 Each runtime keeps its own saves folder. A save from the *Classic* runtime didn't load on the current
 one: it was copied to the new folder instead. Keep each preset's saves folder as the scan found it.
 
-The game's save body is encrypted (entropy 7.999 bits per byte). HybridGt does not edit saves.
+The game's save body is encrypted (entropy 7.999 bits per byte). NonbigR does not edit saves.

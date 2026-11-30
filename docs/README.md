@@ -1,4 +1,4 @@
-# HybridGt documentation
+# NonbigR documentation
 
 [← Back to the project README](../README.md)
 
@@ -17,7 +17,7 @@
 
 | Document | Contents |
 |---|---|
-| [dev/ARCHITECTURE.md](dev/ARCHITECTURE.md) | Where the code comes from, the runtime's crates, what the HybridGt patch changes, the launcher's modules |
+| [dev/ARCHITECTURE.md](dev/ARCHITECTURE.md) | Where the code comes from, the runtime's crates, what the NonbigR patch changes, the launcher's modules |
 | [dev/SHADER_TRANSLATION.md](dev/SHADER_TRANSLATION.md) | How console shaders become DXIL, current validator results, what is left, the offline check |
 | [dev/DEVELOPMENT.md](dev/DEVELOPMENT.md) | Toolchain, builds, tests, the rules the code keeps, updating the patch |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | How to contribute |
@@ -42,5 +42,5 @@ Earlier runtimes and investigations, kept for reference:
 - [KNOWN_FAILURES.md](KNOWN_FAILURES.md), [ROOT_CAUSE_ANALYSIS.md](ROOT_CAUSE_ANALYSIS.md) and [MASTER_STATUS.md](MASTER_STATUS.md);
 - [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md), [PERFORMANCE_ARCHITECTURE.md](PERFORMANCE_ARCHITECTURE.md) and [TEST_RESULTS.md](TEST_RESULTS.md);
 - [COMPATIBILITY_MATRIX.md](COMPATIBILITY_MATRIX.md);
-- [ZTRX_FEATURE_MATRIX.md](ZTRX_FEATURE_MATRIX.md), [ZTRX_IMPLEMENTATION_AUDIT.md](ZTRX_IMPLEMENTATION_AUDIT.md) and [ZTRX_TO_HYBRIDGT_PORTING_PLAN.md](ZTRX_TO_HYBRIDGT_PORTING_PLAN.md);
+- [ZTRX_FEATURE_MATRIX.md](ZTRX_FEATURE_MATRIX.md), [ZTRX_IMPLEMENTATION_AUDIT.md](ZTRX_IMPLEMENTATION_AUDIT.md) and [ZTRX_TO_NONBIGR_PORTING_PLAN.md](ZTRX_TO_NONBIGR_PORTING_PLAN.md);
 - [findings/](findings).

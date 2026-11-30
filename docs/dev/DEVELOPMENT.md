@@ -2,11 +2,11 @@
 
 [← README](../../README.md) · [Architecture](ARCHITECTURE.md) · [Shader translation](SHADER_TRANSLATION.md) · [Contributing](../../CONTRIBUTING.md)
 
-HybridGt lives in two places:
+NonbigR lives in two places:
 
 | Repository | What you build there |
 |---|---|
-| **HybridGt** (this repository) | The launcher, `HybridGt.exe`; the diagnostic harness `hgt-gfxdiag`; the texture crate `hgt-texture`; the runtime patches |
+| **NonbigR** (this repository) | The launcher, `NonbigR.exe`; the diagnostic harness `nonbigr-gfxdiag`; the texture crate `nonbigr-texture`; the runtime patches |
 | **VIctory-NVIDIA** at `df2daafe` plus `patches/victory-nvidia` | The runtime, `victory.exe` |
 
 ## Toolchain
@@ -23,15 +23,15 @@ below to make sure nothing is fetched.
 ## Building the launcher
 
 ```powershell
-cargo build --release -p hgt-launcher
+cargo build --release -p nonbigr-launcher
 ```
 
-The result is `target\release\HybridGt.exe`. `build.rs` draws the icon from `src/mark.rs`. It writes a
-VERSIONINFO resource (product HybridGt, the crate version, GPL-3.0-or-later) and compiles both with the
-Windows SDK's newest x64 `rc.exe`. Set `HGT_RC` to use another `rc.exe`. Without the SDK the build
+The result is `target\release\NonbigR.exe`. `build.rs` draws the icon from `src/mark.rs`. It writes a
+VERSIONINFO resource (product NonbigR, the crate version, GPL-3.0-or-later) and compiles both with the
+Windows SDK's newest x64 `rc.exe`. Set `NONBIGR_RC` to use another `rc.exe`. Without the SDK the build
 still succeeds, with a warning and no icon.
 
-To put the runtime inside the launcher, as releases do, set `HGT_RUNTIME_EXE` to a built
+To put the runtime inside the launcher, as releases do, set `NONBIGR_RUNTIME_EXE` to a built
 `victory.exe` before building. The launcher then unpacks the runtime on first start.
 
 ## Building the runtime
@@ -40,12 +40,12 @@ To put the runtime inside the launcher, as releases do, set `HGT_RUNTIME_EXE` to
 git clone https://github.com/pepezin-ai/VIctory-NVIDIA
 cd VIctory-NVIDIA
 git checkout df2daafe
-git switch -c hybridgt
-git apply ..\HybridGt\patches\victory-nvidia\hybridgt-on-victory-nvidia-df2daafe.patch
+git switch -c nonbigr
+git apply ..\NonbigR\patches\victory-nvidia\hybridgt-on-victory-nvidia-df2daafe.patch
 cargo build --release -p victory
 ```
 
-`df2daafe` is 50 upstream commits newer than `9d6300fa`, the base of HybridGt's earlier patch. The
+`df2daafe` is 50 upstream commits newer than `9d6300fa`, the base of NonbigR's earlier patch. The
 patch holds 9 commits over 32 files; they are listed in
 [`COMMITS-df2daafe.txt`](../../patches/victory-nvidia/COMMITS-df2daafe.txt). The patch on `9d6300fa`
 ([`hybridgt-on-victory-nvidia-9d6300fa.patch`](../../patches/victory-nvidia/hybridgt-on-victory-nvidia-9d6300fa.patch),
@@ -58,7 +58,7 @@ The result is `target\release\victory.exe`. Its commands, as the launcher uses t
 | `victory shaders <game folder> --jobs N` | Translates every shader into the cache ahead of time |
 | `victory warm` | Makes the pipelines a previous session recorded (`cache\pipelines\known-pipelines.bin`) |
 | `victory run <game folder>\<executable> [--console series-x\|series-s] --execute` | Runs the game without the F1 menu or F3 panel. The launcher uses `run` only for the *Classic* preset, which uses the earlier runtime (see below) |
-| `victory play [<executable>] [--dlss off\|dlaa\|quality\|balanced\|performance] [--framegen 2-6] [--fps N] [--series-s] [--set NAME=VALUE]` | Runs the game with the F1 settings menu and F3 stats panel; the F1 settings are saved in `victory-settings.txt` in the home folder: `VICTORY_HOME` if set (the launcher sets `%LOCALAPPDATA%\HybridGt\home`), else `%LOCALAPPDATA%\victory`. Non-Classic presets start this way |
+| `victory play [<executable>] [--dlss off\|dlaa\|quality\|balanced\|performance] [--framegen 2-6] [--fps N] [--series-s] [--set NAME=VALUE]` | Runs the game with the F1 settings menu and F3 stats panel; the F1 settings are saved in `victory-settings.txt` in the home folder: `VICTORY_HOME` if set (the launcher sets `%LOCALAPPDATA%\NonbigR\home`), else `%LOCALAPPDATA%\victory`. Non-Classic presets start this way |
 | `victory get-dlss` | Fetches NVIDIA's DLSS and frame generation files from NVIDIA's GitHub (about 70 MB) |
 | `victory get-fsr` | Fetches AMD's FSR 3 frame generation files from AMD's GitHub (about 30 MB) |
 | `victory get-mfg` | Fetches MFG Unlocker, someone else's MIT mod ([github.com/dashdogy/MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker), about 5 MB), for DLSS frame generation on RTX 20 and 30 cards. F1's MFG UNLOCKER option, which loads it, is off by default |
@@ -72,7 +72,7 @@ fetches MFG Unlocker when F1's MFG UNLOCKER is on.
 
 The runtime reads its folders and switches from environment variables (`VICTORY_GAME_DIR`,
 `VICTORY_CACHE_DIR`, `VICTORY_DATA_DIR`, `VICTORY_HOME`, and the preset's switches in
-[`presets.rs`](../../crates/hgt-launcher/src/presets.rs)). F1-owned settings go to `play` as its options,
+[`presets.rs`](../../crates/nonbigr-launcher/src/presets.rs)). F1-owned settings go to `play` as its options,
 not as `--set`.
 
 The *Classic* runtime is built from fxceless's victory-gta6, as described in
@@ -83,7 +83,7 @@ The *Classic* runtime is built from fxceless's victory-gta6, as described in
 **In this repository:**
 
 ```powershell
-cargo test --release -p hgt-launcher
+cargo test --release -p nonbigr-launcher
 ```
 
 The launcher's 34 unit tests cover settings and their migration, presets and their switches, setup
@@ -94,9 +94,9 @@ tests fail the build if a network crate or network code appears.
 cargo test --workspace
 ```
 
-This adds `hgt-gfxdiag` and `hgt-texture`. The GPU checks run on WARP, the software adapter, by
-default, so a broken check can't reset a real GPU driver. `HYBRIDGT_ADAPTER=hw` runs them on the first
-hardware GPU, and `HYBRIDGT_D3D12_DEBUG=1` turns on the D3D12 debug layer. Without DXC, GPU checks print
+This adds `nonbigr-gfxdiag` and `nonbigr-texture`. The GPU checks run on WARP, the software adapter, by
+default, so a broken check can't reset a real GPU driver. `NONBIGR_ADAPTER=hw` runs them on the first
+hardware GPU, and `NONBIGR_D3D12_DEBUG=1` turns on the D3D12 debug layer. Without DXC, GPU checks print
 `SKIPPED`. A skip doesn't count as tested.
 
 **In the runtime checkout:**
@@ -138,11 +138,11 @@ passed. For the offline shader check against `dxil.dll`, see
 
 ## Updating the runtime patch
 
-After committing on the `hybridgt` branch of the runtime checkout:
+After committing on the `nonbigr` branch of the runtime checkout:
 
 ```powershell
-git diff df2daafe HEAD > ..\HybridGt\patches\victory-nvidia\hybridgt-on-victory-nvidia-df2daafe.patch
-git log --oneline df2daafe..HEAD > ..\HybridGt\patches\victory-nvidia\COMMITS-df2daafe.txt
+git diff df2daafe HEAD > ..\NonbigR\patches\victory-nvidia\hybridgt-on-victory-nvidia-df2daafe.patch
+git log --oneline df2daafe..HEAD > ..\NonbigR\patches\victory-nvidia\COMMITS-df2daafe.txt
 ```
 
 Leave the `9d6300fa` patch and `COMMITS.txt` as they are; they are kept for reference.

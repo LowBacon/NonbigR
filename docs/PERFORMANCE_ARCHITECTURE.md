@@ -1,6 +1,6 @@
 # Performance architecture
 
-2026-11-25. Runtime: victory-gta6 `9376fd6`, plus the HybridGt and ZTRX patches (`patches/victory-gta6/`).
+2026-11-25. Runtime: victory-gta6 `9376fd6`, plus the NonbigR and ZTRX patches (`patches/victory-gta6/`).
 Hardware: Ryzen 7 5800X3D, RTX 4070 Ti, 32 GB, Windows 11. Every number below comes from a run
 log in `HybridGt-work/logs/` and is named by its run.
 

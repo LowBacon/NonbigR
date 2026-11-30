@@ -2,9 +2,9 @@
 
 [← README](../../README.md) · [Shader translation](SHADER_TRANSLATION.md) · [Development](DEVELOPMENT.md)
 
-HybridGt has two parts. The **runtime** loads the game's own executable and runs it, and the **launcher**
+NonbigR has two parts. The **runtime** loads the game's own executable and runs it, and the **launcher**
 prepares and starts that runtime. The runtime is not written from scratch: it is an upstream project
-with HybridGt's changes applied as a patch.
+with NonbigR's changes applied as a patch.
 
 ## Where the code comes from
 
@@ -13,9 +13,9 @@ flowchart TB
     V["VIctory<br/><i>Marvisak</i><br/>loader, system libraries, shader translator"]
     F["foxhound<br/><i>readmet3xt-lab</i><br/>Series X at 1440p, faster memory copies"]
     N["VIctory-NVIDIA df2daafe<br/><i>pepezin-ai</i><br/>tuned for NVIDIA cards, DLSS, F1 menu"]
-    P["HybridGt patch<br/><i>patches/victory-nvidia</i>"]
-    R["victory.exe<br/>the runtime HybridGt ships"]
-    L["HybridGt.exe<br/><i>crates/hgt-launcher</i>"]
+    P["NonbigR patch<br/><i>patches/victory-nvidia</i>"]
+    R["victory.exe<br/>the runtime NonbigR ships"]
+    L["NonbigR.exe<br/><i>crates/nonbigr-launcher</i>"]
     V --> F --> N --> R
     P --> R
     R -. embedded or found on disk .-> L
@@ -25,9 +25,9 @@ flowchart TB
 |---|---|---|
 | VIctory | Marvisak, upstream | The original runtime: loader, system libraries, GPU command and shader translation |
 | foxhound | readmet3xt-lab | A fork of VIctory: Series X at native 1440p, and memory copies about twice as fast |
-| VIctory-NVIDIA | pepezin-ai (trustno1-coder) | A fork of foxhound tuned for NVIDIA. HybridGt's base since 0.2.0. Pinned at `df2daafe` since 0.3.0 (50 upstream commits after the earlier pin, `9d6300fa`): it adds DLSS Super Resolution and Frame Generation through NVIDIA Streamline, AMD FSR 3 frame generation, the in-game F1 settings menu and F3 stats panel, and `victory play` |
-| HybridGt patch | This repository | Everything HybridGt adds to that base, as one diff: [`patches/victory-nvidia`](../../patches/victory-nvidia) |
-| Launcher | This repository | `HybridGt.exe`: [`crates/hgt-launcher`](../../crates/hgt-launcher) |
+| VIctory-NVIDIA | pepezin-ai (trustno1-coder) | A fork of foxhound tuned for NVIDIA. NonbigR's base since 0.2.0. Pinned at `df2daafe` since 0.3.0 (50 upstream commits after the earlier pin, `9d6300fa`): it adds DLSS Super Resolution and Frame Generation through NVIDIA Streamline, AMD FSR 3 frame generation, the in-game F1 settings menu and F3 stats panel, and `victory play` |
+| NonbigR patch | This repository | Everything NonbigR adds to that base, as one diff: [`patches/victory-nvidia`](../../patches/victory-nvidia) |
+| Launcher | This repository | `NonbigR.exe`: [`crates/nonbigr-launcher`](../../crates/nonbigr-launcher) |
 
 The earlier runtime, built on fxceless's victory-gta6, is kept as the launcher's *Classic* preset. Its
 patch is in [`patches/victory-gta6-next3`](../../patches/victory-gta6-next3).
@@ -84,9 +84,9 @@ such programs so that two 32-lane waves give the console's answer. For a few pro
 this exactly. Details: [NVIDIA_WAVE64_COMPATIBILITY.md](../NVIDIA_WAVE64_COMPATIBILITY.md) and
 [SHADER_TRANSLATION.md](SHADER_TRANSLATION.md).
 
-## What the HybridGt patch changes
+## What the NonbigR patch changes
 
-The patch is `git diff df2daafe HEAD` of HybridGt's branch:
+The patch is `git diff df2daafe HEAD` of NonbigR's branch:
 [`hybridgt-on-victory-nvidia-df2daafe.patch`](../../patches/victory-nvidia/hybridgt-on-victory-nvidia-df2daafe.patch),
 9 commits and 32 files. Its commits are listed in
 [`COMMITS-df2daafe.txt`](../../patches/victory-nvidia/COMMITS-df2daafe.txt). The older patch on
@@ -98,7 +98,7 @@ Two FidelityFX modules now sit side by side in `victory-hle`:
 - `modules/fidelityfx.rs` is upstream's. It binds the title's imports of
   `amd_fidelityfx_loader_xbox.dll` and, with DLSS on, routes the title's upscale dispatches to DLSS.
   The title's own upscaler context stays the title's.
-- `modules/ffx.rs` is HybridGt's stand-in for the title's upscaler
+- `modules/ffx.rs` is NonbigR's stand-in for the title's upscaler
   (`amd_fidelityfx_upscaler_xbox.dll`), running AMD's PC upscaler instead. It loads only when
   `VICTORY_FFX_DIR` names a folder with both `amd_fidelityfx_loader_dx12.dll` and
   `amd_fidelityfx_upscaler_dx12.dll`. Without them the title's own upscaler loads, and with DLSS on,
@@ -116,12 +116,12 @@ Two FidelityFX modules now sit side by side in `victory-hle`:
 | Texture LOD queries | A texture array's slice is no longer passed as a coordinate of `calculateLOD` | always on |
 | Ray-traced shadows | A heap descriptor read only for its address is read from title memory at the heap's address | `VICTORY_HEAP_DESC_MEMORY` (on; `0` refuses as before) |
 | Tests | An offline translate-and-validate test and a shader disassembly test. Two indirect-budget tests and the 16-bit table tests brought up to date with the base. | `VICTORY_TEST_SHADERS` |
-| F1 menu | The menu's title reads `HYBRIDGT SETTINGS`; its last line reads `GITHUB.COM/LOWBACON/HYBRIDGT - BUILT ON VICTORY-NVIDIA` (upstream's credit kept) | always on |
+| F1 menu | The menu's title reads `NONBIGR SETTINGS`; its last line reads `GITHUB.COM/LOWBACON/NONBIGR - BUILT ON VICTORY-NVIDIA` (upstream's credit kept) | always on |
 | `victory play` | `VICTORY_HOME` is kept across play's restarts, so the F1 menu's settings file and the logs stay in the home a start was given. Before, a restart (the first start's warm-up restart, or one from the F1 menu) fell back to `%LOCALAPPDATA%\victory`. | `VICTORY_HOME` |
 
 ## The launcher
 
-`crates/hgt-launcher` is a native Windows program written in Rust with egui (`eframe` on OpenGL
+`crates/nonbigr-launcher` is a native Windows program written in Rust with egui (`eframe` on OpenGL
 through `glow`). It has no network dependencies; the Get NVIDIA DLSS / Get AMD FSR 3 / Get MFG
 Unlocker (mod) buttons run the runtime's own `get-*` commands, which download only when pressed.
 
@@ -129,16 +129,16 @@ Unlocker (mod) buttons run the runtime's own `get-*` commands, which download on
 |---|---|
 | `main.rs` | Window, navigation, starting and watching processes, playtime |
 | `pages.rs`, `style.rs` | The five pages and the visual style |
-| `config.rs` | Settings in `hybridgt-launcher.json` (beside the executable, or `%LOCALAPPDATA%\HybridGt`) |
-| `scan.rs` | Finds the game folder, HybridGt's own runtimes, caches, saves, and NVIDIA Streamline and AMD FidelityFX files (in HybridGt's home, `%LOCALAPPDATA%\victory` or a runtime checkout) |
-| `system.rs`, `deps.rs` | Reads this PC (registry and Win32), checks the runtime's requirements, and tells HybridGt's own runtimes from others by reading the file for HybridGt's markers (it is not run) |
+| `config.rs` | Settings in `nonbigr-launcher.json` (beside the executable, or `%LOCALAPPDATA%\NonbigR`) |
+| `scan.rs` | Finds the game folder, NonbigR's own runtimes, caches, saves, and NVIDIA Streamline and AMD FidelityFX files (in NonbigR's home, `%LOCALAPPDATA%\victory` or a runtime checkout) |
+| `system.rs`, `deps.rs` | Reads this PC (registry and Win32), checks the runtime's requirements, and tells NonbigR's own runtimes from others by reading the file for NonbigR's markers (it is not run) |
 | `library.rs` | Reads the game's name, version and art from its own `MicrosoftGame.Config`, and keeps playtime |
 | `setup.rs` | INITIALIZE: eight steps with real progress, and a report |
 | `jobs.rs` | Runs the game (`victory play`, or `victory run` for Classic), `shaders`, `warm`, the runtime's `get-dlss`/`get-fsr`/`get-mfg` (only when their button is pressed) and `cargo build` without a window, and follows their output |
-| `presets.rs` | Each preset's switches, plus the settings: environment variables for the runtime, and for non-Classic presets the `victory play` command line (F1-owned settings as `--dlss`, `--framegen`, `--fps`, `--series-s`; `VICTORY_HOME` = `%LOCALAPPDATA%\HybridGt\home`). Includes the Performance preset. |
+| `presets.rs` | Each preset's switches, plus the settings: environment variables for the runtime, and for non-Classic presets the `victory play` command line (F1-owned settings as `--dlss`, `--framegen`, `--fps`, `--series-s`; `VICTORY_HOME` = `%LOCALAPPDATA%\NonbigR\home`). Includes the Performance preset. |
 | `diagnostics.rs` | Summarizes the newest log |
 | `offline.rs` | The offline policy, and tests that fail the build if network code appears |
-| `mark.rs`, `build.rs` | HybridGt's mark, drawn as pixels: the window icon and the `.ico` and version resource in the executable |
+| `mark.rs`, `build.rs` | NonbigR's mark, drawn as pixels: the window icon and the `.ico` and version resource in the executable |
 
 The launcher never writes into the game folder. It passes folders to the runtime as environment
 variables (`VICTORY_GAME_DIR`, `VICTORY_CACHE_DIR`, `VICTORY_DATA_DIR`, and `VICTORY_HOME` for presets started through `victory play`), and it clears any `VICTORY_*`

@@ -12,13 +12,13 @@ game**.
 The runtime base moved from VIctory-NVIDIA `9d6300fa` to `df2daafe` (50 upstream commits newer;
 pepezin-ai / trustno1-coder, GPL-3.0-or-later). Upstream brought, among others: open water without dark
 blocks, the "confetti on faces" fix, the F1 settings menu and F3 stats panel, DLSS Super Resolution and
-Frame Generation through NVIDIA Streamline, AMD FSR 3 frame generation, and `victory play`. HybridGt's
+Frame Generation through NVIDIA Streamline, AMD FSR 3 frame generation, and `victory play`. NonbigR's
 9 commits on top: [hybridgt-on-victory-nvidia-df2daafe.patch](../patches/victory-nvidia/hybridgt-on-victory-nvidia-df2daafe.patch),
 list in [COMMITS-df2daafe.txt](../patches/victory-nvidia/COMMITS-df2daafe.txt).
 
 | Problem (merged build) | Progress | Where it stands |
 |---|---|---|
-| Crash about 50 s after loading a save (divide by zero, `0xc0000094`, in the game's own code) | `●●●●○` ④ | Seen twice at the same place on the merged build before the fix. Cause: HybridGt's FidelityFX module claimed `amd_fidelityfx_upscaler_xbox.dll` with no AMD PC files, so the title's upscaler context failed, upstream's DLSS interposer saw no context (0 upscales by DLSS; log: "an upscale dispatch on a context we did not see made"), and the title divided by zero. Now the FidelityFX stand-in starts only when `VICTORY_FFX_DIR` names a folder with `amd_fidelityfx_loader_dx12.dll` and `amd_fidelityfx_upscaler_dx12.dll`. After the fix DLSS took the upscales (324 and counting) and a session ran about 12 minutes past the old crash point and closed normally |
+| Crash about 50 s after loading a save (divide by zero, `0xc0000094`, in the game's own code) | `●●●●○` ④ | Seen twice at the same place on the merged build before the fix. Cause: NonbigR's FidelityFX module claimed `amd_fidelityfx_upscaler_xbox.dll` with no AMD PC files, so the title's upscaler context failed, upstream's DLSS interposer saw no context (0 upscales by DLSS; log: "an upscale dispatch on a context we did not see made"), and the title divided by zero. Now the FidelityFX stand-in starts only when `VICTORY_FFX_DIR` names a folder with `amd_fidelityfx_loader_dx12.dll` and `amd_fidelityfx_upscaler_dx12.dll`. After the fix DLSS took the upscales (324 and counting) and a session ran about 12 minutes past the old crash point and closed normally |
 | F1 settings not kept after the first-start restart | `●●●○○` ③ | `victory play` dropped `VICTORY_HOME` on its planned restart and fell back to `%LOCALAPPDATA%\victory`. Now kept. Not yet seen in game |
 | Reflections wrong (blue sky light in rooms, cyan sparkle on glass) | `●●○○○` ② | The runtime does not build the title's ray-tracing structures, so reflection rays miss. The runtime's estimate (`VICTORY_AMBIENT_SPECULAR`) covers opaque surfaces only. `VICTORY_AMBIENT_SPECULAR_ALPHA=1` would cover glass too (upstream left it off: dark patches on water); a test is prepared, not yet reported. Floors keep grainy reflection noise |
 | White screen while driving that fades slowly | `●○○○○` ① | Suspected: DLSS history after a bad frame. Not confirmed. Test: F1, DLSS off |
@@ -68,7 +68,7 @@ More: [KNOWN_FAILURES.md](KNOWN_FAILURES.md) · [MASTER_STATUS.md](MASTER_STATUS
 
 ## Microsoft's DXIL validator (2026-11-27)
 
-**Runtime on `9d6300fa`** (VIctory-NVIDIA `9d6300fa` plus the HybridGt patch, offline, as for a 32-lane GPU; measured on the `9d6300fa` build; re-checked on `df2daafe` on 2026-11-28: the same counts):
+**Runtime on `9d6300fa`** (VIctory-NVIDIA `9d6300fa` plus the NonbigR patch, offline, as for a 32-lane GPU; measured on the `9d6300fa` build; re-checked on `df2daafe` on 2026-11-28: the same counts):
 25,600 of 25,889 programs validate (98.9 %). That's every vertex and pixel program (14,247), mesh 8,694 of
 8,765 and compute 2,659 of 2,682. Geometry is 0 of 195. Fixed this round: the level-of-detail query
 (3 programs) and heap descriptors read for their address (4 shadow tracers). Details:
@@ -94,7 +94,7 @@ program lost a pipeline or its validation against the run before.
 |---|---|
 | VIctory-7900XTX main `2de99801`, renderer ports 1-7 on, Series X | 2.0-2.5 fps and **no 3D world** (only 2D text): its ports are built for AMD cards |
 | cool_fox `f4b48ad` (its own launcher, Series S) | 1.9-2.7 fps |
-| HybridGt `play-fast` (this repository) | 5.0-6.9 fps median by scene, whole picture |
+| NonbigR `play-fast` (this repository) | 5.0-6.9 fps median by scene, whole picture |
 
 AnyXboxX (LooperSalty) reports 15-20 fps on Linux with Proton, an RX 9070 XT and a patched RADV; not
 measured on Windows. Its graphics are a VIctory copy (`third_party/victory`).

@@ -4,7 +4,7 @@
 
 ## What happens
 
-- The title loads its FidelityFX loader. HybridGt's module (patches 0002–0003) loads AMD's signed
+- The title loads its FidelityFX loader. NonbigR's module (patches 0002–0003) loads AMD's signed
   PC upscaler, and the title's calls succeed:
   - `ffxCreateContext` with descriptors `0x10000` (upscale), `0x1000002` (Xbox backend) and
     `0x1000b` (version), answer 0;

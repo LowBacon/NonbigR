@@ -1,21 +1,33 @@
-# HybridGt on VIctory-NVIDIA
+# NonbigR on VIctory-NVIDIA
 
-Since HybridGt 0.2.0 the runtime is **[VIctory-NVIDIA](https://github.com/pepezin-ai/VIctory-NVIDIA)**
-(pepezin-ai / trustno1-coder, GPL-3.0-or-later), itself on
-**[foxhound](https://github.com/readmet3xt-lab/foxhound)** by readmet3xt-lab, on Marvisak's VIctory,
-with HybridGt's additions on top. HybridGt 0.3.0 (the coming release) moves the base from `9d6300fa` to `df2daafe`
-(50 upstream commits newer).
-
-This folder holds two patches:
+The runtime is **[VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA)**
+(pepezin-ai / trustno1-coder, GPL-3.0-or-later), on **[foxhound](https://github.com/readmet3xt-lab/foxhound)**
+by readmet3xt-lab, on Marvisak's VIctory, with NonbigR's additions on top. NonbigR 0.4.0 moves the
+base from `df2daafe` to `c71899d9` (513 upstream merges newer).
 
 | Patch | Base | Commit list | Status |
 |---|---|---|---|
-| `hybridgt-on-victory-nvidia-df2daafe.patch` | VIctory-NVIDIA `df2daafe` | `COMMITS-df2daafe.txt` (9 commits, 32 files) | current (HybridGt 0.3.0) |
-| `hybridgt-on-victory-nvidia-9d6300fa.patch` | VIctory-NVIDIA `9d6300fa` | `COMMITS.txt` (7 commits, 30 files) | older, kept for reference |
+| `nonbigr-on-victory-nvidia-c71899d9.patch` | VIctory-NVIDIA `c71899d9` | `COMMITS-c71899d9.txt` (10 commits, 17 files) | current (NonbigR 0.4.0) |
+| `hybridgt-on-victory-nvidia-df2daafe.patch` | VIctory-NVIDIA `df2daafe` | `COMMITS-df2daafe.txt` (9 commits) | HybridGt 0.3.0, for reference |
+| `hybridgt-on-victory-nvidia-9d6300fa.patch` | VIctory-NVIDIA `9d6300fa` | `COMMITS.txt` (7 commits) | HybridGt 0.2.x, for reference |
 
-Each patch is everything HybridGt adds to its base (`git diff <base> <last commit in its commit list>`).
+Each patch is everything the project adds to its base (`git diff <base> <last commit>`). The
+current one was checked with `git apply --check` on a clean `c71899d9`.
 
 ## How to apply
+
+```
+git clone https://github.com/trustno1-coder/VIctory-NVIDIA
+cd VIctory-NVIDIA
+git checkout c71899d9
+git apply path/to/nonbigr-on-victory-nvidia-c71899d9.patch
+cargo build --release -p victory
+```
+
+Each patch applies only on its own base.
+
+## Older notes
+
 
 Current patch, on `df2daafe`:
 

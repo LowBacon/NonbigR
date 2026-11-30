@@ -1,12 +1,12 @@
-"""Draw HybridGt's logo: an original mark, made entirely here (no font, no outside art).
+"""Draw NonbigR's logo: an original mark, made entirely here (no font, no outside art).
 
 python -I tools/make_logo.py
 
 A rounded tile with a blue-violet-pink sunset gradient, a soft sun glow, procedural palm
-fronds, and a slanted, glowing "H" monogram with two speed lines. Writes:
-  crates/hgt-launcher/assets/logo.png      1024x1024, for the README and the launcher
-  crates/hgt-launcher/assets/logo-256.png  256x256, the window icon and the brand mark
-  crates/hgt-launcher/assets/hybridgt.ico  16-256 px, the executable's icon
+fronds, and a slanted, glowing "N" monogram with two speed lines. Writes:
+  crates/nonbigr-launcher/assets/logo.png      1024x1024, for the README and the launcher
+  crates/nonbigr-launcher/assets/logo-256.png  256x256, the window icon and the brand mark
+  crates/nonbigr-launcher/assets/nonbigr.ico  16-256 px, the executable's icon
 """
 import math
 import os
@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 N = 1024
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'crates', 'hgt-launcher', 'assets')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'crates', 'nonbigr-launcher', 'assets')
 
 
 def lerp(a, b, t):
@@ -74,17 +74,18 @@ def palms():
 
 
 def monogram():
-    """A slanted H of three rounded bars, and two speed lines: white, with a pink glow."""
+    """A slanted N of two rounded bars and a diagonal, with two speed lines: white, pink glow."""
     shape = Image.new('L', (N, N), 0)
     d = ImageDraw.Draw(shape)
     r = 26
-    left, right, top, bottom, bar = 300, 724, 270, 754, 118
+    left, right, top, bottom, bar = 318, 706, 266, 758, 116
     d.rounded_rectangle([left, top, left + bar, bottom], r, fill=255)
     d.rounded_rectangle([right - bar, top, right, bottom], r, fill=255)
-    d.rounded_rectangle([left + 40, 455, right - 40, 455 + 104], r, fill=255)
-    # Speed lines out of the crossbar, to the left.
-    d.rounded_rectangle([150, 470, 262, 494], 12, fill=255)
-    d.rounded_rectangle([190, 522, 270, 544], 11, fill=255)
+    # The diagonal, from the top of the left bar to the bottom of the right one.
+    d.polygon([(left + 8, top + 8), (left + bar + 6, top), (right - 8, bottom - 8), (right - bar - 6, bottom)], fill=255)
+    # Speed lines out of the left bar, to the left.
+    d.rounded_rectangle([150, 470, 290, 494], 12, fill=255)
+    d.rounded_rectangle([196, 522, 296, 544], 11, fill=255)
     # Slant it: a shear about the centre.
     shear = 0.18
     shape = shape.transform((N, N), Image.AFFINE, (1, shear, -shear * N / 2, 0, 1, 0), resample=Image.BICUBIC)
@@ -112,8 +113,8 @@ def main():
     img.putalpha(ImageChops.multiply(img.getchannel('A'), rounded_mask(N, 200)))
     img.save(os.path.join(OUT, 'logo.png'), optimize=True)
     img.resize((256, 256), Image.LANCZOS).save(os.path.join(OUT, 'logo-256.png'), optimize=True)
-    img.save(os.path.join(OUT, 'hybridgt.ico'), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
-    print('wrote logo.png, logo-256.png and hybridgt.ico to', os.path.normpath(OUT))
+    img.save(os.path.join(OUT, 'nonbigr.ico'), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    print('wrote logo.png, logo-256.png and nonbigr.ico to', os.path.normpath(OUT))
 
 
 if __name__ == '__main__':

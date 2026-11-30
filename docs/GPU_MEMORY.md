@@ -27,7 +27,7 @@ the end of the measured route the runtime held **5.6 GB**, against 9.2 GB on the
 ## The launcher's memory modes
 
 **Settings → Memory** passes caps to the runtime. The switches are in
-[`presets.rs`](../crates/hgt-launcher/src/presets.rs) and are unit-tested:
+[`presets.rs`](../crates/nonbigr-launcher/src/presets.rs) and are unit-tested:
 
 | Mode | Switches | Effect |
 |---|---|---|

@@ -19,7 +19,7 @@ remaining cost is the mirroring itself. Not yet measured in a game run.
 
 | Switch | Expected effect | Evidence |
 |---|---|---|
-| `VICTORY_WIDE_REFRESH=1`, `VICTORY_WIDE_MERGE=1` | buffer copies (88 ms in next1) spread over threads | on in HybridGt's fastest earlier runs (3.5–3.8 fps); off in next1 |
+| `VICTORY_WIDE_REFRESH=1`, `VICTORY_WIDE_MERGE=1` | buffer copies (88 ms in next1) spread over threads | on in NonbigR's fastest earlier runs (3.5–3.8 fps); off in next1 |
 | `VICTORY_LEVELS_ON_DEMAND=1` | textures get card memory only for the levels the title holds; the card was full in next1 (6,258 slots waiting) | upstream `a26859f`: 3.1 GB not allocated on an RTX 4070, no device loss |
 | `VICTORY_FIRSTLANE_OWN=1` + `VICTORY_BVH_BUILDER=1` | ray-tracing structure builder: its last "first-lane read" programs translate, so the builder can run | ZTRX #55: world "lit" at 4–5 fps on an RTX 5060 with the builder on. The builder turns itself off if any of its pipelines is missing |
 
@@ -457,9 +457,9 @@ blendshape mapping, HSS graph extract) and `VICTORY_SYNC_TIMING=1`; the user's s
   the game, against 5-8 us in isolation; of 1,012 pages in one sample 932 were separate runs of
   consecutive section pages, so joined runs (`VICTORY_REMAP_RUNS`) would save < 10 %: left off.
 
-### hgt-gfxdiag on the RTX 4070 Ti (driver 621.24)
+### nonbigr-gfxdiag on the RTX 4070 Ti (driver 621.24)
 
-`HYBRIDGT_ADAPTER=hw`: a 256 MiB buffer read by the card from system memory (where
+`NONBIGR_ADAPTER=hw`: a 256 MiB buffer read by the card from system memory (where
 `VICTORY_INPLACE` places title memory) 31.2 ms, **8.6 GB/s**; from video memory 0.97 ms, 277.6 GB/s;
 from a **GPU_UPLOAD heap** (video memory the CPU writes directly, Resizable BAR) 0.98 ms,
 **275.0 GB/s** - supported on this PC. That is why in place was slower (next21: GPU time 60-130 ms).
@@ -607,9 +607,9 @@ translator fixes and fxceless's texture thread carried onto it, then the 295 ms 
 A straight merge of cool_fox into our tree met 347 conflict hunks (128 additions on both sides,
 219 real collisions).
 
-### Combined build: HybridGt on cool_fox (branch `hybridgt/on-coolfox`)
+### Combined build: NonbigR on cool_fox (branch `hybridgt/on-coolfox`)
 
-Carried 27 HybridGt commits onto cool_fox (patch in `patches/hybridgt-on-coolfox/`). Translation
+Carried 27 NonbigR commits onto cool_fox (patch in `patches/hybridgt-on-coolfox/`). Translation
 over the whole game folder: **34 containers do not translate** (cool_fox alone 229, ours 47).
 Tests: victory-hle 150 and victory-gpu 334 passed; 2 cool_fox indirect tests fail (`indirect.rs`
 untouched by the carried commits). In the same new game with cool_fox's switch set plus ours
@@ -837,7 +837,7 @@ rate is the fix.
 |---|---|---|---|---|---|---|
 | x5-fast | merged (fxceless 9a9091d1) | - | - | - | - | the title's 30 s hang watchdog ended it while loading the save (once; not in the next run) |
 | x5-fast2 | merged | **6.3** | **8.7** | 0.8 | **8.0 GB** (was 9.9) | 1,657 pipelines compiled while playing (the first run of a new translator): the slow tenth is that |
-| x5-nvidia | VIctory-NVIDIA 9d6300fa, its switches, no DLSS | 2.9-3.7 | - | - | - | black picture: 600-900 pipelines still being made, up to 2,100 draws a frame dropped; it could not read HybridGt's save (a copy was used) |
+| x5-nvidia | VIctory-NVIDIA 9d6300fa, its switches, no DLSS | 2.9-3.7 | - | - | - | black picture: 600-900 pipelines still being made, up to 2,100 draws a frame dropped; it could not read NonbigR's save (a copy was used) |
 
 Tester, merged build: eyes, textures, hair and light look better; less graphics memory; **the boat
 moves and missions no longer fail**; the water was pixelated: `play-fast` now pairs the two water
@@ -847,9 +847,9 @@ the next run.
 
 ### Launcher
 
-`crates/hgt-launcher` builds `HybridGt.exe`: a window that finds the game, the runtime and the folders
+`crates/nonbigr-launcher` builds `NonbigR.exe`: a window that finds the game, the runtime and the folders
 by itself, prepares shaders, starts a preset and shows the frame rate. Built with
-`HGT_RUNTIME_EXE=<victory.exe>`, the runtime is inside it and unpacked on first start (checked:
+`NONBIGR_RUNTIME_EXE=<victory.exe>`, the runtime is inside it and unpacked on first start (checked:
 byte-identical).
 
 ### The base changes: VIctory-NVIDIA, 14.2 fps (2026-11-27, afternoon)
@@ -858,12 +858,12 @@ Same PC, same scripted route, shader caches warmed and pipelines made beforehand
 
 | Run | Runtime | fps median | best | p10 | frame median | graphics memory at the end |
 |---|---|---|---|---|---|---|
-| x6-fast | HybridGt on fxceless (merged 9a9091d1), `play-fast` | 5.8 | 7.4 | 1.9 | 174 ms | 9.2 GB |
+| x6-fast | NonbigR on fxceless (merged 9a9091d1), `play-fast` | 5.8 | 7.4 | 1.9 | 174 ms | 9.2 GB |
 | x6-nvidia | VIctory-NVIDIA 9d6300fa, its `play-foxhound.ps1` switches, no DLSS | **14.2** | **18.0** | **3.5** | **70 ms** | **5.6 GB** |
 
 The tester: "the build runs smoothly at stable 15 fps"; people and assets load faster in cutscenes.
 Still seen there: textures pixelated or another colour until they have loaded, eyes and mouths look
-wrong. So HybridGt 0.2.0 takes VIctory-NVIDIA as its runtime (`patches/victory-nvidia`), with FSR 3.1
+wrong. So NonbigR 0.2.0 takes VIctory-NVIDIA as its runtime (`patches/victory-nvidia`), with FSR 3.1
 and the sound delay carried over; fxceless's mouth fix (#927) is next. Its first run is black for
 minutes while the driver makes pipelines: `victory warm` makes them ahead (39,160 here).
 

@@ -1,6 +1,6 @@
 # NVIDIA wave64 compatibility
 
-## Measured (2026-11-24, `hgt-gfxdiag` check `wave64`)
+## Measured (2026-11-24, `nonbigr-gfxdiag` check `wave64`)
 
 | Adapter | Host lanes | Native ballot = console wave64 ballot | Two-half emulated ballot = console |
 |---|---|---|---|
@@ -14,7 +14,7 @@ answers one 64-bit mask for all 64 threads. On the 4070 Ti each thread sees only
 its own 32-lane half, so any shader that reads a ballot, lane index, mbcnt,
 readlane or a DPP/permute across lanes 32–63 gets wrong data. Emulating the wave
 as two halves joined through group-shared memory gives the console answer.
-Reproduce: `HYBRIDGT_ADAPTER=hw cargo test -p hgt-gfxdiag wave64 -- --nocapture`.
+Reproduce: `NONBIGR_ADAPTER=hw cargo test -p nonbigr-gfxdiag wave64 -- --nocapture`.
 
 ## Why this matters for the black world
 

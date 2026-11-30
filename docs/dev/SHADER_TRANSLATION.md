@@ -35,7 +35,7 @@ the runtime's GPU unit tests, can show that.
 
 ## Current results
 
-Measured offline on 2026-11-27, on the current runtime (VIctory-NVIDIA `9d6300fa` plus the HybridGt
+Measured offline on 2026-11-27, on the current runtime (VIctory-NVIDIA `9d6300fa` plus the NonbigR
 patch), as for a 32-lane NVIDIA GPU:
 
 | Stage | Programs | Translated | Pass the validator | Share passing |
@@ -86,7 +86,7 @@ Only the validator refuses them.
 ## Checking it yourself
 
 The translator and validator run from a test, without starting the game or creating a graphics
-device. In the VIctory-NVIDIA checkout with the HybridGt patch:
+device. In the VIctory-NVIDIA checkout with the NonbigR patch:
 
 ```powershell
 $env:VICTORY_TEST_SHADERS = 'D:\Games\GTA6-Xbox\shaders.rpf'
