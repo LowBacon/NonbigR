@@ -59,6 +59,12 @@ impl App {
                 }
             });
             changed |= style::toggle_row(ui, "NVIDIA DLSS", "Upscaling through NVIDIA Streamline, from the folder set below (Series X presets).", &mut self.config.dlss);
+            changed |= style::toggle_row(
+                ui,
+                "Draw every character effect",
+                "Characters with blood decals, spatter or fire use programs too big for Direct3D 12 as they are; they are fitted to the pixel program they draw with. On: they draw. Takes effect after Prepare.",
+                &mut self.config.mesh_link,
+            );
             changed |= style::toggle_row(ui, "Estimated light", "Lights rooms and shaded sides where the game's ray tracing is off.", &mut self.config.ambient);
             changed |= style::toggle_row(ui, "In-place memory (Classic)", "Opens the game's memory to the card directly.", &mut self.config.inplace);
             changed |= style::toggle_row(ui, "Wide hashing (Classic)", "Hashes copies on the card 64 threads a piece.", &mut self.config.hash_wide);

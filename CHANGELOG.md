@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-30 - NonbigR 0.4.2: every character effect draws
+
+- **Mesh linking on by default** (`VICTORY_MESH_LINK=1`, VIctory-NVIDIA #854; Settings → Graphics →
+  Draw every character effect). The 71 mesh programs whose outputs pass Direct3D 12's 32 KB
+  (characters with blood decals, spatter or fire, and some mirror reflections) were skipped. Now
+  each is translated again against the pixel program it draws with, keeping only the outputs
+  that program reads. Checked offline: all 85 mesh + pixel pairs recorded in play link, pass
+  Microsoft's validator and make pipelines on an RTX 4070 Ti.
+- Offline census: **25,693 of 25,694 programs validate** (was 25,622). Left: one compute shadow
+  tracer.
+- `tools/book_pairs.py`: lists the mesh + pixel pairs a pipeline book recorded for chosen
+  programs (matched by the BLAKE3 of their code), for the offline batch's `VICTORY_PAIRS`.
+- Run **Prepare** again after updating: the switch is part of the shader cache's key.
+
 ## 2026-11-30 - NonbigR 0.4.1: fixes for 0.4.0's runtime and shader cache
 
 ### Runtime: VIctory-NVIDIA 84bd61e2

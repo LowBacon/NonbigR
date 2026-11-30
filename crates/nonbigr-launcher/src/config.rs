@@ -62,6 +62,9 @@ pub struct Config {
     pub build_tests: bool,
     /// Units the last successful build compiled: the next build's total.
     pub last_build_units: Option<u64>,
+    /// Mesh programs whose outputs pass D3D12's 32 KB are linked against the pixel program they
+    /// draw with (`VICTORY_MESH_LINK=1`): characters with decals, spatter and fire draw.
+    pub mesh_link: bool,
 }
 
 impl Default for Config {
@@ -98,6 +101,7 @@ impl Default for Config {
             build_shaders: false,
             build_tests: false,
             last_build_units: None,
+            mesh_link: true,
         }
     }
 }

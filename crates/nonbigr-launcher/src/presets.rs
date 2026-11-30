@@ -218,6 +218,15 @@ pub fn environment(c: &crate::config::Config, preset: Preset) -> Vec<(String, St
         // cache key as those the game asks for (a cache made with other keyed switches misses in
         // play, and every shader is translated again while playing).
         set(&mut env, "VICTORY_HOME", crate::config::app_dir().join("home").display().to_string());
+        // Mesh programs past D3D12's 32 KB of outputs (characters with decals, blood spatter or
+        // fire; some mirror reflections) are translated again against the pixel program they
+        // draw with, keeping only the outputs it reads (VIctory-NVIDIA's mesh linking, #854).
+        // Checked offline on this project's test PC: all 85 pairs recorded in play link, pass
+        // Microsoft's validator and make pipelines. Part of the shader cache's key, so Prepare
+        // and play both carry it.
+        if c.mesh_link {
+            set(&mut env, "VICTORY_MESH_LINK", "1".into());
+        }
         // Less memory: textures copied to the card capped (more of them wait), smaller
         // loading buffers.
         let caps: &[(&str, &str)] = match c.memory {
@@ -430,6 +439,16 @@ mod tests {
         assert!(get(&prep, "VICTORY_HOME").is_some());
         assert_eq!(get(&prep, "VICTORY_HOME"), get(&play_env, "VICTORY_HOME"));
         assert_eq!(get(&environment(&c, Preset::Classic), "VICTORY_HOME"), None, "Classic keeps its own");
+    }
+
+    #[test]
+    fn oversize_mesh_programs_are_linked_in_preparation_and_play() {
+        let c = Config::default();
+        assert_eq!(get(&environment(&c, Preset::Fast), "VICTORY_MESH_LINK"), Some("1"));
+        let (args, _) = play_command(&c, Preset::Fast, "G/game_scarlett_master.exe");
+        assert!(args.iter().any(|a| a == "VICTORY_MESH_LINK=1"), "{args:?}");
+        let off = Config { mesh_link: false, ..Config::default() };
+        assert_eq!(get(&environment(&off, Preset::Fast), "VICTORY_MESH_LINK"), None);
     }
 
     #[test]

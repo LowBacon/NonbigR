@@ -89,7 +89,7 @@ Every number below was measured or counted on the stated date; nothing is estima
 | NonbigR runtime patch | 10 commits, 17 files, applies cleanly to `84bd61e2` (`git apply --check`) | [patch](patches/victory-nvidia/nonbigr-on-victory-nvidia-84bd61e2.patch) |
 | Runtime tests | **2,239 passed, 1 failed, 94 ignored** on `84bd61e2` with the patch (`victory-shader`, `victory-gpu`, `victory-hle`, `victory`). The failure is upstream's barrier-coalescing hardware test `split_lds_wave32_read_after_read_barrier_coalescing_and_parity`, in code NonbigR's patch does not touch. | `cargo test --release`, see [Testing](#testing) |
 | Launcher tests | **66 passed, 0 failed** | `cargo test -p nonbigr-launcher` |
-| Shader translation (offline, 84bd61e2) | **25,622 of 25,694 programs validate (99.7 %)**: vertex and pixel 14,247 of 14,247, compute 2,681 of 2,682, mesh 8,694 of 8,765. The 71 mesh programs left are characters with decals, blood spatter and fire, and a few mirror reflections: their outputs (21 rows of 4 values for 128 vertices, about 43 KB) pass D3D12's 32 KB mesh output limit, so their draws are skipped. One compute shadow tracer reads a lane mask as data. | `cargo test --release -p victory every_shader -- --ignored` with `VICTORY_TEST_SHADERS` set to your own `shaders.rpf` |
+| Shader translation (offline, 84bd61e2) | **25,693 of 25,694 programs validate (99.996 %)** with mesh linking, on by default since 0.4.2: vertex and pixel 14,247 of 14,247, mesh 8,765 of 8,765, compute 2,681 of 2,682. The 71 mesh programs whose outputs pass D3D12's 32 KB (characters with decals, blood spatter or fire; some mirror reflections) are fitted to the pixel program they draw with; all 85 pairs recorded in play link, validate and make pipelines on an RTX 4070 Ti ([tools/book_pairs.py](tools/book_pairs.py)). One compute shadow tracer (`CS_TraceShadowRays_FullAdaptive`) is still refused: a lane mask read as a number. | `cargo test --release -p victory every_shader -- --ignored` with `VICTORY_TEST_SHADERS` set to your own `shaders.rpf` (and `VICTORY_MESH_LINK=1`, `VICTORY_PAIRS`) |
 | Hardware ray tracing | Upstream's DXR 1.1 path (`VICTORY_HW_RT`, PR #3706) is in the runtime and the **Ray tracing** preset turns it on. **Not yet verified in game by this project.** | [Graphics](#graphics-ray-tracing-and-upscaling) |
 | Frame rate on this merge | **Not measured yet.** This round was done without starting the game. 0.2.0 measured 14.2 fps median on an RTX 4070 Ti / Ryzen 7 5800X3D. | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
 | 30 fps target | **Not reached** in any measured run so far. Frame generation multiplies the frames shown (players report 80-100 shown), not the game's speed. | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
@@ -362,9 +362,9 @@ Full guide: [docs/user/TROUBLESHOOTING.md](docs/user/TROUBLESHOOTING.md). Ask on
 - 30 fps without frame generation has not been reached in any measured run.
 - Reflections on glass and water are approximations (sky light where rays miss); hardware ray
   tracing is new and not yet checked in game by this project.
-- 71 mesh programs (characters with decals, blood spatter or fire; some mirror reflections) pass
-  D3D12's 32 KB mesh output limit and are skipped, and one compute shadow tracer is refused
-  (offline census of 30 Nov 2026: 25,622 of 25,694 validate).
+- One compute shadow tracer (`CS_TraceShadowRays_FullAdaptive`) is refused by the translator.
+- The 71 oversize mesh programs are linked when their pipelines are made; 21 of them were never
+  met in the recorded sessions, so their pairs are checked only when the game makes them.
 - Memory use is high (20-23 GB of RAM in the open world).
 - Saves are kept per runtime; Classic cannot read the current runtime's saves.
 
@@ -376,7 +376,7 @@ More: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 
 1. Measure this merge in game (frame rate, frame time, VRAM, RAM) and publish it with its method.
 2. Check hardware ray tracing in game: reflections, shadows, sun light; compare with the estimate.
-3. The 71 oversize mesh programs: keep their half-precision outputs packed (and the paired pixel programs reading them packed), or split their groups, so damaged and burning characters draw.
+3. The last refused program (an adaptive shadow tracer), and checking the linked mesh programs in game.
 4. Lower the CPU-side copy work (submit and copy-back time on the F3 panel).
 5. Launcher: per-preset benchmarks recorded from the runtime's log.
 
