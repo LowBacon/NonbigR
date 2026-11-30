@@ -87,7 +87,7 @@ Every number below was measured or counted on the stated date; nothing is estima
 |---|---|---|
 | Runtime base | **VIctory-NVIDIA `84bd61e2`**, 529 upstream merges newer than 0.3.0's base; fixes 0.4.0's broken heads and a 3 fps in-place-memory case | [COMMITS-84bd61e2.txt](patches/victory-nvidia/COMMITS-84bd61e2.txt) |
 | NonbigR runtime patch | 10 commits, 17 files, applies cleanly to `84bd61e2` (`git apply --check`) | [patch](patches/victory-nvidia/nonbigr-on-victory-nvidia-84bd61e2.patch) |
-| Runtime tests | **2,219 passed, 2 failed, 94 ignored** in the last full run of `victory-shader`, `victory-gpu`, `victory-hle` and `victory`. Since then one failure was fixed (a stale name list; it passes now). One remains: upstream's barrier-coalescing hardware test `split_lds_wave32_read_after_read_barrier_coalescing_and_parity`, in code NonbigR's patch does not touch. | `cargo test --release`, see [Testing](#testing) |
+| Runtime tests | **2,239 passed, 1 failed, 94 ignored** on `84bd61e2` with the patch (`victory-shader`, `victory-gpu`, `victory-hle`, `victory`). The failure is upstream's barrier-coalescing hardware test `split_lds_wave32_read_after_read_barrier_coalescing_and_parity`, in code NonbigR's patch does not touch. | `cargo test --release`, see [Testing](#testing) |
 | Launcher tests | **66 passed, 0 failed** | `cargo test -p nonbigr-launcher` |
 | Shader translation (offline, 84bd61e2) | **25,622 of 25,694 programs validate (99.7 %)**: vertex and pixel 14,247 of 14,247, compute 2,681 of 2,682, mesh 8,694 of 8,765. The 71 mesh programs left are characters with decals, blood spatter and fire, and a few mirror reflections: their outputs (21 rows of 4 values for 128 vertices, about 43 KB) pass D3D12's 32 KB mesh output limit, so their draws are skipped. One compute shadow tracer reads a lane mask as data. | `cargo test --release -p victory every_shader -- --ignored` with `VICTORY_TEST_SHADERS` set to your own `shaders.rpf` |
 | Hardware ray tracing | Upstream's DXR 1.1 path (`VICTORY_HW_RT`, PR #3706) is in the runtime and the **Ray tracing** preset turns it on. **Not yet verified in game by this project.** | [Graphics](#graphics-ray-tracing-and-upscaling) |
@@ -328,8 +328,8 @@ Everything here runs without the game.
 | Suite | Command | Last result |
 |---|---|---|
 | Launcher | `cargo test -p nonbigr-launcher` | 66 passed, 0 failed |
-| Runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | 538 passed, 1 failed (upstream's barrier test, see Status) |
-| Runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | 1,115 passed, 1 failed; that one (a stale name list) was fixed and passes on its own run |
+| Runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | 539 passed, 1 failed (upstream's barrier test, see Status) |
+| Runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | passed |
 | Runtime: HLE, app | `cargo test --release -p victory-hle -p victory` | passed |
 | Graphics checks (WARP or your card) | `cargo test -p nonbigr-gfxdiag` (`NONBIGR_ADAPTER=hw` for your card) | see [docs/STATUS.md](docs/STATUS.md) |
 

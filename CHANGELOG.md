@@ -13,7 +13,11 @@
   512 MB kept below 4 GiB for the title's 32-bit reservations (#4043), native output at
   2560x1440 on every monitor (cbb4fe61), and `victory shaders`, `warm` and `preload` now take
   play's defaults (#4067).
-- NonbigR's 10 commits replayed without a conflict.
+- NonbigR's 10 commits replayed without a conflict. Tests: 2,239 passed, 1 failed (upstream's
+  barrier-coalescing hardware test), 94 ignored.
+- Offline shader census: 25,622 of 25,694 programs validate (99.7 %). Left: 71 mesh programs
+  of characters with decals, spatter or fire whose outputs pass D3D12's 32 KB limit, and one
+  compute shadow tracer.
 
 ### The shader cache Prepare makes is now the one the game uses
 - On 0.4.0, **Prepare** translated shaders without three switches `victory play` turns on that
@@ -56,7 +60,7 @@
   level of detail without an array slice; the #927 mouth fix) and were dropped.
 - Tests brought up to the merged tree (upstream's own stale tests: the card compare's capture
   argument, occlusion queries counted as work, the fuzzer's switch names).
-- Tests: 2,219 passed, 2 failed, 94 ignored in the full run; one failure fixed since; the other is
+- Tests (0.4.0 base): 2,219 passed, 2 failed, 94 ignored; one failure fixed since; the other is
   upstream's barrier-coalescing hardware test in code the patch does not touch.
 
 ### Launcher 0.4.0: redesigned
