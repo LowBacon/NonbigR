@@ -6,6 +6,28 @@ This page gives the latest same-route benchmark, newer indicative readings, how 
 what limits the frame rate. Every run, including the ones that didn't help, is in
 [PERFORMANCE_OPTIMIZATION.md](PERFORMANCE_OPTIMIZATION.md).
 
+
+## 2026-11-30: NonbigR 0.4.3 in game (first measurement of 0.4.x)
+
+RTX 4070 Ti, Ryzen 7 5800X3D, 32 GB. Runtime VIctory-NVIDIA `e1251c31` + NonbigR's patch, through
+`play`; copied test saves. The player's F1 choices for this session: DLSS Balanced, the game's own ray
+tracing (structure builder) **on**, frame generation and MFG **off**.
+
+| Measure | Result |
+|---|---|
+| Preload before the first start | every shader and all 76,595 recorded pipelines, 26.3 min, once |
+| World frame rate (seconds with 1,000+ draws) | **10.9 fps median**, p10 2.1, p90 12.8 (60 seconds); the player saw about 10 indoors, 12 outdoors |
+| Where a frame goes (78 ms typical) | 51-57 ms preparing on the CPU (23-28 ms copying about 60 MB of title memory to the card), 17-20 ms copying back (3 MB), **1-9 ms on the card** |
+| Worst seconds (0.2-0.9 fps) | 400-500 pipelines being made at that moment: ray tracing was switched on after the preload, so its shaders were translated mid-game. Fixed in 0.4.4 (a new preload for the new settings) |
+| Copies per frame | 33.8 MB sent up in about 10,600 ranges; 2,041 pieces compared on the card, 426 fetched back (16.4 MB), 7.8 extra waits (6.6 ms) |
+
+**Reading.** With ray tracing on and frame generation off this is close to 0.2.0's 14.2 fps
+(ray tracing off, frame generation on): ray tracing costs little here because the card is idle most
+of each frame. The card is idle most of each frame: 30 fps needs the CPU-side copy work (sending title
+memory to the card and bringing results back) cut by more than half. The picture with the game's
+compute ray tracing on was grainy and dark; with it off the runtime's light estimate is used.
+
+
 ## Test system
 
 | | |

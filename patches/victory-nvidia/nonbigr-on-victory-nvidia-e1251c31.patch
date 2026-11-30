@@ -1,5 +1,5 @@
 diff --git a/apps/victory/src/main.rs b/apps/victory/src/main.rs
-index 94b3893d..f47949ec 100644
+index 94b3893d..273c9bf0 100644
 --- a/apps/victory/src/main.rs
 +++ b/apps/victory/src/main.rs
 @@ -329,9 +329,9 @@ fn check_d3d12_beside() {
@@ -14,8 +14,26 @@ index 94b3893d..f47949ec 100644
  )]
  struct Cli {
      #[command(subcommand)]
+@@ -630,8 +630,15 @@ fn main() -> Result<()> {
+             // An explicit request also runs when the automatic preload already completed.
+             // (After the clearing above: a cache left without made pipelines is preloaded as well, #4176.)
+             let mark = play::preload_needed(&ready);
+-            if preload || mark.is_some() {
+-                play::preload(&ready.exe, mark.as_deref());
++            // NonbigR: and when this runtime and these translator switches were never preloaded
++            // with this cache (F1's RAY TRACING switched on after a preload, an update).
++            let settings = play::settings_mark(&ready);
++            if settings.is_some() && mark.is_none() && !preload {
++                println!("These settings change the game's shaders and were not preloaded yet: preloading before the game starts, once.");
++            }
++            if preload || mark.is_some() || settings.is_some() {
++                let marks: Vec<std::path::PathBuf> = mark.into_iter().chain(settings).collect();
++                play::preload(&ready.exe, &marks);
+             }
+             victory_core::logging::init("info");
+             // F1's MFG UNLOCKER: the mod, before the layer makes its device or loads Streamline.
 diff --git a/apps/victory/src/play.rs b/apps/victory/src/play.rs
-index 9347f919..ec543fdd 100644
+index 9347f919..82882f2e 100644
 --- a/apps/victory/src/play.rs
 +++ b/apps/victory/src/play.rs
 @@ -169,6 +169,10 @@ const KEPT: &[&str] = &[
@@ -29,6 +47,32 @@ index 9347f919..ec543fdd 100644
      "VICTORY_GAME_DIR",
      "VICTORY_CACHE_DIR",
      "VICTORY_DATA_DIR",
+@@ -429,7 +433,7 @@ fn clear_shaders_in(cache: &Path) -> std::io::Result<u64> {
+ 
+ /// Runs `victory preload` over the title's folder with this start's settings
+ /// (the translations depend on them), then lets the start go on, whatever came of it.
+-pub(crate) fn preload(exe: &Path, warmup_mark: Option<&Path>) {
++pub(crate) fn preload(exe: &Path, marks: &[PathBuf]) {
+     let folder = exe.parent().map(Path::to_path_buf).unwrap_or_default();
+     let began = std::time::Instant::now();
+     let done = std::env::current_exe().and_then(|program| {
+@@ -440,13 +444,13 @@ pub(crate) fn preload(exe: &Path, warmup_mark: Option<&Path>) {
+             .env_remove("VICTORY_LOG_FILE")
+             .status()
+     });
+-    finish_preload(done, warmup_mark, began.elapsed().as_secs_f64() / 60.0);
++    finish_preload(done, marks, began.elapsed().as_secs_f64() / 60.0);
+ }
+ 
+-fn finish_preload(done: std::io::Result<std::process::ExitStatus>, warmup_mark: Option<&Path>, minutes: f64) {
++fn finish_preload(done: std::io::Result<std::process::ExitStatus>, marks: &[PathBuf], minutes: f64) {
+     match done {
+         Ok(s) if s.success() => {
+-            if let Some(mark) = warmup_mark {
++            for mark in marks {
+                 // The marker records a completed preload. Its presence alone matters.
+                 let written = mark.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|()| {
+                     std::fs::OpenOptions::new().write(true).create(true).truncate(false).open(mark)
 @@ -908,7 +912,7 @@ fn offer_mfg(card: &str, menu_file: &Path) -> bool {
      println!("This card ({card}) runs DLSS, but NVIDIA's DLSS frame generation only on RTX 40 and later.");
      println!("MFG Unlocker, someone else's mod (github.com/dashdogy/MFG-Unlocker, MIT licence, about 5 MB),");
@@ -71,7 +115,53 @@ index 9347f919..ec543fdd 100644
                driver: update it, or use Windows 11"
              .to_owned(),
      }
-@@ -1466,7 +1470,7 @@ pub(crate) fn prepare(o: &Play) -> Result<Ready> {
+@@ -1323,6 +1327,45 @@ pub(crate) struct Ready {
+     /// That mark's path even when it is there (`None` with the warm-up restart):
+     /// a cache without made pipelines is preloaded too ([`preload_needed`]).
+     pub(crate) preload_mark: Option<PathBuf>,
++    /// NonbigR: this program's bytes and every translator switch in force
++    /// ([`settings_key`]), for [`settings_mark`].
++    pub(crate) settings_key: String,
++}
++
++/// NonbigR: what decides which shaders and pipelines a start needs: this
++/// program (its translator) and the values of the switches the translator
++/// reads (`victory_shader::emit::switches`; F1's RAY TRACING among them), as
++/// 16 hex digits.
++pub(crate) fn settings_key(program_bytes: &[u8], settings: &BTreeMap<String, String>) -> String {
++    let names: std::collections::HashSet<&str> = victory_shader::emit::switches().collect();
++    let mut h = blake3::Hasher::new();
++    h.update(blake3::hash(program_bytes).as_bytes());
++    for (k, v) in settings {
++        if names.contains(k.as_str()) && !v.is_empty() {
++            h.update(k.as_bytes());
++            h.update(b"=");
++            h.update(v.as_bytes());
++            h.update(b"\0");
++        }
++    }
++    h.finalize().to_hex()[..16].to_owned()
++}
++
++/// NonbigR: a cache whose pipelines were made, but for another runtime or
++/// other translator switches (ray tracing switched on in F1, say), lacks
++/// this start's shaders and pipelines: the game would make them while it
++/// plays, hundreds a second at the worst (lag spikes). The mark of this
++/// start's settings in the cache's `pipelines\preloaded` folder, when no
++/// preload was made for them yet; [`preload_needed`] covers a cache without
++/// any made pipelines.
++pub(crate) fn settings_mark(ready: &Ready) -> Option<PathBuf> {
++    let cfg = victory_core::Config::load().ok()?;
++    settings_mark_in(&cfg.cache_dir.join("pipelines"), &ready.settings_key)
++}
++
++fn settings_mark_in(pipelines: &Path, key: &str) -> Option<PathBuf> {
++    let mark = pipelines.join("preloaded").join(key);
++    (!mark.is_file()).then_some(mark)
+ }
+ 
+ /// The mark to preload with: this exe's first start, or a shader cache whose
+@@ -1466,7 +1509,7 @@ pub(crate) fn prepare(o: &Play) -> Result<Ready> {
      let warmup_mark = if restart || named_cache { None } else { warmup_mark(&home, &program) };
      let preload_mark = (!restart).then(|| mark_path(&home, &program)).flatten();
      if warmup_mark.is_some() {
@@ -80,7 +170,7 @@ index 9347f919..ec543fdd 100644
          println!("This can take a while and is recorded once it succeeds.");
      }
      // Where the menu saves, and how it starts the title again: with this start's options.
-@@ -1479,7 +1483,7 @@ pub(crate) fn prepare(o: &Play) -> Result<Ready> {
+@@ -1479,7 +1522,7 @@ pub(crate) fn prepare(o: &Play) -> Result<Ready> {
          String::new()
      } else {
          println!("Beside this program, loaded in its place by Windows: {} (a mod, e.g. MFG Unlocker).", mods.join(", "));
@@ -89,6 +179,63 @@ index 9347f919..ec543fdd 100644
      };
      let note_lines: String = no_dlss_note.lines().map(|l| format!("# {l}\n")).collect();
      for l in no_dlss_note.lines() {
+@@ -1501,7 +1544,8 @@ pub(crate) fn prepare(o: &Play) -> Result<Ready> {
+         }
+     }
+     keep_ram();
+-    Ok(Ready { exe, series_s, warmup_mark, preload_mark })
++    let settings_key = settings_key(&std::fs::read(&program).unwrap_or_default(), &s);
++    Ok(Ready { exe, series_s, warmup_mark, preload_mark, settings_key })
+ }
+ 
+ /// `VICTORY_KEEP_RAM_GB=<n>` (unset: nothing): a hard minimum of `n` GB for
+@@ -1612,6 +1656,29 @@ pub(crate) fn hold_window() {
+ 
+ #[cfg(test)]
+ mod tests {
++    #[test]
++    fn a_change_of_a_translator_switch_or_of_the_runtime_asks_for_a_preload() {
++        let mut a = BTreeMap::new();
++        a.insert("VICTORY_LOG".to_owned(), "info".to_owned());
++        let base = settings_key(b"runtime 1", &a);
++        assert_eq!(base, settings_key(b"runtime 1", &a), "the same start, the same key");
++        // A switch the translator does not read changes nothing.
++        let mut b = a.clone();
++        b.insert("VICTORY_MENU_FPS".to_owned(), "60".to_owned());
++        assert_eq!(base, settings_key(b"runtime 1", &b));
++        // F1's RAY TRACING (the structure builder) changes the shaders.
++        let mut c = a.clone();
++        c.insert("VICTORY_BVH_BUILDER".to_owned(), "1".to_owned());
++        assert_ne!(base, settings_key(b"runtime 1", &c));
++        assert_ne!(base, settings_key(b"runtime 2", &a), "another runtime");
++        let dir = std::env::temp_dir().join(format!("nonbigr-preloaded-{}", std::process::id()));
++        let mark = settings_mark_in(&dir, &base).expect("never preloaded");
++        finish_preload(Ok(std::process::ExitStatus::default()), std::slice::from_ref(&mark), 0.0);
++        assert!(settings_mark_in(&dir, &base).is_none(), "recorded once a preload succeeded");
++        assert!(settings_mark_in(&dir, &settings_key(b"runtime 1", &c)).is_some(), "other settings still need one");
++        let _ = std::fs::remove_dir_all(&dir);
++    }
++
+     use super::*;
+ 
+     #[test]
+@@ -1717,13 +1784,13 @@ mod tests {
+         let mark = warmup_mark(dir.path(), &program).unwrap();
+         assert!(!mark.exists());
+ 
+-        finish_preload(Err(std::io::ErrorKind::NotFound.into()), Some(&mark), 0.0);
++        finish_preload(Err(std::io::ErrorKind::NotFound.into()), std::slice::from_ref(&mark), 0.0);
+         assert_eq!(warmup_mark(dir.path(), &program).as_deref(), Some(mark.as_path()));
+ 
+-        finish_preload(Ok(ExitStatus::from_raw(1)), Some(&mark), 0.0);
++        finish_preload(Ok(ExitStatus::from_raw(1)), std::slice::from_ref(&mark), 0.0);
+         assert_eq!(warmup_mark(dir.path(), &program).as_deref(), Some(mark.as_path()));
+ 
+-        finish_preload(Ok(ExitStatus::from_raw(0)), Some(&mark), 0.0);
++        finish_preload(Ok(ExitStatus::from_raw(0)), std::slice::from_ref(&mark), 0.0);
+         assert!(mark.is_file());
+         assert!(warmup_mark(dir.path(), &program).is_none());
+     }
 diff --git a/apps/victory/src/run.rs b/apps/victory/src/run.rs
 index b7b2a360..16b7594e 100644
 --- a/apps/victory/src/run.rs

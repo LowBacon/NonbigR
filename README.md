@@ -98,12 +98,57 @@ NonbigR is two things:
 
 ## Current status
 
-### Overall: **61 %** of the way to a playable build
+### Overall: **65 %** of the way to a playable build
 
-`████████████████████████░░░░░░░░░░░░░░░░` **61.1 %**
+`██████████████████████████░░░░░░░░░░░░░░` **64.5 %**
 
 | Area | Progress | Weight | Evidence |
 |---|---|---|---|
+| 🟡 World frame rate (goal 30 fps) | `█████████░░░░░░░░░░░` **47 %** | 30 | Best measured: 14.2 fps median (0.2.0, frame generation on, 2026-11-27). 0.4.3 measured 2026-11-30 with the game's ray tracing on and frame generation off: 10.9 fps median in the world (p10 2.1, p90 12.8). The card is idle most of a frame (1-9 ms of 78): CPU copy work is the limit (about 50 ms preparing copies, 18 ms copying back). |
+| 🟢 Shader programs pass Microsoft's validator | `████████████████████` **99.99 %** | 12 | Offline census with mesh linking (2026-11-30). Left: one adaptive shadow tracer. |
+| 🟡 Black or late textures | `████████████░░░░░░░░` **60 %** | 8 | Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game. |
+| 🟢 Crash after loading a save | `████████████████░░░░` **80 %** | 8 | Fixed in 0.3.0; a session ran 12 minutes past the old crash point. |
+| 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** | 6 | Found; suspected DLSS history. Not confirmed. |
+| ✅ Pipelines made ahead (no stutter) | `████████████████████` **100 %** | 5 | 0.4.3 preloaded every recorded pipeline before the game started (76,595 in 26.3 min). 0.4.4: a change of shader-affecting settings (ray tracing) preloads again instead of stuttering. |
+| 🟡 Reflections | `████████░░░░░░░░░░░░` **40 %** | 5 | Cause known: reflection rays miss without the game's ray-tracing structures; the estimate covers opaque surfaces only. |
+| 🟢 Launcher: one file, setup, builds, updates | `████████████████░░░░` **80 %** | 5 | 0.4.x released; every page seen running on the test PC (window up in 190 ms, 117 MB). |
+| 🟡 Characters' heads (0.4.0 base) | `████████████░░░░░░░░` **60 %** | 4 | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
+| 🟡 Hardware ray tracing (DXR 1.1) | `████████████░░░░░░░░` **60 %** | 4 | In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game. |
+| 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70 %** | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. |
+| ✅ Runtime tests | `████████████████████` **100 %** | 3 | cargo test --release on VIctory-NVIDIA e1251c31 + NonbigR patch (shader, GPU, HLE, loader, app): 2,321 passed, 0 failed, 95 ignored (2026-11-30). |
+| 🟡 Mouth animation | `████████████░░░░░░░░` **60 %** | 3 | #927 is upstream's own now. Not yet seen in game on 0.4.x. |
+| 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
+| ✅ Launcher and tool tests | `████████████████████` **100 %** | 2 | cargo test --workspace (2026-11-30). |
+
+### What is done, what is not, what is not tested
+
+| | Component | State |
+|---|---|---|
+| ✅ | **Launcher** (Rust, egui): 7 pages, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running |
+| ✅ | **Runtime on the newest upstream** (VIctory-NVIDIA `e1251c31`, ranked first on PortWatch at 90 %) | Done, runs in game (tested 2026-11-30) |
+| ✅ | **Shader and pipeline preload**: 76,595 pipelines made before the game starts (26.3 min, once) | Done, seen in game |
+| ✅ | **Shader translation**: 25,693 of 25,694 programs pass Microsoft's validator | Done offline |
+| ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
+| ✅ | **Tests**: launcher and tools 94 of 94; runtime suites, see [Testing](#testing) | Passing |
+| ✅ | **No game files shipped**, game reaches only this PC (loopback) | Done |
+| 🟢 | **Crash after loading a save** | Fixed, seen in game (0.3.0) |
+| 🟡 | **Black or late textures**: gray stand-ins instead of black; Memory: Balanced | In a build, not tested in game |
+| 🟡 | **Broken heads** (0.4.0's base) | Fixed upstream, not tested in game |
+| 🟡 | **Hardware ray tracing** (DXR 1.1, Ray tracing preset) | In a build, not tested in game |
+| 🔴 | **The game's compute ray tracing** (F1 RAY TRACING): runs, but the picture is grainy and dark | Seen in game, not fixed |
+| 🟡 | **Stutter after changing settings**: switching ray tracing on made hundreds of pipelines a second mid-game (seconds at 0.2-0.9 fps); 0.4.4 preloads once instead | Cause seen in game; fix in a build |
+| 🟡 | **F1 menu redesign** (NonbigR colours) | Rendered offline, not seen in game |
+| 🟡 | **Frame rate of 0.4.3**: 10.9 fps median with ray tracing on and frame generation off; the card idles, CPU copy work (about 50 ms a frame) is the limit | Measured in game 2026-11-30 |
+| ⚪ | **Cutscenes, missions, loading times** on 0.4.x | Not tested |
+| ⚪ | **Input lag** | Not measured |
+| 🔴 | **30 fps without frame generation** | Not reached in any measured run |
+| 🔴 | **Reflections** on glass and water | Cause known, not fixed |
+| 🔴 | **White screen while driving** | Found, cause not confirmed |
+| 🔴 | **One shadow tracer** (`CS_TraceShadowRays_FullAdaptive`) | Refused by the translator |
+
+✅ done · 🟢 seen working in game · 🟡 fixed in a build, not yet tested in game · ⚪ not tested or not measured · 🔴 not done
+
+---|---|---|---|
 | 🟡 World frame rate (goal 30 fps) | `█████████░░░░░░░░░░░` **47 %** | 30 | 14.2 fps median in the world, RTX 4070 Ti / Ryzen 7 5800X3D (2026-11-27, docs/PERFORMANCE.md). Not yet measured on 0.4.x. |
 | 🟢 Shader programs pass Microsoft's validator | `████████████████████` **99.99 %** | 12 | Offline census with mesh linking (2026-11-30). Left: one adaptive shadow tracer. |
 | 🟡 Black or late textures | `████████████░░░░░░░░` **60 %** | 8 | Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game. |

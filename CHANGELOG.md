@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-30 - NonbigR 0.4.4: first in-game test of 0.4.x, stutter fix
+
+- **Tested in game** (RTX 4070 Ti): the 0.4.3 runtime preloaded every shader and all 76,595 recorded
+  pipelines before the first start (26.3 min, once), started, and ran in the world. With the game's
+  ray tracing on and frame generation off: 10.9 fps median (p10 2.1, p90 12.8). The card is idle
+  most of a frame (1-9 ms of 78): the CPU-side copy work (about 50 ms a frame) is the limit.
+  Details: docs/PERFORMANCE.md.
+- **Stutter fix**: switching F1's ray tracing on after a preload left its shaders unmade, so the
+  game made 400-500 pipelines a second mid-play (seconds at 0.2-0.9 fps). A preload is now
+  recorded per runtime and per set of shader-affecting switches (`pipelines/preloaded/<key>`); a
+  change preloads once at the next start instead of stuttering.
+- Progress board: 65 % (pipelines made ahead now measured at 100 %).
+
 ## 2026-11-30 - NonbigR 0.4.3: every test passes, progress board, NonbigR everywhere
 
 - **Every test passes.** Runtime: 2,321 passed, 0 failed, 95 ignored (shader, GPU, HLE, loader,
