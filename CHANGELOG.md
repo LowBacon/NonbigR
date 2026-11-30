@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-11-30 - NonbigR 0.4.1: fixes for 0.4.0's runtime and shader cache
+
+### Runtime: VIctory-NVIDIA 84bd61e2
+- The base moved from `c71899d9` to `84bd61e2` (16 upstream commits newer, the same day). They
+  fix two faults 0.4.0's base had:
+  - its new copy-back classes (#3838) broke characters' heads; play's defaults no longer turn
+    them on (78978f86);
+  - the renderer's port constants were read from in-place memory over the bus (3 fps where it
+    happened); now off unless set (ffe92c57).
+- Also: draws wait for their pipeline (66124155), slot eviction race fixes (#3750, #3994),
+  512 MB kept below 4 GiB for the title's 32-bit reservations (#4043), native output at
+  2560x1440 on every monitor (cbb4fe61), and `victory shaders`, `warm` and `preload` now take
+  play's defaults (#4067).
+- NonbigR's 10 commits replayed without a conflict.
+
+### The shader cache Prepare makes is now the one the game uses
+- On 0.4.0, **Prepare** translated shaders without three switches `victory play` turns on that
+  are part of the shader cache's key (`VICTORY_BVH_MISS`, `VICTORY_NAN_SCRUB`,
+  `VICTORY_SAMPLED_MARKS`). The prepared cache therefore missed in game and shaders were
+  translated again while playing. With the runtime taking play's defaults for `shaders` and the
+  launcher now passing the F1 menu's home (`VICTORY_HOME`) to preparation as it does to play,
+  both carry the same key. **Run Prepare again after updating.**
+
+### Presets
+- Performance: page-mapping copies take their lock once a call (`VICTORY_MAP_ONCE`, upstream
+  #3850; measured upstream: worst streaming frame 170-210 ms where it was 300-555 ms).
+- Cards of 8 GB or less: render targets and depth resident first (`VICTORY_RESIDENCY_PRIORITY`,
+  upstream #3804).
+
 ## 2026-11-30 - NonbigR 0.4.0 (formerly HybridGt)
 
 ### The project is NonbigR

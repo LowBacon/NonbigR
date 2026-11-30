@@ -3,24 +3,25 @@
 The runtime is **[VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA)**
 (pepezin-ai / trustno1-coder, GPL-3.0-or-later), on **[foxhound](https://github.com/readmet3xt-lab/foxhound)**
 by readmet3xt-lab, on Marvisak's VIctory, with NonbigR's additions on top. NonbigR 0.4.0 moves the
-base from `df2daafe` to `c71899d9` (513 upstream merges newer).
+base from `df2daafe` to `c71899d9`, and 0.4.1 to `84bd61e2` (529 upstream merges newer than `df2daafe`).
 
 | Patch | Base | Commit list | Status |
 |---|---|---|---|
-| `nonbigr-on-victory-nvidia-c71899d9.patch` | VIctory-NVIDIA `c71899d9` | `COMMITS-c71899d9.txt` (10 commits, 17 files) | current (NonbigR 0.4.0) |
+| `nonbigr-on-victory-nvidia-84bd61e2.patch` | VIctory-NVIDIA `84bd61e2` | `COMMITS-84bd61e2.txt` (10 commits, 17 files) | current (NonbigR 0.4.1) |
+| `nonbigr-on-victory-nvidia-c71899d9.patch` | VIctory-NVIDIA `c71899d9` | `COMMITS-c71899d9.txt` (10 commits) | NonbigR 0.4.0, for reference |
 | `hybridgt-on-victory-nvidia-df2daafe.patch` | VIctory-NVIDIA `df2daafe` | `COMMITS-df2daafe.txt` (9 commits) | HybridGt 0.3.0, for reference |
 | `hybridgt-on-victory-nvidia-9d6300fa.patch` | VIctory-NVIDIA `9d6300fa` | `COMMITS.txt` (7 commits) | HybridGt 0.2.x, for reference |
 
 Each patch is everything the project adds to its base (`git diff <base> <last commit>`). The
-current one was checked with `git apply --check` on a clean `c71899d9`.
+current one was checked with `git apply --check` on a clean `84bd61e2`.
 
 ## How to apply
 
 ```
 git clone https://github.com/trustno1-coder/VIctory-NVIDIA
 cd VIctory-NVIDIA
-git checkout c71899d9
-git apply path/to/nonbigr-on-victory-nvidia-c71899d9.patch
+git checkout 84bd61e2
+git apply path/to/nonbigr-on-victory-nvidia-84bd61e2.patch
 cargo build --release -p victory
 ```
 

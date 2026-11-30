@@ -121,7 +121,7 @@ impl Preset {
     pub fn blurb(self) -> &'static str {
         match self {
             Preset::Fast => "Series X at 1440p, every\nspeed switch. 14 fps measured.",
-            Preset::Performance => "Fast, plus DLSS and frame\ngeneration, worker pools for\nthis CPU, High priority.",
+            Preset::Performance => "Fast, plus DLSS and frame\ngeneration, worker pools,\nbatched mapping, High priority.",
             Preset::AllInOne => "FSR 3.1 + the game's ray\ntracing + reflections stand-in.\nExperimental, slow with rays.",
             Preset::SeriesSFsr => "720p inside, AMD FSR 3.1 to\n1080p. Any GPU (AMD's DLLs).",
             Preset::RayTracing => "The game's traced light on the\ncard's own RT cores (DXR 1.1).\nExperimental, being measured.",
@@ -176,6 +176,12 @@ impl Preset {
     }
 }
 
+/// Whether this PC's biggest graphics card has 8 GB of memory or less (as the driver says).
+fn small_card() -> bool {
+    let most = crate::system::read().gpus.iter().filter_map(|g| g.vram).max();
+    most.is_some_and(|v| v <= 8 * (1u64 << 30) + (256 << 20))
+}
+
 /// Reads a preset by name; names of older launchers' presets read as `Fast`.
 pub fn lenient<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Preset, D::Error> {
     let name = String::deserialize(d).unwrap_or_default();
@@ -207,6 +213,11 @@ pub fn environment(c: &crate::config::Config, preset: Preset) -> Vec<(String, St
             set(&mut env, "VICTORY_CARD_HASH_WIDE", "1".into());
         }
     } else {
+        // The F1 menu's home. `victory shaders`, `warm` and `preload` take play's defaults and
+        // the menu's saved choices from here, so the shaders Prepare translates carry the same
+        // cache key as those the game asks for (a cache made with other keyed switches misses in
+        // play, and every shader is translated again while playing).
+        set(&mut env, "VICTORY_HOME", crate::config::app_dir().join("home").display().to_string());
         // Less memory: textures copied to the card capped (more of them wait), smaller
         // loading buffers.
         let caps: &[(&str, &str)] = match c.memory {
@@ -249,6 +260,15 @@ pub fn environment(c: &crate::config::Config, preset: Preset) -> Vec<(String, St
             set(&mut env, "VICTORY_FRAMEGEN_X", "2".into());
         }
         set(&mut env, crate::jobs::PRIORITY, "high".into());
+        // Page-mapping copies take their lock once a call, not once a range (VIctory-NVIDIA
+        // #3850, opt-in there; measured upstream: worst frame while the world streams 170-210 ms
+        // where it was 300-555 ms). The ranges keep their order.
+        set(&mut env, "VICTORY_MAP_ONCE", "1".into());
+    }
+    if !preset.classic() && small_card() {
+        // Cards of 8 GB or less: render targets, depth and what shaders write stay resident
+        // first when memory runs short (VIctory-NVIDIA #3804, made for 8 GB cards).
+        set(&mut env, "VICTORY_RESIDENCY_PRIORITY", "1".into());
     }
     if !c.ambient {
         env.retain(|(k, _)| k != "VICTORY_AMBIENT" && k != "VICTORY_AMBIENT_AIR");
@@ -400,6 +420,23 @@ mod tests {
         assert_eq!(get(&all, "VICTORY_BVH_BUILDER"), Some("1"));
         assert_eq!(get(&env, "VICTORY_AMBIENT"), None);
         assert_eq!(get(&env, "VICTORY_AMBIENT_SPECULAR"), Some("1"));
+    }
+
+    #[test]
+    fn preparation_reads_the_same_menu_home_as_play() {
+        let c = Config::default();
+        let prep = environment(&c, Preset::Fast);
+        let (_, play_env) = play_command(&c, Preset::Fast, "G/game_scarlett_master.exe");
+        assert!(get(&prep, "VICTORY_HOME").is_some());
+        assert_eq!(get(&prep, "VICTORY_HOME"), get(&play_env, "VICTORY_HOME"));
+        assert_eq!(get(&environment(&c, Preset::Classic), "VICTORY_HOME"), None, "Classic keeps its own");
+    }
+
+    #[test]
+    fn performance_batches_the_mapping_locks() {
+        let env = environment(&Config::default(), Preset::Performance);
+        assert_eq!(get(&env, "VICTORY_MAP_ONCE"), Some("1"));
+        assert_eq!(get(&environment(&Config::default(), Preset::Fast), "VICTORY_MAP_ONCE"), None);
     }
 
     #[test]

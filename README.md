@@ -75,7 +75,7 @@ NonbigR is two things:
 | Part | What it is |
 |---|---|
 | **NonbigR.exe** (the launcher) | One Rust program, about 24 MB, with the runtime inside. It finds your game, gets what your PC is missing (NVIDIA DLSS, AMD FSR 3), prepares the shader and pipeline caches, builds the runtime from source if you want, updates itself from GitHub Releases, shows live CPU, GPU, VRAM and RAM graphs, and starts the game with a tested preset. |
-| **The runtime** (`victory.exe`) | [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) at `c71899d9` (30 Nov 2026), which stands on [foxhound](https://github.com/readmet3xt-lab/foxhound) and Marvisak's [VIctory](https://github.com/Marvisak/VIctory), plus NonbigR's own patch: [10 commits](patches/victory-nvidia/COMMITS-c71899d9.txt), [one patch file](patches/victory-nvidia/nonbigr-on-victory-nvidia-c71899d9.patch). |
+| **The runtime** (`victory.exe`) | [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) at `84bd61e2` (30 Nov 2026), which stands on [foxhound](https://github.com/readmet3xt-lab/foxhound) and Marvisak's [VIctory](https://github.com/Marvisak/VIctory), plus NonbigR's own patch: [10 commits](patches/victory-nvidia/COMMITS-84bd61e2.txt), [one patch file](patches/victory-nvidia/nonbigr-on-victory-nvidia-84bd61e2.patch). |
 
 ---
 
@@ -85,10 +85,11 @@ Every number below was measured or counted on the stated date; nothing is estima
 
 | Area | State (30 Nov 2026) | Evidence |
 |---|---|---|
-| Runtime base | **VIctory-NVIDIA `c71899d9`**, 513 upstream merges newer than 0.3.0's base | [COMMITS-c71899d9.txt](patches/victory-nvidia/COMMITS-c71899d9.txt) |
-| NonbigR runtime patch | 10 commits, 17 files, applies cleanly to `c71899d9` (`git apply --check`) | [patch](patches/victory-nvidia/nonbigr-on-victory-nvidia-c71899d9.patch) |
+| Runtime base | **VIctory-NVIDIA `84bd61e2`**, 529 upstream merges newer than 0.3.0's base; fixes 0.4.0's broken heads and a 3 fps in-place-memory case | [COMMITS-84bd61e2.txt](patches/victory-nvidia/COMMITS-84bd61e2.txt) |
+| NonbigR runtime patch | 10 commits, 17 files, applies cleanly to `84bd61e2` (`git apply --check`) | [patch](patches/victory-nvidia/nonbigr-on-victory-nvidia-84bd61e2.patch) |
 | Runtime tests | **2,219 passed, 2 failed, 94 ignored** in the last full run of `victory-shader`, `victory-gpu`, `victory-hle` and `victory`. Since then one failure was fixed (a stale name list; it passes now). One remains: upstream's barrier-coalescing hardware test `split_lds_wave32_read_after_read_barrier_coalescing_and_parity`, in code NonbigR's patch does not touch. | `cargo test --release`, see [Testing](#testing) |
-| Launcher tests | **64 passed, 0 failed** | `cargo test -p nonbigr-launcher` |
+| Launcher tests | **66 passed, 0 failed** | `cargo test -p nonbigr-launcher` |
+| Shader translation (offline, 84bd61e2) | **25,622 of 25,694 programs validate (99.7 %)**: vertex and pixel 14,247 of 14,247, compute 2,681 of 2,682, mesh 8,694 of 8,765. The 71 mesh programs left are characters with decals, blood spatter and fire, and a few mirror reflections: their outputs (21 rows of 4 values for 128 vertices, about 43 KB) pass D3D12's 32 KB mesh output limit, so their draws are skipped. One compute shadow tracer reads a lane mask as data. | `cargo test --release -p victory every_shader -- --ignored` with `VICTORY_TEST_SHADERS` set to your own `shaders.rpf` |
 | Hardware ray tracing | Upstream's DXR 1.1 path (`VICTORY_HW_RT`, PR #3706) is in the runtime and the **Ray tracing** preset turns it on. **Not yet verified in game by this project.** | [Graphics](#graphics-ray-tracing-and-upscaling) |
 | Frame rate on this merge | **Not measured yet.** This round was done without starting the game. 0.2.0 measured 14.2 fps median on an RTX 4070 Ti / Ryzen 7 5800X3D. | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
 | 30 fps target | **Not reached** in any measured run so far. Frame generation multiplies the frames shown (players report 80-100 shown), not the game's speed. | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
@@ -128,7 +129,7 @@ RX 7900 XTX) but are not tested by this project. Hardware ray tracing needs a DX
    - the MFG Unlocker community mod (about 5 MB, only offered for RTX 20 and 30 cards).
 
    You see each download's size, speed and time left as it runs.
-4. **Home → Step 2: Prepare.** Translates the game's shaders into the shader cache (once; it takes a
+4. **Home → Step 2: Prepare** (again after every update: a new runtime has new shader keys). Translates the game's shaders into the shader cache (once; it takes a
    while, and the bar counts real shaders, not a guess) and makes the recorded pipelines ahead.
    The pipeline step needs one game session first: the game writes down the pipelines it makes,
    and the next Prepare makes them ahead, so later sessions stutter less.
@@ -288,7 +289,7 @@ run of this merge will be published there with its method; until then no frame r
 ```powershell
 git clone https://github.com/LowBacon/NonbigR
 cd NonbigR
-cargo test -p nonbigr-launcher          # 64 tests
+cargo test -p nonbigr-launcher          # 66 tests
 cargo build --release -p nonbigr-launcher
 # -> target\release\NonbigR.exe (without a runtime inside)
 ```
@@ -298,8 +299,8 @@ cargo build --release -p nonbigr-launcher
 ```powershell
 git clone https://github.com/trustno1-coder/VIctory-NVIDIA
 cd VIctory-NVIDIA
-git checkout c71899d9
-git apply ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-c71899d9.patch
+git checkout 84bd61e2
+git apply ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-84bd61e2.patch
 cargo build --release -p victory        # about 6 minutes on 16 threads
 # -> target\release\victory.exe
 ```
@@ -326,7 +327,7 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| Launcher | `cargo test -p nonbigr-launcher` | 64 passed, 0 failed |
+| Launcher | `cargo test -p nonbigr-launcher` | 66 passed, 0 failed |
 | Runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | 538 passed, 1 failed (upstream's barrier test, see Status) |
 | Runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | 1,115 passed, 1 failed; that one (a stale name list) was fixed and passes on its own run |
 | Runtime: HLE, app | `cargo test --release -p victory-hle -p victory` | passed |
@@ -361,8 +362,9 @@ Full guide: [docs/user/TROUBLESHOOTING.md](docs/user/TROUBLESHOOTING.md). Ask on
 - 30 fps without frame generation has not been reached in any measured run.
 - Reflections on glass and water are approximations (sky light where rays miss); hardware ray
   tracing is new and not yet checked in game by this project.
-- On the 0.3.0 base, 195 geometry, 71 mesh and 23 wave64 programs were still refused by the
-  translator offline (their draws are skipped); not yet counted again on this merge.
+- 71 mesh programs (characters with decals, blood spatter or fire; some mirror reflections) pass
+  D3D12's 32 KB mesh output limit and are skipped, and one compute shadow tracer is refused
+  (offline census of 30 Nov 2026: 25,622 of 25,694 validate).
 - Memory use is high (20-23 GB of RAM in the open world).
 - Saves are kept per runtime; Classic cannot read the current runtime's saves.
 
@@ -374,7 +376,7 @@ More: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 
 1. Measure this merge in game (frame rate, frame time, VRAM, RAM) and publish it with its method.
 2. Check hardware ray tracing in game: reflections, shadows, sun light; compare with the estimate.
-3. The remaining geometry, mesh and wave64 programs in the translator.
+3. The 71 oversize mesh programs: keep their half-precision outputs packed (and the paired pixel programs reading them packed), or split their groups, so damaged and burning characters draw.
 4. Lower the CPU-side copy work (submit and copy-back time on the F3 panel).
 5. Launcher: per-preset benchmarks recorded from the runtime's log.
 
