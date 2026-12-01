@@ -39,8 +39,8 @@ Licence note on upstreams (an observation, not legal advice): XCL's `crates/xcl/
   GPL-3.0-or-later, at `84bd61e2` (trustno1-coder's main, 30 Nov 2026; 0.4.0 had `c71899d9`): the runtime NonbigR.exe
   carries from 0.4.1, with NonbigR's patch (`patches/victory-nvidia/nonbigr-on-victory-nvidia-84bd61e2.patch`,
   commit list `COMMITS-84bd61e2.txt`: 10 commits). 0.3.0 carried it at `df2daafe`
-  (`hybridgt-on-victory-nvidia-df2daafe.patch`, `COMMITS-df2daafe.txt`: 9 commits). 0.2.x carried it at `9d6300fa`; that patch
-  (`hybridgt-on-victory-nvidia-9d6300fa.patch`, `COMMITS.txt`) stays for reference. Its README credits
+  (`nonbigr-on-victory-nvidia-df2daafe.patch`, `COMMITS-df2daafe.txt`: 9 commits). 0.2.x carried it at `9d6300fa`; that patch
+  (`nonbigr-on-victory-nvidia-9d6300fa.patch`, `COMMITS.txt`) stays for reference. Its README credits
   the many projects it was built from. NonbigR's F1 menu keeps the credit:
   "GITHUB.COM/LOWBACON/NONBIGR - BUILT ON VICTORY-NVIDIA".
 - **[foxhound](https://github.com/readmet3xt-lab/foxhound)** by readmet3xt-lab, GPL-3.0-or-later: the

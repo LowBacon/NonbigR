@@ -109,16 +109,15 @@
 - Cards of 8 GB or less: render targets and depth resident first (`VICTORY_RESIDENCY_PRIORITY`,
   upstream #3804).
 
-## 2026-11-30 - NonbigR 0.4.0 (formerly HybridGt)
+## 2026-11-30 - NonbigR 0.4.0 (the project takes the name NonbigR)
 
 ### The project is NonbigR
-- HybridGt is now NonbigR: the repository, crates (`nonbigr-launcher`, `nonbigr-texture`,
+- The project is NonbigR: the repository, crates (`nonbigr-launcher`, `nonbigr-texture`,
   `nonbigr-gfxdiag`), the executable (`NonbigR.exe`), window titles, folders
   (`%LOCALAPPDATA%\NonbigR`), environment words (`NONBIGR_*`), the runtime's F1 menu
   ("NONBIGR SETTINGS", "GITHUB.COM/LOWBACON/NONBIGR - BUILT ON VICTORY-NVIDIA") and the docs.
-- The launcher moves `%LOCALAPPDATA%\HybridGt` to `%LOCALAPPDATA%\NonbigR` on its first start
+- The launcher moves the 0.3.x settings folder to `%LOCALAPPDATA%\NonbigR` on its first start
   and reads the old settings file once, its paths pointed at the new folder. Nothing is deleted.
-  Runtimes of 0.3.0 (marked HYBRIDGT) are still recognised as the project's own.
 - New logo, from the owner's artwork: sunset and palms, a slanted glowing N with a small star
   (`tools/make_logo_from_art.py`; the full set in `branding/`).
 
@@ -160,9 +159,9 @@
 - `--page <name>` opens on a page. Measured: window up in 190 ms, 117 MB of memory.
 - 64 tests.
 
-## 2026-11-28 - HybridGt 0.3.0 on the merged runtime
+## 2026-11-28 - NonbigR 0.3.0 on the merged runtime
 
-The coming release, v0.3.0, will be HybridGt.exe with the merged runtime
+The coming release, v0.3.0, will be NonbigR.exe with the merged runtime
 inside (not yet released). Earlier releases: v0.1.0, v0.2.0, v0.2.1.
 
 ### Runtime base
@@ -182,19 +181,19 @@ inside (not yet released). Earlier releases: v0.1.0, v0.2.0, v0.2.1.
   and `victory get-dlss`, `get-fsr`, `get-mfg`, `get-d3d12` download
   commands (they fetch from NVIDIA's, AMD's or the mod author's own GitHub
   with SHA-256 checks).
-- HybridGt's patch on df2daafe:
-  [hybridgt-on-victory-nvidia-df2daafe.patch](patches/victory-nvidia/hybridgt-on-victory-nvidia-df2daafe.patch),
+- NonbigR's patch on df2daafe:
+  [nonbigr-on-victory-nvidia-df2daafe.patch](patches/victory-nvidia/nonbigr-on-victory-nvidia-df2daafe.patch),
   commit list [COMMITS-df2daafe.txt](patches/victory-nvidia/COMMITS-df2daafe.txt)
   (9 commits, 32 files). The older patch on 9d6300fa
-  ([hybridgt-on-victory-nvidia-9d6300fa.patch](patches/victory-nvidia/hybridgt-on-victory-nvidia-9d6300fa.patch),
+  ([nonbigr-on-victory-nvidia-9d6300fa.patch](patches/victory-nvidia/nonbigr-on-victory-nvidia-9d6300fa.patch),
   [COMMITS.txt](patches/victory-nvidia/COMMITS.txt)) stays for reference.
 - The 9 commits carry: audio delay (`VICTORY_AUDIO_DELAY_MS`); FidelityFX
-  pseudo-module stages 1-2 and logging (HybridGt's stand-in for the title's
+  pseudo-module stages 1-2 and logging (NonbigR's stand-in for the title's
   FSR upscaler with AMD's PC DLLs, `VICTORY_FFX_DIR`); the fxceless #927
   mouth fix (tippythetaidum); validator signature fixes; a level-of-detail
   query fix and heap descriptors read from title memory for 4 shadow
   tracers, plus offline translate-and-validate and disassembly tests; the
-  F1 menu shows "HYBRIDGT SETTINGS" and "GITHUB.COM/LOWBACON/HYBRIDGT -
+  F1 menu shows "NONBIGR SETTINGS" and "GITHUB.COM/LOWBACON/NONBIGR -
   BUILT ON VICTORY-NVIDIA" (credit kept); the FidelityFX stand-in only when
   `VICTORY_FFX_DIR` names a folder with `amd_fidelityfx_loader_dx12.dll` and
   `amd_fidelityfx_upscaler_dx12.dll`; and `victory play` keeps
@@ -204,7 +203,7 @@ inside (not yet released). Earlier releases: v0.1.0, v0.2.0, v0.2.1.
 - Before the fix, the merged build crashed twice at the same place, about
   50 s after loading a save: integer divide by zero (0xc0000094) in the
   game's own code.
-- Cause: HybridGt's FidelityFX module claimed
+- Cause: NonbigR's FidelityFX module claimed
   `amd_fidelityfx_upscaler_xbox.dll` with no AMD PC files. The title's
   upscaler context failed. Upstream's DLSS interposer saw no context (0
   upscales by DLSS; log: "an upscale dispatch on a context we did not see
@@ -222,13 +221,13 @@ inside (not yet released). Earlier releases: v0.1.0, v0.2.0, v0.2.1.
   Fixed: `VICTORY_HOME` is now kept.
 
 ### Launcher (crates/hgt-launcher 0.3.0)
-- Only HybridGt's own runtimes are started or picked by the scan.
-  `deps::is_ours` reads the file for HybridGt markers
-  ("GITHUB.COM/LOWBACON/HYBRIDGT" or "VICTORY_AUDIO_DELAY_MS"); the file is
+- Only NonbigR's own runtimes are started or picked by the scan.
+  `deps::is_ours` reads the file for NonbigR markers
+  ("GITHUB.COM/LOWBACON/NONBIGR" or "VICTORY_AUDIO_DELAY_MS"); the file is
   not run.
 - Non-Classic presets start through `victory play` (`presets::play_command`)
   so the F1 menu saves and applies, with `VICTORY_HOME` =
-  `%LOCALAPPDATA%\HybridGt\home`. F1-owned settings are passed as play
+  `%LOCALAPPDATA%\NonbigR\home`. F1-owned settings are passed as play
   options (`--dlss`, `--framegen`, `--fps`, `--series-s`), not `--set`.
 - Settings has "Get NVIDIA DLSS", "Get AMD FSR 3" and "Get MFG Unlocker
   (mod)" buttons. They run the runtime's own `get-dlss`, `get-fsr` and
@@ -240,8 +239,8 @@ inside (not yet released). Earlier releases: v0.1.0, v0.2.0, v0.2.1.
   CPUs; `VICTORY_LAND_THREADS` 8 at 24+; none set below 16);
   `VICTORY_PLACED_ORDER=1`; High process priority. Upstream measured that
   pool and placed-order tuning at +22-29 % in heavy scenes on an RTX 4070
-  SUPER. Not yet measured by HybridGt.
-- The scan finds NVIDIA Streamline and AMD FidelityFX files in HybridGt's
+  SUPER. Not yet measured by NonbigR.
+- The scan finds NVIDIA Streamline and AMD FidelityFX files in NonbigR's
   home, `%LOCALAPPDATA%\victory`, or a runtime checkout.
 - [tools/vendor](tools/vendor) has VIctory-NVIDIA's download scripts
   (`Get-NVIDIA-DLSS.cmd`, `Get-AMD-FSR.cmd`) unchanged, with credit.
@@ -254,7 +253,7 @@ back-to-back benchmark.
 | What | Result |
 |---|---|
 | Upstream df2daafe build, tester's own session, DLSS on, frame generation on | world median 13.2 fps; 10th percentile 10.2; 90th percentile 16.6; 441 world seconds |
-| Merged HybridGt build, an interior, pipelines still being made (about 290 draws a frame skipped) | 17.3-17.9 fps per-second readings |
+| Merged NonbigR build, an interior, pipelines still being made (about 290 draws a frame skipped) | 17.3-17.9 fps per-second readings |
 | Merged build, same interior, frame generation off (F3 panel) | 12.8 fps; 77.9 ms frame; longest 103 ms |
 | Same F3 reading, where the time goes | runtime submitting thread busy 65.7 ms a frame; GPU busy 37.5 ms, idle 35.6 ms waiting for the runtime; copy-back of what the GPU wrote 16.5 ms |
 | Same F3 reading, memory | VRAM 7.7 of 11.0 GB plus 6.0 GB shared (system memory); RAM 23.1 GB |
@@ -303,7 +302,7 @@ back-to-back benchmark.
   recorded. `victory warm` makes them ahead (about 35 minutes with the game
   closed).
 - RAM: about 20-23 GB for the game process on a 32 GB PC.
-- The game's save body is encrypted (entropy 7.999 bits/byte). HybridGt
+- The game's save body is encrypted (entropy 7.999 bits/byte). NonbigR
   does not edit saves.
 
 ## 2026-11-24

@@ -1,10 +1,10 @@
 @echo off
 set VICTORY_GAME_DIR=<your game folder>
-set VICTORY_CACHE_DIR=E:\GTA\HybridGt-work\cache-next3
-set VICTORY_DATA_DIR=E:\GTA\HybridGt-work\data
+set VICTORY_CACHE_DIR=E:\GTA\NonbigR-work\cache-next3
+set VICTORY_DATA_DIR=E:\GTA\NonbigR-work\data
 set VICTORY_LOG=info
 set VICTORY_DISPLAY_MODE=1920x1080
-set VICTORY_FFX_DIR=E:\GTA\HybridGt-work\ffx-sdk\bin
+set VICTORY_FFX_DIR=E:\GTA\NonbigR-work\ffx-sdk\bin
 set VICTORY_LEVELS_ON_DEMAND=1
 set VICTORY_WIDE_REFRESH=1
 set VICTORY_WIDE_MERGE=1
@@ -20,7 +20,7 @@ set VICTORY_INDIRECT_GATHER=1
 set VICTORY_CARD_REHASH_RUNS=1
 set VICTORY_COPY_PLAIN=1
 set VICTORY_BACK_OWN_VIEW=1
-set VICTORY_NATIVE_INDEX=E:\GTA\HybridGt-work\native-index.txt
+set VICTORY_NATIVE_INDEX=E:\GTA\NonbigR-work\native-index.txt
 set VICTORY_NATIVE_PIPELINES=1
 rem 0x1c8 graphics pipelines: OFF (with them on, character bodies were missing; the merged fxceless
 rem code renders the prologue without them: A/B run 2026-11-26). Set to 1 only for tests.
@@ -55,4 +55,4 @@ rem fxceless CPU savings (A/B 2026-11-26, same route: 5.0 -> 6.9 fps median, p10
 set VICTORY_LOOKUP_CACHE=1
 set VICTORY_SETTLE_ROOM=1
 set VICTORY_PARALLEL_REFRESH=1
-E:\GTA\HybridGt-work\victory-gta6\target\release\victory.exe run "<your game folder>\game_scarlett_master.exe" --execute > "E:\GTA\HybridGt-work\logs\%~n0.log" 2>&1
+E:\GTA\NonbigR-work\victory-gta6\target\release\victory.exe run "<your game folder>\game_scarlett_master.exe" --execute > "E:\GTA\NonbigR-work\logs\%~n0.log" 2>&1

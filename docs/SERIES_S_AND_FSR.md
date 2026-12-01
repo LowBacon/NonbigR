@@ -1,6 +1,6 @@
 # Series S black screen and FidelityFX (FSR)
 
-2026-11-25. Runs fork13 (old base) and next4s (`hybridgt/next`): `--console series-s`, 1080p.
+2026-11-25. Runs fork13 (old base) and next4s (`nonbigr/next`): `--console series-s`, 1080p.
 
 ## What happens
 
@@ -23,7 +23,7 @@ never reaches the frames that would use FSR.
 ## What methods 0x218 and 0x1c8 take
 
 Saved with `VICTORY_SAVE_PIPELINES` (patch 0013) in a 150 s Series S run: 48 calls of each
-method, 1,000 files in `HybridGt-work/pipeline-dump/`, which stay on this machine.
+method, 1,000 files in `NonbigR-work/pipeline-dump/`, which stay on this machine.
 
 `0x218` (compute). The description is an array of 12 64-bit words per entry, and each call
 passes one entry:

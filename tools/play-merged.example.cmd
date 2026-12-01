@@ -1,8 +1,8 @@
 @echo off
-rem combined build (hybridgt/on-coolfox): cool_fox settings + NonbigR pipelines
+rem combined build (nonbigr/on-coolfox): cool_fox settings + NonbigR pipelines
 set VICTORY_GAME_DIR=E:\GTA\GTA6.Xbox.v1.0.2.1
-set VICTORY_DATA_DIR=E:\GTA\HybridGt-work\data
-set VICTORY_CACHE_DIR=E:\GTA\HybridGt-work\cache-merged
+set VICTORY_DATA_DIR=E:\GTA\NonbigR-work\data
+set VICTORY_CACHE_DIR=E:\GTA\NonbigR-work\cache-merged
 set VICTORY_LOG=info
 set VICTORY_GAME_DIR=%~dp0..\GTA6.Xbox.v1.0.2.1
 set VICTORY_AMBIENT_AIR=1.5
@@ -24,11 +24,11 @@ set VICTORY_JOIN_PARTS=8
 set VICTORY_UPLOAD_AHEAD=1
 set VICTORY_LEVELS_ON_DEMAND=1
 set VICTORY_CARD_BUFFERS_MIN_KB=64
-set VICTORY_NATIVE_INDEX=E:\GTA\HybridGt-work
+set VICTORY_NATIVE_INDEX=E:\GTA\NonbigR-work
 ative-index.txt
 set VICTORY_NATIVE_PIPELINES=1
 set VICTORY_NATIVE_GRAPHICS=1
 set VICTORY_NATIVE_RECTS=1
 set VICTORY_TITLE_GS=1
 set VICTORY_TEXTURE_BACK=1
-E:\GTA\HybridGt-work\target-coolfox\release\victory.exe run "E:\GTA\GTA6.Xbox.v1.0.2.1\game_scarlett_master.exe" --console series-s --execute > "E:\GTA\HybridGt-work\logs\%~n0.log" 2>&1
+E:\GTA\NonbigR-work\target-coolfox\release\victory.exe run "E:\GTA\GTA6.Xbox.v1.0.2.1\game_scarlett_master.exe" --console series-s --execute > "E:\GTA\NonbigR-work\logs\%~n0.log" 2>&1

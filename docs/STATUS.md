@@ -13,7 +13,7 @@ The runtime base moved from VIctory-NVIDIA `9d6300fa` to `df2daafe` (50 upstream
 pepezin-ai / trustno1-coder, GPL-3.0-or-later). Upstream brought, among others: open water without dark
 blocks, the "confetti on faces" fix, the F1 settings menu and F3 stats panel, DLSS Super Resolution and
 Frame Generation through NVIDIA Streamline, AMD FSR 3 frame generation, and `victory play`. NonbigR's
-9 commits on top: [hybridgt-on-victory-nvidia-df2daafe.patch](../patches/victory-nvidia/hybridgt-on-victory-nvidia-df2daafe.patch),
+9 commits on top: [nonbigr-on-victory-nvidia-df2daafe.patch](../patches/victory-nvidia/nonbigr-on-victory-nvidia-df2daafe.patch),
 list in [COMMITS-df2daafe.txt](../patches/victory-nvidia/COMMITS-df2daafe.txt).
 
 | Problem (merged build) | Progress | Where it stands |

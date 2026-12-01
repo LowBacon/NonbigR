@@ -51,7 +51,7 @@ The graphics investigation was done from the logs of the last measured sessions.
 | `Cargo.lock` | Resolved offline from the local registry |
 | `README.md` | Launcher section |
 
-`scan.rs` is unchanged in this mission. Backups of the 0.2.1 `main.rs` and `Cargo.toml` are in `HybridGt-work/review/`.
+`scan.rs` is unchanged in this mission. Backups of the 0.2.1 `main.rs` and `Cargo.toml` are in `NonbigR-work/review/`.
 
 ## 3. Features
 

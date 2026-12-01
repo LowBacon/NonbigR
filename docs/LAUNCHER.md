@@ -21,7 +21,7 @@ changes nothing in the game's folder.
 | `net.rs` | The only network code: HTTPS to listed hosts, resumable downloads, SHA-256 |
 | `setup.rs` | Prepare: shader translation and pipelines ahead, with a report |
 | `jobs.rs` | Processes the launcher starts, their logs and the progress their output gives |
-| `deps.rs`, `scan.rs`, `system.rs`, `library.rs`, `presets.rs`, `config.rs`, `diagnostics.rs`, `activity.rs`, `offline.rs` | Requirements, finding things, this PC, the game, presets, settings (and the move from HybridGt), logs, recent activity, the network policy and its tests |
+| `deps.rs`, `scan.rs`, `system.rs`, `library.rs`, `presets.rs`, `config.rs`, `diagnostics.rs`, `activity.rs`, `offline.rs` | Requirements, finding things, this PC, the game, presets, settings (and the move from NonbigR), logs, recent activity, the network policy and its tests |
 
 ## Honest progress
 

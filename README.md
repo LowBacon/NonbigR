@@ -37,8 +37,8 @@
 > game's publisher or by Microsoft.
 
 > [!NOTE]
-> NonbigR was called **HybridGt** until version 0.3.0. Old links to `LowBacon/HybridGt` redirect
-> here, and the 0.4.0 launcher moves its old folder (`%LOCALAPPDATA%\HybridGt`) to
+> NonbigR was called **NonbigR** until version 0.3.0. Old links to `LowBacon/NonbigR` redirect
+> here, and the 0.4.0 launcher moves its old folder (`%LOCALAPPDATA%\NonbigR`) to
 > `%LOCALAPPDATA%\NonbigR` with your F1 settings, caches and saves kept.
 
 ---
@@ -402,7 +402,7 @@ The launcher's tests cover the update check (version order, digests, the swap an
 downloads (allowed hosts only, size and SHA-256 checks), the dependency installer (nothing is started
 when a component is present or not for this PC), the build stages (cargo's messages counted; a blank
 source folder blocks with a reason and starts nothing), the live counters, presets, migration from
-HybridGt, and the network policy.
+NonbigR, and the network policy.
 
 ---
 

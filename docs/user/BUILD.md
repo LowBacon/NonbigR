@@ -25,7 +25,7 @@ git clone https://github.com/fxceless/victory-gta6
 cd victory-gta6
 git checkout f6a09d3b
 git switch -c nonbigr
-git apply ..\NonbigR\patches\victory-gta6-next3\hybridgt-on-fxceless-f6a09d3b.patch
+git apply ..\NonbigR\patches\victory-gta6-next3\nonbigr-on-fxceless-f6a09d3b.patch
 ```
 
 ## 3. Build

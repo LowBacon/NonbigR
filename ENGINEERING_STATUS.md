@@ -18,7 +18,7 @@ Updated 2026-11-24. Every result below is labelled:
 
 Setup:
 - Runtime under test: VIctory `ffe310e` plus the NonbigR patches in `patches/victory/`, built from an isolated clone
-  (`E:\GTA\HybridGt-work\victory`, branch `hybridgt/count-guard`).
+  (`E:\GTA\NonbigR-work\victory`, branch `nonbigr/count-guard`).
 - Game: the user's own dump, read only. File list, sizes and times are verified unchanged after the runs.
 - XCL: not run yet.
 

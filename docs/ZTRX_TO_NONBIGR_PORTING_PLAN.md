@@ -17,7 +17,7 @@ NonbigR therefore does not port ZTRX as a code base. Instead, NonbigR:
 All of it is GPL-3.0-or-later, as is NonbigR, so no licence boundary is crossed. Cherry-picks
 keep each author, and `-x` records the source commit.
 
-## Done (branch `hybridgt/next` in `E:\GTA\HybridGt-work\victory-gta6`)
+## Done (branch `nonbigr/next` in `E:\GTA\NonbigR-work\victory-gta6`)
 
 | Order | Commit(s) | Source |
 |---|---|---|
@@ -44,7 +44,7 @@ pipelines fixed, and it weakens group synchronisation.
 | # | Gap | Evidence | Next step |
 |---|---|---|---|
 | 1 | Black shadowed areas: ray-traced lighting has no acceleration structure | both projects; `docs/fork-ray-tracing.md` | BVH builder pipelines (3 first-lane reads) |
-| 2 | Frame time ≈ 230–300 ms: CPU memory sync and copy-back serial | NonbigR timing logs; ZTRX #55 | profile `hybridgt/next` defaults against the old switches |
+| 2 | Frame time ≈ 230–300 ms: CPU memory sync and copy-back serial | NonbigR timing logs; ZTRX #55 | profile `nonbigr/next` defaults against the old switches |
 | 3 | Shadow-ray tracing programs (`CS_TraceShadowRays_*`): dynamically indexed view address | NonbigR offline list | `view_address` with a dynamic index |
 | 4 | Series S black screen | NonbigR fork13 | needs a game run with FSR stage 2 |
 | 5 | Startup flicker | #24, #5 | #32 now included; needs a game run |

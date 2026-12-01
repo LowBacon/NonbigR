@@ -1,11 +1,11 @@
 # Performance baseline
 
-## Run next1: `hybridgt/next` (victory-gta6 `a26859f` + NonbigR + ZTRX #32 #36 #43), 2026-11-25
+## Run next1: `nonbigr/next` (victory-gta6 `a26859f` + NonbigR + ZTRX #32 #36 #43), 2026-11-25
 
 RTX 4070 Ti, Windows 11. Series X profile, `VICTORY_DISPLAY_MODE=1920x1080`, fork defaults (relay
 stage 2, late wait 3, wide copy-back, card buffers 1–1,024 MB), `VICTORY_FFX_DIR` set. Shader
 cache warmed first: 25,738 of 25,985 translated, 247 refused, 207 s on 12 threads. Log:
-`HybridGt-work/logs/next1.log`. About 4.5 min, ended by closing the window. No device loss.
+`NonbigR-work/logs/next1.log`. About 4.5 min, ended by closing the window. No device loss.
 
 | Phase | fps | ms/frame | Draws/frame |
 |---|---|---|---|

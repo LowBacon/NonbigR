@@ -6,8 +6,8 @@ modification times were identical before and after the runs.
 Setup:
 - Hardware: RTX 4070 Ti, driver 32.0.16.2124, Windows 11 Pro 10.0.26300.
 - Software: VIctory `ffe310e`, `--profile diag --features diagnostics`, in an isolated clone
-  (`E:\GTA\HybridGt-work\victory`).
-- Paths: cache and data folders in `E:\GTA\HybridGt-work`.
+  (`E:\GTA\NonbigR-work\victory`).
+- Paths: cache and data folders in `E:\GTA\NonbigR-work`.
 - No input: the title advances to the world by itself, reaching it at frame 1,200–1,700.
 
 What the user sees: audio, subtitles and the first mission's title card. The scene after it is dark, with no

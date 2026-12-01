@@ -41,14 +41,14 @@ git clone https://github.com/pepezin-ai/VIctory-NVIDIA
 cd VIctory-NVIDIA
 git checkout df2daafe
 git switch -c nonbigr
-git apply ..\NonbigR\patches\victory-nvidia\hybridgt-on-victory-nvidia-df2daafe.patch
+git apply ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-df2daafe.patch
 cargo build --release -p victory
 ```
 
 `df2daafe` is 50 upstream commits newer than `9d6300fa`, the base of NonbigR's earlier patch. The
 patch holds 9 commits over 32 files; they are listed in
 [`COMMITS-df2daafe.txt`](../../patches/victory-nvidia/COMMITS-df2daafe.txt). The patch on `9d6300fa`
-([`hybridgt-on-victory-nvidia-9d6300fa.patch`](../../patches/victory-nvidia/hybridgt-on-victory-nvidia-9d6300fa.patch),
+([`nonbigr-on-victory-nvidia-9d6300fa.patch`](../../patches/victory-nvidia/nonbigr-on-victory-nvidia-9d6300fa.patch),
 [`COMMITS.txt`](../../patches/victory-nvidia/COMMITS.txt)) stays for reference.
 
 The result is `target\release\victory.exe`. Its commands, as the launcher uses them:
@@ -141,7 +141,7 @@ passed. For the offline shader check against `dxil.dll`, see
 After committing on the `nonbigr` branch of the runtime checkout:
 
 ```powershell
-git diff df2daafe HEAD > ..\NonbigR\patches\victory-nvidia\hybridgt-on-victory-nvidia-df2daafe.patch
+git diff df2daafe HEAD > ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-df2daafe.patch
 git log --oneline df2daafe..HEAD > ..\NonbigR\patches\victory-nvidia\COMMITS-df2daafe.txt
 ```
 

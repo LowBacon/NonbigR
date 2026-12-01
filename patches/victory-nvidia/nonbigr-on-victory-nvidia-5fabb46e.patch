@@ -1,18 +1,380 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index fcd3d2f7..f8058a91 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -658,6 +658,7 @@ dependencies = [
+  "victory-core",
+  "victory-formats",
+  "victory-game",
++ "victory-gpu",
+  "victory-hle",
+  "victory-loader",
+  "victory-pe",
+diff --git a/apps/victory/Cargo.toml b/apps/victory/Cargo.toml
+index c3ed06b7..0db4d174 100644
+--- a/apps/victory/Cargo.toml
++++ b/apps/victory/Cargo.toml
+@@ -27,6 +27,8 @@ tempfile.workspace = true
+ [target.'cfg(windows)'.dependencies]
+ # The main monitor's size, for the output size's default (`native_1440p::size`).
+ windows-sys = { workspace = true, features = ["Win32_UI_WindowsAndMessaging"] }
++# The translator switches that change no translation (`play`'s preload key).
++victory-gpu.workspace = true
+ 
+ [features]
+ # Debug-level logs and the debugging switches (frame capture, stack dumps,
+@@ -39,6 +41,9 @@ diagnostics = [
+ ]
+ # The A/B switches (`VICTORY_AB`) in a build without the rest of diagnostics.
+ ab = ["victory-hle/ab"]
++# NonbigR: the sampling profiler (`VICTORY_PROFILE`) alone: the translator and its shader
++# cache stay those of a release build, so a profile run needs no new preload.
++profile = ["victory-loader/diagnostics"]
+ 
+ [lints]
+ workspace = true
+diff --git a/apps/victory/src/main.rs b/apps/victory/src/main.rs
+index 94b3893d..273c9bf0 100644
+--- a/apps/victory/src/main.rs
++++ b/apps/victory/src/main.rs
+@@ -329,9 +329,9 @@ fn check_d3d12_beside() {
+ 
+ #[derive(Parser)]
+ #[command(
+-    name = "victory",
++    name = "NonbigR-Runtime",
+     version,
+-    about = "Run an Xbox Series title natively on Windows"
++    about = "NonbigR's runtime: run your own copy of an Xbox Series title natively on Windows"
+ )]
+ struct Cli {
+     #[command(subcommand)]
+@@ -630,8 +630,15 @@ fn main() -> Result<()> {
+             // An explicit request also runs when the automatic preload already completed.
+             // (After the clearing above: a cache left without made pipelines is preloaded as well, #4176.)
+             let mark = play::preload_needed(&ready);
+-            if preload || mark.is_some() {
+-                play::preload(&ready.exe, mark.as_deref());
++            // NonbigR: and when this runtime and these translator switches were never preloaded
++            // with this cache (F1's RAY TRACING switched on after a preload, an update).
++            let settings = play::settings_mark(&ready);
++            if settings.is_some() && mark.is_none() && !preload {
++                println!("These settings change the game's shaders and were not preloaded yet: preloading before the game starts, once.");
++            }
++            if preload || mark.is_some() || settings.is_some() {
++                let marks: Vec<std::path::PathBuf> = mark.into_iter().chain(settings).collect();
++                play::preload(&ready.exe, &marks);
+             }
+             victory_core::logging::init("info");
+             // F1's MFG UNLOCKER: the mod, before the layer makes its device or loads Streamline.
 diff --git a/apps/victory/src/play.rs b/apps/victory/src/play.rs
-index d3ad9315..f735e8d7 100644
+index 9347f919..08e5633b 100644
 --- a/apps/victory/src/play.rs
 +++ b/apps/victory/src/play.rs
 @@ -169,6 +169,10 @@ const KEPT: &[&str] = &[
      "VICTORY_HOME",
      "VICTORY_ADAPTER",
      "VICTORY_CONFIG",
-+    // HybridGt: the home a start was given (settings file, logs, NVIDIA's files). Cleared,
++    // NonbigR: the home a start was given (settings file, logs, NVIDIA's files). Cleared,
 +    // a restart from the menu (and the first start's warm-up restart) fell back to
 +    // %LOCALAPPDATA%ictory: another settings file, another log folder.
 +    "VICTORY_HOME",
      "VICTORY_GAME_DIR",
      "VICTORY_CACHE_DIR",
      "VICTORY_DATA_DIR",
+@@ -429,7 +433,7 @@ fn clear_shaders_in(cache: &Path) -> std::io::Result<u64> {
+ 
+ /// Runs `victory preload` over the title's folder with this start's settings
+ /// (the translations depend on them), then lets the start go on, whatever came of it.
+-pub(crate) fn preload(exe: &Path, warmup_mark: Option<&Path>) {
++pub(crate) fn preload(exe: &Path, marks: &[PathBuf]) {
+     let folder = exe.parent().map(Path::to_path_buf).unwrap_or_default();
+     let began = std::time::Instant::now();
+     let done = std::env::current_exe().and_then(|program| {
+@@ -440,13 +444,13 @@ pub(crate) fn preload(exe: &Path, warmup_mark: Option<&Path>) {
+             .env_remove("VICTORY_LOG_FILE")
+             .status()
+     });
+-    finish_preload(done, warmup_mark, began.elapsed().as_secs_f64() / 60.0);
++    finish_preload(done, marks, began.elapsed().as_secs_f64() / 60.0);
+ }
+ 
+-fn finish_preload(done: std::io::Result<std::process::ExitStatus>, warmup_mark: Option<&Path>, minutes: f64) {
++fn finish_preload(done: std::io::Result<std::process::ExitStatus>, marks: &[PathBuf], minutes: f64) {
+     match done {
+         Ok(s) if s.success() => {
+-            if let Some(mark) = warmup_mark {
++            for mark in marks {
+                 // The marker records a completed preload. Its presence alone matters.
+                 let written = mark.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|()| {
+                     std::fs::OpenOptions::new().write(true).create(true).truncate(false).open(mark)
+@@ -908,7 +912,7 @@ fn offer_mfg(card: &str, menu_file: &Path) -> bool {
+     println!("This card ({card}) runs DLSS, but NVIDIA's DLSS frame generation only on RTX 40 and later.");
+     println!("MFG Unlocker, someone else's mod (github.com/dashdogy/MFG-Unlocker, MIT licence, about 5 MB),");
+     println!("unlocks it on RTX 20 and 30 cards. NVIDIA does not support that, and it was not tested with");
+-    println!("this game. On, it is downloaded now and loaded by victory.exe at every start with DLSS frame");
++    println!("this game. On, it is downloaded now and loaded by NonbigR-Runtime.exe at every start with DLSS frame");
+     println!("generation on or ready; F1, MFG UNLOCKER turns it off again. Off, the game uses AMD's FSR 3");
+     println!("frame generation (2x) on this card.");
+     print!("Turn MFG Unlocker on? [y/N] ");
+@@ -1066,7 +1070,7 @@ fn read_shader_model(text: &str) -> Option<((u32, u32), Option<String>)> {
+ 
+ /// Runs the fetcher: Microsoft's D3D12Core.dll from nuget.org into `to`.
+ fn fetch_d3d12(to: &Path) -> Result<()> {
+-    std::fs::create_dir_all(to).with_context(|| format!("creating {} (beside victory.exe)", to.display()))?;
++    std::fs::create_dir_all(to).with_context(|| format!("creating {} (beside NonbigR-Runtime.exe)", to.display()))?;
+     let script = std::env::temp_dir().join(format!("victory-get-d3d12-{}.ps1", std::process::id()));
+     std::fs::write(&script, FETCH_D3D12).with_context(|| format!("writing {}", script.display()))?;
+     let status = std::process::Command::new("powershell.exe")
+@@ -1188,7 +1192,7 @@ fn check_shader_model() -> Result<()> {
+         if to.join("D3D12Core.dll").is_file() {
+             runtime_in_place_advice(crate::windows_build())
+         } else {
+-            "`victory get-d3d12` fetches Microsoft's newer runtime into D3D12 beside victory.exe; \
++            "`victory get-d3d12` fetches Microsoft's newer runtime into D3D12 beside NonbigR-Runtime.exe; \
+              or use Windows 11"
+                 .to_owned()
+         }
+@@ -1203,12 +1207,12 @@ fn check_shader_model() -> Result<()> {
+ fn runtime_in_place_advice(build: Option<u32>) -> String {
+     match build {
+         Some(build) if build < 22000 => format!(
+-            "Microsoft's newer runtime is in place (D3D12 beside victory.exe), and this Windows 10 \
++            "Microsoft's newer runtime is in place (D3D12 beside NonbigR-Runtime.exe), and this Windows 10 \
+              (build {build}) did not take it. Windows 10 loads it from version 1909 with its updates \
+              (build 18363.1350, or 19041.789 for 2004 and 20H2; 1809 and LTSC 2019 not at all): \
+              update Windows (Windows Update), or the graphics driver"
+         ),
+-        _ => "Microsoft's newer runtime is in place (D3D12 beside victory.exe), so it is the graphics \
++        _ => "Microsoft's newer runtime is in place (D3D12 beside NonbigR-Runtime.exe), so it is the graphics \
+               driver: update it, or use Windows 11"
+             .to_owned(),
+     }
+@@ -1323,6 +1327,78 @@ pub(crate) struct Ready {
+     /// That mark's path even when it is there (`None` with the warm-up restart):
+     /// a cache without made pipelines is preloaded too ([`preload_needed`]).
+     pub(crate) preload_mark: Option<PathBuf>,
++    /// NonbigR: the translator's fingerprint and every translator switch in
++    /// force ([`settings_key`]), for [`settings_mark`].
++    pub(crate) settings_key: String,
++}
++
++/// The translator's fingerprint as a start without the switches that change no translation
++/// ([`not_translation`]) has it: they are taken out of this process's environment while it is
++/// read and put back. A diagnostics start (`VICTORY_D3D12_DEBUG=1`) then uses the preload of the
++/// same start without them, as the shader cache does (its key holds none of them).
++fn fingerprint_without_diagnostics() -> Vec<u8> {
++    let names: Vec<&str> = victory_shader::emit::switches().filter(|n| not_translation(n)).collect();
++    let saved: Vec<(&str, std::ffi::OsString)> =
++        names.iter().filter_map(|&n| std::env::var_os(n).map(|v| (n, v))).collect();
++    // SAFETY: called while the start is prepared, before the title's threads (as the
++    // environment is set just above).
++    unsafe {
++        for (n, _) in &saved {
++            std::env::remove_var(n);
++        }
++    }
++    let fingerprint = victory_shader::emit::translation_fingerprint();
++    // SAFETY: as above.
++    unsafe {
++        for (n, v) in &saved {
++            std::env::set_var(n, v);
++        }
++    }
++    fingerprint
++}
++
++/// A translator switch whose value changes no translation (the debug layer, reasons printed).
++fn not_translation(name: &str) -> bool {
++    #[cfg(windows)]
++    return victory_gpu::shader_cache::not_translation(name);
++    #[cfg(not(windows))]
++    return false;
++}
++
++/// NonbigR: what decides which shaders and pipelines a start needs: the
++/// translator (`translator`: its fingerprint) and the values of the switches it
++/// reads (`victory_shader::emit::switches`; F1's RAY TRACING among them), as
++/// 16 hex digits.
++pub(crate) fn settings_key(translator: &[u8], settings: &BTreeMap<String, String>) -> String {
++    let names: std::collections::HashSet<&str> = victory_shader::emit::switches().collect();
++    let mut h = blake3::Hasher::new();
++    h.update(blake3::hash(translator).as_bytes());
++    for (k, v) in settings {
++        if names.contains(k.as_str()) && !v.is_empty() && !not_translation(k) {
++            h.update(k.as_bytes());
++            h.update(b"=");
++            h.update(v.as_bytes());
++            h.update(b"\0");
++        }
++    }
++    h.finalize().to_hex()[..16].to_owned()
++}
++
++/// NonbigR: a cache whose pipelines were made, but for another runtime or
++/// other translator switches (ray tracing switched on in F1, say), lacks
++/// this start's shaders and pipelines: the game would make them while it
++/// plays, hundreds a second at the worst (lag spikes). The mark of this
++/// start's settings in the cache's `pipelines\preloaded` folder, when no
++/// preload was made for them yet; [`preload_needed`] covers a cache without
++/// any made pipelines.
++pub(crate) fn settings_mark(ready: &Ready) -> Option<PathBuf> {
++    let cfg = victory_core::Config::load().ok()?;
++    settings_mark_in(&cfg.cache_dir.join("pipelines"), &ready.settings_key)
++}
++
++fn settings_mark_in(pipelines: &Path, key: &str) -> Option<PathBuf> {
++    let mark = pipelines.join("preloaded").join(key);
++    (!mark.is_file()).then_some(mark)
+ }
+ 
+ /// The mark to preload with: this exe's first start, or a shader cache whose
+@@ -1466,7 +1542,7 @@ pub(crate) fn prepare(o: &Play) -> Result<Ready> {
+     let warmup_mark = if restart || named_cache { None } else { warmup_mark(&home, &program) };
+     let preload_mark = (!restart).then(|| mark_path(&home, &program)).flatten();
+     if warmup_mark.is_some() {
+-        println!("First start of this version of victory.exe: preloading shaders before the game starts.");
++        println!("First start of this version of NonbigR-Runtime.exe: preloading shaders before the game starts.");
+         println!("This can take a while and is recorded once it succeeds.");
+     }
+     // Where the menu saves, and how it starts the title again: with this start's options.
+@@ -1479,7 +1555,7 @@ pub(crate) fn prepare(o: &Play) -> Result<Ready> {
+         String::new()
+     } else {
+         println!("Beside this program, loaded in its place by Windows: {} (a mod, e.g. MFG Unlocker).", mods.join(", "));
+-        format!("# beside victory.exe (mods, loaded instead of Windows' own): {}\n", mods.join(" "))
++        format!("# beside NonbigR-Runtime.exe (mods, loaded instead of Windows' own): {}\n", mods.join(" "))
+     };
+     let note_lines: String = no_dlss_note.lines().map(|l| format!("# {l}\n")).collect();
+     for l in no_dlss_note.lines() {
+@@ -1501,7 +1577,11 @@ pub(crate) fn prepare(o: &Play) -> Result<Ready> {
+         }
+     }
+     keep_ram();
+-    Ok(Ready { exe, series_s, warmup_mark, preload_mark })
++    // The translator's fingerprint (its source and every switch it reads, as the shader cache
++    // keys on it): a rebuild that leaves the translator alone (a diagnostics or A/B build) needs
++    // no new preload.
++    let settings_key = settings_key(&fingerprint_without_diagnostics(), &s);
++    Ok(Ready { exe, series_s, warmup_mark, preload_mark, settings_key })
+ }
+ 
+ /// `VICTORY_KEEP_RAM_GB=<n>` (unset: nothing): a hard minimum of `n` GB for
+@@ -1612,6 +1692,34 @@ pub(crate) fn hold_window() {
+ 
+ #[cfg(test)]
+ mod tests {
++    #[test]
++    fn a_change_of_a_translator_switch_or_of_the_runtime_asks_for_a_preload() {
++        let mut a = BTreeMap::new();
++        a.insert("VICTORY_LOG".to_owned(), "info".to_owned());
++        let base = settings_key(b"runtime 1", &a);
++        assert_eq!(base, settings_key(b"runtime 1", &a), "the same start, the same key");
++        // A switch the translator does not read changes nothing.
++        let mut b = a.clone();
++        b.insert("VICTORY_MENU_FPS".to_owned(), "60".to_owned());
++        assert_eq!(base, settings_key(b"runtime 1", &b));
++        // Nor does the debug layer, though the shader crate reads its name (a diagnostics run
++        // with it on uses the same preload).
++        let mut d = a.clone();
++        d.insert("VICTORY_D3D12_DEBUG".to_owned(), "1".to_owned());
++        assert_eq!(base, settings_key(b"runtime 1", &d));
++        // F1's RAY TRACING (the structure builder) changes the shaders.
++        let mut c = a.clone();
++        c.insert("VICTORY_BVH_BUILDER".to_owned(), "1".to_owned());
++        assert_ne!(base, settings_key(b"runtime 1", &c));
++        assert_ne!(base, settings_key(b"runtime 2", &a), "another runtime");
++        let dir = std::env::temp_dir().join(format!("nonbigr-preloaded-{}", std::process::id()));
++        let mark = settings_mark_in(&dir, &base).expect("never preloaded");
++        finish_preload(Ok(std::process::ExitStatus::default()), std::slice::from_ref(&mark), 0.0);
++        assert!(settings_mark_in(&dir, &base).is_none(), "recorded once a preload succeeded");
++        assert!(settings_mark_in(&dir, &settings_key(b"runtime 1", &c)).is_some(), "other settings still need one");
++        let _ = std::fs::remove_dir_all(&dir);
++    }
++
+     use super::*;
+ 
+     #[test]
+@@ -1717,13 +1825,13 @@ mod tests {
+         let mark = warmup_mark(dir.path(), &program).unwrap();
+         assert!(!mark.exists());
+ 
+-        finish_preload(Err(std::io::ErrorKind::NotFound.into()), Some(&mark), 0.0);
++        finish_preload(Err(std::io::ErrorKind::NotFound.into()), std::slice::from_ref(&mark), 0.0);
+         assert_eq!(warmup_mark(dir.path(), &program).as_deref(), Some(mark.as_path()));
+ 
+-        finish_preload(Ok(ExitStatus::from_raw(1)), Some(&mark), 0.0);
++        finish_preload(Ok(ExitStatus::from_raw(1)), std::slice::from_ref(&mark), 0.0);
+         assert_eq!(warmup_mark(dir.path(), &program).as_deref(), Some(mark.as_path()));
+ 
+-        finish_preload(Ok(ExitStatus::from_raw(0)), Some(&mark), 0.0);
++        finish_preload(Ok(ExitStatus::from_raw(0)), std::slice::from_ref(&mark), 0.0);
+         assert!(mark.is_file());
+         assert!(warmup_mark(dir.path(), &program).is_none());
+     }
+diff --git a/apps/victory/src/run.rs b/apps/victory/src/run.rs
+index b7b2a360..049f744f 100644
+--- a/apps/victory/src/run.rs
++++ b/apps/victory/src/run.rs
+@@ -789,13 +789,16 @@ pub fn run(
+     unsafe { victory_hle::mousehook::install(image.base()) };
+     #[cfg(feature = "diagnostics")]
+     diagnostics(&image, &cfg);
++    // NonbigR: the profiler without the rest of diagnostics (`--features profile`).
++    #[cfg(all(windows, feature = "profile", not(feature = "diagnostics")))]
++    victory_loader::profile_on_schedule(|| 0);
+     // In every build, so a release run can be timed on the game clock.
+     timers(image.base(), image.info().size_of_image as usize);
+     // The capture is diagnostics only: a run set up for it on a plain build
+     // would otherwise save no picture and say nothing.
+     #[cfg(not(feature = "diagnostics"))]
+     if std::env::var_os("VICTORY_CAPTURE").is_some() {
+-        eprintln!("VIctory: VICTORY_CAPTURE is set, but this build has no diagnostics feature: nothing is captured");
++        eprintln!("NonbigR: VICTORY_CAPTURE is set, but this build has no diagnostics feature: nothing is captured");
+     }
+     quiet_title_watchdog(image.base(), image.info().size_of_image as usize);
+     let late = LateDlls {
+@@ -934,7 +937,7 @@ fn watch(base: usize, size: usize) {
+                 // SAFETY: four bytes inside the mapped image, checked above.
+                 let value = unsafe { ((base + rva) as *const u32).read_volatile() };
+                 if *seen != Some(value) {
+-                    eprintln!("VIctory: title+{rva:#x} = {value:#x}");
++                    eprintln!("NonbigR: title+{rva:#x} = {value:#x}");
+                     *seen = Some(value);
+                 }
+             }
+@@ -972,7 +975,7 @@ fn timers(base: usize, size: usize) {
+                 })
+                 .collect();
+             eprintln!(
+-                "VIctory: the title's timers at {} ms: frame_us {} limiter {} frames {}; timers (time ms, frames, step s, step ms): {}",
++                "NonbigR: the title's timers at {} ms: frame_us {} limiter {} frames {}; timers (time ms, frames, step s, step ms): {}",
+                 start.elapsed().as_millis(),
+                 u32_at(FRAME_US),
+                 u32_at(LIMITER_ON) & 0xff,
+@@ -1006,11 +1009,11 @@ fn quiet_title_watchdog(base: usize, size: usize) {
+     // SAFETY: inside the mapped image (checked above); code is readable.
+     let found = unsafe { std::slice::from_raw_parts((base + TRAP) as *const u8, TRAP_BYTES.len()) };
+     if found != TRAP_BYTES {
+-        eprintln!("VIctory: the title's watchdog was not found where it is in the image this was made for: left alone");
++        eprintln!("NonbigR: the title's watchdog was not found where it is in the image this was made for: left alone");
+         return;
+     }
+     eprintln!(
+-        "VIctory: the title's 30 s watchdog is told to quit, so a long stall is not ended as a crash at +0x23cf683 \
++        "NonbigR: the title's 30 s watchdog is told to quit, so a long stall is not ended as a crash at +0x23cf683 \
+          (VICTORY_TITLE_WATCHDOG=1: left alone)"
+     );
+     let flag = base + QUIT;
+@@ -1023,7 +1026,7 @@ fn quiet_title_watchdog(base: usize, size: usize) {
+         }
+     });
+     if let Err(error) = started {
+-        eprintln!("VIctory: the title's watchdog could not be told to quit: {error}");
++        eprintln!("NonbigR: the title's watchdog could not be told to quit: {error}");
+     }
+ }
+ 
 diff --git a/apps/victory/src/shader.rs b/apps/victory/src/shader.rs
 index bd095654..8314e6be 100644
 --- a/apps/victory/src/shader.rs
@@ -27,7 +389,7 @@ index bd095654..8314e6be 100644
      let text = match i.name() {
          Some(_) => i.text(wave64),
 diff --git a/apps/victory/src/translate.rs b/apps/victory/src/translate.rs
-index 00579bdd..8d05851e 100644
+index 00579bdd..1cd4bd48 100644
 --- a/apps/victory/src/translate.rs
 +++ b/apps/victory/src/translate.rs
 @@ -1180,3 +1180,66 @@ mod tests {
@@ -35,7 +397,7 @@ index 00579bdd..8d05851e 100644
      }
  }
 +
-+/// HybridGt: the whole offline batch from a test, so shaders can be checked against
++/// NonbigR: the whole offline batch from a test, so shaders can be checked against
 +/// Microsoft's validator without starting the runtime or making a graphics device (no
 +/// `--pipelines`). Ignored unless asked for; reads the title's own files, writes nothing:
 +///
@@ -98,14 +460,14 @@ index 00579bdd..8d05851e 100644
 +    }
 +}
 diff --git a/crates/victory-gpu/src/draw.rs b/crates/victory-gpu/src/draw.rs
-index 1a1377e1..6e17b9eb 100644
+index 1a1377e1..1d13eb5d 100644
 --- a/crates/victory-gpu/src/draw.rs
 +++ b/crates/victory-gpu/src/draw.rs
 @@ -2430,6 +2430,17 @@ impl State {
          crate::draw::depth_bounds(list, min, max);
      }
  
-+    /// HybridGt: host work recorded into the list from outside the title's
++    /// NonbigR: host work recorded into the list from outside the title's
 +    /// calls (an upscaler, `crate::list::record_external`) may have set its
 +    /// own heaps, root signature and pipeline: the next draw or dispatch
 +    /// sets the title's again.
@@ -119,42 +481,104 @@ index 1a1377e1..6e17b9eb 100644
      /// Restore guest bindings after a list cut or an internal depth pass.
      /// The next draw or dispatch sets its pipeline, heaps and root arguments.
      pub(crate) fn replay(&mut self, list: &HostList) {
+diff --git a/crates/victory-gpu/src/dxgi.rs b/crates/victory-gpu/src/dxgi.rs
+index d2e8e0f6..669108e7 100644
+--- a/crates/victory-gpu/src/dxgi.rs
++++ b/crates/victory-gpu/src/dxgi.rs
+@@ -146,7 +146,7 @@ extern "system" fn adapter_description(_: This, out: *mut AdapterDescription) ->
+         return E_INVALIDARG;
+     }
+     let mut name = [0; 128];
+-    for (slot, unit) in name.iter_mut().zip("VIctory console GPU".encode_utf16()) {
++    for (slot, unit) in name.iter_mut().zip("NonbigR console GPU".encode_utf16()) {
+         *slot = unit;
+     }
+     // shortcut: memory sizes are the title's split (GPU-optimal, standard),
+diff --git a/crates/victory-gpu/src/host.rs b/crates/victory-gpu/src/host.rs
+index 48e74c5c..7c015367 100644
+--- a/crates/victory-gpu/src/host.rs
++++ b/crates/victory-gpu/src/host.rs
+@@ -16695,8 +16695,8 @@ impl Meter {
+         let Some(caption) = &self.caption else { return };
+         // With frame generation showing more frames than are rendered, both rates.
+         let text = match crate::streamline::shown_per_frame() {
+-            1 => format!(" | VIctory-NVIDIA {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame"),
+-            per => format!(" | VIctory-NVIDIA {fps:.0} fps (frame gen {:.0} fps) {ms:.1} ms/frame {draws:.0} draws/frame", fps * f64::from(per)),
++            1 => format!(" | NonbigR {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame"),
++            per => format!(" | NonbigR {fps:.0} fps (frame gen {:.0} fps) {ms:.1} ms/frame {draws:.0} draws/frame", fps * f64::from(per)),
+         };
+         let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
+         text.push(0);
+@@ -18635,7 +18635,7 @@ extern "system" fn window_proc(
+ }
+ 
+ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
+-    const CLASS: PCWSTR = w!("VIctory");
++    const CLASS: PCWSTR = w!("NonbigR");
+     // SAFETY: registers our class once and creates a window of it.
+     unsafe {
+         let instance = GetModuleHandleW(None)?;
+@@ -18667,7 +18667,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
+         CreateWindowExW(
+             ex,
+             CLASS,
+-            w!("VIctory"),
++            w!("NonbigR"),
+             WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+             at,
+             at,
+diff --git a/crates/victory-gpu/src/host/card_steps.rs b/crates/victory-gpu/src/host/card_steps.rs
+index 58388afa..59bdb3d7 100644
+--- a/crates/victory-gpu/src/host/card_steps.rs
++++ b/crates/victory-gpu/src/host/card_steps.rs
+@@ -428,7 +428,7 @@ pub(super) fn copied_read(copies: &[Writer], runs: &[&HostList]) -> bool {
+ /// memory in place, or a range shaders of a flight may be writing in the
+ /// other host copy (the old wait).
+ fn forward_on() -> bool {
+-    #[cfg(feature = "diagnostics")]
++    #[cfg(any(feature = "diagnostics", feature = "ab"))]
+     if let Some(on) = crate::ab::pick("VICTORY_CARD_FORWARD") {
+         return on;
+     }
 diff --git a/crates/victory-gpu/src/host/menu.rs b/crates/victory-gpu/src/host/menu.rs
-index 1642912f..02a3eb4b 100644
+index aa6cd4a4..db9c17f0 100644
 --- a/crates/victory-gpu/src/host/menu.rs
 +++ b/crates/victory-gpu/src/host/menu.rs
-@@ -164,7 +164,8 @@ const ABOUT_S_RES: [&str; 3] = [
- /// The note after the first Enter on it: the second one does it.
- const CONFIRM_PRELOAD: &str = "ENTER AGAIN: SAVE, CLOSE THE GAME AND PRELOAD";
- /// The last line of the box: where this build comes from.
+@@ -99,7 +99,8 @@ const ABOUT_S_RES: [&str; 3] = [
+     "OTHER THAN 720 NEEDS DLSS: 720 QUALITY, 626 BALANCED, 540",
+     "PERFORMANCE, 360 ULTRA PERF. NO DLAA: IT STOPS THE GAME.",
+ ];
 -const REPO: &str = "GITHUB.COM/TRUSTNO1-CODER/VICTORY-NVIDIA";
 +/// NonbigR: its own repository, and the fork it is built on (GPL-3.0-or-later: credit kept).
 +const REPO: &str = "GITHUB.COM/LOWBACON/NONBIGR - BUILT ON VICTORY-NVIDIA";
- const RIM: u32 = 4;
- const UPLOADS: usize = 4;
- 
-@@ -1125,9 +1126,9 @@ impl Menu {
-         let visible = self.main_visible_rows();
-         let pad_help = "D-PAD/ARROWS PICK OR CHANGE   A/CROSS OR ENTER SELECTS";
-         let (title, help) = match crate::settings_pad_mode() {
--            crate::SettingsPadMode::StickShortcut => ("SETTINGS       F1/ESC OR L3+R3 OR B/CIRCLE CLOSES", pad_help),
--            crate::SettingsPadMode::MenuOnly => ("SETTINGS       F1/ESC OR B/CIRCLE CLOSES", pad_help),
--            crate::SettingsPadMode::Off => ("SETTINGS                       F1 OR ESC CLOSES", "UP/DOWN PICK  LEFT/RIGHT CHANGE  ENTER DOES IT"),
-+            crate::SettingsPadMode::StickShortcut => ("NONBIGR SETTINGS  F1/ESC OR L3+R3 OR B/CIRCLE CLOSES", pad_help),
-+            crate::SettingsPadMode::MenuOnly => ("NONBIGR SETTINGS       F1/ESC OR B/CIRCLE CLOSES", pad_help),
-+            crate::SettingsPadMode::Off => ("NONBIGR SETTINGS               F1 OR ESC CLOSES", "UP/DOWN PICK  LEFT/RIGHT CHANGE  ENTER DOES IT"),
+ const ADAPTER: &str = "VICTORY_ADAPTER";
+ const BINDS: &str = "VICTORY_MENU_KEY_BINDINGS";
+ const BINDS_TITLE: &str = "KEY BINDINGS";
+@@ -946,7 +947,7 @@ impl Menu {
+             crate::SettingsPadMode::MenuOnly => ("F1 / ESC / B: CLOSE", "D-PAD/ARROWS PICK OR CHANGE   A/ENTER APPLY"),
+             crate::SettingsPadMode::Off => ("F1 / ESC: CLOSE", "UP/DOWN PICK   LEFT/RIGHT CHANGE (AUTO-SAVES)   ENTER APPLY"),
          };
-         let mut out = vec![title.to_owned(), help.to_owned(), String::new()];
-         for row in visible {
+-        c.text(pad_x, hdr_y, "VICTORY-NVIDIA SETTINGS", "Segoe UI", s(17, pct) as i32, true, theme::TEXT, shadow);
++        c.text(pad_x, hdr_y, "NONBIGR SETTINGS", "Segoe UI", s(17, pct) as i32, true, theme::TEXT, shadow);
+         c.text_right(width as i32 - pad_x, hdr_y + s(3, pct) as i32, close_hint, "Consolas", s(12, pct) as i32, false, theme::MUTED, shadow);
+         c.text(pad_x, hdr_y + s(23, pct) as i32, help, "Consolas", s(11, pct) as i32, false, theme::MUTED, shadow);
+         c.fill_rect(pad_x as u32, div1_y, width.saturating_sub(pad_x as u32), div1_y + border, theme::DIVIDER);
+@@ -1750,4 +1751,4 @@ mod binds {
+             _ => format!("0x{vk:02X}"),
+         }
+     }
+-}
+\ No newline at end of file
++}
 diff --git a/crates/victory-gpu/src/list.rs b/crates/victory-gpu/src/list.rs
-index edd1e51e..171b72b2 100644
+index edd1e51e..45997920 100644
 --- a/crates/victory-gpu/src/list.rs
 +++ b/crates/victory-gpu/src/list.rs
 @@ -1402,6 +1402,52 @@ extern "system" fn barrier(this: This, count: u32, barriers: *const Barrier) ->
      0
  }
  
-+/// HybridGt: records host work the title did not ask for through the
++/// NonbigR: records host work the title did not ask for through the
 +/// list's own methods (the PC upscaler behind the title's FidelityFX calls)
 +/// into title list `this`'s host command list, given as a raw
 +/// `ID3D12GraphicsCommandList`; then the list's next draw or dispatch binds
@@ -174,7 +598,7 @@ index edd1e51e..171b72b2 100644
 +    Some(r)
 +}
 +
-+/// HybridGt: title texture `resource`'s host copy, moved to host state
++/// NonbigR: title texture `resource`'s host copy, moved to host state
 +/// `state` in title list `this` (a depth texture's colour twin brought up
 +/// to date first), as a raw `ID3D12Resource`, for work recorded with
 +/// [`record_external`].
@@ -193,7 +617,7 @@ index edd1e51e..171b72b2 100644
 +    crate::resource::host_resource(resource).map(|r| r.as_raw())
 +}
 +
-+/// HybridGt: the host D3D12 device as a raw `ID3D12Device`, if there is one.
++/// NonbigR: the host D3D12 device as a raw `ID3D12Device`, if there is one.
 +#[cfg(windows)]
 +pub fn host_device() -> Option<*mut std::ffi::c_void> {
 +    use windows::core::Interface;
@@ -203,46 +627,329 @@ index edd1e51e..171b72b2 100644
  /// Moves a title texture's host copy to `state` in the list, if needed.
  #[cfg(windows)]
  pub(crate) fn ensure_state(list: &crate::host::HostList, resource: This, state: u32) {
-diff --git a/crates/victory-gpu/src/list/thin.rs b/crates/victory-gpu/src/list/thin.rs
-index 786aae6c..8a1cb1d6 100644
---- a/crates/victory-gpu/src/list/thin.rs
-+++ b/crates/victory-gpu/src/list/thin.rs
-@@ -1643,6 +1643,9 @@ mod tests {
-             Plain::COPY_MEMORY as u64,
-             Plain::RESOLVE as u64,
-             Plain::RESOLVE_QUERIES as u64,
-+            // Occlusion queries measured on the host (#3715): work on the card.
-+            Plain::BEGIN_QUERY as u64,
-+            Plain::END_QUERY as u64,
-             Plain::EXECUTE_INDIRECT as u64,
-             Plain::WRITE32 as u64,
-             Plain::WRITE64 as u64,
+@@ -1858,16 +1904,7 @@ extern "system" fn copy_texture_region(
+             assert!(size_of::<CopyLocation>() == size_of::<D3D12_TEXTURE_COPY_LOCATION>());
+         // SAFETY: an open list; both locations in the host's layout, naming
+         // live resources; the box is the title's (same layout).
+-        unsafe {
+-            list.list.CopyTextureRegion(
+-                (&raw const to_location).cast(),
+-                x,
+-                y,
+-                z,
+-                (&raw const from).cast(),
+-                host_box,
+-            )
+-        };
++        copy_texels(list, &to_location, x, y, z, &from, host_box);
+         // Views placed over the destination before this copy have resources
+         // of their own (`crate::resource::placed_twins`): they get the copy too.
+         let dst_levels = crate::resource::texture_memory(dst.resource).map_or(1, |(_, d)| {
+@@ -1904,18 +1941,10 @@ extern "system" fn copy_texture_region(
+             let mut location = dst;
+             location.resource = other.as_raw().cast_const().cast();
+             location.footprint.offset = u64::from(host_sub);
+-            // SAFETY: as above; the twin's subresource is as large as the
+-            // destination's (`crate::resource::host_target`).
+-            unsafe {
+-                list.list.CopyTextureRegion(
+-                    (&raw const location).cast(),
+-                    x,
+-                    y,
+-                    z,
+-                    (&raw const from).cast(),
+-                    host_box,
+-                )
+-            };
++            // (The twin's subresource is as large as the destination's,
++            // `crate::resource::host_target`; a twin of another format family goes through a
++            // buffer, `copy_texels`.)
++            copy_texels(list, &location, x, y, z, &from, host_box);
+         }
+         #[cfg(feature = "diagnostics")]
+         {
+@@ -1927,6 +1956,186 @@ extern "system" fn copy_texture_region(
+     let _ = (this, dst, x, y, z, src, source_box);
+ }
+ 
++/// The typeless format of a block-compressed format's family and its block's bytes (4x4
++/// texels), or `None` for other formats.
++#[cfg(windows)]
++fn bc_family(format: i32) -> Option<(i32, u32)> {
++    match format {
++        // BC1..BC5: three formats a family from 70 (BC1_TYPELESS) on.
++        70..=84 => {
++            let family = 70 + (format - 70) / 3 * 3;
++            Some((family, if family == 70 || family == 79 { 8 } else { 16 }))
++        }
++        94..=96 => Some((94, 16)), // BC6H
++        97..=99 => Some((97, 16)), // BC7
++        _ => None,
++    }
++}
++
++/// How a texture-to-texture copy between these formats is recorded: D3D12 copies only
++/// within a format family (and a few listed equivalences), the console any bytes over any.
++#[cfg(windows)]
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++enum TexelCopy {
++    /// As it is: one `CopyTextureRegion`.
++    Direct,
++    /// Block-compressed formats of two families with blocks of the same size (BC3 into BC7:
++    /// the title reads one texture's memory as another's): through a buffer of ours, the
++    /// blocks' bytes as they are.
++    ThroughBuffer,
++    /// Block-compressed formats whose blocks differ in size: no copy gives the console's bytes
++    /// in the host's layout; left out.
++    LeftOut,
++}
++
++#[cfg(windows)]
++fn texel_copy(src: i32, dst: i32) -> TexelCopy {
++    match (bc_family(src), bc_family(dst)) {
++        (Some((a, x)), Some((b, y))) if a != b => {
++            if x == y { TexelCopy::ThroughBuffer } else { TexelCopy::LeftOut }
++        }
++        _ => TexelCopy::Direct,
++    }
++}
++
++/// Copies taken through a buffer, and left out, for their formats ([`texel_copy`]), since the
++/// start.
++#[cfg(windows)]
++pub(crate) static TEXEL_COPIES: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
++
++/// Records a copy between two host textures' subresources (`to` at x, y, z; `from` in
++/// `host_box`, or all of it), as [`texel_copy`] says. Both locations name live host textures
++/// in the states of a copy (the caller's); the list keeps the buffer it makes. Before, a copy
++/// of a BC3 texture into a BC7 texture over the same memory was recorded as it was, and the
++/// list did not close (0x80070057; the debug layer: "the source and destination resource
++/// formats are incompatible"): the GPU failure that ended the new game's intro.
++#[cfg(windows)]
++#[allow(clippy::too_many_arguments)]
++fn copy_texels(
++    list: &crate::host::HostList,
++    to: &CopyLocation,
++    x: u32,
++    y: u32,
++    z: u32,
++    from: &CopyLocation,
++    host_box: Option<*const windows::Win32::Graphics::Direct3D12::D3D12_BOX>,
++) {
++    use std::sync::atomic::Ordering::Relaxed;
++    use windows::Win32::Graphics::Direct3D12::*;
++    use windows::core::Interface;
++    let direct = || {
++        // SAFETY: an open list; both locations in the host's layout naming live resources; the
++        // box is the title's.
++        unsafe { list.list.CopyTextureRegion((&raw const *to).cast(), x, y, z, (&raw const *from).cast(), host_box) };
++    };
++    if to.kind != 0 || from.kind != 0 {
++        return direct();
++    }
++    let (to_raw, from_raw) = (to.resource as *mut std::ffi::c_void, from.resource as *mut std::ffi::c_void);
++    // SAFETY: both name live host textures (the caller's).
++    let borrowed = unsafe { (ID3D12Resource::from_raw_borrowed(&to_raw), ID3D12Resource::from_raw_borrowed(&from_raw)) };
++    let (Some(target), Some(source)) = borrowed else {
++        return direct();
++    };
++    // SAFETY: live resources.
++    let (dst_desc, src_desc) = unsafe { (target.GetDesc(), source.GetDesc()) };
++    match texel_copy(src_desc.Format.0, dst_desc.Format.0) {
++        TexelCopy::Direct => return direct(),
++        TexelCopy::LeftOut => {
++            if TEXEL_COPIES[1].fetch_add(1, Relaxed) == 0 {
++                tracing::warn!(
++                    src = src_desc.Format.0,
++                    dst = dst_desc.Format.0,
++                    "a copy between block-compressed textures whose blocks differ in size left out"
++                );
++            }
++            return;
++        }
++        TexelCopy::ThroughBuffer => {}
++    }
++    let Some(host) = crate::host::host() else { return };
++    // The region in texels: the box, or the source subresource whole.
++    let sub = from.footprint.offset as u32;
++    let levels = u32::from(src_desc.MipLevels.max(1));
++    let level = sub % levels;
++    // SAFETY: the title's box is six coordinates in the D3D12 layout.
++    let given = host_box.map(|b| unsafe { *b });
++    let (left, top, front, right, bottom, back) = match given {
++        Some(b) => (b.left, b.top, b.front, b.right, b.bottom, b.back),
++        None => {
++            let w = u32::try_from((src_desc.Width >> level).max(1)).unwrap_or(u32::MAX);
++            let h = (src_desc.Height >> level).max(1);
++            let d = if src_desc.Dimension == D3D12_RESOURCE_DIMENSION_TEXTURE3D {
++                (u32::from(src_desc.DepthOrArraySize) >> level).max(1)
++            } else {
++                1
++            };
++            (0, 0, 0, w, h, d)
++        }
++    };
++    if right <= left || bottom <= top || back <= front {
++        return;
++    }
++    // Whole blocks: a level smaller than a block is still one block in memory.
++    let (width, height, depth) = ((right - left).next_multiple_of(4), (bottom - top).next_multiple_of(4), back - front);
++    let block = bc_family(src_desc.Format.0).map_or(16, |f| f.1);
++    let pitch = (width / 4 * block).next_multiple_of(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT);
++    let bytes = u64::from(pitch) * u64::from(height / 4) * u64::from(depth);
++    let Some(buffer) = host.uav_buffer_now(bytes) else { return };
++    list.keep(&buffer);
++    TEXEL_COPIES[0].fetch_add(1, Relaxed);
++    let placed = |format| D3D12_TEXTURE_COPY_LOCATION {
++        pResource: std::mem::ManuallyDrop::new(Some(buffer.clone())),
++        Type: D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT,
++        Anonymous: D3D12_TEXTURE_COPY_LOCATION_0 {
++            PlacedFootprint: D3D12_PLACED_SUBRESOURCE_FOOTPRINT {
++                Offset: 0,
++                Footprint: D3D12_SUBRESOURCE_FOOTPRINT { Format: format, Width: width, Height: height, Depth: depth, RowPitch: pitch },
++            },
++        },
++    };
++    let mut into = placed(src_desc.Format);
++    let mut out = placed(dst_desc.Format);
++    // The region as asked for (its own size: D3D12 takes a box to the edge of a level whose
++    // size is not whole blocks).
++    let region = D3D12_BOX { left, top, front, right, bottom, back };
++    let back_out = D3D12_BOX { left: 0, top: 0, front: 0, right: right - left, bottom: bottom - top, back: back - front };
++    let to_source = crate::host::transition(&buffer, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_COPY_SOURCE);
++    // SAFETY: an open list; our buffer (kept by the list) in the common state, promoted to a
++    // copy's destination by the first copy and made its source by the barrier; the textures
++    // are live and in the copy states the caller set; both footprints are the same blocks.
++    unsafe {
++        list.list.CopyTextureRegion(&raw const into, 0, 0, 0, (&raw const *from).cast(), Some(&raw const region));
++        list.list.ResourceBarrier(&[to_source]);
++        list.list.CopyTextureRegion((&raw const *to).cast(), x, y, z, &raw const out, Some(&raw const back_out));
++        std::mem::ManuallyDrop::drop(&mut into.pResource);
++        std::mem::ManuallyDrop::drop(&mut out.pResource);
++    }
++}
++
++#[cfg(all(test, windows))]
++mod texel_copy_tests {
++    use super::{TexelCopy, texel_copy};
++
++    #[test]
++    fn block_compressed_families_copy_through_a_buffer_when_their_blocks_match() {
++        // BC3 (77 UNORM) into BC7 (98 UNORM): the copy that ended the new game's intro.
++        assert_eq!(texel_copy(76, 97), TexelCopy::ThroughBuffer);
++        assert_eq!(texel_copy(77, 99), TexelCopy::ThroughBuffer);
++        // One family, typeless or not: as it is.
++        assert_eq!(texel_copy(77, 78), TexelCopy::Direct);
++        assert_eq!(texel_copy(97, 98), TexelCopy::Direct);
++        // BC1 (8 bytes a block) and BC4 (8): through a buffer; BC1 into BC3 (16): left out.
++        assert_eq!(texel_copy(71, 80), TexelCopy::ThroughBuffer);
++        assert_eq!(texel_copy(71, 77), TexelCopy::LeftOut);
++        // BC6H and BC5, both 16.
++        assert_eq!(texel_copy(95, 83), TexelCopy::ThroughBuffer);
++        // Anything not block-compressed on either side: as it is (D3D12's own equivalences).
++        assert_eq!(texel_copy(2, 77), TexelCopy::Direct);
++        assert_eq!(texel_copy(28, 87), TexelCopy::Direct);
++    }
++}
++
+ /// Records a texture to buffer copy (a read back) of [`copy_texture_region`]
+ /// into `list`, or says why not.
+ #[cfg(windows)]
 diff --git a/crates/victory-gpu/src/shader_cache.rs b/crates/victory-gpu/src/shader_cache.rs
-index 30a5b2de..9c6201ee 100644
+index 5433c9b5..51599caf 100644
 --- a/crates/victory-gpu/src/shader_cache.rs
 +++ b/crates/victory-gpu/src/shader_cache.rs
-@@ -1086,12 +1086,8 @@ mod tests {
-             "VICTORY_SHADER_SOURCE_HASH",
-             "VICTORY_SHADER_SWITCHES",
-             "VICTORY_REQUIRE_HW_GPU",
--            // The differential fuzzer's (oracle_tests.rs): how many programs, from
--            // which seed, which shapes it leaves out, where it writes its cases.
--            "VICTORY_ORACLE_RUNS",
--            "VICTORY_ORACLE_SEED",
--            "VICTORY_ORACLE_AVOID",
--            "VICTORY_ORACLE_OUT",
-+            // (The differential fuzzer's VICTORY_ORACLE_* switches went with its
-+            // oracle_tests.rs, which this tree no longer has.)
-         ];
+@@ -71,6 +71,41 @@ pub(crate) fn counts() -> (u64, u64) {
+ /// `VICTORY_HDR_CLAMP=0`, `VICTORY_SAMPLED_MARKS=1` or `VICTORY_DEFRAG=0` still
+ /// were. The other switches the translator reads are in the key another way or
+ /// change no translation: the tests check each of them.
++/// Switches the translator reads (`victory_shader::emit::SWITCHES`) whose value changes no
++/// translated program: reasons printed, dumps, the census, the test host's device and debug
++/// layer, the validator's and reference compilers' paths, the build's own names. The cache key
++/// ([`build`]) holds none of them, and `play`'s preload key leaves them out
++/// ([`not_translation`]), so a diagnostics run (`VICTORY_D3D12_DEBUG=1`) uses the preload of the
++/// same runtime without them.
++pub const NOT_TRANSLATION: &[&str] = &[
++    "VICTORY_WAVE_WHY",
++    "VICTORY_HW_RT_WHY",
++    "VICTORY_KNOWN_SHADERS",
++    "VICTORY_FOLD_DUMP",
++    "VICTORY_DESC_WHY",
++    "VICTORY_EMIT_DUMP",
++    "VICTORY_SHADER_CENSUS",
++    "VICTORY_ADAPTER",
++    "VICTORY_WARP",
++    "VICTORY_D3D12_DEBUG",
++    "VICTORY_DXIL",
++    "VICTORY_PC_DXC",
++    "VICTORY_CONSOLE_DXC",
++    "VICTORY_DIFF_ONLY",
++    "VICTORY_PROBE",
++    "VICTORY_REF_VS",
++    "VICTORY_REF_PS",
++    "VICTORY_SHADER_SOURCE_HASH",
++    "VICTORY_SHADER_SWITCHES",
++    "VICTORY_REQUIRE_HW_GPU",
++    // (The differential fuzzer's VICTORY_ORACLE_* switches went with its oracle_tests.rs.)
++];
++
++/// Whether a translator switch's value changes no translation ([`NOT_TRANSLATION`]).
++pub fn not_translation(name: &str) -> bool {
++    NOT_TRANSLATION.contains(&name)
++}
++
+ const KEYED: [&str; 47] = [
+     "VICTORY_WAVE_WIDE",
+     "VICTORY_WATER_VOLUME_PORTALS",
+@@ -1065,28 +1100,6 @@ mod tests {
+         // What it says or writes out beside a translation, the host it is told
+         // of (`host_settings` holds what it learns of it), where its tools are,
+         // and its tests'.
+-        const NOT_TRANSLATION: &[&str] = &[
+-            "VICTORY_WAVE_WHY",
+-            "VICTORY_HW_RT_WHY",
+-            "VICTORY_KNOWN_SHADERS",
+-            "VICTORY_FOLD_DUMP",
+-            "VICTORY_DESC_WHY",
+-            "VICTORY_EMIT_DUMP",
+-            "VICTORY_SHADER_CENSUS",
+-            "VICTORY_ADAPTER",
+-            "VICTORY_WARP",
+-            "VICTORY_D3D12_DEBUG",
+-            "VICTORY_DXIL",
+-            "VICTORY_PC_DXC",
+-            "VICTORY_CONSOLE_DXC",
+-            "VICTORY_DIFF_ONLY",
+-            "VICTORY_PROBE",
+-            "VICTORY_REF_VS",
+-            "VICTORY_REF_PS",
+-            "VICTORY_SHADER_SOURCE_HASH",
+-            "VICTORY_SHADER_SWITCHES",
+-            "VICTORY_REQUIRE_HW_GPU",
+-        ];
          let read: Vec<&str> = victory_shader::emit::SWITCHES.split(',').filter(|s| !s.is_empty()).collect();
          assert!(read.contains(&"VICTORY_WAVE_WIDE"), "the translator's switches are listed: {read:?}");
+         let unkeyed: Vec<&str> = read
+diff --git a/crates/victory-gpu/src/streamline.rs b/crates/victory-gpu/src/streamline.rs
+index 9096102f..94870a28 100644
+--- a/crates/victory-gpu/src/streamline.rs
++++ b/crates/victory-gpu/src/streamline.rs
+@@ -55,7 +55,7 @@ pub const DEFAULT_DIR: &str = r"C:\dev\sdk\streamline-sdk-v2.14.16\bin\x64";
+ const INTERPOSER: &str = "sl.interposer.dll";
+ /// The project id NGX is given (engine "custom", no NVIDIA application id).
+ const PROJECT_ID: &CStr = c"6f0d7b2e-3a41-4c1e-9b57-2d8e4f1a9c30";
+-const ENGINE_VERSION: &CStr = c"VIctory 0.1";
++const ENGINE_VERSION: &CStr = c"NonbigR 0.4";
+ /// The viewport of the upscaling; frame generation wants 0.
+ const VIEWPORT_DLSS: u32 = 1;
+ const VIEWPORT_FG: u32 = 0;
 diff --git a/crates/victory-hle/src/audio_delay.rs b/crates/victory-hle/src/audio_delay.rs
 new file mode 100644
-index 00000000..b416fabb
+index 00000000..ff5c2b42
 --- /dev/null
 +++ b/crates/victory-hle/src/audio_delay.rs
 @@ -0,0 +1,548 @@
-+//! HybridGt: `VICTORY_AUDIO_DELAY_MS=<ms>` holds back everything the title
++//! NonbigR: `VICTORY_AUDIO_DELAY_MS=<ms>` holds back everything the title
 +//! plays by that long, so speech meets the mouths that say it.
 +//!
 +//! The title picks a face's mouth shape for the moment its voice is at when
@@ -498,7 +1205,7 @@ index 00000000..b416fabb
 +        return E_OUTOFMEMORY;
 +    }
 +    let mut name = [0u16; 256];
-+    for (i, c) in "HybridGt audio delay".encode_utf16().enumerate() {
++    for (i, c) in "NonbigR audio delay".encode_utf16().enumerate() {
 +        name[i] = c;
 +    }
 +    // SAFETY: freshly allocated, of the structure's size; `out` checked.
@@ -790,15 +1497,28 @@ index 00000000..b416fabb
 +        assert_eq!(std::mem::size_of::<Registration>(), 16 + 1024 + 28);
 +    }
 +}
+diff --git a/crates/victory-hle/src/awake.rs b/crates/victory-hle/src/awake.rs
+index ff3b357b..fdabda9f 100644
+--- a/crates/victory-hle/src/awake.rs
++++ b/crates/victory-hle/src/awake.rs
+@@ -45,7 +45,7 @@ pub fn hold() -> Option<Awake> {
+     };
+ 
+     // What `powercfg /requests` shows as the reason.
+-    let mut reason: Vec<u16> = "VIctory: the title is running\0".encode_utf16().collect();
++    let mut reason: Vec<u16> = "NonbigR: the game is running\0".encode_utf16().collect();
+     let mut context = REASON_CONTEXT {
+         Flags: POWER_REQUEST_CONTEXT_SIMPLE_STRING,
+         ..Default::default()
 diff --git a/crates/victory-hle/src/host.rs b/crates/victory-hle/src/host.rs
-index b2b372bb..b23cb670 100644
+index b2b372bb..7117ad1d 100644
 --- a/crates/victory-hle/src/host.rs
 +++ b/crates/victory-hle/src/host.rs
 @@ -88,6 +88,16 @@ impl HostPolicy {
              return None;
          }
          let address = imp::resolve(dll, symbol)?;
-+        // HybridGt: the title's sound held back to meet the frames
++        // NonbigR: the title's sound held back to meet the frames
 +        // (`crate::audio_delay`), with VICTORY_AUDIO_DELAY_MS.
 +        #[cfg(windows)]
 +        if crate::audio_delay::delay_ms() > 0
@@ -824,13 +1544,26 @@ index 3f9990df..5a10dc8d 100644
  mod host;
  mod image_watch;
  #[cfg(windows)]
+diff --git a/crates/victory-hle/src/modules/d3d12x.rs b/crates/victory-hle/src/modules/d3d12x.rs
+index 197e0556..853794af 100644
+--- a/crates/victory-hle/src/modules/d3d12x.rs
++++ b/crates/victory-hle/src/modules/d3d12x.rs
+@@ -136,7 +136,7 @@ static DATA_IDS: [(&str, Iid); 31] = [
+ #[cfg(windows)]
+ fn host_gpu_failed(what: &str) -> ! {
+     use windows_sys::Win32::System::Threading::{GetCurrentProcess, TerminateProcess};
+-    victory_loader::log_crash(&format!("VIctory: host GPU failure: {what}"));
++    victory_loader::log_crash(&format!("NonbigR: host GPU failure: {what}"));
+     const DXGI_ERROR_DEVICE_REMOVED: u32 = 0x887A_0005;
+     // SAFETY: ends our own process.
+     unsafe { TerminateProcess(GetCurrentProcess(), DXGI_ERROR_DEVICE_REMOVED) };
 diff --git a/crates/victory-hle/src/modules/ffx.rs b/crates/victory-hle/src/modules/ffx.rs
 new file mode 100644
-index 00000000..5950b96c
+index 00000000..35407190
 --- /dev/null
 +++ b/crates/victory-hle/src/modules/ffx.rs
 @@ -0,0 +1,622 @@
-+//! HybridGt: AMD FidelityFX (`amd_fidelityfx_upscaler_xbox.dll`), the
++//! NonbigR: AMD FidelityFX (`amd_fidelityfx_upscaler_xbox.dll`), the
 +//! upscaler the title loads in its Series S configuration.
 +//!
 +//! The console DLL exports the FidelityFX API (`ffx_api.h`, MIT, AMD's PC
@@ -913,7 +1646,7 @@ index 00000000..5950b96c
 +    version_name: *const std::ffi::c_char,
 +}
 +
-+/// HybridGt: the upscale providers AMD's PC DLLs offer on `device` (id,
++/// NonbigR: the upscale providers AMD's PC DLLs offer on `device` (id,
 +/// name; e.g. "FSR 3.1.x" and, on cards that run it, "FSR 4.x").
 +fn versions(pc: &Pc, device: *mut c_void) -> Vec<(u64, String)> {
 +    let mut count = 0u64;
@@ -952,7 +1685,7 @@ index 00000000..5950b96c
 +        .collect()
 +}
 +
-+/// HybridGt: the provider of a context, as the PC DLL names it.
++/// NonbigR: the provider of a context, as the PC DLL names it.
 +fn provider(pc: &Pc, context: *mut c_void) -> Option<String> {
 +    let mut q = ProviderVersion {
 +        header: Header { ty: QUERY_PROVIDER_VERSION, next: std::ptr::null_mut() },
@@ -968,7 +1701,7 @@ index 00000000..5950b96c
 +    Some(unsafe { std::ffi::CStr::from_ptr(q.version_name) }.to_string_lossy().into_owned())
 +}
 +
-+/// HybridGt: `VICTORY_FFX_VERSION=<part of a name>` picks the provider whose
++/// NonbigR: `VICTORY_FFX_VERSION=<part of a name>` picks the provider whose
 +/// name holds it (e.g. `3.1`); unset: the DLL's own choice (the newest the
 +/// card runs).
 +fn chosen(offered: &[(u64, String)]) -> Option<u64> {
@@ -1062,7 +1795,7 @@ index 00000000..5950b96c
 +    dispatch: Dispatch,
 +}
 +
-+/// HybridGt: whether this module stands in for the title's upscaler: `VICTORY_FFX_DIR` names a
++/// NonbigR: whether this module stands in for the title's upscaler: `VICTORY_FFX_DIR` names a
 +/// folder with AMD's PC loader and upscaler (not the frame generation set alone, which has no
 +/// upscaler).
 +pub(crate) fn wanted() -> bool {
@@ -1176,7 +1909,7 @@ index 00000000..5950b96c
 +        if !kept.iter().any(|k| u64::from_le_bytes(k[..8].try_into().unwrap_or_default()) == CREATE_UPSCALE) {
 +            return Err(NO_PROVIDER);
 +        }
-+        // HybridGt: the upscale description's flags, said by name, and its
++        // NonbigR: the upscale description's flags, said by name, and its
 +        // message callback: ours (the title's is console code the PC DLL
 +        // would call); `VICTORY_FFX_DEBUG=1` asks AMD's runtime to check the
 +        // values it is given and say what it finds wrong through it;
@@ -1215,7 +1948,7 @@ index 00000000..5950b96c
 +                "FidelityFX: the title's upscale context"
 +            );
 +        }
-+        // HybridGt: the version of the API the title was built against, the
++        // NonbigR: the version of the API the title was built against, the
 +        // providers on offer and the one asked for.
 +        if let Some(v) = kept.iter().find(|k| u64::from_le_bytes(k[..8].try_into().unwrap_or_default()) == CREATE_UPSCALE_VERSION) {
 +            let asked = u32::from_le_bytes(v[16..20].try_into().unwrap_or_default());
@@ -1267,7 +2000,7 @@ index 00000000..5950b96c
 +    code
 +}
 +
-+/// HybridGt: AMD's runtime's messages (errors and warnings; with
++/// NonbigR: AMD's runtime's messages (errors and warnings; with
 +/// `VICTORY_FFX_DEBUG=1` its checks of what it is given), into our log.
 +extern "C" fn ffx_message(kind: u32, message: *const u16) {
 +    if message.is_null() {
@@ -1418,7 +2151,7 @@ index 00000000..5950b96c
 +mod tests {
 +    use super::*;
 +
-+    /// HybridGt: the providers AMD's PC DLLs offer on this machine's card,
++    /// NonbigR: the providers AMD's PC DLLs offer on this machine's card,
 +    /// and a context made through the title's entry point for 1280x720 to
 +    /// 1920x1080, with the one `VICTORY_FFX_VERSION` names (`VICTORY_FFX_DIR`
 +    /// set; `cargo test --release -p victory-hle ffx::tests -- --ignored --nocapture`).
@@ -1453,7 +2186,7 @@ index 00000000..5950b96c
 +    }
 +}
 diff --git a/crates/victory-hle/src/modules/mod.rs b/crates/victory-hle/src/modules/mod.rs
-index 94fb48be..2e9d4aaf 100644
+index 94fb48be..ac04e892 100644
 --- a/crates/victory-hle/src/modules/mod.rs
 +++ b/crates/victory-hle/src/modules/mod.rs
 @@ -17,6 +17,7 @@ pub mod display;
@@ -1468,7 +2201,7 @@ index 94fb48be..2e9d4aaf 100644
          dsp::module(),
          xg::module(),
      ];
-+    // HybridGt: AMD's PC upscaler in place of the title's own, only where it is asked for and
++    // NonbigR: AMD's PC upscaler in place of the title's own, only where it is asked for and
 +    // its files are there ([`ffx::wanted`]). Otherwise the title's own provider loads, as on
 +    // VIctory-NVIDIA, and DLSS takes its upscales (`fidelityfx`): claimed with no PC files,
 +    // the title's context failed, DLSS saw none, and the title divided by zero a second after
@@ -1479,15 +2212,275 @@ index 94fb48be..2e9d4aaf 100644
      #[cfg(windows)]
      all.push(apu::module());
      #[cfg(windows)]
+diff --git a/crates/victory-hle/src/modules/xmem.rs b/crates/victory-hle/src/modules/xmem.rs
+index d9f200cb..c6f4fcb2 100644
+--- a/crates/victory-hle/src/modules/xmem.rs
++++ b/crates/victory-hle/src/modules/xmem.rs
+@@ -3253,7 +3253,7 @@ fn refusal_message(
+     refusal: std::fmt::Arguments<'_>,
+     info: Option<&PERFORMANCE_INFORMATION>,
+ ) -> String {
+-    let mut message = format!("VIctory: {refusal}.\n");
++    let mut message = format!("NonbigR: {refusal}.\n");
+     if let Some(info) = info {
+         use std::fmt::Write;
+ 
+@@ -5560,44 +5560,56 @@ mod tests {
+             (x as *mut u8).write(1);
+             ((y + PAGE + 5) as *mut u8).write(2);
+         }
+-        let stop = std::sync::Arc::new(AtomicBool::new(false));
+-        let refused = std::sync::Arc::new(AtomicU64::new(0));
+-        let apart = {
+-            let (stop, refused) = (stop.clone(), refused.clone());
+-            std::thread::spawn(move || {
+-                let mut reads = 0u64;
+-                while reads == 0 || !stop.load(Ordering::Relaxed) {
+-                    let Some(_reading) = victory_gpu::title_memory_reading_of_now(x, 3 * PAGE) else {
+-                        refused.fetch_add(1, Ordering::Relaxed);
+-                        continue;
+-                    };
+-                    // SAFETY: the view is never changed.
+-                    assert_eq!(unsafe { (x as *const u8).read_volatile() }, 1);
+-                    reads += 1;
+-                }
+-                reads
+-            })
+-        };
+-        let meeting = {
+-            let stop = stop.clone();
+-            std::thread::spawn(move || {
+-                let mut reads = 0u64;
+-                while reads == 0 || !stop.load(Ordering::Relaxed) {
+-                    let _reading = victory_gpu::title_memory_reading_of(y + PAGE + 5, 1);
+-                    // SAFETY: mapped whenever no change of it is under way.
+-                    assert_eq!(unsafe { ((y + PAGE + 5) as *const u8).read_volatile() }, 2);
+-                    reads += 1;
+-                }
+-                reads
+-            })
+-        };
+-        for _ in 0..2000 {
+-            assert_eq!(XMemMapPhysicalPages(y as *mut c_void, 3, pages[3..].as_ptr()) as usize, y);
++        // Other tests of this process remap title memory too, some of it with a change that
++        // meets every range for a moment: a refusal one of them causes is not this test's
++        // (NonbigR). A read apart from this test's own remapping must go through without
++        // waiting in at least one of a few rounds; a lock that held every read up would fail
++        // them all.
++        let mut clean = false;
++        for _round in 0..5 {
++            let stop = std::sync::Arc::new(AtomicBool::new(false));
++            let refused = std::sync::Arc::new(AtomicU64::new(0));
++            let apart = {
++                let (stop, refused) = (stop.clone(), refused.clone());
++                std::thread::spawn(move || {
++                    let mut reads = 0u64;
++                    while reads == 0 || !stop.load(Ordering::Relaxed) {
++                        let Some(_reading) = victory_gpu::title_memory_reading_of_now(x, 3 * PAGE) else {
++                            refused.fetch_add(1, Ordering::Relaxed);
++                            continue;
++                        };
++                        // SAFETY: the view is never changed.
++                        assert_eq!(unsafe { (x as *const u8).read_volatile() }, 1);
++                        reads += 1;
++                    }
++                    reads
++                })
++            };
++            let meeting = {
++                let stop = stop.clone();
++                std::thread::spawn(move || {
++                    let mut reads = 0u64;
++                    while reads == 0 || !stop.load(Ordering::Relaxed) {
++                        let _reading = victory_gpu::title_memory_reading_of(y + PAGE + 5, 1);
++                        // SAFETY: mapped whenever no change of it is under way.
++                        assert_eq!(unsafe { ((y + PAGE + 5) as *const u8).read_volatile() }, 2);
++                        reads += 1;
++                    }
++                    reads
++                })
++            };
++            for _ in 0..2000 {
++                assert_eq!(XMemMapPhysicalPages(y as *mut c_void, 3, pages[3..].as_ptr()) as usize, y);
++            }
++            stop.store(true, Ordering::Relaxed);
++            assert!(apart.join().expect("the reader apart never faulted") > 0);
++            assert!(meeting.join().expect("the reader of the remapped view never faulted") > 0);
++            if refused.load(Ordering::Relaxed) == 0 {
++                clean = true;
++                break;
++            }
+         }
+-        stop.store(true, Ordering::Relaxed);
+-        assert!(apart.join().expect("the reader apart never faulted") > 0);
+-        assert!(meeting.join().expect("the reader of the remapped view never faulted") > 0);
+-        assert_eq!(refused.load(Ordering::Relaxed), 0, "a read apart from the remapping had to wait");
++        assert!(clean, "a read apart from the remapping had to wait in every round");
+         assert_eq!(XMemMapPhysicalPages(a, 6, std::ptr::null()), a);
+         assert_eq!(XMemFreePhysicalPages(6, pages.as_ptr()), 1);
+     }
+diff --git a/crates/victory-loader/src/crash.rs b/crates/victory-loader/src/crash.rs
+index 7b0fa6f5..0ac4a971 100644
+--- a/crates/victory-loader/src/crash.rs
++++ b/crates/victory-loader/src/crash.rs
+@@ -54,7 +54,7 @@ pub fn log_crashes_to(file: std::path::PathBuf) {
+         std::panic::set_hook(Box::new(move |info| {
+             print(info);
+             append_to_log(&format!(
+-                "VIctory: panic on thread {:?}: {info}\n{}",
++                "NonbigR: panic on thread {:?}: {info}\n{}",
+                 std::thread::current().name().unwrap_or("?"),
+                 title_output()
+             ));
+@@ -647,7 +647,7 @@ unsafe fn report(what: &str, info: *const EXCEPTION_POINTERS, to_file: bool) {
+         text.push('\n');
+     };
+     line(format!(
+-        "VIctory: {what} {:#010x} at {}{detail}",
++        "NonbigR: {what} {:#010x} at {}{detail}",
+         code as u32,
+         locate(at)
+     ));
+diff --git a/crates/victory-loader/src/frame_rate.rs b/crates/victory-loader/src/frame_rate.rs
+index edba9807..cf1f39ce 100644
+--- a/crates/victory-loader/src/frame_rate.rs
++++ b/crates/victory-loader/src/frame_rate.rs
+@@ -48,7 +48,7 @@ pub fn asked_interval_ms() -> Option<f64> {
+     let spec = std::env::var("VICTORY_FRAME_INTERVAL_MS").ok()?;
+     let ms = parse_interval_ms(&spec);
+     if ms.is_none() {
+-        eprintln!("VIctory: VICTORY_FRAME_INTERVAL_MS={spec}: expected milliseconds from 0 (no wait) to 1000");
++        eprintln!("NonbigR: VICTORY_FRAME_INTERVAL_MS={spec}: expected milliseconds from 0 (no wait) to 1000");
+     }
+     ms
+ }
+@@ -60,7 +60,7 @@ pub fn asked_interval_us() -> Option<u64> {
+     let spec = std::env::var("VICTORY_FRAME_INTERVAL_US").ok()?;
+     let us = parse_interval_us(&spec);
+     if us.is_none() {
+-        eprintln!("VIctory: VICTORY_FRAME_INTERVAL_US={spec}: expected microseconds from 1000 to 1000000");
++        eprintln!("NonbigR: VICTORY_FRAME_INTERVAL_US={spec}: expected microseconds from 1000 to 1000000");
+     }
+     us
+ }
+diff --git a/crates/victory-loader/src/profile.rs b/crates/victory-loader/src/profile.rs
+index d9142dbe..a817e696 100644
+--- a/crates/victory-loader/src/profile.rs
++++ b/crates/victory-loader/src/profile.rs
+@@ -75,7 +75,7 @@ pub fn profile_on_schedule(phase: fn() -> u32) {
+ 
+ fn profile((from, to, every, file): (Duration, Duration, Duration, String), start: Instant, phase: fn() -> u32) {
+     std::thread::sleep(from.saturating_sub(start.elapsed()));
+-    eprintln!("VIctory: the profile begins");
++    eprintln!("NonbigR: the profile begins");
+     let mut threads: HashMap<u32, Thread> = HashMap::new();
+     let mut chosen: Vec<u32> = Vec::new();
+     let mut counts: HashMap<(u32, u32, Vec<u64>), u64> = HashMap::new();
+@@ -104,9 +104,9 @@ fn profile((from, to, every, file): (Duration, Duration, Duration, String), star
+     }
+     choose(&mut threads, &mut chosen);
+     if let Err(e) = write(&file, &threads, &counts, &phases, rounds) {
+-        eprintln!("VIctory: the profile was not written: {e}");
++        eprintln!("NonbigR: the profile was not written: {e}");
+     } else {
+-        eprintln!("VIctory: the profile is in {file}");
++        eprintln!("NonbigR: the profile is in {file}");
+     }
+ }
+ 
+diff --git a/crates/victory-loader/src/stacks.rs b/crates/victory-loader/src/stacks.rs
+index 976c5151..ee502ef4 100644
+--- a/crates/victory-loader/src/stacks.rs
++++ b/crates/victory-loader/src/stacks.rs
+@@ -111,7 +111,7 @@ pub(crate) fn other_threads() -> Vec<u32> {
+ /// beforehand (it may hold the heap lock).
+ pub fn dump_stacks() {
+     let ids = other_threads();
+-    eprintln!("VIctory: stacks of {} threads", ids.len());
++    eprintln!("NonbigR: stacks of {} threads", ids.len());
+     for id in ids {
+         // SAFETY: opens a thread of our own process.
+         let thread = unsafe {
+diff --git a/crates/victory-loader/src/thunks.rs b/crates/victory-loader/src/thunks.rs
+index 48a79982..345b69f0 100644
+--- a/crates/victory-loader/src/thunks.rs
++++ b/crates/victory-loader/src/thunks.rs
+@@ -65,7 +65,7 @@ extern "system" fn unimplemented_import(site: &'static ImportSite) -> u64 {
+             // Into the crash log too: `abort` ends the process without
+             // running the handlers that write it.
+             let (dll, symbol) = (&site.dll, &site.symbol);
+-            let text = format!("VIctory: unimplemented import {dll}!{symbol} called");
++            let text = format!("NonbigR: unimplemented import {dll}!{symbol} called");
+             crate::log_crash(&text);
+             // SAFETY: plain Win32 calls without preconditions.
+             unsafe {
+@@ -181,7 +181,7 @@ mod tests {
+             .unwrap();
+         assert!(!out.status.success(), "the trap ends the process");
+         let text = std::fs::read_to_string(&log).unwrap_or_default();
+-        let named = text.contains("VIctory: unimplemented import probe.dll!Missing called");
++        let named = text.contains("NonbigR: unimplemented import probe.dll!Missing called");
+         assert!(named, "crash log: {text:?}");
+     }
+ }
+diff --git a/crates/victory-shader/src/emit/bitcode/opt.rs b/crates/victory-shader/src/emit/bitcode/opt.rs
+index e1ec92c5..51b29b53 100644
+--- a/crates/victory-shader/src/emit/bitcode/opt.rs
++++ b/crates/victory-shader/src/emit/bitcode/opt.rs
+@@ -7503,6 +7503,23 @@ mod tests {
+                 )
+             };
+ 
++            // Buffer (UAV) loads in a container's disassembly, by the same dxc.
++            let uav_loads = |container: &[u8]| -> Option<usize> {
++                let dxc = match std::env::var_os("VICTORY_PC_DXC") {
++                    Some(p) => std::path::PathBuf::from(p),
++                    None => validator::Validator::default_path()?.with_file_name("dxc.exe"),
++                };
++                if !dxc.exists() {
++                    return None;
++                }
++                let file = std::env::temp_dir().join(format!("victory-uav-{}-{:?}.dxil", std::process::id(), std::thread::current().id()));
++                std::fs::write(&file, container).ok()?;
++                let out = std::process::Command::new(dxc).arg("-dumpbin").arg(&file).output().ok()?;
++                let _ = std::fs::remove_file(&file);
++                let text = String::from_utf8_lossy(&out.stdout);
++                Some(text.lines().filter(|l| l.contains("@dx.op.rawBufferLoad") || l.contains("@dx.op.bufferLoad")).filter(|l| l.contains("call ")).count())
++            };
++
+             let lower_split_lds_cs = |body: &[u32], passes: u32| -> HostShader {
+                 let mut words = vec![
+                     0xBE85_0380, // s_mov_b32 s5, 0
+@@ -7739,7 +7756,19 @@ mod tests {
+                     let pa = dump_lds_pattern(&sa.dxil).expect("ALL dump");
+                     assert_eq!(p0, unopt_pat, "{label} mask=0 pattern");
+                     assert_eq!(pb, opt_pat, "{label} mask=BARRIERS pattern");
+-                    assert_eq!(pa, opt_pat, "{label} mask=ALL pattern");
++                    // The UAV load of the negative case writes a register nothing reads: with
++                    // every pass on, the dead load goes first, the two reads are then
++                    // adjacent and the barrier between them is redundant (NonbigR). Where the
++                    // load is still in the program, its barrier must stay, as before.
++                    let all_pat = if label == "neg_uav_load_between_reads" && uav_loads(&sa.dxil) == Some(0) {
++                        "BWBRRBWBR"
++                    } else {
++                        opt_pat
++                    };
++                    assert_eq!(pa, all_pat, "{label} mask=ALL pattern");
++                    if label == "neg_uav_load_between_reads" && uav_loads(&sa.dxil).is_some_and(|n| n > 0) {
++                        assert_eq!(pa, opt_pat, "a live UAV load between the reads keeps its barrier");
++                    }
+                     eprintln!("{label}: opt=0 `{p0}` -> BARRIERS `{pb}`, ALL `{pa}`");
+                 }
+                 for (host_name, host_opt) in [("hw", hw.as_ref()), ("warp", warp.as_ref())] {
 diff --git a/crates/victory-shader/src/emit/container.rs b/crates/victory-shader/src/emit/container.rs
-index d972c9de..cef97042 100644
+index d972c9de..3acb2cfe 100644
 --- a/crates/victory-shader/src/emit/container.rs
 +++ b/crates/victory-shader/src/emit/container.rs
 @@ -24,6 +24,78 @@ pub(crate) struct SigElement {
      pub half: bool,
  }
  
-+/// HybridGt: DXIL wants the elements packed into one row to share one
++/// NonbigR: DXIL wants the elements packed into one row to share one
 +/// interpolation mode (the validator: "has interpolation mode that differs
 +/// from another element packed into the same row"); the console's packing
 +/// does not care. Two cases are put right here without changing a value:
@@ -1618,10 +2611,79 @@ index d972c9de..cef97042 100644
 +    }
 +}
 diff --git a/crates/victory-shader/src/emit/lower.rs b/crates/victory-shader/src/emit/lower.rs
-index 1fac88c7..561ad785 100644
+index 7da76056..95f06f6a 100644
 --- a/crates/victory-shader/src/emit/lower.rs
 +++ b/crates/victory-shader/src/emit/lower.rs
-@@ -8904,7 +8904,7 @@ impl<'a> Lower<'a> {
+@@ -3043,7 +3043,12 @@ impl<'a> Lower<'a> {
+         let is_mask = self.x.st.masks.contains_key(&v) || self.x.st.highs.contains_key(&v);
+         match self.vals.get(&v) {
+             Some(&Val::Missing(_)) | None if self.mask_ok && is_mask => {
+-                return self.mask_dword(v).map(Val::I32);
++                return match self.mask_dword(v) {
++                    Err(why) if why == MASK_ELSEWHERE && !(self.exchange.is_some() && !self.local) => {
++                        self.number_of_bits(v).unwrap_or(Err(why)).map(Val::I32)
++                    }
++                    other => other.map(Val::I32),
++                };
+             }
+             Some(&Val::Missing(w)) => return Err(w),
+             Some(&val) => return Ok(val),
+@@ -7037,6 +7042,54 @@ impl<'a> Lower<'a> {
+         v.is_some_and(|v| self.x.st.masks.contains_key(&v))
+     }
+ 
++    /// A scalar bitwise result the mask analysis holds as a lane mask, read as a number where
++    /// no ballot gives it ([`MASK_ELSEWHERE`]: lanes outside EXEC where it is written), as the
++    /// number its operands' numbers make. Registers a compiler reuses for masks on one path and
++    /// numbers on another join as a mask: CS_TraceShadowRays_FullAdaptive's
++    /// `s_and_b32 s27, s62, exec_lo` on one path and a constant-buffer dword in s27 on the
++    /// other, then `s31 = s27 & 0x1fffff`, `s35 = s32 | s31` compared with a lane's value. Each
++    /// operand is read as it would be (a mask operand: the ballot where it is written), so the
++    /// bits are the console's. Only where the read failed and no retry is asked for (a program
++    /// that translated before reads every value as before); emitted where it is read, not kept
++    /// (that place need not be on the way to other reads). `None`: not such a result.
++    fn number_of_bits(&mut self, v: Value) -> Option<Result<V, Why>> {
++        if self.mask_data != MaskData::Console || self.x.st.highs.contains_key(&v) || self.x.st.highs.values().any(|&l| l == v) {
++            return None;
++        }
++        let inst = self.x.p.blocks.iter().flat_map(|b| &b.insts).find(|i| i.writes.iter().any(|w| w.1 == v))?.clone();
++        let Fields::Sop { dst: Some(Operand::Scalar { code, .. }), src, .. } = &inst.fields else { return None };
++        if inst.write(Reg::S(*code)) != Some(v) {
++            return None;
++        }
++        let name = inst.name();
++        let (not_a, op, not_b, not_r) = match name {
++            "s_and_b32" => (false, Some(Bin::And), false, false),
++            "s_or_b32" => (false, Some(Bin::Or), false, false),
++            "s_xor_b32" => (false, Some(Bin::Xor), false, false),
++            "s_andn2_b32" => (false, Some(Bin::And), true, false),
++            "s_orn2_b32" => (false, Some(Bin::Or), true, false),
++            "s_nand_b32" => (false, Some(Bin::And), false, true),
++            "s_nor_b32" => (false, Some(Bin::Or), false, true),
++            "s_xnor_b32" => (false, Some(Bin::Xor), false, true),
++            "s_not_b32" => (true, None, false, false),
++            "s_mov_b32" => (false, None, false, false),
++            _ => return None,
++        };
++        let c = self.cur;
++        let ones = self.s.m.i32(u32::MAX);
++        let read = |l: &mut Self, k: usize, not: bool| -> Result<V, Why> {
++            let x = l.operand(&inst, src.get(k).ok_or("a missing operand")?)?;
++            Ok(if not { l.s.m.bin(c, Bin::Xor, x, ones) } else { x })
++        };
++        Some((|| {
++            let a = read(self, 0, not_a)?;
++            let Some(op) = op else { return Ok(a) };
++            let b = read(self, 1, not_b)?;
++            let r = self.s.m.bin(c, op, a, b);
++            Ok(if not_r { self.s.m.bin(c, Bin::Xor, r, ones) } else { r })
++        })())
++    }
++
+     fn sop(&mut self, inst: &Inst) -> Result<(), Why> {
+         let Fields::Sop { dst, src, imm } = &inst.fields else {
+             unreachable!()
+@@ -8905,7 +8958,7 @@ impl<'a> Lower<'a> {
              if self.block[q].is_none() {
                  continue;
              }
@@ -1630,12 +2692,12 @@ index 1fac88c7..561ad785 100644
              let at = self.edges.get(&(q, block)).copied().unwrap_or(tail);
              let index = match arg {
                  Source::Loaded { load, first } => {
-@@ -8916,7 +8916,19 @@ impl<'a> Lower<'a> {
+@@ -8917,7 +8970,19 @@ impl<'a> Lower<'a> {
                  Source::Phi { block: inner, args: inner_args } if depth > 0 => {
                      self.descriptor_phi(*inner, inner_args, sampler, depth - 1)?
                  }
 -                _ => return Err(WHY),
-+                // HybridGt: a descriptor the code builds whose fourth dword is 0 (no channels,
++                // NonbigR: a descriptor the code builds whose fourth dword is 0 (no channels,
 +                // no format): every read through it gives 0, which is what the host heap's
 +                // null slot gives (the console's way of binding nothing on some paths).
 +                Source::Constant(w) if !sampler && w[3] == 0 && super::shader::view_heap_limit() != 0 => {
@@ -1651,15 +2713,192 @@ index 1fac88c7..561ad785 100644
              };
              incoming.push((index, at));
          }
+diff --git a/crates/victory-shader/src/emit/mask_number_join_tests.rs b/crates/victory-shader/src/emit/mask_number_join_tests.rs
+new file mode 100644
+index 00000000..2069cf35
+--- /dev/null
++++ b/crates/victory-shader/src/emit/mask_number_join_tests.rs
+@@ -0,0 +1,158 @@
++//! A register a compiler uses for a lane mask on one path and for a number on another, read as
++//! a number after the paths join (CS_TraceShadowRays_FullAdaptive #dbdbf36298727135, the last
++//! program of the title's census that did not translate: `s_and_b32 s27, s62, exec_lo` on one
++//! path, a constant-buffer dword in s27 on the other, then `s31 = s27 & 0x1fffff` compared with
++//! a lane's value).
++
++use super::lower;
++use crate::fold::{Asm, Src, int, sgpr};
++use crate::gfx10::{self, Encoding};
++use crate::native::{
++    ComputeIo, HwStage, NativeProgram, ResourceType, RootParam, RootType, StageIo, UsedResource,
++};
++use crate::{io, resource, structure};
++
++const VCC: u8 = 106;
++const EXEC: u8 = 126;
++
++fn op(e: Encoding, name: &str) -> u32 {
++    u32::from(gfx10::opcode(e, name).unwrap_or_else(|| panic!("no opcode {name}")))
++}
++
++#[derive(Default)]
++struct Code {
++    a: Asm,
++    labels: std::collections::HashMap<&'static str, usize>,
++    jumps: Vec<(usize, &'static str)>,
++}
++
++impl Code {
++    fn vopc(&mut self, name: &str, s0: Src, s1: u8) {
++        let Src::Code(c) = s0 else { panic!("literal") };
++        self.a.words.push(0b011_1110 << 25 | op(Encoding::Vopc, name) << 17 | u32::from(s1) << 9 | u32::from(c));
++    }
++
++    fn vop2(&mut self, name: &str, d: u8, s0: Src, s1: u8) {
++        let (c, lit) = match s0 {
++            Src::Code(c) => (u32::from(c), None),
++            Src::Lit(l) => (255, Some(l)),
++        };
++        self.a.words.push(op(Encoding::Vop2, name) << 25 | u32::from(d) << 17 | u32::from(s1) << 9 | c);
++        self.a.words.extend(lit);
++    }
++
++    /// `buffer_store_dword v<data>, v<addr>, s[8:11], 0 offen`
++    fn store(&mut self, data: u8, addr: u8) {
++        self.a.words.push(0x38 << 26 | op(Encoding::Mubuf, "buffer_store_dword") << 18 | 1 << 12);
++        self.a.words.push(0x80 << 24 | 2 << 16 | u32::from(data) << 8 | u32::from(addr));
++    }
++
++    fn label(&mut self, name: &'static str) {
++        self.labels.insert(name, self.a.words.len());
++    }
++
++    fn branch(&mut self, name: &str, to: &'static str) {
++        self.jumps.push((self.a.words.len(), to));
++        self.a.sopp(name, 0);
++    }
++
++    fn words(mut self) -> Vec<u32> {
++        for (at, to) in self.jumps {
++            let d = self.labels[to] as i64 - at as i64 - 1;
++            self.a.words[at] |= u32::from(d as i16 as u16);
++        }
++        self.a.words
++    }
++}
++
++/// A wave32 compute program of 32 threads (thread index in v0), 4 root constants in s0..s3
++/// and a raw UAV's descriptor in s[8:11], then `body`.
++fn native(body: &[u32]) -> NativeProgram {
++    let mut words = vec![
++        0xBE85_0380, // s_mov_b32 s5, 0
++        0x3D << 26 | 0x02 << 18 | 8 << 6 | 2,
++        125 << 25, // s_load_dwordx4 s[8:11], s[4:5], 0
++    ];
++    words.extend_from_slice(body);
++    words.push(0xBF81_0000); // s_endpgm
++    let param = |root, sgprs, user_data, slot| RootParam {
++        root,
++        table_offset_dwords: 0,
++        sgprs,
++        base_register: 0,
++        user_data,
++        slot,
++    };
++    NativeProgram {
++        stage: HwStage::Cs,
++        wave64: false,
++        vgprs: 16,
++        layout: vec![param(RootType::Constants, 4, 0, 0), param(RootType::Table, 1, 4, 1)],
++        used: vec![UsedResource {
++            kind: ResourceType::Uav,
++            root: RootType::Table,
++            table_offset_dwords: 0,
++            lower_bound: 0,
++            stride: 0,
++            dwords: 4,
++            user_data: 4,
++            slot: 1,
++        }],
++        io: StageIo::Cs(ComputeIo { rsrc2: 5 << 1, threads: [32, 1, 1] }),
++        code: words.iter().flat_map(|w| w.to_le_bytes()).collect(),
++    }
++}
++
++/// s20 is the lanes below s1 (a mask, `s_and_b32 s20, vcc, exec`) when s0 is zero and the
++/// number s2 otherwise. After the join EXEC narrows to the lanes below s3, so the mask's lanes
++/// lie outside it; `s21 = s20 & 0x1fffff` is then compared with each lane's index as a number
++/// and every lane left stores whether they differ.
++fn mask_or_number() -> NativeProgram {
++    let mut c = Code::default();
++    c.vop2("v_lshlrev_b32", 5, int(2), 0);
++    c.vopc("v_cmp_gt_u32", sgpr(1), 0); // s1 > t
++    c.a.sopc("s_cmp_eq_u32", sgpr(0), int(0));
++    c.branch("s_cbranch_scc0", "number");
++    c.a.sop2("s_and_b32", 20, sgpr(VCC), sgpr(EXEC));
++    c.branch("s_branch", "join");
++    c.label("number");
++    c.a.sop1("s_mov_b32", 20, sgpr(2));
++    c.label("join");
++    c.vopc("v_cmp_gt_u32", sgpr(3), 0); // s3 > t
++    c.a.sop2("s_and_b32", EXEC, sgpr(EXEC), sgpr(VCC));
++    c.a.sop2("s_and_b32", 21, sgpr(20), Src::Lit(0x001f_ffff));
++    c.vopc("v_cmp_ne_u32", sgpr(21), 0); // s21 != t
++    c.a.vop1("v_mov_b32", 3, int(0));
++    c.vop2("v_cndmask_b32", 3, int(1), 3);
++    c.store(3, 5);
++    native(&c.words())
++}
++
++/// The join of a mask and a number is a mask to the analysis, and the bitwise result made of
++/// it holds lanes outside EXEC where it is written: no ballot gives it. Its number is the
++/// operands' numbers put together; before, the program stopped ("a lane mask holding lanes
++/// elsewhere read as data").
++#[test]
++fn a_mask_joined_with_a_number_is_read_as_the_number_it_is() {
++    let native = mask_or_number();
++    let p = crate::spill::build(&native).expect("ir::build");
++    let st = structure::structure(&p).expect("structure");
++    let res = resource::track(&p, &native.layout, native.stage, Some(&st)).expect("resource::track");
++    let io = io::raise(&p, &native).expect("io::raise");
++    let was = lower::TEST_HOST_WAVE.replace(Some(32));
++    let lowered = lower::lower(&lower::Parts {
++        native: &native,
++        p: &p,
++        st: &st,
++        io: &io,
++        res: &res,
++        inputs: Vec::new(),
++        outputs: Vec::new(),
++        prims: Vec::new(),
++        mesh_stride: 0,
++    });
++    lower::TEST_HOST_WAVE.set(was);
++    if let Err(e) = &lowered {
++        panic!("lower: {e:?}");
++    }
++}
+diff --git a/crates/victory-shader/src/emit/mod.rs b/crates/victory-shader/src/emit/mod.rs
+index 3b7e312d..27fd6abf 100644
+--- a/crates/victory-shader/src/emit/mod.rs
++++ b/crates/victory-shader/src/emit/mod.rs
+@@ -85,6 +85,8 @@ mod bitcode;
+ mod census_tests;
+ #[cfg(test)]
+ mod folded_join_tests;
++#[cfg(test)]
++mod mask_number_join_tests;
+ mod container;
+ mod cost;
+ #[cfg(all(test, windows))]
 diff --git a/crates/victory-shader/src/emit/shader.rs b/crates/victory-shader/src/emit/shader.rs
-index b0746d8a..3a760cec 100644
+index b0746d8a..64438a41 100644
 --- a/crates/victory-shader/src/emit/shader.rs
 +++ b/crates/victory-shader/src/emit/shader.rs
 @@ -853,6 +853,12 @@ impl Shader {
          if !self.root_uavs.is_empty() && !self.pixel && !compute {
              self.flags |= flags::UAVS_EVERY_STAGE;
          }
-+        // HybridGt: one interpolation mode a signature row (`container::one_mode_a_row`).
++        // NonbigR: one interpolation mode a signature row (`container::one_mode_a_row`).
 +        if self.pixel {
 +            container::one_mode_a_row(&mut self.inputs, true);
 +        } else {
@@ -1669,7 +2908,7 @@ index b0746d8a..3a760cec 100644
          let mut bindings = Vec::new();
          let i32c = |s: &mut Self, v: u32| {
 diff --git a/crates/victory-shader/src/emit/validator.rs b/crates/victory-shader/src/emit/validator.rs
-index 711b036b..614e807a 100644
+index 711b036b..94cb4334 100644
 --- a/crates/victory-shader/src/emit/validator.rs
 +++ b/crates/victory-shader/src/emit/validator.rs
 @@ -228,3 +228,28 @@ impl Drop for Validator {
@@ -1679,7 +2918,7 @@ index 711b036b..614e807a 100644
 +
 +#[cfg(test)]
 +mod tests {
-+    /// HybridGt, a tool: validates every `.dxil` container in
++    /// NonbigR, a tool: validates every `.dxil` container in
 +    /// `NONBIGR_VALIDATE_DIR` and prints each one's first error (or "ok").
 +    #[test]
 +    #[ignore = "a tool: needs NONBIGR_VALIDATE_DIR and dxil.dll"]

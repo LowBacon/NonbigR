@@ -64,7 +64,7 @@ Issues filed by other testers (data points, not verified here):
 
 ## Open pull requests and what was taken
 
-| PR | Change | Taken into `hybridgt/next` | Why |
+| PR | Change | Taken into `nonbigr/next` | Why |
 |---|---|---|---|
 | #36 | No blending on integer render targets (driver refused a world mesh pipeline: missing walls); LDS-flag lane-branch regions run as two waves (`sr_tracing:CS_Tiling_Generate_Opaque`) | **yes** (2 commits) | Tested by four people on RTX 5080 / 5070 Ti / 3060 Ti; fixes pipelines NVIDIA refuses |
 | #32 | Guarded textures re-hashed every frame for 16 frames after a change; loading-screen fix | **yes** (2 commits) | Targets the intro back-and-forth (#24/#5); two testers report it fixed |

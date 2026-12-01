@@ -156,9 +156,9 @@ pub fn check(config: &Config, sys: &System) -> Vec<Check> {
 }
 
 /// What NonbigR's runtimes carry and other builds of VIctory do not: its repository line in
-/// the F1 menu (`NONBIGR` since 0.4.0, `HYBRIDGT` in 0.3.0, the project's earlier name) or
+/// the F1 menu (`NONBIGR` since 0.4.0) or
 /// its own switch, the sound delay (every runtime of the project since 0.1, Classic too).
-const MARKERS: [&[u8]; 3] = [b"GITHUB.COM/LOWBACON/NONBIGR", b"GITHUB.COM/LOWBACON/HYBRIDGT", b"VICTORY_AUDIO_DELAY_MS"];
+const MARKERS: [&[u8]; 2] = [b"GITHUB.COM/LOWBACON/NONBIGR", b"VICTORY_AUDIO_DELAY_MS"];
 
 /// Whether `exe` is one of NonbigR's runtimes, read from the file (it is not run).
 pub fn is_ours(exe: &Path) -> bool {

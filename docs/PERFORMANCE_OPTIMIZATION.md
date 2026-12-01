@@ -65,7 +65,7 @@ next1 or next3). It asked for the upscaler only in Series S mode (`--console ser
 
 ## Benchmark procedure (from run next8 on)
 
-The same save (`HybridGt-work/data`), Series X profile, 1080p, cache `cache-next3` (pipelines
+The same save (`NonbigR-work/data`), Series X profile, 1080p, cache `cache-next3` (pipelines
 saved). `VICTORY_KEYS` presses Enter every 4 s from 20 s to 120 s. `autoclose.sh` closes the game
 3 minutes after the first 3 consecutive frame lines under 500 ms with 3,000+ draws. No user
 input. "Steady" means frame lines after the world settled with the camera still.
@@ -152,7 +152,7 @@ Correctness checks:
 
 ## 2026-11-25, afternoon: merges, runs next16-next17
 
-Branch `hybridgt/next3` (exported as `patches/victory-gta6-next3/`, one diff on
+Branch `nonbigr/next3` (exported as `patches/victory-gta6-next3/`, one diff on
 fxceless/victory-fork `a253706`):
 
 - Merged fxceless/victory-gta6 `f85101b` (submit thread `VICTORY_ASYNC_SUBMIT`, copy queue
@@ -215,7 +215,7 @@ The eyes may come from the POPS ped shaders first drawn in this run: that path i
   the RTX 4070 Ti has 32** (debug layer). The cascade shadow program
   `CS_ShadowRenderTiledCascadesAlpha*` fails for the same reason: wave64 programs whose thread
   group holds several console waves need branches made group-wide (not yet in the translator).
-- Screenshots of runs: `HybridGt-work/captures/<run>/` (`tools/capture-loop.ps1`, every 30 s).
+- Screenshots of runs: `NonbigR-work/captures/<run>/` (`tools/capture-loop.ps1`, every 30 s).
 
 ### Runs next22-next23: where the remaining frame goes
 
@@ -607,9 +607,9 @@ translator fixes and fxceless's texture thread carried onto it, then the 295 ms 
 A straight merge of cool_fox into our tree met 347 conflict hunks (128 additions on both sides,
 219 real collisions).
 
-### Combined build: NonbigR on cool_fox (branch `hybridgt/on-coolfox`)
+### Combined build: NonbigR on cool_fox (branch `nonbigr/on-coolfox`)
 
-Carried 27 NonbigR commits onto cool_fox (patch in `patches/hybridgt-on-coolfox/`). Translation
+Carried 27 NonbigR commits onto cool_fox (patch in `patches/nonbigr-on-coolfox/`). Translation
 over the whole game folder: **34 containers do not translate** (cool_fox alone 229, ours 47).
 Tests: victory-hle 150 and victory-gpu 334 passed; 2 cool_fox indirect tests fail (`indirect.rs`
 untouched by the carried commits). In the same new game with cool_fox's switch set plus ours

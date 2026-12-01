@@ -87,10 +87,10 @@ this exactly. Details: [NVIDIA_WAVE64_COMPATIBILITY.md](../NVIDIA_WAVE64_COMPATI
 ## What the NonbigR patch changes
 
 The patch is `git diff df2daafe HEAD` of NonbigR's branch:
-[`hybridgt-on-victory-nvidia-df2daafe.patch`](../../patches/victory-nvidia/hybridgt-on-victory-nvidia-df2daafe.patch),
+[`nonbigr-on-victory-nvidia-df2daafe.patch`](../../patches/victory-nvidia/nonbigr-on-victory-nvidia-df2daafe.patch),
 9 commits and 32 files. Its commits are listed in
 [`COMMITS-df2daafe.txt`](../../patches/victory-nvidia/COMMITS-df2daafe.txt). The older patch on
-`9d6300fa` ([`hybridgt-on-victory-nvidia-9d6300fa.patch`](../../patches/victory-nvidia/hybridgt-on-victory-nvidia-9d6300fa.patch),
+`9d6300fa` ([`nonbigr-on-victory-nvidia-9d6300fa.patch`](../../patches/victory-nvidia/nonbigr-on-victory-nvidia-9d6300fa.patch),
 [`COMMITS.txt`](../../patches/victory-nvidia/COMMITS.txt)) stays for reference.
 
 Two FidelityFX modules now sit side by side in `victory-hle`:

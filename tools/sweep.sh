@@ -7,8 +7,8 @@ BASE="--set VICTORY_MESH_LINK=1 --set VICTORY_MAP_ONCE=1 --set VICTORY_BVH_BUILD
 while read -r label rest; do
   [ -z "$label" ] && continue
   case "$label" in \#*) continue;; esac
-  rm -f "/e/GTA/HybridGt-work/bench/$label.txt"
+  rm -f "/e/GTA/NonbigR-work/bench/$label.txt"
   # shellcheck disable=SC2086
-  bash /e/GTA/HybridGt/tools/bench.sh "$label" "$EXE" $BASE $rest > "/e/GTA/HybridGt-work/bench/$label.out" 2>&1 < /dev/null
-  echo "== $label ($rest)"; head -12 "/e/GTA/HybridGt-work/bench/$label.txt"
+  bash /e/GTA/NonbigR/tools/bench.sh "$label" "$EXE" $BASE $rest > "/e/GTA/NonbigR-work/bench/$label.out" 2>&1 < /dev/null
+  echo "== $label ($rest)"; head -12 "/e/GTA/NonbigR-work/bench/$label.txt"
 done < "$CONFIGS"

@@ -42,7 +42,7 @@ use jobs::{Job, Kind, Live};
 
 fn main() -> eframe::Result<()> {
     update::clean_up();
-    let migrated = config::migrate_from_hybridgt();
+    let migrated = config::migrate_old_install();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("NonbigR")

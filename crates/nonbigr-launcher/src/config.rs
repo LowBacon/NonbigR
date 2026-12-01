@@ -115,23 +115,29 @@ fn local() -> PathBuf {
     std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir)
 }
 
-/// The project was called HybridGt before 0.4.0: its folder (the F1 menu's saves, caches, the
+/// The folder (under `%LOCALAPPDATA%`) and settings file of installs before 0.4.0, which
+/// [`migrate_old_install`] moves to NonbigR's: the only place the earlier name is kept.
+const OLD_FOLDER: &str = "HybridGt";
+const OLD_CONFIG: &str = "hybridgt-launcher.json";
+
+/// Installs before 0.4.0 used another folder name ([`OLD_FOLDER`]): its folder (the F1 menu's
+/// saves, caches, the
 /// unpacked runtime) becomes NonbigR's, and its settings file is read once, with the old
 /// folder's paths pointed at the new one. Nothing is deleted.
-pub fn migrate_from_hybridgt() -> Option<String> {
-    let (old, new) = (local().join("HybridGt"), app_dir());
+pub fn migrate_old_install() -> Option<String> {
+    let (old, new) = (local().join(OLD_FOLDER), app_dir());
     let mut said = None;
     if old.is_dir() && !new.exists() && std::fs::rename(&old, &new).is_ok() {
         said = Some(format!("Moved {} to {}", old.display(), new.display()));
     }
     let path = config_path();
     if !path.exists() {
-        let beside = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("hybridgt-launcher.json")));
-        let candidates = [beside, Some(new.join("hybridgt-launcher.json"))];
+        let beside = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join(OLD_CONFIG)));
+        let candidates = [beside, Some(new.join(OLD_CONFIG))];
         if let Some(text) = candidates.iter().flatten().find_map(|p| std::fs::read_to_string(p).ok()) {
             let c = Config::from_text(&moved_paths(&text, &old, &new));
             c.save();
-            said = Some("Settings carried over from HybridGt".into());
+            said = Some("Settings carried over from the 0.3.x install".into());
         }
     }
     said
@@ -249,11 +255,11 @@ mod tests {
     }
 
     #[test]
-    fn hybridgts_paths_move_to_nonbigrs() {
-        let old = std::path::Path::new(r"C:\Users\x\AppData\Local\HybridGt");
+    fn an_old_installs_paths_move_to_nonbigrs() {
+        let old = std::path::Path::new(r"C:\Users\x\AppData\Local").join(OLD_FOLDER);
         let new = std::path::Path::new(r"C:\Users\x\AppData\Local\NonbigR");
-        let text = r#"{"version":2,"cache_dir":"C:\\Users\\x\\AppData\\Local\\HybridGt\\cache","game_dir":"E:\\Games\\G"}"#;
-        let c = Config::from_text(&moved_paths(text, old, new));
+        let text = format!(r#"{{"version":2,"cache_dir":"C:\\Users\\x\\AppData\\Local\\{OLD_FOLDER}\\cache","game_dir":"E:\\Games\\G"}}"#);
+        let c = Config::from_text(&moved_paths(&text, &old, new));
         assert_eq!(c.cache_dir, r"C:\Users\x\AppData\Local\NonbigR\cache");
         assert_eq!(c.game_dir, r"E:\Games\G");
     }
