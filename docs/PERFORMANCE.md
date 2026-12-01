@@ -29,7 +29,13 @@ profile unless noted. RTX 4070 Ti, Ryzen 7 5800X3D, 32 GB. Results are in
 | combo | later + wcnoback + wcbar | 16.4 | 43 | 210 ms | 27.6 GB | 9.3 GB |
 | combos | the same on Series S | 15.9 | 77 | 455 ms | 24.0 GB | 8.2 GB |
 
-What it says:
+**Caveat, found after these runs:** the game autosaved into the test save folder, so each run
+started where the previous one had stopped. Place, time of day and weather drifted between runs:
+a later baseline on the same build read 19.4 fps. The table compares runs from different
+places. The bench now starts every run from one frozen save (`data-bench-base`), and the switches
+are measured again that way.
+
+What it said, with that caveat:
 - **No switch is a measured fps gain.** The three baselines span 15.6 to 16.8 fps, and every
   switch lands inside that spread. Switches that do not add up cannot reach 30 fps.
 - **Series S uses about 3.5 GB less memory and 1 GB less video memory**, every time. Its

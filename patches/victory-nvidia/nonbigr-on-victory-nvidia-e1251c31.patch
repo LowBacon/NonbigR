@@ -776,7 +776,7 @@ index 1642912f..99dbd300 100644
      fn a_shared_save_name_is_shown_in_letters_the_menu_has() {
          let names = vec!["save 2026-11-27 23-45-10.zip".to_owned(), "Jason's boat ~ 100% [\u{e9}] and a very long name that goes on and on.zip".to_owned()];
 diff --git a/crates/victory-gpu/src/list.rs b/crates/victory-gpu/src/list.rs
-index edd1e51e..171b72b2 100644
+index edd1e51e..2e49039c 100644
 --- a/crates/victory-gpu/src/list.rs
 +++ b/crates/victory-gpu/src/list.rs
 @@ -1402,6 +1402,52 @@ extern "system" fn barrier(this: This, count: u32, barriers: *const Barrier) ->
@@ -832,6 +832,234 @@ index edd1e51e..171b72b2 100644
  /// Moves a title texture's host copy to `state` in the list, if needed.
  #[cfg(windows)]
  pub(crate) fn ensure_state(list: &crate::host::HostList, resource: This, state: u32) {
+@@ -1858,16 +1904,7 @@ extern "system" fn copy_texture_region(
+             assert!(size_of::<CopyLocation>() == size_of::<D3D12_TEXTURE_COPY_LOCATION>());
+         // SAFETY: an open list; both locations in the host's layout, naming
+         // live resources; the box is the title's (same layout).
+-        unsafe {
+-            list.list.CopyTextureRegion(
+-                (&raw const to_location).cast(),
+-                x,
+-                y,
+-                z,
+-                (&raw const from).cast(),
+-                host_box,
+-            )
+-        };
++        copy_texels(list, &to_location, x, y, z, &from, host_box);
+         // Views placed over the destination before this copy have resources
+         // of their own (`crate::resource::placed_twins`): they get the copy too.
+         let dst_levels = crate::resource::texture_memory(dst.resource).map_or(1, |(_, d)| {
+@@ -1904,18 +1941,10 @@ extern "system" fn copy_texture_region(
+             let mut location = dst;
+             location.resource = other.as_raw().cast_const().cast();
+             location.footprint.offset = u64::from(host_sub);
+-            // SAFETY: as above; the twin's subresource is as large as the
+-            // destination's (`crate::resource::host_target`).
+-            unsafe {
+-                list.list.CopyTextureRegion(
+-                    (&raw const location).cast(),
+-                    x,
+-                    y,
+-                    z,
+-                    (&raw const from).cast(),
+-                    host_box,
+-                )
+-            };
++            // (The twin's subresource is as large as the destination's,
++            // `crate::resource::host_target`; a twin of another format family goes through a
++            // buffer, `copy_texels`.)
++            copy_texels(list, &location, x, y, z, &from, host_box);
+         }
+         #[cfg(feature = "diagnostics")]
+         {
+@@ -1927,6 +1956,186 @@ extern "system" fn copy_texture_region(
+     let _ = (this, dst, x, y, z, src, source_box);
+ }
+ 
++/// The typeless format of a block-compressed format's family and its block's bytes (4x4
++/// texels), or `None` for other formats.
++#[cfg(windows)]
++fn bc_family(format: i32) -> Option<(i32, u32)> {
++    match format {
++        // BC1..BC5: three formats a family from 70 (BC1_TYPELESS) on.
++        70..=84 => {
++            let family = 70 + (format - 70) / 3 * 3;
++            Some((family, if family == 70 || family == 79 { 8 } else { 16 }))
++        }
++        94..=96 => Some((94, 16)), // BC6H
++        97..=99 => Some((97, 16)), // BC7
++        _ => None,
++    }
++}
++
++/// How a texture-to-texture copy between these formats is recorded: D3D12 copies only
++/// within a format family (and a few listed equivalences), the console any bytes over any.
++#[cfg(windows)]
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++enum TexelCopy {
++    /// As it is: one `CopyTextureRegion`.
++    Direct,
++    /// Block-compressed formats of two families with blocks of the same size (BC3 into BC7:
++    /// the title reads one texture's memory as another's): through a buffer of ours, the
++    /// blocks' bytes as they are.
++    ThroughBuffer,
++    /// Block-compressed formats whose blocks differ in size: no copy gives the console's bytes
++    /// in the host's layout; left out.
++    LeftOut,
++}
++
++#[cfg(windows)]
++fn texel_copy(src: i32, dst: i32) -> TexelCopy {
++    match (bc_family(src), bc_family(dst)) {
++        (Some((a, x)), Some((b, y))) if a != b => {
++            if x == y { TexelCopy::ThroughBuffer } else { TexelCopy::LeftOut }
++        }
++        _ => TexelCopy::Direct,
++    }
++}
++
++/// Copies taken through a buffer, and left out, for their formats ([`texel_copy`]), since the
++/// start.
++#[cfg(windows)]
++pub(crate) static TEXEL_COPIES: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
++
++/// Records a copy between two host textures' subresources (`to` at x, y, z; `from` in
++/// `host_box`, or all of it), as [`texel_copy`] says. Both locations name live host textures
++/// in the states of a copy (the caller's); the list keeps the buffer it makes. Before, a copy
++/// of a BC3 texture into a BC7 texture over the same memory was recorded as it was, and the
++/// list did not close (0x80070057; the debug layer: "the source and destination resource
++/// formats are incompatible"): the GPU failure that ended the new game's intro.
++#[cfg(windows)]
++#[allow(clippy::too_many_arguments)]
++fn copy_texels(
++    list: &crate::host::HostList,
++    to: &CopyLocation,
++    x: u32,
++    y: u32,
++    z: u32,
++    from: &CopyLocation,
++    host_box: Option<*const windows::Win32::Graphics::Direct3D12::D3D12_BOX>,
++) {
++    use std::sync::atomic::Ordering::Relaxed;
++    use windows::Win32::Graphics::Direct3D12::*;
++    use windows::core::Interface;
++    let direct = || {
++        // SAFETY: an open list; both locations in the host's layout naming live resources; the
++        // box is the title's.
++        unsafe { list.list.CopyTextureRegion((&raw const *to).cast(), x, y, z, (&raw const *from).cast(), host_box) };
++    };
++    if to.kind != 0 || from.kind != 0 {
++        return direct();
++    }
++    let (to_raw, from_raw) = (to.resource as *mut std::ffi::c_void, from.resource as *mut std::ffi::c_void);
++    // SAFETY: both name live host textures (the caller's).
++    let borrowed = unsafe { (ID3D12Resource::from_raw_borrowed(&to_raw), ID3D12Resource::from_raw_borrowed(&from_raw)) };
++    let (Some(target), Some(source)) = borrowed else {
++        return direct();
++    };
++    // SAFETY: live resources.
++    let (dst_desc, src_desc) = unsafe { (target.GetDesc(), source.GetDesc()) };
++    match texel_copy(src_desc.Format.0, dst_desc.Format.0) {
++        TexelCopy::Direct => return direct(),
++        TexelCopy::LeftOut => {
++            if TEXEL_COPIES[1].fetch_add(1, Relaxed) == 0 {
++                tracing::warn!(
++                    src = src_desc.Format.0,
++                    dst = dst_desc.Format.0,
++                    "a copy between block-compressed textures whose blocks differ in size left out"
++                );
++            }
++            return;
++        }
++        TexelCopy::ThroughBuffer => {}
++    }
++    let Some(host) = crate::host::host() else { return };
++    // The region in texels: the box, or the source subresource whole.
++    let sub = from.footprint.offset as u32;
++    let levels = u32::from(src_desc.MipLevels.max(1));
++    let level = sub % levels;
++    // SAFETY: the title's box is six coordinates in the D3D12 layout.
++    let given = host_box.map(|b| unsafe { *b });
++    let (left, top, front, right, bottom, back) = match given {
++        Some(b) => (b.left, b.top, b.front, b.right, b.bottom, b.back),
++        None => {
++            let w = u32::try_from((src_desc.Width >> level).max(1)).unwrap_or(u32::MAX);
++            let h = (src_desc.Height >> level).max(1);
++            let d = if src_desc.Dimension == D3D12_RESOURCE_DIMENSION_TEXTURE3D {
++                (u32::from(src_desc.DepthOrArraySize) >> level).max(1)
++            } else {
++                1
++            };
++            (0, 0, 0, w, h, d)
++        }
++    };
++    if right <= left || bottom <= top || back <= front {
++        return;
++    }
++    // Whole blocks: a level smaller than a block is still one block in memory.
++    let (width, height, depth) = ((right - left).next_multiple_of(4), (bottom - top).next_multiple_of(4), back - front);
++    let block = bc_family(src_desc.Format.0).map_or(16, |f| f.1);
++    let pitch = (width / 4 * block).next_multiple_of(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT);
++    let bytes = u64::from(pitch) * u64::from(height / 4) * u64::from(depth);
++    let Some(buffer) = host.uav_buffer_now(bytes) else { return };
++    list.keep(&buffer);
++    TEXEL_COPIES[0].fetch_add(1, Relaxed);
++    let placed = |format| D3D12_TEXTURE_COPY_LOCATION {
++        pResource: std::mem::ManuallyDrop::new(Some(buffer.clone())),
++        Type: D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT,
++        Anonymous: D3D12_TEXTURE_COPY_LOCATION_0 {
++            PlacedFootprint: D3D12_PLACED_SUBRESOURCE_FOOTPRINT {
++                Offset: 0,
++                Footprint: D3D12_SUBRESOURCE_FOOTPRINT { Format: format, Width: width, Height: height, Depth: depth, RowPitch: pitch },
++            },
++        },
++    };
++    let mut into = placed(src_desc.Format);
++    let mut out = placed(dst_desc.Format);
++    // The region as asked for (its own size: D3D12 takes a box to the edge of a level whose
++    // size is not whole blocks).
++    let region = D3D12_BOX { left, top, front, right, bottom, back };
++    let back_out = D3D12_BOX { left: 0, top: 0, front: 0, right: right - left, bottom: bottom - top, back: back - front };
++    let to_source = crate::host::transition(&buffer, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_COPY_SOURCE);
++    // SAFETY: an open list; our buffer (kept by the list) in the common state, promoted to a
++    // copy's destination by the first copy and made its source by the barrier; the textures
++    // are live and in the copy states the caller set; both footprints are the same blocks.
++    unsafe {
++        list.list.CopyTextureRegion(&raw const into, 0, 0, 0, (&raw const *from).cast(), Some(&raw const region));
++        list.list.ResourceBarrier(&[to_source]);
++        list.list.CopyTextureRegion((&raw const *to).cast(), x, y, z, &raw const out, Some(&raw const back_out));
++        std::mem::ManuallyDrop::drop(&mut into.pResource);
++        std::mem::ManuallyDrop::drop(&mut out.pResource);
++    }
++}
++
++#[cfg(all(test, windows))]
++mod texel_copy_tests {
++    use super::{TexelCopy, texel_copy};
++
++    #[test]
++    fn block_compressed_families_copy_through_a_buffer_when_their_blocks_match() {
++        // BC3 (77 UNORM) into BC7 (98 UNORM): the copy that ended the new game's intro.
++        assert_eq!(texel_copy(76, 97), TexelCopy::ThroughBuffer);
++        assert_eq!(texel_copy(77, 99), TexelCopy::ThroughBuffer);
++        // One family, typeless or not: as it is.
++        assert_eq!(texel_copy(77, 78), TexelCopy::Direct);
++        assert_eq!(texel_copy(97, 98), TexelCopy::Direct);
++        // BC1 (8 bytes a block) and BC4 (8): through a buffer; BC1 into BC3 (16): left out.
++        assert_eq!(texel_copy(71, 80), TexelCopy::ThroughBuffer);
++        assert_eq!(texel_copy(71, 77), TexelCopy::LeftOut);
++        // BC6H and BC5, both 16.
++        assert_eq!(texel_copy(95, 83), TexelCopy::ThroughBuffer);
++        // Anything not block-compressed on either side: as it is (D3D12's own equivalences).
++        assert_eq!(texel_copy(2, 77), TexelCopy::Direct);
++        assert_eq!(texel_copy(28, 87), TexelCopy::Direct);
++    }
++}
++
+ /// Records a texture to buffer copy (a read back) of [`copy_texture_region`]
+ /// into `list`, or says why not.
+ #[cfg(windows)]
 diff --git a/crates/victory-gpu/src/list/thin.rs b/crates/victory-gpu/src/list/thin.rs
 index 786aae6c..8a1cb1d6 100644
 --- a/crates/victory-gpu/src/list/thin.rs

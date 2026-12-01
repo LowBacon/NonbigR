@@ -22,9 +22,13 @@
   right, some stutter, a few details late.
 - A diagnostics start with the D3D12 debug layer no longer forces a 25-minute preload.
 - README: one progress board, written from docs/progress.json. docs/TESTING.md added.
-- Still open: the GPU failure "host command list did not close" (0x80070057), seen once while
-  loading and once about 6 minutes into the new game's intro. It is not fixed and not yet
-  traced; the debug-layer run could not get past the start screen.
+- **GPU failure fixed** ("a host command list did not close", 0x80070057, which ended runs while
+  loading and about 6 minutes into the new game's intro). The D3D12 debug layer named it: a
+  texture copy from BC3 into BC7. The console copies the bytes; D3D12 refuses copies between
+  format families. Such copies now go through a buffer on the card. The save that failed at
+  5 min 17 s of world ran 10 minutes clean (one run so far).
+- The bench starts every run from one frozen save. The game autosaves into its folder, so runs
+  had been starting where the previous one ended.
 
 ## 2026-11-30 - NonbigR 0.4.4: first in-game test of 0.4.x, stutter fix
 

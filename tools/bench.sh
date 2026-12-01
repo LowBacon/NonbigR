@@ -10,8 +10,9 @@
 # (tools/press.ps1): the title reads keys only while its window has focus, and its start screen
 # did not take the runtime's scripted keys (VICTORY_KEYS_FILE). The 20 minutes the world has to
 # come in count from the title's first frame (a preload before it does not count).
-# Copied test saves only; the original saves are never used. DATA_DIR=<folder> uses another save
-# folder (an empty one: a new game from the start, with its cutscenes). A picture of the window
+# Copied test saves only; the original saves are never used. Every run starts from the same save
+# (SAVE_FROM, copied fresh), so runs compare. DATA_DIR=<folder> uses a save folder as it is (an
+# empty one: a new game from the start, with its cutscenes). A picture of the window
 # is saved every 30 s of world.
 #
 # Every run gets its own folder, bench/runs/<label>-<time>/, with:
@@ -29,17 +30,27 @@ LABEL="$1"; EXE="$2"; shift 2
 WORK=/e/GTA/HybridGt-work
 STAMP=$(date +%Y%m%d-%H%M%S)
 RUN="$WORK/bench/runs/$LABEL-$STAMP"; mkdir -p "$RUN"
+printf '%s\n' "$EXE $*" > "$RUN/command"
 WORLD_SECONDS=${WORLD_SECONDS:-180}
 KEYS="$RUN/keys"; : > "$KEYS"
 for v in $(env | grep -o "^VICTORY_[A-Z_0-9]*"); do unset "$v"; done
 export VICTORY_HOME='E:/GTA/HybridGt-work/home-nvidia4'
 export VICTORY_GAME_DIR='E:/GTA/GTA6.Xbox.v1.0.2.1'
 export VICTORY_CACHE_DIR='E:/GTA/HybridGt-work/cache-nvidia4'
+# The save every run starts from: SAVE_FROM (default data-bench-base), copied fresh into
+# data-run, since the game autosaves into its folder and the next run would start where this
+# one ended (another place, time of day and weather: runs that do not compare). DATA_DIR uses a
+# folder as it is instead (a new game's, say).
+SAVE_FROM="${SAVE_FROM:-$WORK/data-bench-base}"
+if [ -z "${DATA_DIR:-}" ] && [ -d "$SAVE_FROM" ]; then
+  rm -rf "$WORK/data-run" && cp -r "$SAVE_FROM" "$WORK/data-run"
+  DATA_DIR="$(cygpath -m "$WORK/data-run")"
+  echo "save: a fresh copy of $SAVE_FROM" >> "$RUN/command"
+fi
 export VICTORY_DATA_DIR="${DATA_DIR:-E:/GTA/HybridGt-work/data-nvidia}"
 export VICTORY_STREAMLINE_DIR='E:/GTA/HybridGt-work/victory-nvidia/nvidia-sdk/Streamline/bin/x64'
 export VICTORY_LOG=info
 for v in ${BENCH_ENV:-}; do export "${v?}"; done
-printf '%s\n' "$EXE $*" > "$RUN/command"
 PRESS="$(cygpath -w /e/GTA/HybridGt/tools/press.ps1)"
 NAME="$(basename "$EXE" .exe)"
 press() { powershell -NoProfile -ExecutionPolicy Bypass -File "$PRESS" "$NAME" "$@" > /dev/null 2>&1; }

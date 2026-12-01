@@ -99,16 +99,16 @@ NonbigR is two things:
 ## Current status
 
 <!-- board:start -->
-### Overall: **64 %** of the way to a playable build
+### Overall: **69 %** of the way to a playable build
 
-`█████████████████████████░░░░░░░░░░░░░░░` **63.7 %** (updated 2026-12-01)
+`███████████████████████████░░░░░░░░░░░░░` **68.5 %** (updated 2026-12-01)
 
 | Area | Progress | Weight | Evidence |
 |---|---|---|---|
 | 🟡 World frame rate (goal 30 fps) | `██████████░░░░░░░░░░` **53.3 %** | 30 | Hands-free bench 2026-12-01 (0.4.4 runtime, ray tracing off, DLSS balanced, frame generation off): 15.6, 15.7 and 16.8 fps median in three baseline runs over the same route; no memory or residency switch measured above that spread (docs/PERFORMANCE.md). The submitting thread's preparation (about 50 ms of a 60-64 ms frame: title memory copied to the card, 77-85 MB a frame) is the limit. 30 fps not reached. |
 | ✅ Shader programs pass Microsoft's validator | `████████████████████` **100 %** | 12 | Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game. |
 | 🟡 Black or late textures | `████████████░░░░░░░░` **60 %** | 6 | Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game. |
-| 🔴 GPU failure: host command list did not close (0x80070057) | `████░░░░░░░░░░░░░░░░` **20 %** | 8 | Found 2026-11-30: one bench run while loading and the new-game intro about 6 minutes in ended with it. A diagnostics run with the D3D12 debug layer is to name the command. |
+| 🟢 GPU failure: host command list did not close (0x80070057) | `████████████████░░░░` **80 %** | 8 | Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7 (the console copies bytes; D3D12 refuses copies between format families). Fixed: such copies go through a buffer on the card. The same new-game save that failed at 5 min 17 s of world ran 10 minutes without a failure (exit code 0). One run so far. |
 | 🟢 Crash after loading a save | `████████████████░░░░` **80 %** | 4 | Fixed in 0.3.0; a session ran 12 minutes past the old crash point. |
 | 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** | 4 | Found; suspected DLSS history. Not confirmed. |
 | ✅ Pipelines made ahead (no stutter) | `████████████████████` **100 %** | 5 | 0.4.3 preloaded every recorded pipeline before the game started (76,595 in 26.3 min). 0.4.4: a change of shader-affecting settings (ray tracing) preloads again instead of stuttering. |
@@ -143,7 +143,7 @@ NonbigR is two things:
 | 🟡 | **F1 menu redesign** (NonbigR colours) | Rendered offline, not seen in game |
 | 🟡 | **Frame rate of 0.4.3**: 10.9 fps median with ray tracing on and frame generation off; the card idles, CPU copy work (about 50 ms a frame) is the limit | Measured in game 2026-11-30 |
 | 🟢 | **Cutscenes** (new game from the start, 0.4.4): play in time, mouth movement and sound right; some stutter and a few small details load late | Seen in game 2026-12-01 |
-| 🔴 | **GPU failure "host command list did not close" (0x80070057)**: ended one bench run while loading and the new-game intro about 6 minutes in | Found, being traced with the D3D12 debug layer |
+| 🟢 | **GPU failure "host command list did not close" (0x80070057)**: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer | Fixed; the save that failed at 5 min ran 10 min clean (2026-12-01, one run) |
 | ⚪ | **Missions, loading times** on 0.4.x | Not measured |
 | ⚪ | **Input lag** | Not measured |
 | 🔴 | **30 fps without frame generation** | Not reached in any measured run |

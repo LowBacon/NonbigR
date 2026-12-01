@@ -1,3 +1,4 @@
+e50657e4 Texture copies between block-compressed families go through a buffer (the GPU failure)
 ca8104b1 Cargo.lock: victory-gpu as a direct dependency of the app (play's preload key)
 34e46f07 Preload key without diagnostic switches; a profile build; A/B of card forwarding
 01d5ea06 Shader translator: the mask-and-number join read as a number only where a read fails

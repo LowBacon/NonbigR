@@ -29,9 +29,9 @@
     {
       "name": "GPU failure: host command list did not close (0x80070057)",
       "weight": 8,
-      "step": 1,
+      "step": 4,
       "kind": "step",
-      "evidence": "Found 2026-11-30: one bench run while loading and the new-game intro about 6 minutes in ended with it. A diagnostics run with the D3D12 debug layer is to name the command."
+      "evidence": "Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7 (the console copies bytes; D3D12 refuses copies between format families). Fixed: such copies go through a buffer on the card. The same new-game save that failed at 5 min 17 s of world ran 10 minutes without a failure (exit code 0). One run so far."
     },
     {
       "name": "Crash after loading a save",

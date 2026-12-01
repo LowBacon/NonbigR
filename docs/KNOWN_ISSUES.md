@@ -7,7 +7,8 @@ runtimes are kept in [KNOWN_FAILURES.md](KNOWN_FAILURES.md) and
 [ROOT_CAUSE_ANALYSIS.md](ROOT_CAUSE_ANALYSIS.md).
 
 **Runtimes:**
-- **df2daafe** (current, the merged build for v0.3.0): VIctory-NVIDIA `df2daafe` plus the NonbigR patch.
+- **e1251c31** (current, 0.4.x): VIctory-NVIDIA `e1251c31` plus the NonbigR patch.
+- **df2daafe** (the merged build for v0.3.0): VIctory-NVIDIA `df2daafe` plus the NonbigR patch.
 - **9d6300fa** (previous): VIctory-NVIDIA `9d6300fa` plus the NonbigR patch.
 
 The first two sections (Seen on the merged build, Fixed) are from the merged build on 2026-11-28. The
@@ -20,6 +21,19 @@ re-checked on `df2daafe`.
 - **Measured**: timed on the same route, back to back.
 - **Indicative**: readings from a play session, not a same-route benchmark.
 - **Offline**: found by translating or testing without the game.
+
+## Found on the 0.4.x runtime (e1251c31), 2026-12-01
+
+Found with the hands-free bench (`tools/bench.sh`) and a diagnostics build with the D3D12 debug
+layer (`VICTORY_D3D12_DEBUG=1`), on a copy of a new game's save, about 5 minutes into the
+intro.
+
+| Issue | Evidence | What is known | Status |
+|---|---|---|---|
+| The game ends: "a host command list did not close (0x80070057)" | Logged (twice on 2026-11-30, reproduced 2026-12-01) | The debug layer names the command: `CopyTextureRegion` from a **BC3** texture into a **BC7** texture. The title copies one texture's memory into another of another block-compressed format; the console copies bytes, D3D12 refuses copies between format families, so the list fails to close. | Fixed in the runtime (`copy_texels`): such copies go through a buffer on the card (the blocks' bytes as they are). Formats with different block sizes are left out with a warning. Checked in game: the save that failed at 5 min 17 s of world ran 10 minutes without a failure (one run). |
+| Resource-state mismatches, about 94,000 messages in 6 minutes | Logged (debug layer, warnings) | Mostly a buffer promoted to copy-destination and then read by a shader (40,000) or copied from (28,000) in the same command list with no barrier; also a depth texture in the shader-read state used for depth testing (25,000). NVIDIA runs them; they are hazards a missing barrier can turn into stale data. None stopped a command list. | Open: not yet traced to the steps that record them |
+| Clear values differ from the ones a render target was made with | Logged (24) | A slower clear on some cards; no wrong result. | Open, minor |
+| The game's start screen ignored the runtime's scripted keys | Logged | The title reads keys only while its window has focus; `VICTORY_KEYS_FILE` never reached it. The bench presses real keys into the focused window (`tools/press.ps1`). | Worked around in the bench |
 
 ## Seen on the merged build (df2daafe)
 
