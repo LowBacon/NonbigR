@@ -3,7 +3,9 @@
 # side. Each line of the CONFIGS file: <label> <extra play options...>.
 #   bash tools/sweep.sh <runtime exe> <configs file>
 EXE="$1"; CONFIGS="$2"
-BASE="--set VICTORY_MESH_LINK=1 --set VICTORY_MAP_ONCE=1 --set VICTORY_BVH_BUILDER=0 --set VICTORY_CONTROLS=keyboard"
+# Controls stay the runtime's own choice (auto): a pad works, and the bench's Enter drives the
+# menus through the stand-in pad the keys make.
+BASE="--set VICTORY_MESH_LINK=1 --set VICTORY_MAP_ONCE=1 --set VICTORY_BVH_BUILDER=0"
 while read -r label rest; do
   [ -z "$label" ] && continue
   case "$label" in \#*) continue;; esac
