@@ -227,6 +227,13 @@ pub fn environment(c: &crate::config::Config, preset: Preset) -> Vec<(String, St
         if c.mesh_link {
             set(&mut env, "VICTORY_MESH_LINK", "1".into());
         }
+        // The game's input: a controller (the game shows a pad's prompts and reads only pads),
+        // keyboard and mouse, or the runtime's own choice.
+        match c.controls {
+            0 => set(&mut env, "VICTORY_CONTROLS", "gamepad".into()),
+            1 => set(&mut env, "VICTORY_CONTROLS", "keyboard".into()),
+            _ => {}
+        }
         // Less memory: textures copied to the card capped (more of them wait), smaller
         // loading buffers.
         let caps: &[(&str, &str)] = match c.memory {
@@ -449,6 +456,18 @@ mod tests {
         assert!(args.iter().any(|a| a == "VICTORY_MESH_LINK=1"), "{args:?}");
         let off = Config { mesh_link: false, ..Config::default() };
         assert_eq!(get(&environment(&off, Preset::Fast), "VICTORY_MESH_LINK"), None);
+    }
+
+    #[test]
+    fn the_game_reads_a_controller_unless_the_player_picks_otherwise() {
+        let c = Config::default();
+        assert_eq!(get(&environment(&c, Preset::Fast), "VICTORY_CONTROLS"), Some("gamepad"));
+        let (args, _) = play_command(&c, Preset::Fast, "G/game_scarlett_master.exe");
+        assert!(args.iter().any(|a| a == "VICTORY_CONTROLS=gamepad"), "{args:?}");
+        let keys = Config { controls: 1, ..Config::default() };
+        assert_eq!(get(&environment(&keys, Preset::Fast), "VICTORY_CONTROLS"), Some("keyboard"));
+        let auto = Config { controls: 2, ..Config::default() };
+        assert_eq!(get(&environment(&auto, Preset::Fast), "VICTORY_CONTROLS"), None);
     }
 
     #[test]

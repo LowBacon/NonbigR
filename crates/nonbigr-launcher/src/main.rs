@@ -652,56 +652,42 @@ impl eframe::App for App {
         style::backdrop(&bg, screen, t, self.config.animations);
 
         egui::SidePanel::left("nav")
-            .exact_width(248.0)
+            .exact_width(84.0)
             .resizable(false)
             .show_separator_line(false)
-            .frame(egui::Frame::none().inner_margin(egui::Margin { left: 14.0, right: 6.0, top: 14.0, bottom: 14.0 }))
+            .frame(egui::Frame::none().inner_margin(egui::Margin { left: 12.0, right: 4.0, top: 14.0, bottom: 14.0 }))
             .show(ctx, |ui| {
                 let rect = ui.max_rect();
-                style::glass_at(ui.painter(), rect, 26.0, style::VIOLET, 1.0);
-                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(14.0, 16.0))), |ui| {
-                    style::brand(ui, self.brand.as_ref());
-                    ui.add_space(18.0);
-                    style::overline(ui, "Menu");
-                    ui.add_space(4.0);
-                    ui.spacing_mut().item_spacing.y = 6.0;
-                    let update_badge = matches!(self.update, update::State::Available(_)).then_some(("NEW", style::PINK));
-                    let build_badge = self.build_run.as_ref().filter(|b| b.running()).map(|b| (format!("{:.0}%", b.fraction() * 100.0), style::VIOLET));
-                    let build_badge_ref = build_badge.as_ref().map(|(s, c)| (s.as_str(), *c));
+                style::glass_at(ui.painter(), rect, 24.0, style::VIOLET, 1.0);
+                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(6.0, 12.0))), |ui| {
+                    style::brand_mark(ui, self.brand.as_ref());
+                    ui.add_space(14.0);
+                    ui.spacing_mut().item_spacing.y = 8.0;
+                    let update_badge = matches!(self.update, update::State::Available(_)).then_some(style::PINK);
+                    let build_badge = self.build_run.as_ref().filter(|b| b.running()).map(|_| style::VIOLET);
                     for (page, label, icon, badge) in [
                         (Page::Home, "Home", "🏠", None),
                         (Page::Library, "Library", "📚", None),
                         (Page::Performance, "Performance", "📈", None),
-                        (Page::Builds, "Build Manager", "🔧", build_badge_ref),
+                        (Page::Builds, "Build Manager", "🔧", build_badge),
                         (Page::Settings, "Settings", "⚙", update_badge),
                         (Page::Diagnostics, "Diagnostics", "📋", None),
                         (Page::About, "About", "ℹ", None),
                     ] {
-                        if style::nav_item(ui, icon, label, self.page == page, badge).clicked() {
+                        if style::rail_item(ui, icon, label, self.page == page, badge).clicked() {
                             self.page = page;
-                            if matches!(page, Page::Performance | Page::Library) {
+                            if matches!(page, Page::Performance | Page::Library | Page::Home) {
                                 self.measure_caches();
                             }
                         }
                     }
-                    ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
-                        ui.add_space(2.0);
-                        ui.horizontal(|ui| {
-                            style::chip(ui, "Game: loopback only", style::GOOD);
-                        });
-                        let m = self.monitor.metrics.lock().map(|m| m.now.clone()).unwrap_or_default();
-                        ui.add_space(4.0);
-                        pages::mini_meter(ui, "CPU", m.cpu, style::CYAN, t);
-                        pages::mini_meter(ui, "GPU", m.gpu, style::PINK, t);
-                        let ram = (m.ram_total > 0).then(|| m.ram_used as f32 / m.ram_total as f32 * 100.0);
-                        pages::mini_meter(ui, "RAM", ram, style::VIOLET, t);
-                        ui.add_space(6.0);
-                        if let Some((what, f)) = self.activity_line() {
-                            ui.add(egui::Label::new(RichText::new(&what).size(12.0).color(style::SOFT)).truncate());
-                            style::bar(ui, f, 6.0, style::PINK, t);
-                        }
-                        if !self.message.is_empty() {
-                            ui.add(egui::Label::new(RichText::new(&self.message).size(12.0).color(style::MUTED)).wrap());
+                    ui.with_layout(Layout::bottom_up(Align::Center), |ui| {
+                        ui.label(RichText::new(format!("v{}", env!("CARGO_PKG_VERSION"))).size(11.0).color(style::MUTED));
+                        let busy = self.activity_line().is_some();
+                        if busy {
+                            let (r, _) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), egui::Sense::hover());
+                            let f = self.activity_line().and_then(|(_, f)| f);
+                            style::ring(ui.painter(), r.center(), 13.0, 3.5, f, style::PINK, t);
                         }
                     });
                 });
@@ -731,6 +717,12 @@ impl eframe::App for App {
                             update::State::Installed(_) => style::chip(ui, "Restart to update", style::PINK),
                             _ => {}
                         }
+                        let m = self.monitor.metrics.lock().map(|m| m.now.clone()).unwrap_or_default();
+                        let ram = (m.ram_total > 0).then(|| m.ram_used as f32 / m.ram_total as f32 * 100.0);
+                        style::top_meter(ui, "RAM", ram, style::VIOLET);
+                        style::top_meter(ui, "GPU", m.gpu, style::PINK);
+                        style::top_meter(ui, "CPU", m.cpu, style::CYAN);
+                        ui.add_space(8.0);
                         let ours = deps::is_ours(Path::new(&self.config.runtime_exe));
                         style::chip(ui, if ours { "Runtime ready" } else { "No runtime" }, if ours { style::GOOD } else { style::STOP });
                         if self.job.as_ref().is_some_and(|j| j.kind == Kind::Game) {

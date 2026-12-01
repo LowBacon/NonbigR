@@ -58,6 +58,12 @@ impl App {
                     }
                 }
             });
+            row_with(ui, "Controls", "What the game reads and shows prompts for. Controller is best: keyboard and mouse support is not finished.", |ui| {
+                if let Some(i) = style::segmented(ui, &["Controller", "Keyboard & mouse", "Auto"], usize::from(self.config.controls.min(2))) {
+                    self.config.controls = i as u8;
+                    changed = true;
+                }
+            });
             changed |= style::toggle_row(ui, "NVIDIA DLSS", "Upscaling through NVIDIA Streamline, from the folder set below (Series X presets).", &mut self.config.dlss);
             changed |= style::toggle_row(
                 ui,

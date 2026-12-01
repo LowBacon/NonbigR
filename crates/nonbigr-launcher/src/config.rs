@@ -65,6 +65,10 @@ pub struct Config {
     /// Mesh programs whose outputs pass D3D12's 32 KB are linked against the pixel program they
     /// draw with (`VICTORY_MESH_LINK=1`): characters with decals, spatter and fire draw.
     pub mesh_link: bool,
+    /// What the game reads input from: 0 a controller (its prompts are a pad's), 1 keyboard and
+    /// mouse, 2 the runtime's own choice. A controller by default: keyboard and mouse support
+    /// is not finished (`VICTORY_CONTROLS`).
+    pub controls: u8,
 }
 
 impl Default for Config {
@@ -102,6 +106,7 @@ impl Default for Config {
             build_tests: false,
             last_build_units: None,
             mesh_link: true,
+            controls: 0,
         }
     }
 }
