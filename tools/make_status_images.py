@@ -1,8 +1,9 @@
-"""Draw the README's status badges and progress chart (docs/img/*.svg).
+"""Draw the README's status badges and progress chart (docs/img/*.svg) and write the README's
+progress board (between <!-- board:start --> and <!-- board:end -->), all from docs/progress.json.
 
 python -I tools/make_status_images.py
 
-Edit BADGES and AREAS below with measured numbers only, then run it and commit the SVGs.
+Edit docs/progress.json (and BADGES below) with measured numbers only, then run it and commit.
 """
 import os
 
@@ -10,7 +11,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'im
 
 # (file, label, value, colour)
 BADGES = [
-    ('badge-shaders.svg', 'DXIL validator', '25,693 / 25,694 (99.996 %)', '#2e9e4f'),
+    ('badge-shaders.svg', 'DXIL validator', '25,694 / 25,694 (100 %)', '#2e9e4f'),
     ('badge-fps.svg', 'world fps', '14.2 median, 18 best', '#7cb342'),
     ('badge-fsr.svg', 'AMD FSR', '3.1.6 (earlier runtime)', '#7cb342'),
     ('badge-raytracing.svg', 'ray tracing', 'experimental', '#d9822b'),
@@ -40,6 +41,44 @@ def note(area):
         fmt = (lambda v: f'{v:,}') if float(d).is_integer() and float(t).is_integer() else (lambda v: f'{v}')
         return f'{fmt(d)} of {fmt(t)}'
     return ['', 'found', 'cause known', 'fix in a build', 'seen in game', 'done'][area['step']]
+
+
+def bar(p, width):
+    full = int(p / 100 * width + 1e-9)
+    return '█' * full + '░' * (width - full)
+
+
+def mark(p):
+    return '✅' if p >= 100 else '🟢' if p >= 80 else '🟡' if p >= 40 else '🔴'
+
+
+def board(progress):
+    """The README's board: the overall figure and one row per area, as the launcher shows them."""
+    whole = overall(progress)
+    rows = [f'### Overall: **{whole:.0f} %** of the way to a playable build', '',
+            f'`{bar(whole, 40)}` **{whole:.1f} %** (updated {progress["updated"]})', '',
+            '| Area | Progress | Weight | Evidence |', '|---|---|---|---|']
+    for a in progress['areas']:
+        p = percent(a)
+        shown = f'{p:.1f}'.rstrip('0').rstrip('.') if p < 99 else '100'
+        if 99 <= p < 100:
+            shown = f'{int(p * 1000) / 1000:.3f}'  # cut, never rounded up to 100
+        rows.append(f"| {mark(p)} {a['name']} | `{bar(p, 20)}` **{shown} %** | {a['weight']} | {a['evidence']} |")
+    return '\n'.join(rows)
+
+
+def write_board(progress):
+    readme = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'README.md')
+    text = open(readme, encoding='utf-8').read()
+    start, end = '<!-- board:start -->', '<!-- board:end -->'
+    if start not in text or end not in text:
+        print('README has no board markers: board not written')
+        return
+    head, rest = text.split(start, 1)
+    _, tail = rest.split(end, 1)
+    with open(readme, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(head + start + '\n' + board(progress) + '\n' + end + tail)
+    print('wrote the README board')
 
 
 def text_width(s, size=11):
@@ -167,6 +206,7 @@ def main():
     with open(os.path.join(OUT, 'fps-history.svg'), 'w', encoding='utf8') as f:
         f.write(fps_chart(FPS_HISTORY))
     print('wrote', len(BADGES), 'badges, progress.svg and fps-history.svg to', os.path.normpath(OUT))
+    write_board(PROGRESS)
 
 
 main()

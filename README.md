@@ -98,27 +98,30 @@ NonbigR is two things:
 
 ## Current status
 
-### Overall: **65 %** of the way to a playable build
+<!-- board:start -->
+### Overall: **64 %** of the way to a playable build
 
-`██████████████████████████░░░░░░░░░░░░░░` **64.5 %**
+`█████████████████████████░░░░░░░░░░░░░░░` **63.6 %** (updated 2026-12-01)
 
 | Area | Progress | Weight | Evidence |
 |---|---|---|---|
-| 🟡 World frame rate (goal 30 fps) | `█████████░░░░░░░░░░░` **47 %** | 30 | Best measured: 14.2 fps median (0.2.0, frame generation on, 2026-11-27). 0.4.3 measured 2026-11-30 with the game's ray tracing on and frame generation off: 10.9 fps median in the world (p10 2.1, p90 12.8). The card is idle most of a frame (1-9 ms of 78): CPU copy work is the limit (about 50 ms preparing copies, 18 ms copying back). |
-| 🟢 Shader programs pass Microsoft's validator | `████████████████████` **99.99 %** | 12 | Offline census with mesh linking (2026-11-30). Left: one adaptive shadow tracer. |
-| 🟡 Black or late textures | `████████████░░░░░░░░` **60 %** | 8 | Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game. |
-| 🟢 Crash after loading a save | `████████████████░░░░` **80 %** | 8 | Fixed in 0.3.0; a session ran 12 minutes past the old crash point. |
-| 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** | 6 | Found; suspected DLSS history. Not confirmed. |
+| 🟡 World frame rate (goal 30 fps) | `██████████░░░░░░░░░░` **53 %** | 30 | Latest automated bench (0.4.4 runtime, ray tracing off, DLSS, frame generation off, 2026-11-30): 15.9 fps median over the world route (63 ms a frame, the submit thread's preparing about 55 ms of it; the card about 63 % busy). The new-game intro played at 20.6 fps median before the GPU failure below. Players report 18-20 fps indoors, 15-17 outdoors. 30 fps not reached. |
+| ✅ Shader programs pass Microsoft's validator | `████████████████████` **100 %** | 12 | Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game. |
+| 🟡 Black or late textures | `████████████░░░░░░░░` **60 %** | 6 | Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game. |
+| 🔴 GPU failure: host command list did not close (0x80070057) | `████░░░░░░░░░░░░░░░░` **20 %** | 8 | Found 2026-11-30: one bench run while loading and the new-game intro about 6 minutes in ended with it. A diagnostics run with the D3D12 debug layer is to name the command. |
+| 🟢 Crash after loading a save | `████████████████░░░░` **80 %** | 4 | Fixed in 0.3.0; a session ran 12 minutes past the old crash point. |
+| 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** | 4 | Found; suspected DLSS history. Not confirmed. |
 | ✅ Pipelines made ahead (no stutter) | `████████████████████` **100 %** | 5 | 0.4.3 preloaded every recorded pipeline before the game started (76,595 in 26.3 min). 0.4.4: a change of shader-affecting settings (ray tracing) preloads again instead of stuttering. |
 | 🟡 Reflections | `████████░░░░░░░░░░░░` **40 %** | 5 | Cause known: reflection rays miss without the game's ray-tracing structures; the estimate covers opaque surfaces only. |
 | 🟢 Launcher: one file, setup, builds, updates | `████████████████░░░░` **80 %** | 5 | 0.4.x released; every page seen running on the test PC (window up in 190 ms, 117 MB). |
 | 🟡 Characters' heads (0.4.0 base) | `████████████░░░░░░░░` **60 %** | 4 | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
 | 🟡 Hardware ray tracing (DXR 1.1) | `████████████░░░░░░░░` **60 %** | 4 | In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game. |
-| 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70 %** | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. |
+| 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70.4 %** | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. |
 | ✅ Runtime tests | `████████████████████` **100 %** | 3 | cargo test --release on VIctory-NVIDIA e1251c31 + NonbigR patch (shader, GPU, HLE, loader, app): 2,321 passed, 0 failed, 95 ignored (2026-11-30). |
-| 🟡 Mouth animation | `████████████░░░░░░░░` **60 %** | 3 | #927 is upstream's own now. Not yet seen in game on 0.4.x. |
+| 🟢 Mouth animation | `████████████████░░░░` **80 %** | 3 | Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound right (player's report). |
 | 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
 | ✅ Launcher and tool tests | `████████████████████` **100 %** | 2 | cargo test --workspace (2026-11-30). |
+<!-- board:end -->
 
 ### What is done, what is not, what is not tested
 
@@ -127,7 +130,7 @@ NonbigR is two things:
 | ✅ | **Launcher** (Rust, egui): 7 pages, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running |
 | ✅ | **Runtime on the newest upstream** (VIctory-NVIDIA `e1251c31`, ranked first on PortWatch at 90 %) | Done, runs in game (tested 2026-11-30) |
 | ✅ | **Shader and pipeline preload**: 76,595 pipelines made before the game starts (26.3 min, once) | Done, seen in game |
-| ✅ | **Shader translation**: 25,693 of 25,694 programs pass Microsoft's validator | Done offline |
+| ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
 | ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
 | ✅ | **Tests**: launcher and tools 94 of 94; runtime suites, see [Testing](#testing) | Passing |
 | ✅ | **No game files shipped**, game reaches only this PC (loopback) | Done |
@@ -139,110 +142,17 @@ NonbigR is two things:
 | 🟡 | **Stutter after changing settings**: switching ray tracing on made hundreds of pipelines a second mid-game (seconds at 0.2-0.9 fps); 0.4.4 preloads once instead | Cause seen in game; fix in a build |
 | 🟡 | **F1 menu redesign** (NonbigR colours) | Rendered offline, not seen in game |
 | 🟡 | **Frame rate of 0.4.3**: 10.9 fps median with ray tracing on and frame generation off; the card idles, CPU copy work (about 50 ms a frame) is the limit | Measured in game 2026-11-30 |
-| ⚪ | **Cutscenes, missions, loading times** on 0.4.x | Not tested |
+| 🟢 | **Cutscenes** (new game from the start, 0.4.4): play in time, mouth movement and sound right; some stutter and a few small details load late | Seen in game 2026-12-01 |
+| 🔴 | **GPU failure "host command list did not close" (0x80070057)**: ended one bench run while loading and the new-game intro about 6 minutes in | Found, being traced with the D3D12 debug layer |
+| ⚪ | **Missions, loading times** on 0.4.x | Not measured |
 | ⚪ | **Input lag** | Not measured |
 | 🔴 | **30 fps without frame generation** | Not reached in any measured run |
 | 🔴 | **Reflections** on glass and water | Cause known, not fixed |
 | 🔴 | **White screen while driving** | Found, cause not confirmed |
-| 🔴 | **One shadow tracer** (`CS_TraceShadowRays_FullAdaptive`) | Refused by the translator |
+| ✅ | **Every shader program of the title** translates and passes Microsoft's validator: 25,694 of 25,694 (the adaptive shadow tracer fixed 2026-12-01) | Done offline; that tracer not yet seen in game |
 
 ✅ done · 🟢 seen working in game · 🟡 fixed in a build, not yet tested in game · ⚪ not tested or not measured · 🔴 not done
 
----|---|---|---|
-| 🟡 World frame rate (goal 30 fps) | `█████████░░░░░░░░░░░` **47 %** | 30 | 14.2 fps median in the world, RTX 4070 Ti / Ryzen 7 5800X3D (2026-11-27, docs/PERFORMANCE.md). Not yet measured on 0.4.x. |
-| 🟢 Shader programs pass Microsoft's validator | `████████████████████` **99.99 %** | 12 | Offline census with mesh linking (2026-11-30). Left: one adaptive shadow tracer. |
-| 🟡 Black or late textures | `████████████░░░░░░░░` **60 %** | 8 | Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game. |
-| 🟢 Crash after loading a save | `████████████████░░░░` **80 %** | 8 | Fixed in 0.3.0; a session ran 12 minutes past the old crash point. |
-| 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** | 6 | Found; suspected DLSS history. Not confirmed. |
-| 🔴 Pipelines made ahead (no stutter) | `██████░░░░░░░░░░░░░░` **31 %** | 5 | warm-done.txt on 0.3.0's runtime. A new runtime makes them again. |
-| 🟡 Reflections | `████████░░░░░░░░░░░░` **40 %** | 5 | Cause known: reflection rays miss without the game's ray-tracing structures; the estimate covers opaque surfaces only. |
-| 🟢 Launcher: one file, setup, builds, updates | `████████████████░░░░` **80 %** | 5 | 0.4.x released; every page seen running on the test PC (window up in 190 ms, 117 MB). |
-| 🟡 Characters' heads (0.4.0 base) | `████████████░░░░░░░░` **60 %** | 4 | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
-| 🟡 Hardware ray tracing (DXR 1.1) | `████████████░░░░░░░░` **60 %** | 4 | In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game. |
-| 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70 %** | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. |
-| ✅ Runtime tests | `████████████████████` **100 %** | 3 | cargo test --release on VIctory-NVIDIA e1251c31 + NonbigR patch (shader, GPU, HLE, loader, app): 2,321 passed, 0 failed, 95 ignored (2026-11-30). |
-| 🟡 Mouth animation | `████████████░░░░░░░░` **60 %** | 3 | #927 is upstream's own now. Not yet seen in game on 0.4.x. |
-| 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
-| ✅ Launcher and tool tests | `████████████████████` **100 %** | 2 | cargo test --workspace (2026-11-30). |
-
-### What is done, what is not, what is not tested
-
-| | Component | State |
-|---|---|---|
-| ✅ | **Launcher** (Rust, egui): 7 pages, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running |
-| ✅ | **Runtime on the newest upstream** (VIctory-NVIDIA `e1251c31`, ranked first on PortWatch at 90 %) | Done, builds clean |
-| ✅ | **Shader translation**: 25,693 of 25,694 programs pass Microsoft's validator | Done offline |
-| ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
-| ✅ | **Tests**: launcher and tools 94 of 94; runtime suites, see [Testing](#testing) | Passing |
-| ✅ | **No game files shipped**, game reaches only this PC (loopback) | Done |
-| 🟢 | **Crash after loading a save** | Fixed, seen in game (0.3.0) |
-| 🟡 | **Black or late textures**: gray stand-ins instead of black; Memory: Balanced | In a build, not tested in game |
-| 🟡 | **Broken heads** (0.4.0's base) | Fixed upstream, not tested in game |
-| 🟡 | **Hardware ray tracing** (DXR 1.1, Ray tracing preset) | In a build, not tested in game |
-| 🟡 | **Stutter**: Prepare's cache now matches play; the pipeline book survives updates | In a build, not tested in game |
-| 🟡 | **F1 menu redesign** (NonbigR colours) | Rendered offline, not seen in game |
-| ⚪ | **Frame rate of 0.4.x** | Not measured yet (last: 14.2 fps median, 0.2.0) |
-| ⚪ | **Cutscenes, missions, loading times** on 0.4.x | Not tested |
-| ⚪ | **Input lag** | Not measured |
-| 🔴 | **30 fps without frame generation** | Not reached in any measured run |
-| 🔴 | **Reflections** on glass and water | Cause known, not fixed |
-| 🔴 | **White screen while driving** | Found, cause not confirmed |
-| 🔴 | **One shadow tracer** (`CS_TraceShadowRays_FullAdaptive`) | Refused by the translator |
-
-✅ done · 🟢 seen working in game · 🟡 fixed in a build, not yet tested in game · ⚪ not tested or not measured · 🔴 not done
-
----|---|---|---|
-| 🟡 World frame rate (goal 30 fps) | `█████████░░░░░░░░░░░` **47 %** | 30 | 14.2 fps median in the world, RTX 4070 Ti / Ryzen 7 5800X3D (2026-11-27, docs/PERFORMANCE.md). Not yet measured on 0.4.x. |
-| 🟢 Shader programs pass Microsoft's validator | `████████████████████` **99.99 %** | 12 | Offline census on 0.4.2's runtime with mesh linking (2026-11-30). Left: one adaptive shadow tracer. |
-| 🟡 Black or late textures | `████████████░░░░░░░░` **60 %** | 8 | Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game. |
-| 🟢 Crash after loading a save | `████████████████░░░░` **80 %** | 8 | Fixed in 0.3.0; a session ran 12 minutes past the old crash point. |
-| 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** | 6 | Found; suspected DLSS history. Not confirmed. |
-| 🔴 Pipelines made ahead (no stutter) | `██████░░░░░░░░░░░░░░` **31 %** | 5 | warm-done.txt on 0.3.0's runtime. A new runtime makes them again. |
-| 🟡 Reflections | `████████░░░░░░░░░░░░` **40 %** | 5 | Cause known: reflection rays miss without the game's ray-tracing structures; the estimate covers opaque surfaces only. |
-| 🟢 Launcher: one file, setup, builds, updates | `████████████████░░░░` **80 %** | 5 | 0.4.x released; every page seen running on the test PC (window up in 190 ms, 117 MB). |
-| 🟡 Characters' heads (0.4.0 base) | `████████████░░░░░░░░` **60 %** | 4 | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
-| 🟡 Hardware ray tracing (DXR 1.1) | `████████████░░░░░░░░` **60 %** | 4 | In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game. |
-| 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70 %** | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. |
-| ✅ Runtime tests | `████████████████████` **100 %** | 3 | cargo test --release on the runtime with the patch: every suite passes (pending the e1251c31 run). |
-| 🟡 Mouth animation | `████████████░░░░░░░░` **60 %** | 3 | #927 is upstream's own now. Not yet seen in game on 0.4.x. |
-| 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
-| ✅ Launcher and tool tests | `████████████████████` **100 %** | 2 | cargo test --workspace (2026-11-30). |
-
-### What is done, what is not, what is not tested
-
-| | Component | State |
-|---|---|---|
-| ✅ | **Launcher** (Rust, egui): 7 pages, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running |
-| ✅ | **Runtime on the newest upstream** (VIctory-NVIDIA `e1251c31`, ranked first on PortWatch at 90 %) | Done, builds clean |
-| ✅ | **Shader translation**: 25,693 of 25,694 programs pass Microsoft's validator | Done offline |
-| ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
-| ✅ | **Tests**: launcher and tools 94 of 94; runtime suites, see [Testing](#testing) | Passing |
-| ✅ | **No game files shipped**, game reaches only this PC (loopback) | Done |
-| 🟢 | **Crash after loading a save** | Fixed, seen in game (0.3.0) |
-| 🟡 | **Black or late textures**: gray stand-ins instead of black; Memory: Balanced | In a build, not tested in game |
-| 🟡 | **Broken heads** (0.4.0's base) | Fixed upstream, not tested in game |
-| 🟡 | **Hardware ray tracing** (DXR 1.1, Ray tracing preset) | In a build, not tested in game |
-| 🟡 | **Stutter**: Prepare's cache now matches play; the pipeline book survives updates | In a build, not tested in game |
-| 🟡 | **F1 menu redesign** (NonbigR colours) | Rendered offline, not seen in game |
-| ⚪ | **Frame rate of 0.4.x** | Not measured yet (last: 14.2 fps median, 0.2.0) |
-| ⚪ | **Cutscenes, missions, loading times** on 0.4.x | Not tested |
-| ⚪ | **Input lag** | Not measured |
-| 🔴 | **30 fps without frame generation** | Not reached in any measured run |
-| 🔴 | **Reflections** on glass and water | Cause known, not fixed |
-| 🔴 | **White screen while driving** | Found, cause not confirmed |
-| 🔴 | **One shadow tracer** (`CS_TraceShadowRays_FullAdaptive`) | Refused by the translator |
-
-✅ done · 🟢 seen working in game · 🟡 fixed in a build, not yet tested in game · ⚪ not tested or not measured · 🔴 not done
-
----|---|---|
-| Runtime base | **VIctory-NVIDIA `84bd61e2`**, 529 upstream merges newer than 0.3.0's base; fixes 0.4.0's broken heads and a 3 fps in-place-memory case | [COMMITS-e1251c31.txt](patches/victory-nvidia/COMMITS-e1251c31.txt) |
-| NonbigR runtime patch | 10 commits, 17 files, applies cleanly to `84bd61e2` (`git apply --check`) | [patch](patches/victory-nvidia/nonbigr-on-victory-nvidia-e1251c31.patch) |
-| Runtime tests | **2,239 passed, 1 failed, 94 ignored** on `84bd61e2` with the patch (`victory-shader`, `victory-gpu`, `victory-hle`, `victory`). The failure is upstream's barrier-coalescing hardware test `split_lds_wave32_read_after_read_barrier_coalescing_and_parity`, in code NonbigR's patch does not touch. | `cargo test --release`, see [Testing](#testing) |
-| Launcher tests | **66 passed, 0 failed** | `cargo test -p nonbigr-launcher` |
-| Shader translation (offline, 84bd61e2) | **25,693 of 25,694 programs validate (99.996 %)** with mesh linking, on by default since 0.4.2: vertex and pixel 14,247 of 14,247, mesh 8,765 of 8,765, compute 2,681 of 2,682. The 71 mesh programs whose outputs pass D3D12's 32 KB (characters with decals, blood spatter or fire; some mirror reflections) are fitted to the pixel program they draw with; all 85 pairs recorded in play link, validate and make pipelines on an RTX 4070 Ti ([tools/book_pairs.py](tools/book_pairs.py)). One compute shadow tracer (`CS_TraceShadowRays_FullAdaptive`) is still refused: a lane mask read as a number. | `cargo test --release -p victory every_shader -- --ignored` with `VICTORY_TEST_SHADERS` set to your own `shaders.rpf` (and `VICTORY_MESH_LINK=1`, `VICTORY_PAIRS`) |
-| Hardware ray tracing | Upstream's DXR 1.1 path (`VICTORY_HW_RT`, PR #3706) is in the runtime and the **Ray tracing** preset turns it on. **Not yet verified in game by this project.** | [Graphics](#graphics-ray-tracing-and-upscaling) |
-| Frame rate on this merge | **Not measured yet.** This round was done without starting the game. 0.2.0 measured 14.2 fps median on an RTX 4070 Ti / Ryzen 7 5800X3D. | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
-| 30 fps target | **Not reached** in any measured run so far. Frame generation multiplies the frames shown (players report 80-100 shown), not the game's speed. | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
 
 ---
 

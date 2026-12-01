@@ -1,102 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="890" height="608" viewBox="0 0 890 608" role="img" aria-label="NonbigR: 65 % of the way to a playable build">
+<svg xmlns="http://www.w3.org/2000/svg" width="890" height="638" viewBox="0 0 890 638" role="img" aria-label="NonbigR: 64 % of the way to a playable build">
 <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ff3ea5"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
 <style>text{font-family:Segoe UI,Helvetica,Arial,sans-serif;font-size:13px;fill:#24292f}.t{font-size:17px;font-weight:700}.big{font-size:30px;font-weight:800}.n{fill:#57606a;font-size:11.5px}.p{font-weight:600}.w{fill:#57606a;font-size:11px}@media (prefers-color-scheme:dark){text{fill:#e6edf3}.n,.w{fill:#9198a1}.bg{fill:#30363d}}</style>
-<rect width="890" height="608" rx="10" fill="none" stroke="#d0d7de"/>
+<rect width="890" height="638" rx="10" fill="none" stroke="#d0d7de"/>
 <text x="18" y="32" class="t">Road to a 100 % playable build</text>
-<text x="872" y="32" class="n" text-anchor="end">updated 2026-11-30</text>
+<text x="872" y="32" class="n" text-anchor="end">updated 2026-12-01</text>
 <rect class="bg" x="18" y="48" width="740" height="26" rx="13" fill="#eaeef2"/>
-<rect x="18" y="48" width="477.4" height="26" rx="13" fill="url(#g)"/>
-<text x="872" y="72" class="big" text-anchor="end">65 %</text>
+<rect x="18" y="48" width="470.7" height="26" rx="13" fill="url(#g)"/>
+<text x="872" y="72" class="big" text-anchor="end">64 %</text>
 <text x="18" y="96" class="n">Weighted average of the areas below. Measured ratios where one exists; otherwise the step on docs/STATUS.md (20 % a step).</text>
 <text x="290" y="112" class="w" text-anchor="end">weight</text>
 <text x="18" y="132">World frame rate (goal 30 fps)</text>
 <text x="290" y="132" class="w" text-anchor="end">30</text>
 <rect class="bg" x="300" y="120" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="120" width="156.2" height="16" rx="5" fill="#d9822b"/>
-<text x="640" y="133" class="p">47 %</text>
-<text x="690" y="133" class="n">14.2 of 30</text>
+<rect x="300" y="120" width="174.9" height="16" rx="5" fill="#d9822b"/>
+<text x="640" y="133" class="p">53 %</text>
+<text x="690" y="133" class="n">15.9 of 30</text>
 <text x="18" y="162">Shader programs pass Microsoft's validator</text>
 <text x="290" y="162" class="w" text-anchor="end">12</text>
 <rect class="bg" x="300" y="150" width="330" height="16" rx="5" fill="#eaeef2"/>
 <rect x="300" y="150" width="330.0" height="16" rx="5" fill="#2e9e4f"/>
-<text x="640" y="163" class="p">99.99 %</text>
-<text x="690" y="163" class="n">25,693 of 25,694</text>
-<text x="18" y="192">Black or late textures</text>
+<text x="640" y="163" class="p">100 %</text>
+<text x="690" y="163" class="n">25,694 of 25,694</text>
+<text x="18" y="192">GPU failure: host command list did not close (0x80070057)</text>
 <text x="290" y="192" class="w" text-anchor="end">8</text>
 <rect class="bg" x="300" y="180" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="180" width="198.0" height="16" rx="5" fill="#7cb342"/>
-<text x="640" y="193" class="p">60 %</text>
-<text x="690" y="193" class="n">fix in a build</text>
-<text x="18" y="222">Crash after loading a save</text>
-<text x="290" y="222" class="w" text-anchor="end">8</text>
+<rect x="300" y="180" width="66.0" height="16" rx="5" fill="#c0392b"/>
+<text x="640" y="193" class="p">20 %</text>
+<text x="690" y="193" class="n">found</text>
+<text x="18" y="222">Black or late textures</text>
+<text x="290" y="222" class="w" text-anchor="end">6</text>
 <rect class="bg" x="300" y="210" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="210" width="264.0" height="16" rx="5" fill="#7cb342"/>
-<text x="640" y="223" class="p">80 %</text>
-<text x="690" y="223" class="n">seen in game</text>
-<text x="18" y="252">White screen while driving</text>
-<text x="290" y="252" class="w" text-anchor="end">6</text>
+<rect x="300" y="210" width="198.0" height="16" rx="5" fill="#7cb342"/>
+<text x="640" y="223" class="p">60 %</text>
+<text x="690" y="223" class="n">fix in a build</text>
+<text x="18" y="252">Pipelines made ahead (no stutter)</text>
+<text x="290" y="252" class="w" text-anchor="end">5</text>
 <rect class="bg" x="300" y="240" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="240" width="66.0" height="16" rx="5" fill="#c0392b"/>
-<text x="640" y="253" class="p">20 %</text>
-<text x="690" y="253" class="n">found</text>
-<text x="18" y="282">Pipelines made ahead (no stutter)</text>
+<rect x="300" y="240" width="330.0" height="16" rx="5" fill="#2e9e4f"/>
+<text x="640" y="253" class="p">100 %</text>
+<text x="690" y="253" class="n">76,595 of 76,595</text>
+<text x="18" y="282">Reflections</text>
 <text x="290" y="282" class="w" text-anchor="end">5</text>
 <rect class="bg" x="300" y="270" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="270" width="330.0" height="16" rx="5" fill="#2e9e4f"/>
-<text x="640" y="283" class="p">100 %</text>
-<text x="690" y="283" class="n">76,595 of 76,595</text>
-<text x="18" y="312">Reflections</text>
+<rect x="300" y="270" width="132.0" height="16" rx="5" fill="#d9822b"/>
+<text x="640" y="283" class="p">40 %</text>
+<text x="690" y="283" class="n">cause known</text>
+<text x="18" y="312">Launcher: one file, setup, builds, updates</text>
 <text x="290" y="312" class="w" text-anchor="end">5</text>
 <rect class="bg" x="300" y="300" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="300" width="132.0" height="16" rx="5" fill="#d9822b"/>
-<text x="640" y="313" class="p">40 %</text>
-<text x="690" y="313" class="n">cause known</text>
-<text x="18" y="342">Launcher: one file, setup, builds, updates</text>
-<text x="290" y="342" class="w" text-anchor="end">5</text>
+<rect x="300" y="300" width="264.0" height="16" rx="5" fill="#7cb342"/>
+<text x="640" y="313" class="p">80 %</text>
+<text x="690" y="313" class="n">seen in game</text>
+<text x="18" y="342">Crash after loading a save</text>
+<text x="290" y="342" class="w" text-anchor="end">4</text>
 <rect class="bg" x="300" y="330" width="330" height="16" rx="5" fill="#eaeef2"/>
 <rect x="300" y="330" width="264.0" height="16" rx="5" fill="#7cb342"/>
 <text x="640" y="343" class="p">80 %</text>
 <text x="690" y="343" class="n">seen in game</text>
-<text x="18" y="372">Characters' heads (0.4.0 base)</text>
+<text x="18" y="372">White screen while driving</text>
 <text x="290" y="372" class="w" text-anchor="end">4</text>
 <rect class="bg" x="300" y="360" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="360" width="198.0" height="16" rx="5" fill="#7cb342"/>
-<text x="640" y="373" class="p">60 %</text>
-<text x="690" y="373" class="n">fix in a build</text>
-<text x="18" y="402">Hardware ray tracing (DXR 1.1)</text>
+<rect x="300" y="360" width="66.0" height="16" rx="5" fill="#c0392b"/>
+<text x="640" y="373" class="p">20 %</text>
+<text x="690" y="373" class="n">found</text>
+<text x="18" y="402">Characters' heads (0.4.0 base)</text>
 <text x="290" y="402" class="w" text-anchor="end">4</text>
 <rect class="bg" x="300" y="390" width="330" height="16" rx="5" fill="#eaeef2"/>
 <rect x="300" y="390" width="198.0" height="16" rx="5" fill="#7cb342"/>
 <text x="640" y="403" class="p">60 %</text>
 <text x="690" y="403" class="n">fix in a build</text>
-<text x="18" y="432">Character effects (decals, spatter, fire)</text>
-<text x="290" y="432" class="w" text-anchor="end">3</text>
+<text x="18" y="432">Hardware ray tracing (DXR 1.1)</text>
+<text x="290" y="432" class="w" text-anchor="end">4</text>
 <rect class="bg" x="300" y="420" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="420" width="232.4" height="16" rx="5" fill="#7cb342"/>
-<text x="640" y="433" class="p">70 %</text>
-<text x="690" y="433" class="n">50 of 71</text>
-<text x="18" y="462">Runtime tests</text>
+<rect x="300" y="420" width="198.0" height="16" rx="5" fill="#7cb342"/>
+<text x="640" y="433" class="p">60 %</text>
+<text x="690" y="433" class="n">fix in a build</text>
+<text x="18" y="462">Character effects (decals, spatter, fire)</text>
 <text x="290" y="462" class="w" text-anchor="end">3</text>
 <rect class="bg" x="300" y="450" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="450" width="330.0" height="16" rx="5" fill="#2e9e4f"/>
-<text x="640" y="463" class="p">100 %</text>
-<text x="690" y="463" class="n">2,321 of 2,321</text>
-<text x="18" y="492">Mouth animation</text>
+<rect x="300" y="450" width="232.4" height="16" rx="5" fill="#7cb342"/>
+<text x="640" y="463" class="p">70 %</text>
+<text x="690" y="463" class="n">50 of 71</text>
+<text x="18" y="492">Runtime tests</text>
 <text x="290" y="492" class="w" text-anchor="end">3</text>
 <rect class="bg" x="300" y="480" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="480" width="198.0" height="16" rx="5" fill="#7cb342"/>
-<text x="640" y="493" class="p">60 %</text>
-<text x="690" y="493" class="n">fix in a build</text>
-<text x="18" y="522">F1 settings kept across restarts</text>
-<text x="290" y="522" class="w" text-anchor="end">2</text>
+<rect x="300" y="480" width="330.0" height="16" rx="5" fill="#2e9e4f"/>
+<text x="640" y="493" class="p">100 %</text>
+<text x="690" y="493" class="n">2,321 of 2,321</text>
+<text x="18" y="522">Mouth animation</text>
+<text x="290" y="522" class="w" text-anchor="end">3</text>
 <rect class="bg" x="300" y="510" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="510" width="198.0" height="16" rx="5" fill="#7cb342"/>
-<text x="640" y="523" class="p">60 %</text>
-<text x="690" y="523" class="n">fix in a build</text>
-<text x="18" y="552">Launcher and tool tests</text>
+<rect x="300" y="510" width="264.0" height="16" rx="5" fill="#7cb342"/>
+<text x="640" y="523" class="p">80 %</text>
+<text x="690" y="523" class="n">seen in game</text>
+<text x="18" y="552">F1 settings kept across restarts</text>
 <text x="290" y="552" class="w" text-anchor="end">2</text>
 <rect class="bg" x="300" y="540" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="540" width="330.0" height="16" rx="5" fill="#2e9e4f"/>
-<text x="640" y="553" class="p">100 %</text>
-<text x="690" y="553" class="n">94 of 94</text>
+<rect x="300" y="540" width="198.0" height="16" rx="5" fill="#7cb342"/>
+<text x="640" y="553" class="p">60 %</text>
+<text x="690" y="553" class="n">fix in a build</text>
+<text x="18" y="582">Launcher and tool tests</text>
+<text x="290" y="582" class="w" text-anchor="end">2</text>
+<rect class="bg" x="300" y="570" width="330" height="16" rx="5" fill="#eaeef2"/>
+<rect x="300" y="570" width="330.0" height="16" rx="5" fill="#2e9e4f"/>
+<text x="640" y="583" class="p">100 %</text>
+<text x="690" y="583" class="n">94 of 94</text>
 </svg>
