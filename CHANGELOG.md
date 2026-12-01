@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased (2026-12-01)
+
+- **Every shader program translates**: 25,694 of 25,694 pass Microsoft's DXIL validator. Before
+  this, 25,693; the 0.4.x releases still have 25,693. The last one, the adaptive shadow tracer
+  `CS_TraceShadowRays_FullAdaptive`, reused registers for a lane mask on one path and a number
+  on another. The translator now reads such a value as the number it is, only where it
+  otherwise could not, so every other program translates exactly as before. A regression test
+  fails without the fix.
+- **Hands-free in-game bench** (`tools/bench.sh`, `tools/sweep.sh`): it starts the game, presses
+  Enter through the menus (real keys into the game's window), walks a fixed route, measures, and
+  closes the game. Each run writes its own `result.json`: status (complete / crashed / ended /
+  no-world), exit code, fps, frame times, stutter counts and memory.
+- **Measured** (ten runs, docs/PERFORMANCE.md):
+  - baseline 15.6-16.8 fps median;
+  - none of the memory or residency switches beat that spread;
+  - Series S uses about 3.5 GB less memory and 1 GB less video memory.
+  - 30 fps is not reached. The CPU work that copies the console's memory to the card (about 50 ms
+    of a 60-64 ms frame) is the limit.
+- **Cutscenes seen working in game** (a new game from the start): mouth movement and sound
+  right, some stutter, a few details late.
+- A diagnostics start with the D3D12 debug layer no longer forces a 25-minute preload.
+- README: one progress board, written from docs/progress.json. docs/TESTING.md added.
+- Still open: the GPU failure "host command list did not close" (0x80070057), seen once while
+  loading and once about 6 minutes into the new game's intro. It is not fixed and not yet
+  traced; the debug-layer run could not get past the start screen.
+
 ## 2026-11-30 - NonbigR 0.4.4: first in-game test of 0.4.x, stutter fix
 
 - **Tested in game** (RTX 4070 Ti): the 0.4.3 runtime preloaded every shader and all 76,595 recorded

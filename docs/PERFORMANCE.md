@@ -7,6 +7,43 @@ what limits the frame rate. Every run, including the ones that didn't help, is i
 [PERFORMANCE_OPTIMIZATION.md](PERFORMANCE_OPTIMIZATION.md).
 
 
+## 2026-12-01: hands-free A/B of the memory and residency switches
+
+Ten runs of `tools/bench.sh`, nobody at the PC. Each run:
+- starts the game with the copied test save, presses Enter until the world draws, and walks
+  the same route;
+- measures 180 s of world, then closes the game.
+
+Settings: 0.4.4 runtime, ray tracing off, DLSS balanced, frame generation off, Series X
+profile unless noted. RTX 4070 Ti, Ryzen 7 5800X3D, 32 GB. Results are in
+`bench/runs/<label>-<time>/result.json` of the work folder; fps is the median of the runtime's
+5-second averages.
+
+| Run | Switches | fps median | Frames over 100 ms | Longest frame | Memory committed | VRAM |
+|---|---|---|---|---|---|---|
+| base4 / base5 / base6 | none | 15.6 / 15.7 / 16.8 | 47 / 27 / 34 | 386 / 293 / 272 ms | 27.4 / 27.0 / 28.1 GB | 9.4 / 9.3 / 9.4 GB |
+| later | `VICTORY_RESIDENT_LATER=1` (EnqueueMakeResident, no wait where memory is made) | 16.7 | 37 | 232 ms | 27.6 GB | 9.3 GB |
+| wcnoback | `VICTORY_WC_NO_BACK=1` (no copy-back of write-combined memory) | 15.3 | 53 | 1,272 ms | 27.5 GB | 9.4 GB |
+| wcbar | that + `VICTORY_WC_BAR=1` (one copy in CPU-mapped card memory, ReBAR) | 16.8 | 27 | 194 ms | 27.0 GB | 9.3 GB |
+| seriess | `--series-s` | 16.4 | 15 | 144 ms | 23.9 GB | 8.4 GB |
+| combo | later + wcnoback + wcbar | 16.4 | 43 | 210 ms | 27.6 GB | 9.3 GB |
+| combos | the same on Series S | 15.9 | 77 | 455 ms | 24.0 GB | 8.2 GB |
+
+What it says:
+- **No switch is a measured fps gain.** The three baselines span 15.6 to 16.8 fps, and every
+  switch lands inside that spread. Switches that do not add up cannot reach 30 fps.
+- **Series S uses about 3.5 GB less memory and 1 GB less video memory**, every time. Its
+  stutter count varied between runs (15, then 77 frames over 100 ms).
+- **`VICTORY_WC_BAR=1` alone does nothing.** It applies only with `VICTORY_WC_NO_BACK=1`;
+  earlier "WC_BAR" readings measured the baseline.
+- **The limit is still the submitting thread's preparation: about 50 ms of a 60–64 ms frame.**
+  It breaks down as:
+  - copies of title memory into card memory: about 27 ms, 77–85 MB a frame;
+  - copy-back on another thread: 16–19 ms.
+  The way to 30 fps is less of that work per frame, not a switch. Next, from the research into
+  other emulators (Xenia, shadPS4, Ryujinx): upload a range only when a draw needs it, and copy
+  back only what the CPU reads.
+
 ## 2026-11-30: NonbigR 0.4.3 in game (first measurement of 0.4.x)
 
 RTX 4070 Ti, Ryzen 7 5800X3D, 32 GB. Runtime VIctory-NVIDIA `e1251c31` + NonbigR's patch, through

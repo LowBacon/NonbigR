@@ -6,10 +6,10 @@
     {
       "name": "World frame rate (goal 30 fps)",
       "weight": 30,
-      "done": 15.9,
+      "done": 16.0,
       "total": 30,
       "kind": "measured",
-      "evidence": "Latest automated bench (0.4.4 runtime, ray tracing off, DLSS, frame generation off, 2026-11-30): 15.9 fps median over the world route (63 ms a frame, the submit thread's preparing about 55 ms of it; the card about 63 % busy). The new-game intro played at 20.6 fps median before the GPU failure below. Players report 18-20 fps indoors, 15-17 outdoors. 30 fps not reached."
+      "evidence": "Hands-free bench 2026-12-01 (0.4.4 runtime, ray tracing off, DLSS balanced, frame generation off): 15.6, 15.7 and 16.8 fps median in three baseline runs over the same route; no memory or residency switch measured above that spread (docs/PERFORMANCE.md). The submitting thread's preparation (about 50 ms of a 60-64 ms frame: title memory copied to the card, 77-85 MB a frame) is the limit. 30 fps not reached."
     },
     {
       "name": "Shader programs pass Microsoft's validator",

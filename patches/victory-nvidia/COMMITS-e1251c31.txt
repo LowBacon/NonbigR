@@ -1,3 +1,7 @@
+ca8104b1 Cargo.lock: victory-gpu as a direct dependency of the app (play's preload key)
+34e46f07 Preload key without diagnostic switches; a profile build; A/B of card forwarding
+01d5ea06 Shader translator: the mask-and-number join read as a number only where a read fails
+e570dd5c Shader translator: a lane mask joined with a number is read as the number it is
 e4842660 play: a preload for every runtime and every set of translator switches: switching F1's ray tracing on after a preload made the game make hundreds of pipelines a second while it played (seconds of 0.2-0.9 fps); now the next start preloads once (pipelines/preloaded/<key>)
 cf8fb75a NonbigR in what players see (window, title-bar counter, the GPU name the title reads, power request, messages, the program's own name; NonbigR-Runtime.exe in its messages); the F1 menu drawn in NonbigR's colours by line kind, with a palette for every swap-chain format and an offline preview; two tests made exact: the barrier test knows a dead UAV load goes first, the range-read test tolerates other tests' remappings in a round
 29114e32 Shader cache key test: the fuzzer's VICTORY_ORACLE_* names left the list (oracle_tests.rs is gone from this tree)

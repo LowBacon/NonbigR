@@ -101,11 +101,11 @@ NonbigR is two things:
 <!-- board:start -->
 ### Overall: **64 %** of the way to a playable build
 
-`█████████████████████████░░░░░░░░░░░░░░░` **63.6 %** (updated 2026-12-01)
+`█████████████████████████░░░░░░░░░░░░░░░` **63.7 %** (updated 2026-12-01)
 
 | Area | Progress | Weight | Evidence |
 |---|---|---|---|
-| 🟡 World frame rate (goal 30 fps) | `██████████░░░░░░░░░░` **53 %** | 30 | Latest automated bench (0.4.4 runtime, ray tracing off, DLSS, frame generation off, 2026-11-30): 15.9 fps median over the world route (63 ms a frame, the submit thread's preparing about 55 ms of it; the card about 63 % busy). The new-game intro played at 20.6 fps median before the GPU failure below. Players report 18-20 fps indoors, 15-17 outdoors. 30 fps not reached. |
+| 🟡 World frame rate (goal 30 fps) | `██████████░░░░░░░░░░` **53.3 %** | 30 | Hands-free bench 2026-12-01 (0.4.4 runtime, ray tracing off, DLSS balanced, frame generation off): 15.6, 15.7 and 16.8 fps median in three baseline runs over the same route; no memory or residency switch measured above that spread (docs/PERFORMANCE.md). The submitting thread's preparation (about 50 ms of a 60-64 ms frame: title memory copied to the card, 77-85 MB a frame) is the limit. 30 fps not reached. |
 | ✅ Shader programs pass Microsoft's validator | `████████████████████` **100 %** | 12 | Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game. |
 | 🟡 Black or late textures | `████████████░░░░░░░░` **60 %** | 6 | Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game. |
 | 🔴 GPU failure: host command list did not close (0x80070057) | `████░░░░░░░░░░░░░░░░` **20 %** | 8 | Found 2026-11-30: one bench run while loading and the new-game intro about 6 minutes in ended with it. A diagnostics run with the D3D12 debug layer is to name the command. |
@@ -391,9 +391,11 @@ Everything here runs without the game.
 | Suite | Command | Last result |
 |---|---|---|
 | Launcher | `cargo test -p nonbigr-launcher` | 69 passed, 0 failed |
-| Runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | 540 passed, 0 failed |
+| Runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | 541 passed, 0 failed (2026-12-01) |
 | Runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | 1,134 passed, 0 failed |
 | Runtime: HLE, loader, app | `cargo test --release -p victory-hle -p victory-loader -p victory` | 647 passed, 0 failed |
+| Shader census (your game files) | `victory translate --validate` ([docs/TESTING.md](docs/TESTING.md)) | 25,694 of 25,694 validated (2026-12-01) |
+| In-game bench (hands-free) | `bash tools/bench.sh` / `tools/sweep.sh` ([docs/TESTING.md](docs/TESTING.md)) | 10 complete runs, 2026-12-01 |
 | Graphics checks (WARP or your card) | `cargo test -p nonbigr-gfxdiag` (`NONBIGR_ADAPTER=hw` for your card) | see [docs/STATUS.md](docs/STATUS.md) |
 
 The launcher's tests cover the update check (version order, digests, the swap and its backup),
