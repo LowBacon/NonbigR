@@ -1,18 +1,18 @@
-69205575 NonbigR everywhere in the runtime's comments and the audio stream's name
-9f59524a Shader translator: a closure that needs no mut
-a2b069cb Texture copies between block-compressed families go through a buffer (the GPU failure)
-9ad3ff1b Cargo.lock: victory-gpu as a direct dependency of the app (play's preload key)
-cbe79454 Preload key without diagnostic switches; a profile build; A/B of card forwarding
-057b4dd9 Shader translator: the mask-and-number join read as a number only where a read fails
-c316c446 Shader translator: a lane mask joined with a number is read as the number it is
-b3684806 play: a preload for every runtime and every set of translator switches: switching F1's ray tracing on after a preload made the game make hundreds of pipelines a second while it played (seconds of 0.2-0.9 fps); now the next start preloads once (pipelines/preloaded/<key>)
-6729a53d NonbigR in what players see (window, title-bar counter, the GPU name the title reads, power request, messages, the program's own name; NonbigR-Runtime.exe in its messages); the F1 menu drawn in NonbigR's colours by line kind, with a palette for every swap-chain format and an offline preview; two tests made exact: the barrier test knows a dead UAV load goes first, the range-read test tolerates other tests' remappings in a round
-2ffd5b2c Tests brought up to the merged tree: the card compare's capture argument, occlusion queries as work; the validator tool's folder named NONBIGR_VALIDATE_DIR (not a translator switch)
-8b003d3f FidelityFX: HybridGt's upscaler stand-in only with AMD's PC files set; play keeps VICTORY_HOME across restarts
-294a2192 F1 menu: NonbigR's name and repository, with the fork it is built on
-535d7261 Offline translate-and-validate and disassembly tests (HybridGt); the rest of the earlier shader commit is upstream now (heap view addresses, level of detail)
-b11f3c00 Shaders: signature parts as the validator builds them; one interpolation mode a row
-b6646e6d FidelityFX: the title's upscale context flags said by name; AMD's runtime's messages go to our log (not to the title's callback); VICTORY_FFX_DEBUG=1 turns on its checks, VICTORY_FFX_ADD_FLAGS adds creation flags; dispatches logged with their inputs, exposure and reset
-158892eb FidelityFX stage 2: the title's FSR calls run AMD's PC upscaler on the host device and the host list (VICTORY_FFX_DIR); list hooks for external host work (HybridGt)
-1028d2a6 FidelityFX pseudo-module (stage 1: NO_PROVIDER, logs descriptor types); constant null descriptors at a join read the null slot; finer refusal reasons (HybridGt)
+ab2288c7 NonbigR everywhere in the runtime's comments and the audio stream's name
+83f2970b Shader translator: a closure that needs no mut
+5d3ed0de Texture copies between block-compressed families go through a buffer (the GPU failure)
+edd05d99 Cargo.lock: victory-gpu as a direct dependency of the app (play's preload key)
+1b58efd4 Preload key without diagnostic switches; a profile build; A/B of card forwarding
+71bf0174 Shader translator: the mask-and-number join read as a number only where a read fails
+627a8e38 Shader translator: a lane mask joined with a number is read as the number it is
+f267fd50 play: a preload for every runtime and every set of translator switches: switching F1's ray tracing on after a preload made the game make hundreds of pipelines a second while it played (seconds of 0.2-0.9 fps); now the next start preloads once (pipelines/preloaded/<key>)
+5eba483d NonbigR in what players see (window, title-bar counter, the GPU name the title reads, power request, messages, the program's own name; NonbigR-Runtime.exe in its messages); the F1 menu drawn in NonbigR's colours by line kind, with a palette for every swap-chain format and an offline preview; two tests made exact: the barrier test knows a dead UAV load goes first, the range-read test tolerates other tests' remappings in a round
+6b5a16b9 Tests brought up to the merged tree: the card compare's capture argument, occlusion queries as work; the validator tool's folder named NONBIGR_VALIDATE_DIR (not a translator switch)
+e6101ac0 FidelityFX: NonbigR's upscaler stand-in only with AMD's PC files set; play keeps VICTORY_HOME across restarts
+e1733859 F1 menu: NonbigR's name and repository, with the fork it is built on
+5b59efee Offline translate-and-validate and disassembly tests (NonbigR); the rest of the earlier shader commit is upstream now (heap view addresses, level of detail)
+288fcd45 Shaders: signature parts as the validator builds them; one interpolation mode a row
+f0a1c47b FidelityFX: the title's upscale context flags said by name; AMD's runtime's messages go to our log (not to the title's callback); VICTORY_FFX_DEBUG=1 turns on its checks, VICTORY_FFX_ADD_FLAGS adds creation flags; dispatches logged with their inputs, exposure and reset
+68cdb9e1 FidelityFX stage 2: the title's FSR calls run AMD's PC upscaler on the host device and the host list (VICTORY_FFX_DIR); list hooks for external host work (NonbigR)
+680be517 FidelityFX pseudo-module (stage 1: NO_PROVIDER, logs descriptor types); constant null descriptors at a join read the null slot; finer refusal reasons (NonbigR)
 e3e1e87c Audio: VICTORY_AUDIO_DELAY_MS holds the title's sound back so speech meets the mouths (off by default)
