@@ -1,75 +1,74 @@
-# Engineering status
+# NonbigR engineering status
 
-Updated 2026-11-24. Every result below is labelled:
-- **measured**: produced by a run here;
-- **source**: read in code or public issues;
-- **suspected**: not yet confirmed;
-- **UNVERIFIED**: implemented but not tested.
+Updated 2026-12-02. Every line here is one of: **measured** (a number from a named run),
+**observed** (seen in a log or by the player), **unmeasured** (built or written, not yet run in the
+game), or **open** (a known problem without a fix). Nothing is marked done because it compiles.
 
-## Current state
+Hardware for every number: RTX 4070 Ti, Ryzen 7 5800X3D, 32 GB RAM, Windows 11. Native frames only;
+no frame generation in any figure.
 
-| Milestone | State | Evidence |
+## Where the frame goes (measured)
+
+| Run | fps (median) | frame ms | preparing ms | copies ms | copy-back ms |
+|---|---:|---:|---:|---:|---:|
+| bench base10b, frozen save, old runtime (2026-12-01) | 13.7 | 73.2 | 61.0 | 31.1 | 19.2 |
+| bench prof, frozen save, old runtime + profiler (2026-12-01) | 15.7 | 63.7 | 50.9 | 27.5 | 18.1 |
+| player session with controller (2026-12-01) | 16.6 | — | 47.1 | 25.9 | — |
+| earlier frozen-save baselines (2026-12-01) | 19.7 / 20.5 | — | — | — | — |
+
+- The limit is the CPU: the submitting thread "prepares" each submission (refreshing the host copies of
+  the title's GPU memory through the write watch, copies into card memory) for 45-61 ms a frame, and the
+  card waits for it (about 38-41 ms idle a frame, 46-52 % busy).
+- 30 fps needs a 33.3 ms frame. **Not reached.**
+- Run-to-run spread on the same build and save is 14-18 fps, so separate runs cannot show a 1-2 fps
+  change. Changes are measured with the runtime's in-run A/B (`--features ab`, `VICTORY_AB`), which
+  switches them on and off every few seconds in the same scene (`tools/ab_report.py`).
+
+## Runtime changes since the last measurement (unmeasured)
+
+On the runtime branch `nonbigr/nvidia5`, built and unit-tested, **not yet run in the game**:
+
+- Our own: a copy into title memory flushes only the pending refreshes it overlaps
+  (`VICTORY_SCOPED_FLUSH`, on); the depth texture's cached state no longer survives a shader read
+  (25,322 D3D12 debug-layer errors of run diag-crash 2026-12-01); the translator's build script finds
+  its sources again after the folder rename (the shader cache key had stopped changing).
+- Ported from open VIctory-NVIDIA pull requests (authors credited in
+  [docs/research/UPSTREAM_COMPARISON.md](docs/research/UPSTREAM_COMPARISON.md)): #4774, #4876, #4877,
+  #4775, #4757, #4837 (part), #4337, #4693, #4144, #4347, #4535, #4576.
+- On a separate branch, not merged: #4759, #4920, #4926, #4890 (memory). #4926 and #4890 change
+  behaviour with no switch and wait for measurement.
+
+The upstream pull requests' own measurements are on other hardware; none is claimed here.
+
+## Correctness (observed)
+
+| Area | State | Evidence |
 |---|---|---|
-| A. Startup: launch, runtime, audio, subtitles | **Reached with VIctory** | measured: boot, intro and menus at 30.0 fps; audio, subtitles and the first mission's title card on an RTX 4070 Ti |
-| B. Rendering: models, textures, lighting | **Not reached** | measured: world frame 1750's depth and G-buffer hold only wires and thin objects; another pass shows a car, people and buildings; the final image is black |
-| C. World stability: 10,000 frames, no reset | **Not reached** | measured: device removed 0–300 frames into the world in runs 3, 4, 5 and 6 |
-| D. Gameplay | Not reached | — |
-| E. Performance: 30–60 fps | **Not reached** | measured: about 1 fps in the world (0.6–2.4 s/frame) |
+| Imports of the executable | 587 of 587 resolve (102 ours, 417 Windows, 68 the game's own DLLs); 0 missing | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md), bind line of 10 logs |
+| Shaders | 25,694 of 25,694 translate and validate offline | shader census |
+| GPU crash "host command list did not close" | fixed (BC3 to BC7 copy through a buffer); one clean 10-minute run | KNOWN_ISSUES.md |
+| D3D12 debug layer | 94,138 errors (id 538) in one run: 25,322 the depth bug above (fixed, unmeasured), 68,451 buffers left in COPY_DEST by in-place copies (mostly benign with enhanced barriers; open) | [docs/research/D3D12_WARNINGS.md](docs/research/D3D12_WARNINGS.md) |
+| Ray tracing | off in play (`VICTORY_BVH_BUILDER=0`): ~900 ray-tracing passes an interval left out, reflections' miss program left out; lighting is a stand-in estimate. Hardware RT (`VICTORY_HW_RT=1`) not validated on this card; upstream #4792 reports a device-removed crash on a 4070 Ti | logs |
+| Cutscenes, mouth movement, audio | work (player) | player, 2026-12-01 |
+| White screen while driving | open; hypothesis: descriptor heap cap (upstream #2625) | KNOWN_ISSUES.md |
+| Phone screens | open | KNOWN_ISSUES.md |
+| Reflections and lighting | weaker than the Xbox (player); see ray tracing | player |
+| Everything else in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)'s gameplay list | not validated | — |
 
-Setup:
-- Runtime under test: VIctory `ffe310e` plus the NonbigR patches in `patches/victory/`, built from an isolated clone
-  (`E:\GTA\NonbigR-work\victory`, branch `nonbigr/count-guard`).
-- Game: the user's own dump, read only. File list, sizes and times are verified unchanged after the runs.
-- XCL: not run yet.
+## Upstream
 
-## Fixes
+trustno1-coder/VIctory-NVIDIA and Marvisak/VIctory answer HTTP 451 (blocked for legal reasons) since
+2026-12-01. NonbigR's base stays `5fabb46e`; fixes come from NonbigR from here on.
 
-| # | Fix | Where | Test | Result |
-|---|---|---|---|---|
-| 1 | Write-watch answers reused within one submission | `patches/victory/0001` | unit test `epoch_tests`; runs 3 → 4 | measured: watch time 294 → 142 ms/frame, frame 1266 → 1140 ms (more draws in run4) |
-| 2 | Capped descriptor heap (NVIDIA: 1,000,000 slots) gets 2^18 dynamic slots instead of 2^16 | work clone, uncommitted until run7 | descriptor unit tests 7/7; run7 | **UNVERIFIED** (run7 in progress) |
-| — | Loop cap 4096 (`VICTORY_SHADER_LOOP_LIMIT`) | env only | run6 | measured: **did not prevent the hang**; rejected as a fix |
+## Next, by measured impact
 
-## Known issues, in work order
+1. In-run A/B of the new refresh changes, then of `VICTORY_SUBMIT_PARALLEL`, on the frozen save.
+2. A sampling profile of the submitting thread in the world (`VICTORY_PROFILE`), to rank its functions.
+3. Hardware ray tracing on this card: stability first (#4337 is in), then cost (#4759).
+4. The buffers left in COPY_DEST: explicit transitions after in-place copies, checked with the debug layer.
 
-1. **GPU hang in the world** (measured, runs 3–6). DRED places it in direct `DispatchMesh` of translated mesh pipelines, a
-   different pipeline each time, with no page fault. Suspected cause: the descriptor shortage below (VIctory's own
-   comment links 2^16 dynamic slots to device removals on AMD, #59).
-2. **Descriptor heap on NVIDIA** (measured).
-   - The title's view heap is 1,245,184 slots. The RTX 4070 Ti's limit is exactly 1,000,000 (nonbigr-gfxdiag probe;
-     WARP allows 2,097,152).
-   - VIctory capped the heap at 934,464 title slots plus 65,536 dynamic slots.
-   - Draws were dropped with "no dynamic slots for its tables", 16,384+ by the end of run6.
-   - No title slot past 934,464 was written in runs 4 or 6. → Fix 2.
-3. **Main geometry missing from depth and G-buffer** (measured, frame 1750). Candidates:
-   - dropped draws: dynamic slots (#2), untranslated shaders (#4), refused pipelines (#5);
-   - dropped indirect draws: 560–2,000 per second.
-4. **437 shaders do not translate** (measured): compute 367, pixel 37, mesh 28, vertex 5. Reasons are listed in
-   `docs/findings/2026-11-24-victory-world-on-rtx.md`.
-5. **235 pipelines refused by the host** (measured, 0x80070057).
-6. **Frame cost** (measured): copies of title memory 450–1,370 ms, write watch, 30–36 serialized submissions per frame,
-   copy-back 45–335 ms, page faults 65k–1M per frame, GPU 170–600 ms.
-7. Smaller API gaps (measured):
-   - texture formats 86 and 115 not created;
-   - device slots 0x218 and 0x1c8 not implemented;
-   - UAV format 53;
-   - 2 title textures released while still in use.
-8. Indirect counts are not clamped in VIctory (source). An unclamped count hung the RTX once in nonbigr-gfxdiag;
-   `CountGuard::Clamp` is verified there, not yet in VIctory.
-9. A zlib stream that ends short of its destination passes in VIctory's DirectStorage (source).
-10. XCL is not investigated beyond the source read and #878.
+The previous status (2026-11-24: milestones A to E, about 1 fps in the world) is in this file's git
+history.
 
-## Tests
-
-- `cargo test --workspace` (NonbigR): 24 passed, 0 failed (WARP).
-- `nonbigr-gfxdiag` on the RTX 4070 Ti: 10 passed, 2 skipped (unguarded garbage counts, which hang this GPU).
-- VIctory work clone: `cargo test -p victory-gpu epoch` 1 passed; `cargo test -p victory-gpu descriptor` 7 passed.
-  The full VIctory suite has not been run on the work clone yet.
-
-## Next priority
-
-Read run7.
-- If the world survives and the "no dynamic slots" drops are gone: compare its render targets with run6's frame 1750,
-  then take the remaining dropped draws in order of count.
-- If it still hangs: rerun with the D3D12 debug layer and GPU-based validation, and narrow it to the descriptor reads
-  of the hanging mesh pipelines.
+Reports: [docs/research](docs/research), [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md),
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md), [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).

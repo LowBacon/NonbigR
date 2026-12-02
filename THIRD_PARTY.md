@@ -35,14 +35,26 @@ Licence note on upstreams (an observation, not legal advice): XCL's `crates/xcl/
 
 ## The runtime since 0.2.0
 
-- **[VIctory-NVIDIA](https://github.com/pepezin-ai/VIctory-NVIDIA)** by pepezin-ai (trustno1-coder),
-  GPL-3.0-or-later, at `84bd61e2` (trustno1-coder's main, 30 Nov 2026; 0.4.0 had `c71899d9`): the runtime NonbigR.exe
-  carries from 0.4.1, with NonbigR's patch (`patches/victory-nvidia/nonbigr-on-victory-nvidia-84bd61e2.patch`,
-  commit list `COMMITS-84bd61e2.txt`: 10 commits). 0.3.0 carried it at `df2daafe`
-  (`nonbigr-on-victory-nvidia-df2daafe.patch`, `COMMITS-df2daafe.txt`: 9 commits). 0.2.x carried it at `9d6300fa`; that patch
-  (`nonbigr-on-victory-nvidia-9d6300fa.patch`, `COMMITS.txt`) stays for reference. Its README credits
-  the many projects it was built from. NonbigR's F1 menu keeps the credit:
+- **[VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA)** by pepezin-ai (trustno1-coder),
+  GPL-3.0-or-later, at `5fabb46e` (trustno1-coder's main, 30 Nov 2026): the runtime, with NonbigR's
+  patch `patches/victory-nvidia/nonbigr-on-victory-nvidia-5fabb46e.patch` (commit list
+  `COMMITS-5fabb46e.txt`). Earlier bases (`84bd61e2` for 0.4.1-0.4.4, `c71899d9` for 0.4.0,
+  `df2daafe` for 0.3.0, `9d6300fa` for 0.2.x) and their patches are in this repository's history. Its
+  README credits the many projects it was built from. NonbigR's F1 menu keeps the credit:
   "GITHUB.COM/LOWBACON/NONBIGR - BUILT ON VICTORY-NVIDIA".
+  Since 2026-12-01 GitHub answers HTTP 451 (unavailable for legal reasons) for this repository and for
+  Marvisak/VIctory.
+- **Pull requests to VIctory-NVIDIA that the patch carries** (ported by NonbigR; each author's work,
+  GPL-3.0-or-later like the runtime): #4774, #4775, #4757 by henriazz10; #4876, #4877 by Kenzim;
+  #4837 (in part) by Pototoooo; #4337 by harrisotiropoulos-jpg; #4693 by KruIN689; #4144 by
+  steven-seagull27; #4347 by advxrsary (with #818 by Ahyildiz); #4535 by Lyrnc (re-landing work by
+  dheerajc8073, Yoshi-233, yumaste and Gauss999); #4576 by Mikey970; and the helper-thread count from
+  foxhound `f00857a4`. What each changes, and its own measurements, are in
+  [docs/research/UPSTREAM_COMPARISON.md](docs/research/UPSTREAM_COMPARISON.md).
+- **Crates the runtime is built with** (from its `Cargo.lock`): mostly MIT or Apache-2.0; also
+  `opus-pure` (BSD-3-Clause), `zlib-rs` (Zlib), `blake3` (CC0-1.0 or Apache-2.0), `unicode-ident`
+  ((MIT or Apache-2.0) and Unicode-3.0), `mimalloc` (MIT). None is copyleft. The full list is in
+  [docs/research/DEPENDENCY_AUDIT.md](docs/research/DEPENDENCY_AUDIT.md).
 - **[foxhound](https://github.com/readmet3xt-lab/foxhound)** by readmet3xt-lab, GPL-3.0-or-later: the
   base VIctory-NVIDIA stands on (Series X at 1440p, the copy machinery that runs about twice as fast,
   DLSS and frame generation through NVIDIA Streamline, loaded at run time from a folder you supply).
@@ -57,7 +69,8 @@ Licence note on upstreams (an observation, not legal advice): XCL's `crates/xcl/
   repository or in NonbigR.exe. The runtime fetches it from the author's own GitHub release, checked
   against the SHA-256 the author published, only when you ask: with `victory get-mfg` (the launcher's
   "Get MFG Unlocker (mod)" button), or at the next start after you turn on F1 > MFG UNLOCKER. The
-  launcher itself has no network code.
+  launcher's own network code (`crates/nonbigr-launcher/src/net.rs`) is the update check and the
+  downloads you start, over HTTPS, checked against SHA-256.
 - **`tools/vendor/`**: VIctory-NVIDIA's download scripts at `df2daafe`, GPL-3.0-or-later, with credit
   (see [tools/vendor/README.md](tools/vendor/README.md)). `get-nvidia-sdks.ps1` and `get-amd-fsr.ps1`
   are copied unchanged. The `Get-NVIDIA-DLSS.cmd` and `Get-AMD-FSR.cmd` wrappers are changed: new

@@ -2,6 +2,14 @@
 
 ## Unreleased (2026-12-01)
 
+- **2026-12-02, runtime patch (37 commits), built and unit-tested, not yet measured in the game:**
+  copies into title memory flush only the refreshes over them; ports of VIctory-NVIDIA pull requests
+  #4774, #4876, #4877, #4757, #4775, #4837 (part), #4576, #4337, #4693, #4144, #4347, #4535 (authors
+  in THIRD_PARTY.md); a depth-state fix for 25,322 D3D12 debug-layer errors; the translator's build
+  script fixed after the folder rename. Docs: ENGINEERING_STATUS.md rewritten from evidence,
+  docs/COMPATIBILITY.md (587 of 587 imports bound, 0 missing), docs/REVERSE_ENGINEERING.md,
+  docs/research/ (architecture, dependencies, gaps, upstream comparison, D3D12 warnings).
+  `tools/ab_report.py` reads in-run A/B logs.
 - **Every shader program translates**: 25,694 of 25,694 pass Microsoft's DXIL validator. Before
   this, 25,693; the 0.4.x releases still have 25,693. The last one, the adaptive shadow tracer
   `CS_TraceShadowRays_FullAdaptive`, reused registers for a lane mask on one path and a number

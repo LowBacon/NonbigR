@@ -1,18 +1,37 @@
-ab2288c7 NonbigR everywhere in the runtime's comments and the audio stream's name
-83f2970b Shader translator: a closure that needs no mut
-5d3ed0de Texture copies between block-compressed families go through a buffer (the GPU failure)
-edd05d99 Cargo.lock: victory-gpu as a direct dependency of the app (play's preload key)
-1b58efd4 Preload key without diagnostic switches; a profile build; A/B of card forwarding
-71bf0174 Shader translator: the mask-and-number join read as a number only where a read fails
-627a8e38 Shader translator: a lane mask joined with a number is read as the number it is
-f267fd50 play: a preload for every runtime and every set of translator switches: switching F1's ray tracing on after a preload made the game make hundreds of pipelines a second while it played (seconds of 0.2-0.9 fps); now the next start preloads once (pipelines/preloaded/<key>)
-5eba483d NonbigR in what players see (window, title-bar counter, the GPU name the title reads, power request, messages, the program's own name; NonbigR-Runtime.exe in its messages); the F1 menu drawn in NonbigR's colours by line kind, with a palette for every swap-chain format and an offline preview; two tests made exact: the barrier test knows a dead UAV load goes first, the range-read test tolerates other tests' remappings in a round
-6b5a16b9 Tests brought up to the merged tree: the card compare's capture argument, occlusion queries as work; the validator tool's folder named NONBIGR_VALIDATE_DIR (not a translator switch)
-e6101ac0 FidelityFX: NonbigR's upscaler stand-in only with AMD's PC files set; play keeps VICTORY_HOME across restarts
-e1733859 F1 menu: NonbigR's name and repository, with the fork it is built on
-5b59efee Offline translate-and-validate and disassembly tests (NonbigR); the rest of the earlier shader commit is upstream now (heap view addresses, level of detail)
-288fcd45 Shaders: signature parts as the validator builds them; one interpolation mode a row
-f0a1c47b FidelityFX: the title's upscale context flags said by name; AMD's runtime's messages go to our log (not to the title's callback); VICTORY_FFX_DEBUG=1 turns on its checks, VICTORY_FFX_ADD_FLAGS adds creation flags; dispatches logged with their inputs, exposure and reset
-68cdb9e1 FidelityFX stage 2: the title's FSR calls run AMD's PC upscaler on the host device and the host list (VICTORY_FFX_DIR); list hooks for external host work (NonbigR)
-680be517 FidelityFX pseudo-module (stage 1: NO_PROVIDER, logs descriptor types); constant null descriptors at a join read the null slot; finer refusal reasons (NonbigR)
 e3e1e87c Audio: VICTORY_AUDIO_DELAY_MS holds the title's sound back so speech meets the mouths (off by default)
+680be517 FidelityFX pseudo-module (stage 1: NO_PROVIDER, logs descriptor types); constant null descriptors at a join read the null slot; finer refusal reasons (NonbigR)
+68cdb9e1 FidelityFX stage 2: the title's FSR calls run AMD's PC upscaler on the host device and the host list (VICTORY_FFX_DIR); list hooks for external host work (NonbigR)
+f0a1c47b FidelityFX: the title's upscale context flags said by name; AMD's runtime's messages go to our log (not to the title's callback); VICTORY_FFX_DEBUG=1 turns on its checks, VICTORY_FFX_ADD_FLAGS adds creation flags; dispatches logged with their inputs, exposure and reset
+288fcd45 Shaders: signature parts as the validator builds them; one interpolation mode a row
+5b59efee Offline translate-and-validate and disassembly tests (NonbigR); the rest of the earlier shader commit is upstream now (heap view addresses, level of detail)
+e1733859 F1 menu: NonbigR's name and repository, with the fork it is built on
+e6101ac0 FidelityFX: NonbigR's upscaler stand-in only with AMD's PC files set; play keeps VICTORY_HOME across restarts
+6b5a16b9 Tests brought up to the merged tree: the card compare's capture argument, occlusion queries as work; the validator tool's folder named NONBIGR_VALIDATE_DIR (not a translator switch)
+5eba483d NonbigR in what players see (window, title-bar counter, the GPU name the title reads, power request, messages, the program's own name; NonbigR-Runtime.exe in its messages); the F1 menu drawn in NonbigR's colours by line kind, with a palette for every swap-chain format and an offline preview; two tests made exact: the barrier test knows a dead UAV load goes first, the range-read test tolerates other tests' remappings in a round
+f267fd50 play: a preload for every runtime and every set of translator switches: switching F1's ray tracing on after a preload made the game make hundreds of pipelines a second while it played (seconds of 0.2-0.9 fps); now the next start preloads once (pipelines/preloaded/<key>)
+627a8e38 Shader translator: a lane mask joined with a number is read as the number it is
+71bf0174 Shader translator: the mask-and-number join read as a number only where a read fails
+1b58efd4 Preload key without diagnostic switches; a profile build; A/B of card forwarding
+edd05d99 Cargo.lock: victory-gpu as a direct dependency of the app (play's preload key)
+5d3ed0de Texture copies between block-compressed families go through a buffer (the GPU failure)
+83f2970b Shader translator: a closure that needs no mut
+ab2288c7 NonbigR everywhere in the runtime's comments and the audio stream's name
+0148eddb Copies into title memory flush only the pending refreshes over them (VICTORY_SCOPED_FLUSH)
+b4ed2332 Ports from open upstream pull requests: no-op refreshes dropped early (#4774), guards of a submission in one batch (#4876), refreshes within a run left out and a narrower asking gap (#4877); the refresh helpers' count worked out once (foxhound f00857a4); a scoped flush drops the fast no-op snapshot
+9533d390 Port of upstream #4337: Hardware ray tracing: top levels name only bottom structures already submitted (device lost with VICTORY_HW_RT=1)
+1758c08f Port of upstream #4759: Keep alias-safe VICTORY_WC_NO_BACK under VICTORY_HW_RT and always copy back DXR postbuild sizes
+3d8a85cf Port of upstream #4775: Unified memory: copy back only the aliased sub-ranges of a write-combined piece (VICTORY_UNIFIED_ALIAS_RANGE)
+0377dca0 Port of upstream #4693: Play: RAY TRACING runs on the card's ray tracing cores where it has DXR 1.1 (roaming 28 fps / 31 frames over 50 ms vs 14 / 485 in shaders)
+8971eed9 Port of upstream #4347: Reflections and stand-in light: fill the tiles the miss program leaves, hold them to the light around (#818 rebased), sky level and night floor
+df0f17e8 Port of upstream #4757: Submit thread: fills split by bytes, journal skips writes overwritten in the same round (VICTORY_COPIES_FILLS_FAST, VICTORY_WATCH_FAST_JOURNAL)
+9b08c3e5 Port of upstream #4535: Re-land the four ambient PRs reverted in v2026.11.30.01 (#1930 #1995 #2336 #1736), with a WARP test of the air's bound
+c3bdd0d9 Port of upstream #4144: perf(hwrt): cache static clamped IBs, dedup sanitize state, and cut BLAS/TLAS overhead
+831d0e2e Port of upstream #4837: perf(gpu): FastTls, lock-free keep_ref, O(1) SAME_ENTRIES, MISS_GAPS cache, and 8MiB list stack
+46089aa2 Translator build script: its folder read when it runs (after a rename it hashed nothing and listed no switches; one cache key for every translator)
+d2ff1ef1 Merge branch 'nonbigr/perf2' into nonbigr/nvidia5
+5f993932 Merge branch 'nonbigr/reflect' into nonbigr/nvidia5
+7664e19e Merge branch 'nonbigr/hwrt' into nonbigr/nvidia5
+a615508b Reflections: the miss program kept for the fill only with the reflection estimate on
+38356f40 The one asking joins ranges over #4877's gap (the merge with #4757 had hidden it)
+62df24f1 Port of upstream #4576: Write watch: a submission's askings spread over threads (VICTORY_SUBMIT_PARALLEL=<n>, opt-in)
+f46009f8 Depth state: a draw moves its depth texture back after a shader read left it in SHADER_RESOURCE
