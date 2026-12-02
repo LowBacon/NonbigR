@@ -45,7 +45,8 @@ Licence note on upstreams (an observation, not legal advice): XCL's `crates/xcl/
   Since 2026-12-01 GitHub answers HTTP 451 (unavailable for legal reasons) for this repository and for
   Marvisak/VIctory.
 - **Pull requests to VIctory-NVIDIA that the patch carries** (ported by NonbigR; each author's work,
-  GPL-3.0-or-later like the runtime): #4774, #4775, #4757 by henriazz10; #4876, #4877 by Kenzim;
+  GPL-3.0-or-later like the runtime): #4774, #4775, #4757 by henriazz10; #4876, #4877 and the views' thread count of #4875 by Kenzim; #4759 by steven-seagull27;
+  #4920 by xteral67;
   #4837 (in part) by Pototoooo; #4337 by harrisotiropoulos-jpg; #4693 by KruIN689; #4144 by
   steven-seagull27; #4347 by advxrsary (with #818 by Ahyildiz); #4535 by Lyrnc (re-landing work by
   dheerajc8073, Yoshi-233, yumaste and Gauss999); #4576 by Mikey970; and the helper-thread count from

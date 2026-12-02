@@ -35,3 +35,7 @@ a615508b Reflections: the miss program kept for the fill only with the reflectio
 38356f40 The one asking joins ranges over #4877's gap (the merge with #4757 had hidden it)
 62df24f1 Port of upstream #4576: Write watch: a submission's askings spread over threads (VICTORY_SUBMIT_PARALLEL=<n>, opt-in)
 f46009f8 Depth state: a draw moves its depth texture back after a shader read left it in SHADER_RESOURCE
+0b7611b1 In-place copies move their destination back to COMMON (VICTORY_PLACE_SETTLE, on); views' pool takes half the hardware threads, 4 to 8 (part of upstream #4875); scoped-flush split is pure and tested
+a36cecd2 Port of upstream #4759: Keep alias-safe VICTORY_WC_NO_BACK under VICTORY_HW_RT and always copy back DXR postbuild sizes
+4f493148 Port of upstream #4920: Pipeline library: VICTORY_LIBRARY_TRIM=once lets the file's pages go once, not after every burst of loads (off by default)
+46f82a5e Scoped flush: an empty range shares no byte (overlaps); placed-copy test reads from the next list and collects state messages

@@ -6,13 +6,15 @@ by readmet3xt-lab, on Marvisak's VIctory, with NonbigR's additions on top.
 
 | Patch | Base | Commit list | Status |
 |---|---|---|---|
-| `nonbigr-on-victory-nvidia-5fabb46e.patch` | VIctory-NVIDIA `5fabb46e` (2026-11-30) | `COMMITS-5fabb46e.txt` (37 commits, 42 files) | current |
+| `nonbigr-on-victory-nvidia-5fabb46e.patch` | VIctory-NVIDIA `5fabb46e` (2026-11-30) | `COMMITS-5fabb46e.txt` (41 commits, 45 files) | current |
 
 Earlier patches (for the bases of NonbigR 0.1 to 0.4.4) are in the repository's history.
 
 The patch is everything the project adds to its base (`git diff 5fabb46e <last commit>`). It was
 checked with `git apply --check` on a clean `5fabb46e` (2026-12-02). The runtime's tests pass with it
-(victory-gpu 1,126, victory-shader 541, victory 93; release build, Windows). None of the changes
+(victory-gpu 1,136, victory-shader 541, victory 93; release build, Windows; one watch test,
+`a_late_fault_leaves_the_guard_taken_since`, failed once in a full parallel run and passed 8 of 8
+alone: it shares global state with other tests). None of the changes
 above is measured in the game yet: see [ENGINEERING_STATUS.md](../../ENGINEERING_STATUS.md).
 
 Upstream note: since 2026-12-01 GitHub answers HTTP 451 for VIctory-NVIDIA and VIctory, so the clone
@@ -40,13 +42,17 @@ The commits are listed in `COMMITS-5fabb46e.txt`. In short:
   - ported pull requests: no-op refreshes dropped early (#4774), a submission's guards in one go
     (#4876), refreshes inside a run left out and a 2 MiB asking gap (#4877), fills split by bytes and
     fewer journal writes (#4757), copy-back only of aliased sub-ranges (#4775), lock-free lookups
-    (#4837, in part), the write watch asked on several threads (#4576, `VICTORY_SUBMIT_PARALLEL`, off).
+    (#4837, in part), the write watch asked on several threads (#4576, `VICTORY_SUBMIT_PARALLEL`, off);
+  - the view heap pass's pool takes half the hardware threads, 4 to 8 (from #4875).
 - **Hardware ray tracing:** top levels name only submitted bottom levels (#4337), F1 RAY TRACING uses
-  the RT cores (#4693), less CPU per build (#4144).
+  the RT cores (#4693), less CPU per build (#4144), shader writes left on the card under hardware RT
+  when asked (#4759, `VICTORY_HWRT_WC_NO_BACK`, off).
+- **Memory:** the pipeline library's file pages let go once (#4920, `VICTORY_LIBRARY_TRIM=once`, off).
 - **Lighting:** the reflections fill and sky level (#4347), four ambient fixes re-landed (#4535); the
   miss program is kept only with the reflection estimate on (NonbigR).
 - **D3D12 state:** a draw moves its depth texture back after a shader read left it in the shader-read
-  state (25,322 debug-layer errors in one run).
+  state (25,322 debug-layer errors in one run); a copy recorded at its place moves its destination
+  back to COMMON (`VICTORY_PLACE_SETTLE`, on; aimed at 68,451 more).
 - **Build:** the translator's build script finds its sources after a folder rename (the shader cache
   key had stopped changing).
 - **Shader translator:**

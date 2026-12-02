@@ -35,8 +35,14 @@ On the runtime branch `nonbigr/nvidia5`, built and unit-tested, **not yet run in
 - Ported from open VIctory-NVIDIA pull requests (authors credited in
   [docs/research/UPSTREAM_COMPARISON.md](docs/research/UPSTREAM_COMPARISON.md)): #4774, #4876, #4877,
   #4775, #4757, #4837 (part), #4337, #4693, #4144, #4347, #4535, #4576.
-- On a separate branch, not merged: #4759, #4920, #4926, #4890 (memory). #4926 and #4890 change
-  behaviour with no switch and wait for measurement.
+- Added 2026-12-02 (branch `nonbigr/nvidia6`): in-place copies move their destination back to
+  COMMON (`VICTORY_PLACE_SETTLE`, on; for the 68,451 COPY_DEST messages, see
+  [docs/research/D3D12_WARNINGS.md](docs/research/D3D12_WARNINGS.md)); the views' pool of the heap
+  pass takes half the hardware threads, 4 to 8 (8 here; part of #4875, `VICTORY_VIEW_THREADS`
+  still overrides); #4759 and #4920 merged (both opt-in: `VICTORY_HWRT_WC_NO_BACK`,
+  `VICTORY_LIBRARY_TRIM=once`).
+- On a separate branch, not merged: #4926, #4890 (memory). They change behaviour with no switch
+  and wait for measurement.
 
 The upstream pull requests' own measurements are on other hardware; none is claimed here.
 
@@ -47,7 +53,7 @@ The upstream pull requests' own measurements are on other hardware; none is clai
 | Imports of the executable | 587 of 587 resolve (102 ours, 417 Windows, 68 the game's own DLLs); 0 missing | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md), bind line of 10 logs |
 | Shaders | 25,694 of 25,694 translate and validate offline | shader census |
 | GPU crash "host command list did not close" | fixed (BC3 to BC7 copy through a buffer); one clean 10-minute run | KNOWN_ISSUES.md |
-| D3D12 debug layer | 94,138 errors (id 538) in one run: 25,322 the depth bug above (fixed, unmeasured), 68,451 buffers left in COPY_DEST by in-place copies (mostly benign with enhanced barriers; open) | [docs/research/D3D12_WARNINGS.md](docs/research/D3D12_WARNINGS.md) |
+| D3D12 debug layer | 94,138 errors (id 538) in one run: 25,322 the depth bug above (fixed, unmeasured), 68,451 buffers left in COPY_DEST (in-place copies now move theirs back, unmeasured; a second suspect, the refresh list, is open) | [docs/research/D3D12_WARNINGS.md](docs/research/D3D12_WARNINGS.md) |
 | Ray tracing | off in play (`VICTORY_BVH_BUILDER=0`): ~900 ray-tracing passes an interval left out, reflections' miss program left out; lighting is a stand-in estimate. Hardware RT (`VICTORY_HW_RT=1`) not validated on this card; upstream #4792 reports a device-removed crash on a 4070 Ti | logs |
 | Cutscenes, mouth movement, audio | work (player) | player, 2026-12-01 |
 | White screen while driving | open; hypothesis: descriptor heap cap (upstream #2625) | KNOWN_ISSUES.md |
@@ -65,7 +71,8 @@ trustno1-coder/VIctory-NVIDIA and Marvisak/VIctory answer HTTP 451 (blocked for 
 1. In-run A/B of the new refresh changes, then of `VICTORY_SUBMIT_PARALLEL`, on the frozen save.
 2. A sampling profile of the submitting thread in the world (`VICTORY_PROFILE`), to rank its functions.
 3. Hardware ray tracing on this card: stability first (#4337 is in), then cost (#4759).
-4. The buffers left in COPY_DEST: explicit transitions after in-place copies, checked with the debug layer.
+4. The buffers left in COPY_DEST: a debug-layer run with and without `VICTORY_PLACE_SETTLE`, then
+   the refresh list if messages remain.
 
 The previous status (2026-11-24: milestones A to E, about 1 fps in the world) is in this file's git
 history.

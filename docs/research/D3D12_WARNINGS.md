@@ -139,3 +139,32 @@ search** for "debug layer", "barrier", "resource state" and "538".
      `SHADER_RESOURCE` → `DEPTH_READ` transition.
 4. **After the fixes:** repeat the debug-layer bench run on the same save, and compare the count
    of id 538 messages with this run's 94,138.
+
+## What was done (2026-12-02)
+
+Built and unit-tested on runtime branch `nonbigr/nvidia6`; **no debug-layer game run yet**, so the
+effect on the counts above is not measured.
+
+- **#3 (depth cache):** fixed by keeping the cache but noting a shader read of the bound depth
+  texture, so the next draw moves it back (`depth_state_due`, `note_depth_read`; test
+  `depth_state_tests::a_shader_read_of_the_bound_depth_texture_makes_the_next_draw_move_it_back`).
+- **#1 and #2, first part:** `place_copy` now moves its destination back to `COMMON` with a legacy
+  transition after the copy, wherever it does not use enhanced buffer barriers
+  (`VICTORY_PLACE_SETTLE`, on; `0` turns it off for an A/B). Only the destination is moved: the
+  copy wrote it, so it is in `COPY_DEST` and nothing else, and the transition's "before" state is
+  certain. The source is not moved: a read state may have been combined with others, and a wrong
+  "before" would be a new error. The frame line of in-place copies counts the transitions.
+- **The unit test could not reproduce #1 or #2.** With `VICTORY_D3D12_DEBUG=1` in a diagnostics
+  test build, the system's debug layer reported nothing for a copy into a buffer followed by a
+  copy out of it, in one list or in two lists of one submission, with or without the fix. The
+  game loads its own D3D12 runtime, whose layer reported these messages. The new test
+  (`a_placed_copy_leaves_its_destination_usable`) therefore checks the bytes and that the
+  transition itself draws no message.
+- **A second suspect for #1:** the list that brings host copies up to date before a submission
+  (`Own::record`, `host/send.rs`) copies into host copies and moves only those with a "before"
+  copy to a readable state; the others stay in `COPY_DEST` or `UNORDERED_ACCESS`. If that list is
+  executed in the same `ExecuteCommandLists` call as the title's lists, a title root view of one
+  of those host copies would draw message #1. Not changed: it needs the debug-layer run first.
+
+**Next:** a diagnostics build, `VICTORY_D3D12_DEBUG=1`, on the frozen save, twice: with
+`VICTORY_PLACE_SETTLE=0` and without. Count id 538 by message text in each.

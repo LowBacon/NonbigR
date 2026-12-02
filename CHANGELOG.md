@@ -2,7 +2,12 @@
 
 ## Unreleased (2026-12-01)
 
-- **2026-12-02, runtime patch (37 commits), built and unit-tested, not yet measured in the game:**
+- **2026-12-02, later, built and unit-tested, not yet measured in the game:** in-place copies
+  move their destination buffer back to COMMON after the copy (`VICTORY_PLACE_SETTLE`, on), aimed
+  at the 68,451 COPY_DEST debug-layer messages; the view heap pass's pool takes half the hardware
+  threads, 4 to 8 (from VIctory-NVIDIA #4875 by Kenzim); #4759 and #4920 merged (opt-in); tests
+  for the scoped flush's split and for the views' pool size.
+- **2026-12-02, runtime patch (37 commits; 41 with the entry above), built and unit-tested, not yet measured in the game:**
   copies into title memory flush only the refreshes over them; ports of VIctory-NVIDIA pull requests
   #4774, #4876, #4877, #4757, #4775, #4837 (part), #4576, #4337, #4693, #4144, #4347, #4535 (authors
   in THIRD_PARTY.md); a depth-state fix for 25,322 D3D12 debug-layer errors; the translator's build
