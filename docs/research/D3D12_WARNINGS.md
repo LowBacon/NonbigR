@@ -160,11 +160,14 @@ effect on the counts above is not measured.
   game loads its own D3D12 runtime, whose layer reported these messages. The new test
   (`a_placed_copy_leaves_its_destination_usable`) therefore checks the bytes and that the
   transition itself draws no message.
-- **A second suspect for #1:** the list that brings host copies up to date before a submission
-  (`Own::record`, `host/send.rs`) copies into host copies and moves only those with a "before"
-  copy to a readable state; the others stay in `COPY_DEST` or `UNORDERED_ACCESS`. If that list is
-  executed in the same `ExecuteCommandLists` call as the title's lists, a title root view of one
-  of those host copies would draw message #1. Not changed: it needs the debug-layer run first.
+- **The refresh list ruled out (read, 2026-12-02):** the list that brings host copies up to date
+  (`Own::record`, `host/send.rs`, and the copies beside it in `host.rs`) is executed in an
+  `ExecuteCommandLists` call of its own, so promoted states end with it and cannot reach the
+  title's lists. Inside it, every host copy that its hash pass binds as a root view is moved from
+  `COPY_DEST` to `NON_PIXEL_SHADER_RESOURCE` first, on both paths. The exception is the upload
+  check (`VICTORY_UPCOPY_CHECK=1`, off), which leaves looked-at copies in `COPY_DEST`. That leaves
+  the in-place copies, recorded into the title's own lists ahead of its compute work, as the
+  source of #1 and #2: what `VICTORY_PLACE_SETTLE` addresses.
 
 **Next:** a diagnostics build, `VICTORY_D3D12_DEBUG=1`, on the frozen save, twice: with
 `VICTORY_PLACE_SETTLE=0` and without. Count id 538 by message text in each.

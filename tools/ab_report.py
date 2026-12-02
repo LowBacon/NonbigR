@@ -21,7 +21,7 @@ ASKED = re.compile(r'VICTORY_AB=([^\s"]+)')
 
 def main():
     path = sys.argv[1]
-    phases, names = [], None
+    phases, names, seen = [], None, {}
     for line in open(path, encoding='utf-8', errors='replace'):
         line = ANSI.sub('', line)
         if names is None:
@@ -30,6 +30,10 @@ def main():
                 names = m.group(1).split(',')[1:]
         m = PHASE.search(line)
         if m:
+            # A phase with one switch on names that switch's bit.
+            bits, on = int(m.group(2)), m.group(3).replace(',', ' ').split()
+            if len(on) == 1 and bits and bits & (bits - 1) == 0:
+                seen[bits.bit_length() - 1] = on[0]
             phases.append({
                 'bits': int(m.group(2)), 'frames': int(m.group(4)),
                 'mean': float(m.group(5)), 'median': float(m.group(6)), 'p90': float(m.group(7)),
@@ -42,7 +46,9 @@ def main():
     # and the first of those (it may hold the end of the load) left out.
     world = [p for p in phases if p['draws'] >= MIN_DRAWS]
     phases = world[1:]
-    names = names or [f'switch{i}' for i in range(8)]
+    if not names:
+        count = max(seen, default=-1) + 1
+        names = [seen.get(i, f'switch{i}') for i in range(max(count, 1))]
     by = collections.defaultdict(list)
     for p in phases:
         by[p['bits']].append(p)

@@ -53,7 +53,7 @@ The upstream pull requests' own measurements are on other hardware; none is clai
 | Imports of the executable | 587 of 587 resolve (102 ours, 417 Windows, 68 the game's own DLLs); 0 missing | [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md), bind line of 10 logs |
 | Shaders | 25,694 of 25,694 translate and validate offline | shader census |
 | GPU crash "host command list did not close" | fixed (BC3 to BC7 copy through a buffer); one clean 10-minute run | KNOWN_ISSUES.md |
-| D3D12 debug layer | 94,138 errors (id 538) in one run: 25,322 the depth bug above (fixed, unmeasured), 68,451 buffers left in COPY_DEST (in-place copies now move theirs back, unmeasured; a second suspect, the refresh list, is open) | [docs/research/D3D12_WARNINGS.md](docs/research/D3D12_WARNINGS.md) |
+| D3D12 debug layer | 94,138 errors (id 538) in one run: 25,322 the depth bug above (fixed, unmeasured), 68,451 buffers left in COPY_DEST by in-place copies (now moved back, unmeasured; the refresh list was read and ruled out) | [docs/research/D3D12_WARNINGS.md](docs/research/D3D12_WARNINGS.md) |
 | Ray tracing | off in play (`VICTORY_BVH_BUILDER=0`): ~900 ray-tracing passes an interval left out, reflections' miss program left out; lighting is a stand-in estimate. Hardware RT (`VICTORY_HW_RT=1`) not validated on this card; upstream #4792 reports a device-removed crash on a 4070 Ti | logs |
 | Cutscenes, mouth movement, audio | work (player) | player, 2026-12-01 |
 | White screen while driving | open; hypothesis: descriptor heap cap (upstream #2625) | KNOWN_ISSUES.md |
@@ -72,7 +72,7 @@ trustno1-coder/VIctory-NVIDIA and Marvisak/VIctory answer HTTP 451 (blocked for 
 2. A sampling profile of the submitting thread in the world (`VICTORY_PROFILE`), to rank its functions.
 3. Hardware ray tracing on this card: stability first (#4337 is in), then cost (#4759).
 4. The buffers left in COPY_DEST: a debug-layer run with and without `VICTORY_PLACE_SETTLE`, then
-   the refresh list if messages remain.
+   the remaining messages, if any.
 
 The previous status (2026-11-24: milestones A to E, about 1 fps in the world) is in this file's git
 history.
