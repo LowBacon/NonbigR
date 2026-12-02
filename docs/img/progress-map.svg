@@ -1,0 +1,451 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1108" viewBox="0 0 1000 1108" role="img" aria-label="Progress map: playable build 68.51%">
+<defs><pattern id="p1" patternUnits="userSpaceOnUse" x="5" y="62" width="15.72" height="14.54"><rect width="15.72" height="14.54" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p2" patternUnits="userSpaceOnUse" x="5" y="282.13" width="15.72" height="12.98"><rect width="15.72" height="12.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p3" patternUnits="userSpaceOnUse" x="132.76" y="62" width="15.86" height="14.29"><rect width="15.86" height="14.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p4" patternUnits="userSpaceOnUse" x="132.76" y="178.33" width="15.86" height="13.27"><rect width="15.86" height="13.27" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p5" patternUnits="userSpaceOnUse" x="132.76" y="273.22" width="15.86" height="14.46"><rect width="15.86" height="14.46" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p6" patternUnits="userSpaceOnUse" x="214.07" y="62" width="14.08" height="16.79"><rect width="14.08" height="16.79" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p7" patternUnits="userSpaceOnUse" x="286.45" y="62" width="14.08" height="16.79"><rect width="14.08" height="16.79" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p8" patternUnits="userSpaceOnUse" x="358.83" y="62" width="16.15" height="14"><rect width="16.15" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p9" patternUnits="userSpaceOnUse" x="425.41" y="62" width="16.15" height="14"><rect width="16.15" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p10" patternUnits="userSpaceOnUse" x="214.07" y="147.97" width="15.2" height="14.2"><rect width="15.2" height="14.2" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p11" patternUnits="userSpaceOnUse" x="214.07" y="235.17" width="15.2" height="13.08"><rect width="15.2" height="13.08" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p12" patternUnits="userSpaceOnUse" x="214.07" y="302.55" width="15.2" height="14.36"><rect width="15.2" height="14.36" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p13" patternUnits="userSpaceOnUse" x="214.07" y="302.55" width="15.2" height="14.36"><rect width="15.2" height="14.36" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p14" patternUnits="userSpaceOnUse" x="276.87" y="147.97" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p15" patternUnits="userSpaceOnUse" x="276.87" y="205.04" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p16" patternUnits="userSpaceOnUse" x="276.87" y="262.12" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p17" patternUnits="userSpaceOnUse" x="276.87" y="262.12" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p18" patternUnits="userSpaceOnUse" x="276.87" y="319.19" width="16.78" height="13.6"><rect width="16.78" height="13.6" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p19" patternUnits="userSpaceOnUse" x="329.2" y="147.97" width="15.09" height="15.13"><rect width="15.09" height="15.13" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p20" patternUnits="userSpaceOnUse" x="376.46" y="147.97" width="13.34" height="15.13"><rect width="13.34" height="15.13" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p21" patternUnits="userSpaceOnUse" x="418.48" y="147.97" width="17.38" height="11.35"><rect width="17.38" height="11.35" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p22" patternUnits="userSpaceOnUse" x="455.24" y="147.97" width="17.38" height="11.35"><rect width="17.38" height="11.35" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p23" patternUnits="userSpaceOnUse" x="329.2" y="195.36" width="14.13" height="15.82"><rect width="14.13" height="15.82" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p24" patternUnits="userSpaceOnUse" x="373.6" y="195.36" width="14.13" height="15.82"><rect width="14.13" height="15.82" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p25" patternUnits="userSpaceOnUse" x="418" y="195.36" width="17.5" height="10.54"><rect width="17.5" height="10.54" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p26" patternUnits="userSpaceOnUse" x="455" y="195.36" width="17.5" height="10.54"><rect width="17.5" height="10.54" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p27" patternUnits="userSpaceOnUse" x="329.2" y="229" width="14.91" height="12.37"><rect width="14.91" height="12.37" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p28" patternUnits="userSpaceOnUse" x="329.2" y="229" width="14.91" height="12.37"><rect width="14.91" height="12.37" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p29" patternUnits="userSpaceOnUse" x="329.2" y="268.11" width="14.91" height="14.65"><rect width="14.91" height="14.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p30" patternUnits="userSpaceOnUse" x="329.2" y="299.41" width="14.91" height="14.65"><rect width="14.91" height="14.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p31" patternUnits="userSpaceOnUse" x="329.2" y="330.7" width="14.91" height="14.65"><rect width="14.91" height="14.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p32" patternUnits="userSpaceOnUse" x="361.01" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p33" patternUnits="userSpaceOnUse" x="387.21" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p34" patternUnits="userSpaceOnUse" x="413.4" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p35" patternUnits="userSpaceOnUse" x="439.6" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p36" patternUnits="userSpaceOnUse" x="465.8" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p37" patternUnits="userSpaceOnUse" x="361.01" y="257.5" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p38" patternUnits="userSpaceOnUse" x="361.01" y="286" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p39" patternUnits="userSpaceOnUse" x="361.01" y="286" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p40" patternUnits="userSpaceOnUse" x="361.01" y="314.5" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p41" patternUnits="userSpaceOnUse" x="361.01" y="343" width="12.1" height="17"><rect width="12.1" height="17" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p42" patternUnits="userSpaceOnUse" x="387.21" y="257.5" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p43" patternUnits="userSpaceOnUse" x="387.21" y="278.4" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p44" patternUnits="userSpaceOnUse" x="387.21" y="299.3" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p45" patternUnits="userSpaceOnUse" x="387.21" y="320.2" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p46" patternUnits="userSpaceOnUse" x="387.21" y="341.1" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p47" patternUnits="userSpaceOnUse" x="411.02" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p48" patternUnits="userSpaceOnUse" x="431.27" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p49" patternUnits="userSpaceOnUse" x="451.51" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p50" patternUnits="userSpaceOnUse" x="471.76" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p51" patternUnits="userSpaceOnUse" x="411.02" y="282.09" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p52" patternUnits="userSpaceOnUse" x="411.02" y="302.06" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p53" patternUnits="userSpaceOnUse" x="411.02" y="322.04" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p54" patternUnits="userSpaceOnUse" x="411.02" y="342.02" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p55" patternUnits="userSpaceOnUse" x="411.02" y="342.02" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p56" patternUnits="userSpaceOnUse" x="435.94" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p57" patternUnits="userSpaceOnUse" x="449.95" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p58" patternUnits="userSpaceOnUse" x="463.97" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p59" patternUnits="userSpaceOnUse" x="477.98" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p60" patternUnits="userSpaceOnUse" x="435.94" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p61" patternUnits="userSpaceOnUse" x="449.95" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p62" patternUnits="userSpaceOnUse" x="463.97" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p63" patternUnits="userSpaceOnUse" x="477.98" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p64" patternUnits="userSpaceOnUse" x="435.94" y="317.6" width="14.82" height="12.8"><rect width="14.82" height="12.8" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p65" patternUnits="userSpaceOnUse" x="435.94" y="332.4" width="14.82" height="12.8"><rect width="14.82" height="12.8" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p66" patternUnits="userSpaceOnUse" x="435.94" y="347.2" width="14.82" height="12.8"><rect width="14.82" height="12.8" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p67" patternUnits="userSpaceOnUse" x="452.76" y="317.6" width="11.08" height="17.03"><rect width="11.08" height="17.03" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p68" patternUnits="userSpaceOnUse" x="465.84" y="317.6" width="11.08" height="17.03"><rect width="11.08" height="17.03" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p69" patternUnits="userSpaceOnUse" x="478.92" y="317.6" width="11.08" height="17.03"><rect width="11.08" height="17.03" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p70" patternUnits="userSpaceOnUse" x="452.76" y="336.63" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p71" patternUnits="userSpaceOnUse" x="452.76" y="349.32" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p72" patternUnits="userSpaceOnUse" x="472.38" y="336.63" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p73" patternUnits="userSpaceOnUse" x="472.38" y="349.32" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p74" patternUnits="userSpaceOnUse" x="510" y="62" width="7.45" height="7.45"><rect width="7.45" height="7.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p75" patternUnits="userSpaceOnUse" x="780.04" y="62" width="7.41" height="7.35"><rect width="7.41" height="7.35" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p76" patternUnits="userSpaceOnUse" x="780.04" y="291.71" width="7.41" height="6.83"><rect width="7.41" height="6.83" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p77" patternUnits="userSpaceOnUse" x="5" y="402" width="48.5" height="49.33"><rect width="48.5" height="49.33" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p78" patternUnits="userSpaceOnUse" x="5" y="402" width="48.5" height="49.33"><rect width="48.5" height="49.33" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p79" patternUnits="userSpaceOnUse" x="510" y="402" width="32.33" height="29.6"><rect width="32.33" height="29.6" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p80" patternUnits="userSpaceOnUse" x="510" y="402" width="32.33" height="29.6"><rect width="32.33" height="29.6" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p81" patternUnits="userSpaceOnUse" x="5" y="592" width="6.61" height="6.51"><rect width="6.61" height="6.51" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p82" patternUnits="userSpaceOnUse" x="225.06" y="592" width="6.49" height="6.51"><rect width="6.49" height="6.51" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p83" patternUnits="userSpaceOnUse" x="350.39" y="592" width="6.65" height="6.47"><rect width="6.65" height="6.47" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p84" patternUnits="userSpaceOnUse" x="350.39" y="762.22" width="6.32" height="6.42"><rect width="6.32" height="6.42" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p85" patternUnits="userSpaceOnUse" x="421.94" y="762.22" width="6.19" height="6.42"><rect width="6.19" height="6.42" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p86" patternUnits="userSpaceOnUse" x="510" y="592" width="5.99" height="6"><rect width="5.99" height="6" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern></defs>
+<rect width="1000" height="1108" fill="#0d1117"/>
+<g font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#ffffff">
+<text x="4" y="21" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Playable build*: 68.51% (weighted, 16 areas)</text>
+<text x="958.56" y="20" fill="#c9d1d9">not yet</text>
+<rect x="943.56" y="10" width="11" height="11" fill="#6e7681"/>
+<text x="895.6" y="20" fill="#c9d1d9">in part</text>
+<rect x="880.6" y="10" width="11" height="11" fill="#d29922"/>
+<text x="840.68" y="20" fill="#c9d1d9">done</text>
+<rect x="825.68" y="10" width="11" height="11" fill="#2ea043"/>
+<text x="4" y="51" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Game imports: 98.64% (579/587), 8 in part</text>
+<g><title>MSVCP140.dll: 113/113 (100%)</title>
+<rect x="5" y="62" width="125.76" height="203.59" fill="url(#p1)"/>
+<rect x="5" y="265.59" width="15.72" height="14.54" fill="url(#p1)"/>
+<text x="9" y="76" stroke="#0d1117" stroke-width="3" paint-order="stroke">MSVCP140</text>
+</g>
+<g><title>api-ms-win-crt-math-l1-1-0.dll: 41/41 (100%)</title>
+<rect x="5" y="282.13" width="125.76" height="64.89" fill="url(#p2)"/>
+<rect x="5" y="347.02" width="15.72" height="12.98" fill="url(#p2)"/>
+<text x="9" y="296.13" stroke="#0d1117" stroke-width="3" paint-order="stroke">crt-math</text>
+</g>
+<g><title>libHttpClient.GDK.dll: 38/38 (100%)</title>
+<rect x="132.76" y="62" width="79.3" height="100.04" fill="url(#p3)"/>
+<rect x="132.76" y="162.04" width="47.58" height="14.29" fill="url(#p3)"/>
+<text x="136.76" y="76" stroke="#0d1117" stroke-width="3" paint-order="stroke">libHttpClien…</text>
+</g>
+<g><title>api-ms-win-crt-string-l1-1-0.dll: 31/31 (100%)</title>
+<rect x="132.76" y="178.33" width="79.3" height="79.63" fill="url(#p4)"/>
+<rect x="132.76" y="257.95" width="15.86" height="13.27" fill="url(#p4)"/>
+<text x="136.76" y="192.33" stroke="#0d1117" stroke-width="3" paint-order="stroke">crt-string</text>
+</g>
+<g><title>api-ms-win-crt-stdio-l1-1-0.dll: 29/29 (100%)</title>
+<rect x="132.76" y="273.22" width="79.3" height="72.31" fill="url(#p5)"/>
+<rect x="132.76" y="345.54" width="63.44" height="14.46" fill="url(#p5)"/>
+<text x="136.76" y="287.22" stroke="#0d1117" stroke-width="3" paint-order="stroke">crt-stdio</text>
+</g>
+<g><title>api-ms-win-crt-runtime-l1-1-0.dll: 25/25 (100%)</title>
+<rect x="214.07" y="62" width="70.38" height="83.97" fill="url(#p6)"/>
+<text x="218.07" y="76" stroke="#0d1117" stroke-width="3" paint-order="stroke">crt-runtime</text>
+</g>
+<g><title>WS2_32.dll: 25/25 (100%)</title>
+<rect x="286.45" y="62" width="70.38" height="83.97" fill="url(#p7)"/>
+<text x="290.45" y="76" stroke="#0d1117" stroke-width="3" paint-order="stroke">WS2_32</text>
+</g>
+<g><title>Bink2Scarlett.dll: 23/23 (100%)</title>
+<rect x="358.83" y="62" width="64.59" height="69.98" fill="url(#p8)"/>
+<rect x="358.83" y="131.98" width="48.44" height="14" fill="url(#p8)"/>
+<text x="362.83" y="76" stroke="#0d1117" stroke-width="3" paint-order="stroke">Bink2Sc…</text>
+</g>
+<g><title>VCRUNTIME140.dll: 23/23 (100%)</title>
+<rect x="425.41" y="62" width="64.59" height="69.98" fill="url(#p9)"/>
+<rect x="425.41" y="131.98" width="48.44" height="14" fill="url(#p9)"/>
+<text x="429.41" y="76" stroke="#0d1117" stroke-width="3" paint-order="stroke">VCRUNT…</text>
+</g>
+<g><title>api-ms-win-core-file-l1-1-0.dll: 22/22 (100%)</title>
+<rect x="214.07" y="147.97" width="60.8" height="71" fill="url(#p10)"/>
+<rect x="214.07" y="218.97" width="30.4" height="14.2" fill="url(#p10)"/>
+<text x="218.07" y="161.97" stroke="#0d1117" stroke-width="3" paint-order="stroke">core-file</text>
+</g>
+<g><title>api-ms-win-core-synch-l1-1-0.dll: 17/17 (100%)</title>
+<rect x="214.07" y="235.17" width="60.8" height="52.3" fill="url(#p11)"/>
+<rect x="214.07" y="287.47" width="15.2" height="13.08" fill="url(#p11)"/>
+<text x="218.07" y="249.17" stroke="#0d1117" stroke-width="3" paint-order="stroke">core-sy…</text>
+</g>
+<g><title>WINHTTP.dll: 12/15 (80%), 3 in part: WinHttpConnect, WinHttpOpen, WinHttpSetOption</title>
+<rect x="214.07" y="302.55" width="60.8" height="43.09" fill="url(#p12)"/>
+<rect x="214.07" y="345.64" width="45.6" height="14.36" fill="url(#p13)"/>
+<text x="218.07" y="316.55" stroke="#0d1117" stroke-width="3" paint-order="stroke">WINHTT…</text>
+</g>
+<g><title>api-ms-win-core-processthreads-l1-1-0.dll: 12/12 (100%)</title>
+<rect x="276.87" y="147.97" width="50.33" height="55.07" fill="url(#p14)"/>
+<text x="280.87" y="161.97" stroke="#0d1117" stroke-width="3" paint-order="stroke">core-p…</text>
+</g>
+<g><title>api-ms-win-crt-convert-l1-1-0.dll: 12/12 (100%)</title>
+<rect x="276.87" y="205.04" width="50.33" height="55.07" fill="url(#p15)"/>
+<text x="280.87" y="219.04" stroke="#0d1117" stroke-width="3" paint-order="stroke">crt-co…</text>
+</g>
+<g><title>xmem.dll: 10/12 (83.33%), 2 in part: XMemGetWorkingSetStatistics, XMemIsToolsMemAvailable</title>
+<rect x="276.87" y="262.12" width="50.33" height="41.31" fill="url(#p16)"/>
+<rect x="276.87" y="303.43" width="16.78" height="13.77" fill="url(#p16)"/>
+<rect x="293.64" y="303.43" width="33.55" height="13.77" fill="url(#p17)"/>
+<text x="280.87" y="276.12" stroke="#0d1117" stroke-width="3" paint-order="stroke">xmem</text>
+</g>
+<g><title>AcpHal.dll: 9/9 (100%)</title>
+<rect x="276.87" y="319.19" width="50.33" height="40.81" fill="url(#p18)"/>
+<text x="280.87" y="333.19" stroke="#0d1117" stroke-width="3" paint-order="stroke">AcpHal</text>
+</g>
+<g><title>api-ms-win-crt-time-l1-1-0.dll: 9/9 (100%)</title>
+<rect x="329.2" y="147.97" width="45.27" height="45.39" fill="url(#p19)"/>
+<text x="333.2" y="161.97" stroke="#0d1117" stroke-width="3" paint-order="stroke">crt-ti…</text>
+</g>
+<g><title>api-ms-win-core-libraryloader-l1-2-0.dll: 8/8 (100%)</title>
+<rect x="376.46" y="147.97" width="40.01" height="30.26" fill="url(#p20)"/>
+<rect x="376.46" y="178.23" width="26.68" height="15.13" fill="url(#p20)"/>
+</g>
+<g><title>api-ms-win-core-com-l1-1-0.dll: 7/7 (100%)</title>
+<rect x="418.48" y="147.97" width="34.76" height="34.04" fill="url(#p21)"/>
+<rect x="418.48" y="182.01" width="17.38" height="11.35" fill="url(#p21)"/>
+</g>
+<g><title>XboxBvhBuilder.dll: 7/7 (100%)</title>
+<rect x="455.24" y="147.97" width="34.76" height="34.04" fill="url(#p22)"/>
+<rect x="455.24" y="182.01" width="17.38" height="11.35" fill="url(#p22)"/>
+</g>
+<g><title>api-ms-win-core-sysinfo-l1-1-0.dll: 6/6 (100%)</title>
+<rect x="329.2" y="195.36" width="42.4" height="31.63" fill="url(#p23)"/>
+</g>
+<g><title>MFPlat.DLL: 6/6 (100%)</title>
+<rect x="373.6" y="195.36" width="42.4" height="31.63" fill="url(#p24)"/>
+</g>
+<g><title>api-ms-win-crt-heap-l1-1-0.dll: 5/5 (100%)</title>
+<rect x="418" y="195.36" width="35" height="21.09" fill="url(#p25)"/>
+<rect x="418" y="216.45" width="17.5" height="10.54" fill="url(#p25)"/>
+</g>
+<g><title>chad.dll: 5/5 (100%)</title>
+<rect x="455" y="195.36" width="35" height="21.09" fill="url(#p26)"/>
+<rect x="455" y="216.45" width="17.5" height="10.54" fill="url(#p26)"/>
+<text x="459" y="209.36" stroke="#0d1117" stroke-width="3" paint-order="stroke">chad</text>
+</g>
+<g><title>xapu.dll: 4/5 (80%), 1 in part: XApuConnect</title>
+<rect x="329.2" y="229" width="29.81" height="24.75" fill="url(#p27)"/>
+<rect x="329.2" y="253.74" width="14.91" height="12.37" fill="url(#p28)"/>
+</g>
+<g><title>amd_fidelityfx_loader_xbox.dll: 4/4 (100%)</title>
+<rect x="329.2" y="268.11" width="29.81" height="29.3" fill="url(#p29)"/>
+</g>
+<g><title>api-ms-win-crt-filesystem-l1-1-0.dll: 4/4 (100%)</title>
+<rect x="329.2" y="299.41" width="29.81" height="29.3" fill="url(#p30)"/>
+</g>
+<g><title>api-ms-win-crt-utility-l1-1-0.dll: 4/4 (100%)</title>
+<rect x="329.2" y="330.7" width="29.81" height="29.3" fill="url(#p31)"/>
+</g>
+<g><title>ADVAPI32.dll: 3/3 (100%)</title>
+<rect x="361.01" y="229" width="24.2" height="13.25" fill="url(#p32)"/>
+<rect x="361.01" y="242.25" width="12.1" height="13.25" fill="url(#p32)"/>
+</g>
+<g><title>api-ms-win-core-errorhandling-l1-1-0.dll: 3/3 (100%)</title>
+<rect x="387.21" y="229" width="24.2" height="13.25" fill="url(#p33)"/>
+<rect x="387.21" y="242.25" width="12.1" height="13.25" fill="url(#p33)"/>
+</g>
+<g><title>api-ms-win-core-localization-l1-2-0.dll: 3/3 (100%)</title>
+<rect x="413.4" y="229" width="24.2" height="13.25" fill="url(#p34)"/>
+<rect x="413.4" y="242.25" width="12.1" height="13.25" fill="url(#p34)"/>
+</g>
+<g><title>api-ms-win-core-memory-l1-1-0.dll: 3/3 (100%)</title>
+<rect x="439.6" y="229" width="24.2" height="13.25" fill="url(#p35)"/>
+<rect x="439.6" y="242.25" width="12.1" height="13.25" fill="url(#p35)"/>
+</g>
+<g><title>api-ms-win-core-rtlsupport-l1-1-0.dll: 3/3 (100%)</title>
+<rect x="465.8" y="229" width="24.2" height="13.25" fill="url(#p36)"/>
+<rect x="465.8" y="242.25" width="12.1" height="13.25" fill="url(#p36)"/>
+</g>
+<g><title>bcrypt.dll: 3/3 (100%)</title>
+<rect x="361.01" y="257.5" width="24.2" height="13.25" fill="url(#p37)"/>
+<rect x="361.01" y="270.75" width="12.1" height="13.25" fill="url(#p37)"/>
+</g>
+<g><title>d3d12_xs.dll: 2/3 (66.67%), 1 in part: D3D12SerializeVersionedRootSignature</title>
+<rect x="361.01" y="286" width="24.2" height="13.25" fill="url(#p38)"/>
+<rect x="361.01" y="299.25" width="12.1" height="13.25" fill="url(#p39)"/>
+</g>
+<g><title>ext-ms-win-rtcore-ntuser-window-ansi-l1-1-0.dll: 3/3 (100%)</title>
+<rect x="361.01" y="314.5" width="24.2" height="13.25" fill="url(#p40)"/>
+<rect x="361.01" y="327.75" width="12.1" height="13.25" fill="url(#p40)"/>
+</g>
+<g><title>api-ms-win-core-datetime-l1-1-1.dll: 2/2 (100%)</title>
+<rect x="361.01" y="343" width="24.2" height="17" fill="url(#p41)"/>
+</g>
+<g><title>api-ms-win-core-debug-l1-1-0.dll: 2/2 (100%)</title>
+<rect x="387.21" y="257.5" width="21.82" height="18.9" fill="url(#p42)"/>
+</g>
+<g><title>api-ms-win-core-namedpipe-l1-1-0.dll: 2/2 (100%)</title>
+<rect x="387.21" y="278.4" width="21.82" height="18.9" fill="url(#p43)"/>
+</g>
+<g><title>api-ms-win-core-processthreads-l1-1-1.dll: 2/2 (100%)</title>
+<rect x="387.21" y="299.3" width="21.82" height="18.9" fill="url(#p44)"/>
+</g>
+<g><title>api-ms-win-core-processtopology-l1-1-0.dll: 2/2 (100%)</title>
+<rect x="387.21" y="320.2" width="21.82" height="18.9" fill="url(#p45)"/>
+</g>
+<g><title>api-ms-win-core-profile-l1-1-0.dll: 2/2 (100%)</title>
+<rect x="387.21" y="341.1" width="21.82" height="18.9" fill="url(#p46)"/>
+</g>
+<g><title>api-ms-win-core-psm-appnotify-l1-1-0.dll: 2/2 (100%)</title>
+<rect x="411.02" y="257.5" width="18.24" height="22.59" fill="url(#p47)"/>
+</g>
+<g><title>api-ms-win-core-psm-appnotify-l1-1-1.dll: 2/2 (100%)</title>
+<rect x="431.27" y="257.5" width="18.24" height="22.59" fill="url(#p48)"/>
+</g>
+<g><title>api-ms-win-core-string-l1-1-0.dll: 2/2 (100%)</title>
+<rect x="451.51" y="257.5" width="18.24" height="22.59" fill="url(#p49)"/>
+</g>
+<g><title>api-ms-win-core-synch-l1-2-1.dll: 2/2 (100%)</title>
+<rect x="471.76" y="257.5" width="18.24" height="22.59" fill="url(#p50)"/>
+</g>
+<g><title>api-ms-win-core-timezone-l1-1-0.dll: 2/2 (100%)</title>
+<rect x="411.02" y="282.09" width="22.92" height="17.98" fill="url(#p51)"/>
+</g>
+<g><title>api-ms-win-crt-locale-l1-1-0.dll: 2/2 (100%)</title>
+<rect x="411.02" y="302.06" width="22.92" height="17.98" fill="url(#p52)"/>
+</g>
+<g><title>ext-ms-win-rtcore-ntuser-message-ansi-l1-1-0.dll: 2/2 (100%)</title>
+<rect x="411.02" y="322.04" width="22.92" height="17.98" fill="url(#p53)"/>
+</g>
+<g><title>xg_xs.dll: 1/2 (50%), 1 in part: XGSuggestSwizzleMode</title>
+<rect x="411.02" y="342.02" width="11.46" height="17.98" fill="url(#p54)"/>
+<rect x="422.48" y="342.02" width="11.46" height="17.98" fill="url(#p55)"/>
+</g>
+<g><title>api-ms-win-core-file-l2-1-0.dll: 1/1 (100%)</title>
+<rect x="435.94" y="282.09" width="12.02" height="15.76" fill="url(#p56)"/>
+</g>
+<g><title>api-ms-win-core-handle-l1-1-0.dll: 1/1 (100%)</title>
+<rect x="449.95" y="282.09" width="12.02" height="15.76" fill="url(#p57)"/>
+</g>
+<g><title>api-ms-win-core-heap-l2-1-0.dll: 1/1 (100%)</title>
+<rect x="463.97" y="282.09" width="12.02" height="15.76" fill="url(#p58)"/>
+</g>
+<g><title>api-ms-win-core-interlocked-l1-1-0.dll: 1/1 (100%)</title>
+<rect x="477.98" y="282.09" width="12.02" height="15.76" fill="url(#p59)"/>
+</g>
+<g><title>api-ms-win-core-libraryloader-l1-2-1.dll: 1/1 (100%)</title>
+<rect x="435.94" y="299.84" width="12.02" height="15.76" fill="url(#p60)"/>
+</g>
+<g><title>api-ms-win-core-localization-l1-2-3.dll: 1/1 (100%)</title>
+<rect x="449.95" y="299.84" width="12.02" height="15.76" fill="url(#p61)"/>
+</g>
+<g><title>api-ms-win-core-processenvironment-l1-1-0.dll: 1/1 (100%)</title>
+<rect x="463.97" y="299.84" width="12.02" height="15.76" fill="url(#p62)"/>
+</g>
+<g><title>api-ms-win-core-processthreads-l1-1-2.dll: 1/1 (100%)</title>
+<rect x="477.98" y="299.84" width="12.02" height="15.76" fill="url(#p63)"/>
+</g>
+<g><title>api-ms-win-core-string-obsolete-l1-1-0.dll: 1/1 (100%)</title>
+<rect x="435.94" y="317.6" width="14.82" height="12.8" fill="url(#p64)"/>
+</g>
+<g><title>api-ms-win-core-synch-l1-2-0.dll: 1/1 (100%)</title>
+<rect x="435.94" y="332.4" width="14.82" height="12.8" fill="url(#p65)"/>
+</g>
+<g><title>api-ms-win-core-sysinfo-l1-2-0.dll: 1/1 (100%)</title>
+<rect x="435.94" y="347.2" width="14.82" height="12.8" fill="url(#p66)"/>
+</g>
+<g><title>api-ms-win-core-windowserrorreporting-l1-1-0.dll: 1/1 (100%)</title>
+<rect x="452.76" y="317.6" width="11.08" height="17.03" fill="url(#p67)"/>
+</g>
+<g><title>ext-ms-win-rtcore-ntuser-message-l1-1-0.dll: 1/1 (100%)</title>
+<rect x="465.84" y="317.6" width="11.08" height="17.03" fill="url(#p68)"/>
+</g>
+<g><title>ext-ms-win-rtcore-ntuser-window-l1-1-0.dll: 1/1 (100%)</title>
+<rect x="478.92" y="317.6" width="11.08" height="17.03" fill="url(#p69)"/>
+</g>
+<g><title>GameInput.dll: 1/1 (100%)</title>
+<rect x="452.76" y="336.63" width="17.62" height="10.68" fill="url(#p70)"/>
+</g>
+<g><title>MFReadWrite.dll: 1/1 (100%)</title>
+<rect x="452.76" y="349.32" width="17.62" height="10.68" fill="url(#p71)"/>
+</g>
+<g><title>VCRUNTIME140_1.dll: 1/1 (100%)</title>
+<rect x="472.38" y="336.63" width="17.62" height="10.68" fill="url(#p72)"/>
+</g>
+<g><title>XCRDAPI.dll: 1/1 (100%)</title>
+<rect x="472.38" y="349.32" width="17.62" height="10.68" fill="url(#p73)"/>
+</g>
+<text x="509" y="51" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Shader programs validated: 100% (25694/25694)</text>
+<text x="996" y="51" font-size="11" fill="#8b949e" text-anchor="end">1 square = 10</text>
+<g><title>Shader programs pass Microsoft's validator, vertex and pixel: 14247/14247 (100%)</title>
+<rect x="510" y="62" width="268.04" height="290.55" fill="url(#p74)"/>
+<rect x="510" y="352.55" width="156.35" height="7.45" fill="url(#p74)"/>
+<text x="514" y="76" stroke="#0d1117" stroke-width="3" paint-order="stroke">vertex and pixel</text>
+</g>
+<g><title>Shader programs pass Microsoft's validator, mesh: 8765/8765 (100%)</title>
+<rect x="780.04" y="62" width="214.96" height="220.37" fill="url(#p75)"/>
+<rect x="780.04" y="282.37" width="51.89" height="7.35" fill="url(#p75)"/>
+<text x="784.04" y="76" stroke="#0d1117" stroke-width="3" paint-order="stroke">mesh</text>
+</g>
+<g><title>Shader programs pass Microsoft's validator, compute: 2682/2682 (100%)</title>
+<rect x="780.04" y="291.71" width="214.96" height="61.46" fill="url(#p76)"/>
+<rect x="780.04" y="353.17" width="59.3" height="6.83" fill="url(#p76)"/>
+<text x="784.04" y="305.71" stroke="#0d1117" stroke-width="3" paint-order="stroke">compute</text>
+</g>
+<text x="4" y="391" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">World frame rate*: 53.33% (16/30 fps)</text>
+<g><title>World frame rate (goal 30 fps): 16/30 (53.33%)</title>
+<rect x="5" y="402" width="485" height="49.33" fill="url(#p77)"/>
+<rect x="5" y="451.33" width="291" height="49.33" fill="url(#p77)"/>
+<rect x="296" y="451.33" width="194" height="49.33" fill="url(#p78)"/>
+<rect x="5" y="500.67" width="485" height="49.33" fill="url(#p78)"/>
+<text x="9" y="416" stroke="#0d1117" stroke-width="3" paint-order="stroke">goal 30 fps</text>
+</g>
+<text x="509" y="391" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Character effects: 70.42% (50/71)</text>
+<g><title>Character effects (decals, spatter, fire): 50/71 (70.42%)</title>
+<rect x="510" y="402" width="485" height="88.8" fill="url(#p79)"/>
+<rect x="510" y="490.8" width="161.67" height="29.6" fill="url(#p79)"/>
+<rect x="671.67" y="490.8" width="323.33" height="29.6" fill="url(#p80)"/>
+<rect x="510" y="520.4" width="355.67" height="29.6" fill="url(#p80)"/>
+<text x="514" y="416" stroke="#0d1117" stroke-width="3" paint-order="stroke">decals, spatter, fire</text>
+</g>
+<text x="4" y="581" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Tests passed*: 100% (2514/2514)</text>
+<g><title>Runtime tests, victory-gpu: 1136/1136 (100%)</title>
+<rect x="5" y="592" width="218.06" height="221.49" fill="url(#p81)"/>
+<rect x="5" y="813.49" width="92.51" height="6.51" fill="url(#p81)"/>
+<text x="9" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">victory-gpu</text>
+</g>
+<g><title>Runtime tests, victory-hle and victory-loader: 647/647 (100%)</title>
+<rect x="225.06" y="592" width="123.33" height="221.49" fill="url(#p82)"/>
+<rect x="225.06" y="813.49" width="6.49" height="6.51" fill="url(#p82)"/>
+<text x="229.06" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">victory-hle and vict…</text>
+</g>
+<g><title>Runtime tests, victory-shader: 541/541 (100%)</title>
+<rect x="350.39" y="592" width="139.61" height="161.75" fill="url(#p83)"/>
+<rect x="350.39" y="753.75" width="106.37" height="6.47" fill="url(#p83)"/>
+<text x="354.39" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">victory-shader</text>
+</g>
+<g><title>Runtime tests, victory: 96/96 (100%)</title>
+<rect x="350.39" y="762.22" width="69.55" height="51.36" fill="url(#p84)"/>
+<rect x="350.39" y="813.58" width="50.58" height="6.42" fill="url(#p84)"/>
+<text x="354.39" y="776.22" stroke="#0d1117" stroke-width="3" paint-order="stroke">victory</text>
+</g>
+<g><title>Launcher and tool tests: 94/94 (100%)</title>
+<rect x="421.94" y="762.22" width="68.06" height="51.36" fill="url(#p85)"/>
+<rect x="421.94" y="813.58" width="37.12" height="6.42" fill="url(#p85)"/>
+<text x="425.94" y="776.22" stroke="#0d1117" stroke-width="3" paint-order="stroke">Launcher…</text>
+</g>
+<text x="509" y="581" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Pipelines made ahead: 100% (76595/76595)</text>
+<text x="996" y="581" font-size="11" fill="#8b949e" text-anchor="end">1 square = 25</text>
+<g><title>Pipelines made ahead (no stutter): 76595/76595 (100%)</title>
+<rect x="510" y="592" width="485" height="222" fill="url(#p86)"/>
+<rect x="510" y="814" width="401.17" height="6" fill="url(#p86)"/>
+<text x="514" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">no stutter</text>
+</g>
+<text x="4" y="851" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Problems and features: 62% (31/50 steps)</text>
+<g><title>White screen while driving: step 1 of 5 (found). Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive.</title>
+<text x="4" y="875" stroke="#0d1117" stroke-width="3" paint-order="stroke">White screen while driving</text>
+<rect x="284" y="864" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="301" y="864" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="318" y="864" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="335" y="864" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="352" y="864" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<text x="491" y="875" fill="#c9d1d9" text-anchor="end">1/5 found</text>
+</g>
+<g><title>Reflections: step 2 of 5 (cause known). Cause known: reflection rays miss without the game's ray-tracing structures; the estimate covers opaque surfaces only.</title>
+<text x="4" y="895" stroke="#0d1117" stroke-width="3" paint-order="stroke">Reflections</text>
+<rect x="284" y="884" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="301" y="884" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="318" y="884" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="335" y="884" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="352" y="884" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<text x="491" y="895" fill="#c9d1d9" text-anchor="end">2/5 cause known</text>
+</g>
+<g><title>Black or late textures: step 3 of 5 (fix in a build). Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game.</title>
+<text x="4" y="915" stroke="#0d1117" stroke-width="3" paint-order="stroke">Black or late textures</text>
+<rect x="284" y="904" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="301" y="904" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="318" y="904" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="335" y="904" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="352" y="904" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<text x="491" y="915" fill="#c9d1d9" text-anchor="end">3/5 fix in a build</text>
+</g>
+<g><title>Characters' heads (0.4.0 base): step 3 of 5 (fix in a build). Upstream 78978f86 in 0.4.1. Not yet seen in game.</title>
+<text x="4" y="935" stroke="#0d1117" stroke-width="3" paint-order="stroke">Characters' heads</text>
+<rect x="284" y="924" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="301" y="924" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="318" y="924" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="335" y="924" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="352" y="924" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<text x="491" y="935" fill="#c9d1d9" text-anchor="end">3/5 fix in a build</text>
+</g>
+<g><title>Hardware ray tracing (DXR 1.1): step 3 of 5 (fix in a build). In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game.</title>
+<text x="4" y="955" stroke="#0d1117" stroke-width="3" paint-order="stroke">Hardware ray tracing</text>
+<rect x="284" y="944" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="301" y="944" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="318" y="944" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="335" y="944" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="352" y="944" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<text x="491" y="955" fill="#c9d1d9" text-anchor="end">3/5 fix in a build</text>
+</g>
+<g><title>F1 settings kept across restarts: step 3 of 5 (fix in a build). VICTORY_HOME kept by play's restart. Not yet seen in game.</title>
+<text x="4" y="975" stroke="#0d1117" stroke-width="3" paint-order="stroke">F1 settings kept across restarts</text>
+<rect x="284" y="964" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="301" y="964" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="318" y="964" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="335" y="964" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="352" y="964" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<text x="491" y="975" fill="#c9d1d9" text-anchor="end">3/5 fix in a build</text>
+</g>
+<g><title>GPU failure: host command list did not close (0x80070057): step 4 of 5 (seen in game). Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7 (the console copies bytes; D3D12 refuses copies between format families). Fixed: such copies go through a buffer on the card. The same new-game save that failed at 5 min 17 s of world ran 10 minutes without a failure (exit code 0). One run so far.</title>
+<text x="4" y="995" stroke="#0d1117" stroke-width="3" paint-order="stroke">GPU failure: host command list did not close</text>
+<rect x="284" y="984" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="301" y="984" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="318" y="984" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="335" y="984" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="352" y="984" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<text x="491" y="995" fill="#c9d1d9" text-anchor="end">4/5 seen in game</text>
+</g>
+<g><title>Launcher: one file, setup, builds, updates: step 4 of 5 (seen in game). 0.4.x released; every page seen running on the test PC (window up in 190 ms, 117 MB).</title>
+<text x="4" y="1015" stroke="#0d1117" stroke-width="3" paint-order="stroke">Launcher: one file, setup, builds, updates</text>
+<rect x="284" y="1004" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="301" y="1004" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="318" y="1004" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="335" y="1004" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="352" y="1004" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<text x="491" y="1015" fill="#c9d1d9" text-anchor="end">4/5 seen in game</text>
+</g>
+<g><title>Crash after loading a save: step 4 of 5 (seen in game). Fixed in 0.3.0; a session ran 12 minutes past the old crash point.</title>
+<text x="4" y="1035" stroke="#0d1117" stroke-width="3" paint-order="stroke">Crash after loading a save</text>
+<rect x="284" y="1024" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="301" y="1024" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="318" y="1024" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="335" y="1024" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="352" y="1024" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<text x="491" y="1035" fill="#c9d1d9" text-anchor="end">4/5 seen in game</text>
+</g>
+<g><title>Mouth animation: step 4 of 5 (seen in game). Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound right (player's report).</title>
+<text x="4" y="1055" stroke="#0d1117" stroke-width="3" paint-order="stroke">Mouth animation</text>
+<rect x="284" y="1044" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="301" y="1044" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="318" y="1044" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="335" y="1044" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
+<rect x="352" y="1044" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
+<text x="491" y="1055" fill="#c9d1d9" text-anchor="end">4/5 seen in game</text>
+</g>
+<text x="509" y="851" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Still needed</text>
+<text x="509" y="873" font-size="13">Imports bound in part (8)</text>
+<g><title>WINHTTP.dll: WinHttpConnect (HLE (partial)): off-machine guard, then host; WinHttpOpen (HLE (partial)): proxy settings ignored by design, then host; WinHttpSetOption (HLE (partial)): WINHTTP_OPTION_PROXY ignored, else host</title>
+<text x="517" y="891" font-size="11">WINHTTP</text>
+<text x="609" y="891" font-size="11" font-family="Consolas,Menlo,monospace">WinHttpConnect WinHttpOpen WinHttpSetOption</text>
+</g>
+<g><title>xmem.dll: XMemGetWorkingSetStatistics (HLE (partial)): fills every field whatever the flags; no split by bandwidth class (source comment &quot;shortcut&quot;); XMemIsToolsMemAvailable (stub (constant)): returns 0 (no tools memory; matches a retail console)</title>
+<text x="517" y="906" font-size="11">xmem</text>
+<text x="609" y="906" font-size="11" font-family="Consolas,Menlo,monospace">XMemGetWorkingSetStatistics XMemIsToolsMemAvailable</text>
+</g>
+<g><title>d3d12_xs.dll: D3D12SerializeVersionedRootSignature (HLE (partial)): E_NOTIMPL on unhandled root signature versions</title>
+<text x="517" y="921" font-size="11">d3d12_xs</text>
+<text x="609" y="921" font-size="11" font-family="Consolas,Menlo,monospace">D3D12SerializeVersionedRootSignature</text>
+</g>
+<g><title>xapu.dll: XApuConnect (HLE (partial)): E_NOTIMPL on unknown processing kinds</title>
+<text x="517" y="936" font-size="11">xapu</text>
+<text x="609" y="936" font-size="11" font-family="Consolas,Menlo,monospace">XApuConnect</text>
+</g>
+<g><title>xg_xs.dll: XGSuggestSwizzleMode (HLE (partial)): E_NOTIMPL / E_INVALIDARG on layouts it does not model</title>
+<text x="517" y="951" font-size="11">xg_xs</text>
+<text x="609" y="951" font-size="11" font-family="Consolas,Menlo,monospace">XGSuggestSwizzleMode</text>
+</g>
+<text x="509" y="974" font-size="13">Not counted on this map</text>
+<text x="517" y="992" font-size="11">GDK</text>
+<text x="609" y="992" font-size="11" fill="#c9d1d9">calls through xgameruntime.dll, found at run time</text>
+<text x="517" y="1007" font-size="11">D3D12.X</text>
+<text x="609" y="1007" font-size="11" fill="#c9d1d9">methods of the device, in victory-gpu</text>
+<text x="517" y="1022" font-size="11">title DLLs</text>
+<text x="609" y="1022" font-size="11" fill="#c9d1d9">their own imports, bound apart (see COMPATIBILITY.md)</text>
+<text x="4" y="1083" font-size="11" fill="#8b949e">* Playable build: the weighted average of the areas in docs/progress.json. World frame rate: medians of world runs on one PC. Tests: as last run.</text>
+<text x="4" y="1098" font-size="11" fill="#8b949e">From docs/progress.json (updated 2026-12-02) and docs/COMPATIBILITY.md by tools/make_progress_map.py. One square per item unless its heading says otherwise.</text>
+</g>
+</svg>

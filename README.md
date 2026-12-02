@@ -51,14 +51,13 @@
 
 ## Road to a 100 % playable build
 
-<p align="center"><img src="docs/img/progress.svg" alt="Road to a 100 % playable build" width="100%"></p>
+[![playable*](docs/img/status-playable.svg)](docs/PROGRESS.md#playable-build) [![imports](docs/img/status-imports.svg)](docs/PROGRESS.md#game-imports) [![shaders](docs/img/status-shaders.svg)](docs/PROGRESS.md#shader-programs-validated) [![world fps*](docs/img/status-fps.svg)](docs/PROGRESS.md#world-frame-rate) [![tests*](docs/img/status-tests.svg)](docs/PROGRESS.md#tests-passed) [![runtime commits in 7 days](docs/img/status-week.svg)](docs/PROGRESS_HISTORY.md)
 
-The bar is the weighted average of the areas under it, from [docs/progress.json](docs/progress.json)
-(the launcher's Home page shows the same file). Each area is a **measured ratio** where one exists
-(frame rate against 30 fps, shaders that pass Microsoft's validator, tests) and otherwise its step on
-the five-step scale of [docs/STATUS.md](docs/STATUS.md): found 20 %, cause known 40 %, fix in a build
-60 %, seen in game 80 %, done 100 %. Frame rate weighs most, because the goal is 30 fps. Nothing is
-counted as done until it is measured or seen.
+[![progress map](docs/img/progress-map.svg)](docs/PROGRESS.md)
+
+[Progress history](docs/PROGRESS_HISTORY.md)
+
+<sub>* Playable build: the weighted average of the areas in [docs/progress.json](docs/progress.json) (the launcher's Home page shows the same file). Each area counts its measured ratio where one exists, otherwise its step on the five-step scale of [docs/STATUS.md](docs/STATUS.md): found 20 %, cause known 40 %, fix in a build 60 %, seen in game 80 %, done 100 %. Frame rate weighs most, because the goal is 30 fps; nothing counts as done until it is measured or seen. World fps: medians of hands-free runs in the world on one PC (RTX 4070 Ti, Ryzen 7 5800X3D). Tests: the runtime's on the patch's first 41 commits, plus the launcher's and tools'; the 42nd commit has had only the hardware ray tracing tests (26 passed), not the full suite. Map and badges: `python -I tools/make_progress_map.py`.</sub>
 
 ---
 
