@@ -2,6 +2,12 @@
 
 ## Unreleased (2026-12-01)
 
+- **2026-12-02, evening, built and unit-tested, not yet measured in the game:** the hardware ray
+  tracing path's decoded index buffers have a memory cap (`VICTORY_HWRT_DECODED_IB_MB`, 256 MB)
+  and their size is logged (runtime patch: 42 commits). docs/research/OTHER_PROJECTS.md surveys the
+  forks still online after the takedowns for ways to 30 fps: the in-place heap ports do not suit
+  NVIDIA (measured upstream), the title's Series S profile is untested here and is next.
+
 - **2026-12-02, later, built and unit-tested, not yet measured in the game:** in-place copies
   move their destination buffer back to COMMON after the copy (`VICTORY_PLACE_SETTLE`, on), aimed
   at the 68,451 COPY_DEST debug-layer messages; the view heap pass's pool takes half the hardware

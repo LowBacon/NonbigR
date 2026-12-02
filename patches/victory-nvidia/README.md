@@ -6,15 +6,18 @@ by readmet3xt-lab, on Marvisak's VIctory, with NonbigR's additions on top.
 
 | Patch | Base | Commit list | Status |
 |---|---|---|---|
-| `nonbigr-on-victory-nvidia-5fabb46e.patch` | VIctory-NVIDIA `5fabb46e` (2026-11-30) | `COMMITS-5fabb46e.txt` (41 commits, 45 files) | current |
+| `nonbigr-on-victory-nvidia-5fabb46e.patch` | VIctory-NVIDIA `5fabb46e` (2026-11-30) | `COMMITS-5fabb46e.txt` (42 commits, 45 files) | current |
 
 Earlier patches (for the bases of NonbigR 0.1 to 0.4.4) are in the repository's history.
 
 The patch is everything the project adds to its base (`git diff 5fabb46e <last commit>`). It was
-checked with `git apply --check` on a clean `5fabb46e` (2026-12-02). The runtime's tests pass with it
+checked with `git apply --check` on a clean `5fabb46e` (41 commits) and to reverse cleanly on the
+branch's last commit (42 commits), 2026-12-02. With the first 41 commits the runtime's tests pass
 (victory-gpu 1,136, victory-shader 541, victory 93; release build, Windows; one watch test,
 `a_late_fault_leaves_the_guard_taken_since`, failed once in a full parallel run and passed 8 of 8
-alone: it shares global state with other tests). None of the changes
+alone: it shares global state with other tests). The 42nd commit (the hardware ray tracing
+cache's cap) was checked with the hardware ray tracing tests only: 26 passed, among them its two
+new ones; the full suite has not been run on it. None of the changes
 above is measured in the game yet: see [ENGINEERING_STATUS.md](../../ENGINEERING_STATUS.md).
 
 Upstream note: since 2026-12-01 GitHub answers HTTP 451 for VIctory-NVIDIA and VIctory, so the clone

@@ -99,7 +99,7 @@ NonbigR is two things:
 | Part | What it is |
 |---|---|
 | **NonbigR.exe** (the launcher) | One Rust program, about 24 MB, with the runtime inside. It finds your game, gets what your PC is missing (NVIDIA DLSS, AMD FSR 3), prepares the shader and pipeline caches, builds the runtime from source if you want, updates itself from GitHub Releases, shows live CPU, GPU, VRAM and RAM graphs, and starts the game with a tested preset. |
-| **The runtime** (`NonbigR-Runtime.exe`) | VIctory-NVIDIA at `5fabb46e` (30 Nov 2026), which stands on foxhound and Marvisak's VIctory, plus NonbigR's own patch: [41 commits](patches/victory-nvidia/COMMITS-5fabb46e.txt) in [one patch file](patches/victory-nvidia/nonbigr-on-victory-nvidia-5fabb46e.patch), with 12 open VIctory-NVIDIA pull requests ported (authors in [THIRD_PARTY.md](THIRD_PARTY.md)). The released `NonbigR.exe` still carries the 0.4.4 runtime; the patch is source for now. |
+| **The runtime** (`NonbigR-Runtime.exe`) | VIctory-NVIDIA at `5fabb46e` (30 Nov 2026), which stands on foxhound and Marvisak's VIctory, plus NonbigR's own patch: [42 commits](patches/victory-nvidia/COMMITS-5fabb46e.txt) in [one patch file](patches/victory-nvidia/nonbigr-on-victory-nvidia-5fabb46e.patch), with 12 open VIctory-NVIDIA pull requests ported (authors in [THIRD_PARTY.md](THIRD_PARTY.md)). The released `NonbigR.exe` still carries the 0.4.4 runtime; the patch is source for now. |
 
 ---
 
@@ -171,7 +171,7 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 | | Component | State |
 |---|---|---|
 | ✅ | **Launcher** (Rust, egui): 7 pages, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running |
-| ✅ | **Runtime on VIctory-NVIDIA** (0.4.4 release: `e1251c31`, ran in game 2026-11-30; source patch now on `5fabb46e` with 41 commits) | Release done; the new patch built and unit-tested, not yet run in game |
+| ✅ | **Runtime on VIctory-NVIDIA** (0.4.4 release: `e1251c31`, ran in game 2026-11-30; source patch now on `5fabb46e` with 42 commits) | Release done; the new patch built and unit-tested, not yet run in game |
 | ✅ | **Shader and pipeline preload**: 76,595 pipelines made before the game starts (26.3 min, once) | Done, seen in game |
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
 | ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
@@ -489,6 +489,8 @@ More: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 
 1. One in-run A/B measurement of the 2026-12-02 runtime changes (scoped flush, ported refresh
    changes, the COPY_DEST fix), then a sampling profile of the submitting thread in the world.
+   Also one run on the title's own Series S profile against Series X (other forks found it faster;
+   [docs/research/OTHER_PROJECTS.md](docs/research/OTHER_PROJECTS.md)).
 2. Lower the submitting thread's preparation (45-61 ms a frame) toward 33 ms: the goal of 30 fps.
 3. Check hardware ray tracing in game on this card: stability first, then reflections and light.
 4. A debug-layer run to confirm the D3D12 state fixes, and a drive with logs for the white screen.

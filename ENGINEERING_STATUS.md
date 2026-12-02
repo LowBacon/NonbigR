@@ -41,10 +41,26 @@ On the runtime branch `nonbigr/nvidia5`, built and unit-tested, **not yet run in
   pass takes half the hardware threads, 4 to 8 (8 here; part of #4875, `VICTORY_VIEW_THREADS`
   still overrides); #4759 and #4920 merged (both opt-in: `VICTORY_HWRT_WC_NO_BACK`,
   `VICTORY_LIBRARY_TRIM=once`).
+- Added 2026-12-02, evening: the hardware ray tracing path's cache of decoded index buffers has a
+  memory cap (`VICTORY_HWRT_DECODED_IB_MB`, 256 MB) and is logged; before, it was let go only when
+  the title freed the memory it came from (a candidate for #4314's growing memory under DXR).
 - On a separate branch, not merged: #4926, #4890 (memory). They change behaviour with no switch
   and wait for measurement.
 
 The upstream pull requests' own measurements are on other hardware; none is claimed here.
+
+**Observed, one warm-up run of the new runtime (ab6-warm, 2026-12-02), not comparable with the
+table above** (a first run of a new exe, a lighter scene of 3,000-3,500 draws): fps median 14.9;
+preparing median 45.9 ms; refreshes 12.6-15.1 ms in 24-30 flushes a frame (base10b: about 25 ms
+in 43); the scoped flush left every pending refresh in 31-34 copies a frame and flushed some in
+1-7; 19-30 in-place copy destinations a frame moved back to COMMON; no new kinds of warning.
+
+**Observed in every bench log: renderer port 1 is not in effect.** The runtime tries to open the
+title's 185 MB graphics heap in place and refuses ("Scattered": one section in two runs), since
+the page arranging in `xmem.rs` is off by default. That is deliberate upstream: with it on, the
+card read the title's memory over the PCIe bus, 2.6-3.3 fps against 18.5-18.9 (run tb-next2,
+2026-11-30). Other forks' ports were checked against this: see
+[docs/research/OTHER_PROJECTS.md](docs/research/OTHER_PROJECTS.md).
 
 ## Correctness (observed)
 
@@ -73,6 +89,11 @@ trustno1-coder/VIctory-NVIDIA and Marvisak/VIctory answer HTTP 451 (blocked for 
 3. Hardware ray tracing on this card: stability first (#4337 is in), then cost (#4759).
 4. The buffers left in COPY_DEST: a debug-layer run with and without `VICTORY_PLACE_SETTLE`, then
    the remaining messages, if any.
+5. The title's Series S profile against Series X, one run each (no code change; costs picture
+   quality).
+
+All five are one prepared script, `bench/measure-next.sh` in the work folder (one game at a time,
+each started only when the user says so; it waits for the last game to exit and 20 GB of RAM).
 
 The previous status (2026-11-24: milestones A to E, about 1 fps in the world) is in this file's git
 history.
