@@ -94,10 +94,10 @@
     {
       "name": "Runtime tests",
       "weight": 3,
-      "done": 2420,
-      "total": 2420,
+      "done": 2330,
+      "total": 2330,
       "kind": "measured",
-      "evidence": "cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 41 commits (2026-12-02): victory-gpu 1,136, victory-shader 541, victory 96 passed, 0 failed (one write-watch test, a_late_fault_leaves_the_guard_taken_since, failed once in a full parallel run and passed 8 of 8 alone: shared global state); victory-hle and victory-loader 647 passed (2026-11-30, unchanged since)."
+      "evidence": "cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 44 commits (2026-12-03, the runtime inside 0.5.0): victory-gpu 1,140 (lib), victory-shader 541 (lib), victory-hle 473 (lib), victory 96, victory-loader 80 passed, 0 failed. Ignored by design: 68 GPU benchmarks and machine-specific checks, 11 shader, 2 app. One write-watch test can fail in a full parallel run (shared global state) and passes alone."
     },
     {
       "name": "Mouth animation",
@@ -116,10 +116,10 @@
     {
       "name": "Launcher and tool tests",
       "weight": 2,
-      "done": 94,
-      "total": 94,
+      "done": 80,
+      "total": 80,
       "kind": "measured",
-      "evidence": "cargo test --workspace (2026-11-30)."
+      "evidence": "cargo test -p nonbigr-launcher (2026-12-03, 0.5.0): 80 passed, 0 failed."
     }
   ]
 }

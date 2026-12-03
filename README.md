@@ -45,7 +45,7 @@
 > **Upstream is blocked.** Since 2026-12-01, GitHub answers HTTP 451 (unavailable for legal
 > reasons) for VIctory-NVIDIA and VIctory, the runtimes NonbigR builds on. NonbigR's runtime patch
 > applies to VIctory-NVIDIA `5fabb46e`, which you need from an existing copy. Fixes now come from
-> NonbigR itself; see [where things stand](#where-things-stand-2026-12-02).
+> NonbigR itself; see [where things stand](#where-things-stand-2026-12-03).
 
 ---
 
@@ -57,7 +57,7 @@
 
 [Progress history](docs/PROGRESS_HISTORY.md)
 
-<sub>* Playable build: the weighted average of the areas in [docs/progress.json](docs/progress.json) (the launcher's Home page shows the same file). Each area counts its measured ratio where one exists, otherwise its step on the five-step scale of [docs/STATUS.md](docs/STATUS.md): found 20 %, cause known 40 %, fix in a build 60 %, seen in game 80 %, done 100 %. Frame rate weighs most, because the goal is 30 fps; nothing counts as done until it is measured or seen. World fps: medians of hands-free runs in the world on one PC (RTX 4070 Ti, Ryzen 7 5800X3D). Tests: the runtime's on the patch's first 41 commits, plus the launcher's and tools'; the 42nd commit has had only the hardware ray tracing tests (26 passed), not the full suite. Map and badges: `python -I tools/make_progress_map.py`.</sub>
+<sub>* Playable build: the weighted average of the areas in [docs/progress.json](docs/progress.json) (the launcher's Home page shows the same file). Each area counts its measured ratio where one exists, otherwise its step on the five-step scale of [docs/STATUS.md](docs/STATUS.md): found 20 %, cause known 40 %, fix in a build 60 %, seen in game 80 %, done 100 %. Frame rate weighs most, because the goal is 30 fps; nothing counts as done until it is measured or seen. World fps: medians of hands-free runs in the world on one PC (RTX 4070 Ti, Ryzen 7 5800X3D). Tests: the runtime's on all 44 commits of the patch (2026-12-03), plus the launcher's and tools'. Map and badges: `python -I tools/make_progress_map.py`.</sub>
 
 ---
 
@@ -65,7 +65,8 @@
 
 1. [Road to a 100 % playable build](#road-to-a-100--playable-build)
 1. [What NonbigR is](#what-nonbigr-is)
-1. [Where things stand (2026-12-02)](#where-things-stand-2026-12-02)
+1. [New in 0.5.0](#new-in-050)
+1. [Where things stand (2026-12-03)](#where-things-stand-2026-12-03)
 2. [Current status](#current-status)
 3. [System requirements](#system-requirements)
 4. [Quick start (players)](#quick-start-players)
@@ -98,11 +99,25 @@ NonbigR is two things:
 | Part | What it is |
 |---|---|
 | **NonbigR.exe** (the launcher) | One Rust program, about 24 MB, with the runtime inside. It finds your game, gets what your PC is missing (NVIDIA DLSS, AMD FSR 3), prepares the shader and pipeline caches, builds the runtime from source if you want, updates itself from GitHub Releases, shows live CPU, GPU, VRAM and RAM graphs, and starts the game with a tested preset. |
-| **The runtime** (`NonbigR-Runtime.exe`) | VIctory-NVIDIA at `5fabb46e` (30 Nov 2026), which stands on foxhound and Marvisak's VIctory, plus NonbigR's own patch: [42 commits](patches/victory-nvidia/COMMITS-5fabb46e.txt) in [one patch file](patches/victory-nvidia/nonbigr-on-victory-nvidia-5fabb46e.patch), with 12 open VIctory-NVIDIA pull requests ported (authors in [THIRD_PARTY.md](THIRD_PARTY.md)). The released `NonbigR.exe` still carries the 0.4.4 runtime; the patch is source for now. |
+| **The runtime** (`NonbigR-Runtime.exe`) | VIctory-NVIDIA at `5fabb46e` (30 Nov 2026), which stands on foxhound and Marvisak's VIctory, plus NonbigR's own patch: [44 commits](patches/victory-nvidia/COMMITS-5fabb46e.txt) in [one patch file](patches/victory-nvidia/nonbigr-on-victory-nvidia-5fabb46e.patch), with 12 open VIctory-NVIDIA pull requests and two of Arbor-mix's changes ported (authors in [THIRD_PARTY.md](THIRD_PARTY.md)). `NonbigR.exe` 0.5.0 carries this runtime, built from all 44 commits. |
 
 ---
 
-## Where things stand (2026-12-02)
+## New in 0.5.0
+
+| | What changed |
+|---|---|
+| 🎨 **Your own look** | Settings in six sections (Appearance, Game & graphics, Downloads, Updates, Folders, Advanced). 8 themes plus a custom one from three colours, five backgrounds (aurora, neon grid, gradient, solid, the game's own art), four card styles, navigation as a side rail, top tabs or a dock, size, density and roundness. |
+| ▶️ **Play page** | Rebuilt around one button that always shows the next step, with five status lights. |
+| 🪶 **Lighter** | 92 MB at start, 113 MB after opening every page (test PC, 2026-12-03). Lite mode, memory given back when minimized, and a choice of minimize, stay or close when the game starts. |
+| 🧪 **Steady preset** | Arbor-mix's published profile (31 fps on their RTX 5070 Ti). Not measured here as a whole; two of its switches ran slower in earlier single runs on this project's PC. |
+| ⚙️ **New runtime inside** | VIctory-NVIDIA `5fabb46e` + 44 NonbigR commits (0.4.4 carried an older base): the GPU failure fix, 25,694 of 25,694 shaders validated, scoped flushes, 12 ported pull requests, D3D12 state fixes, and Arbor-mix's `VICTORY_FORCE_PRESSURE` and `VICTORY_PORT_L0` (both off by default). |
+
+After updating, run **Home → Prepare** once more: a new runtime has new shader keys.
+
+---
+
+## Where things stand (2026-12-03)
 
 **Frame rate.** In the world the game runs at **13.7 to 20.5 fps** (median of runs on one frozen
 save, RTX 4070 Ti and Ryzen 7 5800X3D, native frames, no frame generation). 30 fps needs a 33 ms
@@ -116,22 +131,35 @@ The limit is one CPU thread that prepares each frame's work for 45-61 ms:
 | Asking Windows which pages the game wrote (write watch) | 5-10 |
 | Copying results back from the card (other threads, beside it) | 16-19 |
 
-**What changed since, not yet measured in the game** (runtime branch built and unit-tested;
-[ENGINEERING_STATUS.md](ENGINEERING_STATUS.md) keeps the evidence):
+**Where the preparing thread's time goes** (sampling profile of a world run, 2026-12-01, share of
+the thread's samples): waiting for its helper threads to finish their part of the refreshes
+24.8 %, recording into the graphics driver 9.9 %, reading the game's memory 9.5 %, copies 8.2 %,
+asking Windows which pages were written 8.2 %. A benchmark on the test PC's processor (2026-12-03)
+found the runtime's fault-safe copy as fast as `memcpy` from 4 KiB up (32-34 GB/s at 4 KiB): the
+copying is bound by memory, not by the copy routine.
 
-- A copy into the game's memory now flushes only the pending refreshes it overlaps, not all of
-  them (`VICTORY_SCOPED_FLUSH`), aimed at those 43 flushes a frame.
+**Built and unit-tested, not yet measured in the game** ([ENGINEERING_STATUS.md](ENGINEERING_STATUS.md)
+keeps the evidence):
+
+- A copy into the game's memory flushes only the pending refreshes it overlaps
+  (`VICTORY_SCOPED_FLUSH`), aimed at those 43 flushes a frame.
 - Ported VIctory-NVIDIA pull requests: early no-op refreshes (#4774), guards in one go (#4876),
   refreshes inside a run left out (#4877), fewer journal writes (#4757), copy-back of aliased
   sub-ranges only (#4775), the heap pass's view threads (part of #4875), and ray tracing and
   lighting fixes (#4337, #4693, #4144, #4347, #4535).
 - D3D12 correctness: the depth texture's state after a shader read (25,322 debug-layer errors in
   one run) and buffers left in COPY_DEST by in-place copies (68,451 more).
+- From [Arbor-mix](https://github.com/0Arbor0/Arbor-mix) (31 fps on its own RTX 5070 Ti):
+  `VICTORY_PORT_L0`, which remakes the game's 185 MB graphics heap as the driver's own memory at
+  the game's addresses, so the card stops reading it as imported memory (8-22 times slower on
+  NVIDIA). Off by default; [the plan and its tests](docs/research/PORT_L0_PLAN.md).
 
-The next step is one in-run A/B measurement: the runtime switches each change on and off every few
-seconds in the same scene, so on and off compare without run-to-run noise
-([tools/ab_report.py](tools/ab_report.py)). Separate runs of one build differ by 14-18 fps, which
-hides a 1-2 fps change.
+**Next measurements, prepared and waiting** (one game at a time, alternating runs): the Steady
+preset against Fast; Steady with and without the L0 heap; the write-watch asking on its own thread
+(`VICTORY_ASK_FIRST`); and `VICTORY_PASSES_HOT=0`, which a benchmark on this processor found
+better than the current `1` with every core busy. Separate runs of one build ranged from 14
+to 18 fps, so each change gets two runs a side, or an in-run A/B
+([tools/ab_report.py](tools/ab_report.py)).
 
 **Memory.** About 26 GB committed in the open world (5.5 GB of it host copies of the console's
 memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB budget.
@@ -143,7 +171,7 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 <!-- board:start -->
 ### Overall: **69 %** of the way to a playable build
 
-`███████████████████████████░░░░░░░░░░░░░` **68.5 %** (updated 2026-12-02)
+`███████████████████████████░░░░░░░░░░░░░` **68.5 %** (updated 2026-12-03)
 
 | Area | Progress | Weight | Evidence |
 |---|---|---|---|
@@ -155,26 +183,26 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 | 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** | 4 | Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. |
 | ✅ Pipelines made ahead (no stutter) | `████████████████████` **100 %** | 5 | 0.4.3 preloaded every recorded pipeline before the game started (76,595 in 26.3 min). 0.4.4: a change of shader-affecting settings (ray tracing) preloads again instead of stuttering. |
 | 🟡 Reflections | `████████░░░░░░░░░░░░` **40 %** | 5 | Cause known: reflection rays miss without the game's ray-tracing structures; the estimate covers opaque surfaces only. |
-| 🟢 Launcher: one file, setup, builds, updates | `████████████████░░░░` **80 %** | 5 | 0.4.x released; every page seen running on the test PC (window up in 190 ms, 117 MB). |
+| 🟢 Launcher: one file, setup, builds, updates | `████████████████░░░░` **80 %** | 5 | 0.5.0 (2026-12-03): the redesigned launcher, carrying the 44-commit runtime. Every page seen running on the test PC: 92 MB at start, 113 MB after opening every page. |
 | 🟡 Characters' heads (0.4.0 base) | `████████████░░░░░░░░` **60 %** | 4 | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
 | 🟡 Hardware ray tracing (DXR 1.1) | `████████████░░░░░░░░` **60 %** | 4 | In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game. |
 | 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70.4 %** | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. |
-| ✅ Runtime tests | `████████████████████` **100 %** | 3 | cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 41 commits (2026-12-02): victory-gpu 1,136, victory-shader 541, victory 96 passed, 0 failed (one write-watch test, a_late_fault_leaves_the_guard_taken_since, failed once in a full parallel run and passed 8 of 8 alone: shared global state); victory-hle and victory-loader 647 passed (2026-11-30, unchanged since). |
+| ✅ Runtime tests | `████████████████████` **100 %** | 3 | cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 44 commits (2026-12-03, the runtime inside 0.5.0): victory-gpu 1,140 (lib), victory-shader 541 (lib), victory-hle 473 (lib), victory 96, victory-loader 80 passed, 0 failed. Ignored by design: 68 GPU benchmarks and machine-specific checks, 11 shader, 2 app. One write-watch test can fail in a full parallel run (shared global state) and passes alone. |
 | 🟢 Mouth animation | `████████████████░░░░` **80 %** | 3 | Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound right (player's report). |
 | 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
-| ✅ Launcher and tool tests | `████████████████████` **100 %** | 2 | cargo test --workspace (2026-11-30). |
+| ✅ Launcher and tool tests | `████████████████████` **100 %** | 2 | cargo test -p nonbigr-launcher (2026-12-03, 0.5.0): 80 passed, 0 failed. |
 <!-- board:end -->
 
 ### What is done, what is not, what is not tested
 
 | | Component | State |
 |---|---|---|
-| ✅ | **Launcher** (Rust, egui): 7 pages, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running |
-| ✅ | **Runtime on VIctory-NVIDIA** (0.4.4 release: `e1251c31`, ran in game 2026-11-30; source patch now on `5fabb46e` with 42 commits) | Release done; the new patch built and unit-tested, not yet run in game |
+| ✅ | **Launcher 0.5.0** (Rust, egui): 7 pages, themes and layouts of your own, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running (2026-12-03) |
+| ✅ | **Runtime on VIctory-NVIDIA `5fabb46e`** with 44 commits, inside 0.5.0 | Commits 1-37 ran the bench in game (2026-12-01), 38-41 one warm-up run (2026-12-02); 42-44 built and unit-tested only |
 | ✅ | **Shader and pipeline preload**: 76,595 pipelines made before the game starts (26.3 min, once) | Done, seen in game |
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
 | ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
-| ✅ | **Tests**: launcher and tools 94 of 94; runtime suites, see [Testing](#testing) | Passing |
+| ✅ | **Tests**: launcher 80 of 80; runtime suites, see [Testing](#testing) | Passing (2026-12-03) |
 | ✅ | **No game files shipped**, game reaches only this PC (loopback) | Done |
 | 🟢 | **Crash after loading a save** | Fixed, seen in game (0.3.0) |
 | 🟡 | **Black or late textures**: gray stand-ins instead of black; Memory: Balanced | In a build, not tested in game |
@@ -249,10 +277,10 @@ RX 7900 XTX) but are not tested by this project. Hardware ray tracing needs a DX
 ## The launcher
 
 The launcher is written in Rust with [egui](https://github.com/emilk/egui) on OpenGL. Measured on
-the test PC (release build, 30 Nov 2026): its window is up 190 ms after start, and it uses 117 MB of
-memory (working set) with the animated scene running. Its look is a Miami night drawn in code (a
-sunset sky, a striped sun over the sea, a skyline, palms that sway) under panels of dark frosted
-glass. The headings use **NonbigR Display**, the project's own slanted typeface (made by
+the test PC (0.5.0 release build, 2026-12-03): 92 MB of memory (working set) at start, 113 MB after
+opening every page (123 MB at its peak). Its default look is a Miami night drawn in code under
+panels of dark frosted glass; Settings → Appearance changes the theme, background, card style,
+navigation and density. The headings use **NonbigR Display**, the project's own slanted typeface (made by
 [tools/make_font.py](tools/make_font.py) from Poppins, SIL Open Font License).
 
 | Page | What it does |
@@ -261,7 +289,7 @@ glass. The headings use **NonbigR Display**, the project's own slanted typeface 
 | **Library** | The game's details, every runtime on this PC (yours to switch between; only NonbigR's own runtimes are started), and what NonbigR takes on disk: shader cache, pipeline cache, runtimes, downloads, logs. |
 | **Performance** | Live graphs of the processor, the graphics card's 3D engine, video memory and system memory, from Windows' own performance counters (the ones Task Manager reads), once a second. While the game runs: its frame rate and frame time from the runtime's log, and the runtime's own memory and video memory. |
 | **Build Manager** | Builds the runtime from its source in 13 stages (environment, dependencies, configuration, crate downloads, source, Rust compile, build scripts, shader translation, shader validation, pipelines, tests, output validation, installation). Each stage shows what it really did and how long it took; the compile counts units from cargo's own messages and gives a time left once the last build's total is known. Live log, build history, cancel and retry. |
-| **Settings** | Game folder, graphics (memory mode, frame cap, DLSS, estimated light, sound delay), downloads and dependencies (each with its own Get button), updates (check at start, check now, skip a version, roll back), folders, logging, animations, network policy, reset and repair. |
+| **Settings** | Six sections. **Appearance**: themes (8 and a custom one), background, card style, navigation (rail, tabs or dock), headings, size, density, Lite mode. **Game & graphics**: game folder, memory mode, frame cap, DLSS, estimated light, sound delay, what the launcher does when the game starts. **Downloads**: each dependency with its own Get button. **Updates**: check at start, check now, skip a version, roll back. **Folders**. **Advanced**: logging, network policy, developer tools, reset and repair. |
 | **Diagnostics** | Every requirement with what to do when it is missing, the last preparation, the last run's errors grouped by message, the game's log with an All / Warnings / Errors filter, and **Export a report** (a text file you can share; its path goes to the clipboard). |
 | **About** | Version, links (GitHub, Releases, Discord) with copy buttons, credits and licences. |
 
@@ -294,6 +322,7 @@ on a page.
 | Preset | What it sets | Use it for |
 |---|---|---|
 | **Fast** | Series X profile at native 1440p, every speed switch the runtime offers | Any card, a first run |
+| **Steady** | Fast, with [Arbor-mix](https://github.com/0Arbor0/Arbor-mix)'s published profile on top (31 fps on its RTX 5070 Ti; its submission split, thread counts, card windows and texture timing) | Trying it; not measured here as a whole, and two of its switches ran slower in single runs on this project's PC |
 | **Performance** | Fast, plus DLSS Quality and DLSS Frame Generation 2x when the DLSS files are present, worker pools sized to your processor, the runtime at High priority | NVIDIA RTX cards: the best frame rate |
 | **All in one** | Series S profile with AMD FSR 3.1, the game's compute ray tracer, the reflections stand-in | Experiments; slow with rays |
 | **Series S + FSR 3.1** | 720p inside, AMD FSR 3.1 up to 1080p | Weaker or non-NVIDIA cards |
@@ -356,7 +385,7 @@ class (#3838), residency priority for 8 GB cards (#3804), and a texture census o
 (#3267).
 
 What this project measured, and how: [docs/PERFORMANCE.md](docs/PERFORMANCE.md) and
-[where things stand](#where-things-stand-2026-12-02). Upstream pull requests' own numbers come from
+[where things stand](#where-things-stand-2026-12-03). Upstream pull requests' own numbers come from
 other hardware and are not claimed here.
 
 ---
@@ -394,7 +423,7 @@ other hardware and are not claimed here.
 ```powershell
 git clone https://github.com/LowBacon/NonbigR
 cd NonbigR
-cargo test -p nonbigr-launcher          # 66 tests
+cargo test -p nonbigr-launcher          # 80 tests
 cargo build --release -p nonbigr-launcher
 # -> target\release\NonbigR.exe (without a runtime inside)
 ```
@@ -435,11 +464,12 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| Launcher | `cargo test -p nonbigr-launcher` | 69 passed, 0 failed |
-| Runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | 541 passed, 0 failed (2026-12-02) |
-| Runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | 1,136 passed, 0 failed (2026-12-02; one write-watch test can fail in a full parallel run because it shares global state, and passes alone) |
-| Runtime: app | `cargo test --release -p victory` | 96 passed, 0 failed (2026-12-02) |
-| Runtime: HLE, loader | `cargo test --release -p victory-hle -p victory-loader` | 647 passed, 0 failed (2026-11-30) |
+| Launcher | `cargo test -p nonbigr-launcher` | 80 passed, 0 failed (2026-12-03) |
+| Runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | 541 passed, 0 failed, 11 ignored (2026-12-03) |
+| Runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | 1,140 passed, 0 failed, 68 ignored benchmarks and machine-specific checks (2026-12-03; one write-watch test can fail in a full parallel run because it shares global state, and passes alone) |
+| Runtime: app | `cargo test --release -p victory` | 96 passed, 0 failed, 2 ignored (2026-12-03) |
+| Runtime: HLE | `cargo test --release -p victory-hle --lib` | 473 passed, 0 failed (2026-12-03) |
+| Runtime: loader | `cargo test --release -p victory-loader` | 80 passed, 0 failed (2026-12-03) |
 | Shader census (your game files) | `victory translate --validate` ([docs/TESTING.md](docs/TESTING.md)) | 25,694 of 25,694 validated (2026-12-01) |
 | In-game bench (hands-free) | `bash tools/bench.sh` / `tools/sweep.sh` ([docs/TESTING.md](docs/TESTING.md)) | 10 complete runs, 2026-12-01 |
 | Graphics checks (WARP or your card) | `cargo test -p nonbigr-gfxdiag` (`NONBIGR_ADAPTER=hw` for your card) | see [docs/STATUS.md](docs/STATUS.md) |
@@ -486,11 +516,11 @@ More: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 
 ## Roadmap
 
-1. One in-run A/B measurement of the 2026-12-02 runtime changes (scoped flush, ported refresh
-   changes, the COPY_DEST fix), then a sampling profile of the submitting thread in the world.
-   Also one run on the title's own Series S profile against Series X (other forks found it faster;
-   [docs/research/OTHER_PROJECTS.md](docs/research/OTHER_PROJECTS.md)).
-2. Lower the submitting thread's preparation (45-61 ms a frame) toward 33 ms: the goal of 30 fps.
+1. The prepared game measurements, one game at a time: Steady against Fast; Steady with and
+   without the L0 heap (`VICTORY_PORT_L0`); `VICTORY_ASK_FIRST`; `VICTORY_PASSES_HOT=0`. Then the
+   in-run A/B of the 2026-12-02 refresh changes and one run on the game's own Series S profile.
+2. Lower the preparing thread's 45-61 ms a frame toward 33 ms (30 fps): the helper-thread waits
+   (24.8 % of its time) and the 185 MB graphics heap's refreshes first.
 3. Check hardware ray tracing in game on this card: stability first, then reflections and light.
 4. A debug-layer run to confirm the D3D12 state fixes, and a drive with logs for the white screen.
 5. Memory: the snapshot and texture-pool changes (#4926, #4890) once they can be measured.
@@ -507,6 +537,8 @@ Details: [docs/ROADMAP.md](docs/ROADMAP.md).
 - **[VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA)**: pepezin-ai and trustno1-coder,
   and the hundreds of contributors whose pull requests it merges; the authors of the pull requests
   NonbigR ported are named in [THIRD_PARTY.md](THIRD_PARTY.md). (HTTP 451 since 2026-12-01.)
+- **[Arbor-mix](https://github.com/0Arbor0/Arbor-mix)**: 0Arbor0 (GPL-3.0-or-later): the measured profile
+  behind the Steady preset, `VICTORY_FORCE_PRESSURE` and `VICTORY_PORT_L0`.
 - **[victory-gta6](https://github.com/fxceless/victory-gta6)**: fxceless and contributors (Classic, the
   mouth fix #927).
 - **Poppins**: Indian Type Foundry and Jonny Pinhorn, SIL Open Font License 1.1 (the launcher's text,
