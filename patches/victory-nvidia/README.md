@@ -6,7 +6,7 @@ by readmet3xt-lab, on Marvisak's VIctory, with NonbigR's additions on top.
 
 | Patch | Base | Commit list | Status |
 |---|---|---|---|
-| `nonbigr-on-victory-nvidia-5fabb46e.patch` | VIctory-NVIDIA `5fabb46e` (2026-11-30) | `COMMITS-5fabb46e.txt` (43 commits, 46 files) | current |
+| `nonbigr-on-victory-nvidia-5fabb46e.patch` | VIctory-NVIDIA `5fabb46e` (2026-11-30) | `COMMITS-5fabb46e.txt` (44 commits, 48 files) | current |
 
 Earlier patches (for the bases of NonbigR 0.1 to 0.4.4) are in the repository's history.
 
@@ -19,7 +19,10 @@ alone: it shares global state with other tests). The 42nd commit (the hardware r
 cache's cap) was checked with the hardware ray tracing tests only: 26 passed, among them its two
 new ones. With all 43 (the 43rd: `VICTORY_FORCE_PRESSURE` from Arbor-mix, off by default, and a
 `submission_wake` benchmark), 2026-12-03: victory-gpu's tests pass, 1,138 (release build without
-LTO, Windows), and the patch reverses cleanly on the branch's last commit. None of the changes
+LTO, Windows), and the patch reverses cleanly on the branch's last commit. With all 44 (the 44th:
+`VICTORY_PORT_L0` from Arbor-mix, off by default), 2026-12-03: victory-gpu 1,140 passed and
+victory-hle 473 passed (release build without LTO, Windows), and the patch reverses cleanly on the
+branch's last commit. None of the changes
 above is measured in the game yet: see [ENGINEERING_STATUS.md](../../ENGINEERING_STATUS.md).
 
 Upstream note: since 2026-12-01 GitHub answers HTTP 451 for VIctory-NVIDIA and VIctory, so the clone

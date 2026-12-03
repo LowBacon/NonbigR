@@ -52,6 +52,11 @@ Licence note on upstreams (an observation, not legal advice): XCL's `crates/xcl/
   dheerajc8073, Yoshi-233, yumaste and Gauss999); #4576 by Mikey970; and the helper-thread count from
   foxhound `f00857a4`. What each changes, and its own measurements, are in
   [docs/research/UPSTREAM_COMPARISON.md](docs/research/UPSTREAM_COMPARISON.md).
+- **[Arbor-mix](https://github.com/0Arbor0/Arbor-mix)** by 0Arbor0, GPL-3.0-or-later (a fork of the same
+  VIctory-NVIDIA): `VICTORY_FORCE_PRESSURE` and `VICTORY_PORT_L0` (the title's 32-bit graphics heap
+  remade as a driver L0 heap at its own addresses; its `groom` and `remake` follow XCL's, which is a
+  reference only), ported by NonbigR in 2026-12, both off by default. The launcher's Steady preset
+  sends Arbor-mix's published profile. Details: [docs/research/PORT_L0_PLAN.md](docs/research/PORT_L0_PLAN.md).
 - **Crates the runtime is built with** (from its `Cargo.lock`): mostly MIT or Apache-2.0; also
   `opus-pure` (BSD-3-Clause), `zlib-rs` (Zlib), `blake3` (CC0-1.0 or Apache-2.0), `unicode-ident`
   ((MIT or Apache-2.0) and Unicode-3.0), `mimalloc` (MIT). None is copyleft. The full list is in

@@ -1,7 +1,26 @@
 # Porting Arbor-mix's L0 heap (`VICTORY_PORT_L0`): plan
 
-Status, 2026-12-03: **planned, not started.** Nothing here is built or measured. The port needs a
-compiler and a game run to check, and both wait for the user's word.
+Status, 2026-12-03 (later): **ported, built and unit-tested; not run in the game.** Runtime commit
+`e403230d` on `nonbigr/nvidia6` (the 44th of the patch), off by default: it acts only with
+`VICTORY_PORT_CONSTANTS=1 VICTORY_PORT_L0=1`. Steps 1-3 below are done; step 4 (the game check)
+waits for the user's word, and no fps figure is claimed for it.
+
+What the unit tests show (no game, the software adapter WARP):
+
+- an L0 heap is made, mapped for the CPU and write-watched; the card reads what the CPU wrote through
+  the mapping and the CPU reads what the card wrote;
+- `Still` holds a counting thread (no count in 40 ms) and lets it run again;
+- `groom` then the heap: the mapping lands in a hole chosen below 4 GiB (141 reservations, all of
+  the address space groomed; an ignored test, run alone because it reserves the whole address
+  space for a moment);
+- the memory side's books: which addresses the heap holds, where a run of its section's pages is in
+  it, and `shown_elsewhere` (a page of the stretch shown at another address refuses the remake).
+
+Beyond Arbor-mix's call sites, NonbigR's own batched alias paths (`alias_constant`,
+`map_aliases_by_page`) also refuse a change over the heap.
+
+What WARP cannot show: how NVIDIA's driver places the mapping (top-down, per Arbor-mix), whether it
+waits for a suspended thread, and the card's speed on the heap. Those need step 4.
 
 ## Why this one
 

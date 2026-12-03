@@ -2,6 +2,14 @@
 
 ## Unreleased (2026-12-01)
 
+- **2026-12-03, latest, built and unit-tested, the game not started:** Arbor-mix's
+  `VICTORY_PORT_L0` ported to the runtime (commit `e403230d`, off by default; only with
+  `VICTORY_PORT_CONSTANTS=1 VICTORY_PORT_L0=1`): the title's 32-bit graphics heap remade as a
+  driver L0 heap at its own addresses instead of imported memory, which NVIDIA serves 8-22 times
+  slower. New unit tests on WARP pass (the heap mapped and read by the card, a thread held still,
+  the groomed mapping landing in the hole); victory-gpu 1,140 and victory-hle 473 tests pass. The
+  patch now has 44 commits. Not measured in the game: docs/research/PORT_L0_PLAN.md.
+
 - **2026-12-03, later, built and unit-tested, the game not started:** a **Steady** preset in the
   launcher with 0Arbor0/Arbor-mix's measured profile (31.0 fps on their RTX 5070 Ti / Ryzen 7
   9700X; not yet measured on NonbigR), its `VICTORY_FORCE_PRESSURE` ported to the runtime (off by
