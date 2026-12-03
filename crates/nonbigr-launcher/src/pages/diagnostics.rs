@@ -76,7 +76,7 @@ impl App {
                     (_, Need::Required) => ("missing", style::STOP),
                     (State::Low, _) => ("low", style::WARN),
                     (_, Need::Recommended) => ("recommended", style::WARN),
-                    (_, Need::Optional) => ("optional", style::MUTED),
+                    (_, Need::Optional) => ("optional", style::muted()),
                 };
                 let detail = if c.state == State::Ok { c.detail.clone() } else { format!("{} — {}", c.detail, c.fix) };
                 style::status_row(ui, c.name, &detail, word, color);
@@ -85,11 +85,11 @@ impl App {
                 ui.label(RichText::new(format!("•  {p}")).color(style::WARN));
             }
             if let Some(r) = &self.report {
-                ui.label(RichText::new(format!("Last report: {}", r.display())).size(12.0).color(style::MUTED));
+                ui.label(RichText::new(format!("Last report: {}", r.display())).size(12.0).color(style::muted()));
             }
         });
         if let Some(s) = &self.setup {
-            ui.add_space(14.0);
+            style::gap(ui);
             style::card(ui, |ui| {
                 style::heading(ui, "Last preparation");
                 for (step, status) in &s.steps {
@@ -99,19 +99,19 @@ impl App {
             });
         }
         if let Some(sum) = &self.log_summary {
-            ui.add_space(14.0);
+            style::gap(ui);
             style::card(ui, |ui| {
                 style::heading(ui, "Last run's log");
-                ui.label(RichText::new(format!("{} errors, {} warnings", sum.errors, sum.warnings)).color(style::SOFT));
+                ui.label(RichText::new(format!("{} errors, {} warnings", sum.errors, sum.warnings)).color(style::soft()));
                 if let Some(c) = &sum.crashed {
                     ui.label(RichText::new(format!("Ended by: {c}")).color(style::STOP));
                 }
                 for (n, level, msg) in &sum.top {
-                    ui.label(RichText::new(format!("{n:>6} × {level}: {msg}")).monospace().size(11.5).color(if *level == "error" { style::STOP } else { style::SOFT }));
+                    ui.label(RichText::new(format!("{n:>6} × {level}: {msg}")).monospace().size(11.5).color(if *level == "error" { style::STOP } else { style::soft() }));
                 }
             });
         }
-        ui.add_space(14.0);
+        style::gap(ui);
         style::card(ui, |ui| {
             ui.horizontal(|ui| {
                 style::heading(ui, "Log");
@@ -124,12 +124,12 @@ impl App {
                 });
             });
             if self.log_text.is_empty() {
-                ui.label(RichText::new("No log yet (the game's newest log is shown here).").color(style::SOFT));
+                ui.label(RichText::new("No log yet (the game's newest log is shown here).").color(style::soft()));
             } else {
                 egui::Frame::none().fill(style::alpha(Color32::BLACK, 0.35)).rounding(12.0).inner_margin(12.0).show(ui, |ui| {
                     egui::ScrollArea::vertical().max_height(380.0).stick_to_bottom(true).show(ui, |ui| {
                         ui.set_width(ui.available_width());
-                        ui.add(egui::Label::new(RichText::new(&self.log_text).monospace().size(11.0).color(style::SOFT)).wrap());
+                        ui.add(egui::Label::new(RichText::new(&self.log_text).monospace().size(11.0).color(style::soft())).wrap());
                     });
                 });
             }
@@ -139,23 +139,23 @@ impl App {
     pub fn page_about(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         let (hero, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 230.0), Sense::hover());
         let p = ui.painter();
-        style::glass_at(p, hero, 28.0, style::PINK, 1.1);
+        style::glass_at(p, hero, 28.0, style::accent(), 1.1);
         let logo = egui::Rect::from_center_size(egui::pos2(hero.left() + 125.0, hero.center().y), Vec2::splat(150.0));
-        style::radial(p, logo.center(), 140.0, style::alpha(style::PINK, 0.3));
+        style::radial(p, logo.center(), 140.0, style::alpha(style::accent(), 0.3));
         if let Some(tex) = &self.brand {
             let mut shape = egui::epaint::RectShape::filled(logo, Rounding::same(36.0), Color32::WHITE);
             shape.fill_texture_id = tex.id();
             shape.uv = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
             p.add(shape);
         }
-        style::glow_text(p, egui::pos2(hero.left() + 240.0, hero.center().y - 34.0), Align2::LEFT_CENTER, "NonbigR", style::bold(48.0), Color32::WHITE, style::PINK);
-        p.text(egui::pos2(hero.left() + 242.0, hero.center().y + 10.0), Align2::LEFT_CENTER, format!("Launcher {} · GPL-3.0-or-later", env!("CARGO_PKG_VERSION")), style::semibold(15.0), style::SOFT);
+        style::glow_text(p, egui::pos2(hero.left() + 240.0, hero.center().y - 34.0), Align2::LEFT_CENTER, "NonbigR", style::bold(48.0), Color32::WHITE, style::accent());
+        p.text(egui::pos2(hero.left() + 242.0, hero.center().y + 10.0), Align2::LEFT_CENTER, format!("Launcher {} · GPL-3.0-or-later", env!("CARGO_PKG_VERSION")), style::semibold(15.0), style::soft());
         p.text(
             egui::pos2(hero.left() + 242.0, hero.center().y + 38.0),
             Align2::LEFT_CENTER,
             "Runs your own copy of the Xbox Series game on Windows. Contains no game data.",
             style::regular(13.0),
-            style::MUTED,
+            style::muted(),
         );
         ui.add_space(16.0);
         ui.columns(2, |cols| {
@@ -171,8 +171,8 @@ impl App {
                         ui.vertical(|ui| {
                             ui.set_max_width(ui.available_width() - 110.0);
                             ui.label(RichText::new(name).font(style::semibold(14.0)).color(Color32::WHITE));
-                            ui.label(RichText::new(url).size(12.5).color(style::CYAN));
-                            ui.label(RichText::new(what).size(11.5).color(style::MUTED));
+                            ui.label(RichText::new(url).size(12.5).color(style::accent2()));
+                            ui.label(RichText::new(what).size(11.5).color(style::muted()));
                         });
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if style::pill(ui, "Copy", false).clicked() {
@@ -197,21 +197,21 @@ impl App {
                 ui.label(
                     RichText::new("NonbigR is an independent open-source project. It is not made, endorsed or supported by the game's publisher or by Microsoft. You need your own legally obtained copy of the game; NonbigR contains none of its files.")
                         .size(12.5)
-                        .color(style::SOFT),
+                        .color(style::soft()),
                 );
             });
         });
-        ui.add_space(14.0);
+        style::gap(ui);
         style::card(ui, |ui| {
             style::heading(ui, "Credits and licences");
             for (who, what) in CREDITS {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(RichText::new(*who).font(style::semibold(13.5)).color(Color32::WHITE));
-                    ui.label(RichText::new(*what).size(12.5).color(style::SOFT));
+                    ui.label(RichText::new(*what).size(12.5).color(style::soft()));
                 });
             }
             ui.add_space(6.0);
-            ui.label(RichText::new("The full list with versions and licence texts: THIRD_PARTY.md in the repository.").size(12.0).color(style::MUTED));
+            ui.label(RichText::new("The full list with versions and licence texts: THIRD_PARTY.md in the repository.").size(12.0).color(style::muted()));
         });
     }
 }

@@ -28,6 +28,8 @@ pub struct Sample {
     /// The watched process (`watch`): its working set and dedicated graphics memory.
     pub proc_ram: Option<u64>,
     pub proc_vram: Option<u64>,
+    /// The launcher's own working set (what it takes in memory, the game not counted).
+    pub own_ram: Option<u64>,
 }
 
 #[derive(Default)]
@@ -230,6 +232,7 @@ pub fn start() -> Monitor {
                 if pid != 0 {
                     sample.proc_ram = process_ram(pid);
                 }
+                sample.own_ram = process_ram(std::process::id());
                 let Ok(mut g) = m.lock() else { break };
                 if let Some(v) = sample.cpu {
                     push(&mut g.cpu, v);

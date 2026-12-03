@@ -2,6 +2,19 @@
 
 ## Unreleased (2026-12-01)
 
+- **2026-12-03, launcher 0.5.0, built and unit-tested (79 tests), the game not started:** a new
+  look you set yourself. Settings has sections (Appearance, Game & graphics, Downloads, Updates,
+  Folders, Advanced); Appearance holds 8 themes plus a custom one from three colours, drifting
+  colours, brighter text, navigation as a side rail, top tabs or a dock, five backgrounds (aurora,
+  neon grid, gradient, solid, the game's own art), four card styles (glass, solid, outline, neon),
+  slanted or upright headings, roundness, size and density, and a pointer light. The Play page is
+  rebuilt around one button that shows the next step, with five status lights. Messages now show
+  as a toast (before, some were never shown). Memory: the launcher shows its own use (the game not
+  counted), a Lite mode keeps no art and redraws little, the window gives its memory back when
+  minimized, the launcher minimizes when the game starts (or stays, or closes: your choice), and
+  the embedded runtime is no longer read at every start. A settings file from before keeps every
+  setting. CI builds and tests the launcher on every push (`.github/workflows/launcher.yml`).
+
 - **2026-12-02, evening, built and unit-tested, not yet measured in the game:** the hardware ray
   tracing path's decoded index buffers have a memory cap (`VICTORY_HWRT_DECODED_IB_MB`, 256 MB)
   and their size is logged (runtime patch: 42 commits). docs/research/OTHER_PROJECTS.md surveys the

@@ -69,6 +69,14 @@ pub struct Config {
     /// mouse, 2 the runtime's own choice. A controller by default: keyboard and mouse support
     /// is not finished (`VICTORY_CONTROLS`).
     pub controls: u8,
+    /// The launcher's look (Settings → Appearance). Read leniently: a look this launcher cannot
+    /// read is the default look, and the other settings are kept.
+    #[serde(deserialize_with = "crate::theme::lenient")]
+    pub look: crate::theme::Look,
+    /// What the launcher's window does once the game has started: 0 stays, 1 minimizes (and
+    /// gives its memory back to Windows), 2 closes (the game keeps running; playtime is then
+    /// not counted).
+    pub after_play: u8,
 }
 
 impl Default for Config {
@@ -107,6 +115,8 @@ impl Default for Config {
             last_build_units: None,
             mesh_link: true,
             controls: 0,
+            look: crate::theme::Look::default(),
+            after_play: 1,
         }
     }
 }
@@ -273,6 +283,16 @@ mod tests {
     fn an_empty_or_broken_file_is_the_defaults() {
         assert_eq!(Config::from_text("").runtime_exe, "");
         assert_eq!(Config::from_text("{ not json").preset, Preset::Fast);
+    }
+
+    #[test]
+    fn a_config_from_before_the_looks_keeps_its_settings() {
+        let c = Config::from_text(r#"{"version":2,"game_dir":"G","dlss":true}"#);
+        assert_eq!((c.game_dir.as_str(), c.dlss), ("G", true));
+        assert_eq!((c.look, c.after_play), (crate::theme::Look::default(), 1));
+        let c = Config::from_text(r#"{"version":2,"game_dir":"G","look":{"cards":"glassy"},"after_play":2}"#);
+        assert_eq!((c.game_dir.as_str(), c.after_play), ("G", 2), "a look it cannot read loses nothing else");
+        assert_eq!(c.look, crate::theme::Look::default());
     }
 
     #[test]

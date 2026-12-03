@@ -19,7 +19,16 @@ fn main() {
     let out = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
     if let Ok(path) = std::env::var("NONBIGR_RUNTIME_EXE") {
         println!("cargo:rerun-if-changed={path}");
-        std::fs::copy(&path, out.join("runtime.bin")).expect("NONBIGR_RUNTIME_EXE: cannot read the runtime");
+        let bytes = std::fs::read(&path).expect("NONBIGR_RUNTIME_EXE: cannot read the runtime");
+        std::fs::write(out.join("runtime.bin"), &bytes).expect("cannot write runtime.bin");
+        // The runtime's fingerprint (its length and FNV-1a 64), written beside the unpacked
+        // copy: the launcher knows that copy is this one without reading it back at each start.
+        let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+        for b in &bytes {
+            hash ^= u64::from(*b);
+            hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+        }
+        std::fs::write(out.join("runtime.id"), format!("{}-{hash:016x}", bytes.len())).expect("cannot write runtime.id");
         println!("cargo:rustc-cfg=embedded_runtime");
     }
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
