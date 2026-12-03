@@ -40,3 +40,4 @@ a36cecd2 Port of upstream #4759: Keep alias-safe VICTORY_WC_NO_BACK under VICTOR
 4f493148 Port of upstream #4920: Pipeline library: VICTORY_LIBRARY_TRIM=once lets the file's pages go once, not after every burst of loads (off by default)
 46f82a5e Scoped flush: an empty range shares no byte (overlaps); placed-copy test reads from the next list and collects state messages
 3fef33c5 hwrt: cap the decoded meshlet index buffers' memory (VICTORY_HWRT_DECODED_IB_MB, 256) and log it
+602e3eab residency: VICTORY_FORCE_PRESSURE from Arbor-mix (off by default); a submission_wake benchmark

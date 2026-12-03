@@ -6715,6 +6715,44 @@ index 75e2d366..1ca8afda 100644
      use super::*;
  
      /// A size the host cannot give is refused, not fatal; others are zeros.
+diff --git a/crates/victory-gpu/src/residency.rs b/crates/victory-gpu/src/residency.rs
+index 1f30faaf..fdb3b5ba 100644
+--- a/crates/victory-gpu/src/residency.rs
++++ b/crates/victory-gpu/src/residency.rs
+@@ -312,7 +312,9 @@ pub(crate) fn refresh() {
+     let Some(status) = memory_status() else { return };
+     let (physical, commit) = (status.ullAvailPhys, available_commit(&status));
+     HEADROOM.store(physical.min(commit), Ordering::Relaxed);
+-    let was = pressured();
++    // The measured state, not the forced one: the warning below still says
++    // when the PC's own memory runs short.
++    let was = PRESSURED.load(Ordering::Relaxed);
+     let pressure = next_pressure(was, physical, commit);
+     if pressure != was {
+         PRESSURED.store(pressure, Ordering::Relaxed);
+@@ -344,8 +346,21 @@ pub(crate) fn physical_free() -> u64 {
+     memory_status().map_or(0, |s| s.ullAvailPhys)
+ }
+ 
++/// `VICTORY_FORCE_PRESSURE=1`: behave as under host memory pressure from the
++/// start (texture prefetch limited, idle upload storage given back). Without
++/// it the limit hinges on free RAM crossing 3 GiB; just above that the card's
++/// memory overflows into shared memory and the frame time doubles.
++///
++/// From 0Arbor0/Arbor-mix (GPL-3.0-or-later, as this), where it is part of the
++/// profile measured at 31.0 fps on an RTX 5070 Ti with a Ryzen 7 9700X (their
++/// figure, their PC); off by default here, not yet measured on NonbigR.
++fn forced_pressure() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var_os("VICTORY_FORCE_PRESSURE").is_some_and(|v| v == "1"))
++}
++
+ pub(crate) fn pressured() -> bool {
+-    PRESSURED.load(Ordering::Relaxed)
++    forced_pressure() || PRESSURED.load(Ordering::Relaxed)
+ }
+ 
+ /// How long host copies of placed textures whose title memory is no longer
 diff --git a/crates/victory-gpu/src/shader_cache.rs b/crates/victory-gpu/src/shader_cache.rs
 index 5433c9b5..51599caf 100644
 --- a/crates/victory-gpu/src/shader_cache.rs
@@ -6791,7 +6829,7 @@ index 5433c9b5..51599caf 100644
          assert!(read.contains(&"VICTORY_WAVE_WIDE"), "the translator's switches are listed: {read:?}");
          let unkeyed: Vec<&str> = read
 diff --git a/crates/victory-gpu/src/shadow.rs b/crates/victory-gpu/src/shadow.rs
-index aeaaa751..ceb6c7b8 100644
+index aeaaa751..e88e1517 100644
 --- a/crates/victory-gpu/src/shadow.rs
 +++ b/crates/victory-gpu/src/shadow.rs
 @@ -117,6 +117,9 @@ pub(crate) struct Shadow {
@@ -6923,7 +6961,76 @@ index aeaaa751..ceb6c7b8 100644
  }
  
  fn run_scoped_helper(workers: &Workers, work: ScopedWork, len: usize, grain: usize, chunks: usize) {
-@@ -3980,11 +4025,22 @@ fn cut_protections(all: &mut std::collections::BTreeMap<u64, (u64, u32)>, a: u64
+@@ -3595,6 +3640,68 @@ mod wide_tests {
+         busy_threads.into_iter().for_each(|t| t.join().unwrap());
+     }
+ 
++    /// What [`super::hot`] does to whole submissions: each takes it at its
++    /// start, as `Host::submit` does, then does 300 us of its own work and
++    /// 24 passes of as many 20 us pieces as there are threads, with 60 us of
++    /// its own work between passes, and lets it go at its end. Prints, per
++    /// `VICTORY_PASSES_HOT` value, the time beyond the work per submission:
++    /// mean, p99 and the longest (the spikes). Run with `cargo test --release
++    /// -p victory-gpu -- --ignored --nocapture submission_wake`
++    /// (`VICTORY_BENCH_LOAD=n`: n threads busy beside).
++    #[test]
++    #[ignore = "benchmark"]
++    fn submission_wake() {
++        const WORK: u64 = 20;
++        const PASSES: usize = 24;
++        const SUBMISSIONS: usize = 300;
++        let pieces = super::wide_threads() + 1;
++        let load: usize = std::env::var("VICTORY_BENCH_LOAD").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
++        let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
++        let busy_threads: Vec<_> = (0..load)
++            .map(|_| {
++                let stop = stop.clone();
++                std::thread::spawn(move || {
++                    let mut x = 0u64;
++                    while !stop.load(Ordering::Relaxed) {
++                        for i in 0..10_000u64 {
++                            x = std::hint::black_box(x.wrapping_mul(31).wrapping_add(i));
++                        }
++                    }
++                })
++            })
++            .collect();
++        for hot in [0u64, 1, 50, 200, 2000] {
++            super::set_passes_hot(Some(hot));
++            let mut took: Vec<f64> = Vec::with_capacity(SUBMISSIONS);
++            for _ in 0..SUBMISSIONS {
++                // Between submissions the helpers fall asleep, as between frames.
++                std::thread::sleep(std::time::Duration::from_millis(2));
++                let began = std::time::Instant::now();
++                let h = super::hot();
++                busy(300);
++                for _ in 0..PASSES {
++                    super::wide_each(pieces, |_| busy(WORK));
++                    busy(60);
++                }
++                drop(h);
++                let own = 300 + PASSES as u64 * (WORK + 60);
++                took.push(began.elapsed().as_secs_f64() * 1e6 - own as f64);
++            }
++            took.sort_by(f64::total_cmp);
++            let mean = took.iter().sum::<f64>() / SUBMISSIONS as f64;
++            println!(
++                "VICTORY_PASSES_HOT={hot} ({load} threads busy beside, {} helpers): beyond the work, a submission \
++                 {mean:.0} us in the mean, p99 {:.0} us, longest {:.0} us",
++                super::wide_threads(),
++                took[SUBMISSIONS * 99 / 100],
++                took[SUBMISSIONS - 1],
++            );
++        }
++        super::set_passes_hot(None);
++        stop.store(true, Ordering::Relaxed);
++        busy_threads.into_iter().for_each(|t| t.join().unwrap());
++    }
++
+     /// With the helpers kept awake ([`super::hot`]), every job still runs
+     /// once, and `wide` returns only when all have.
+     #[test]
+@@ -3980,11 +4087,22 @@ fn cut_protections(all: &mut std::collections::BTreeMap<u64, (u64, u32)>, a: u64
  
  /// The title let go of `[at, at + len)` (`len` 0: of the record at `at`).
  pub(crate) fn protection_freed(at: usize, len: usize) {
@@ -6951,7 +7058,7 @@ index aeaaa751..ceb6c7b8 100644
      }
  }
  
-@@ -4082,20 +4138,404 @@ fn unified_back() -> Option<[bool; mem_class::COUNT]> {
+@@ -4082,20 +4200,404 @@ fn unified_back() -> Option<[bool; mem_class::COUNT]> {
  /// the card is lost to it. Faces came out with vertices pulled to one point
  /// without this: data a pass writes into small write-combined buffers is
  /// read by a later pass through another copy.
@@ -7362,7 +7469,7 @@ index aeaaa751..ceb6c7b8 100644
          if aliased {
              ALIASED_BACK.fetch_add(b - a, Ordering::Relaxed);
          }
-@@ -4104,9 +4544,19 @@ fn unified_pieces(address: u64, len: u64, left: bool, wc_left: bool, owner: Opti
+@@ -4104,9 +4606,19 @@ fn unified_pieces(address: u64, len: u64, left: bool, wc_left: bool, owner: Opti
              out.push((a, b));
          } else {
              CLASS_BYTES[2][c].fetch_add(b - a, Ordering::Relaxed);
@@ -7383,7 +7490,7 @@ index aeaaa751..ceb6c7b8 100644
  }
  
  /// Whether [`unified_pieces`] copies back what another copy holds
-@@ -4156,12 +4606,23 @@ pub(crate) fn class_line(frames: f64) {
+@@ -4156,12 +4668,23 @@ pub(crate) fn class_line(frames: f64) {
      let row = |v: &[f64]| {
          mem_class::NAMES.iter().zip(v).map(|(n, v)| format!("{n} {v:.1}")).collect::<Vec<_>>().join(", ")
      };
@@ -7413,7 +7520,7 @@ index aeaaa751..ceb6c7b8 100644
  }
  
  #[cfg(test)]
-@@ -4194,6 +4655,112 @@ mod unified_class_tests {
+@@ -4194,6 +4717,112 @@ mod unified_class_tests {
      }
  }
  
@@ -7526,7 +7633,7 @@ index aeaaa751..ceb6c7b8 100644
  /// Title memory the title asked for write-combined (the console's 0x400
  /// protection bit), as `[start, end)` ([`title_memory_write_combined`]).
  static WRITE_COMBINED: RwLock<Vec<(u64, u64)>> = RwLock::new(Vec::new());
-@@ -4455,9 +5022,95 @@ fn writable_subranges(start: u64, len: u64) -> Option<Vec<(u64, u64)>> {
+@@ -4455,9 +5084,95 @@ fn writable_subranges(start: u64, len: u64) -> Option<Vec<(u64, u64)>> {
  ///   value it wrote before (a counter set to 0 again) would not go up.
  /// - Another host copy of the same bytes (a texture placed there) does not
  ///   see what shaders wrote through title memory.
@@ -7623,7 +7730,7 @@ index aeaaa751..ceb6c7b8 100644
  }
  
  /// With `VICTORY_UNIFIED_BACK`: whether the write-combined size rule takes
-@@ -5854,6 +6507,12 @@ impl Shadow {
+@@ -5854,6 +6569,12 @@ impl Shadow {
          self.watched.load(Ordering::Relaxed) == NOT_WATCHED
      }
  
@@ -7636,7 +7743,7 @@ index aeaaa751..ceb6c7b8 100644
      /// Whether a submission asks the kernel about the copy's ranges ahead:
      /// not of memory that is not watched, nor of view memory, which the
      /// kernel would refuse (and with it the ranges asked about together).
-@@ -5989,6 +6648,7 @@ impl Shadow {
+@@ -5989,6 +6710,7 @@ impl Shadow {
              asked: [AtomicU64::new(u64::MAX), AtomicU64::new(0)],
              unsized_asks: AtomicU64::new(0),
              written: Default::default(),
@@ -7644,7 +7751,7 @@ index aeaaa751..ceb6c7b8 100644
              id: {
                  static NEXT: AtomicU64 = AtomicU64::new(1);
                  NEXT.fetch_add(1, Ordering::Relaxed)
-@@ -6039,6 +6699,16 @@ impl Shadow {
+@@ -6039,6 +6761,16 @@ impl Shadow {
          guards
      }
  
@@ -7661,7 +7768,7 @@ index aeaaa751..ceb6c7b8 100644
      /// Shaders of `list` may write `[address, address + len)` of the copy
      /// (unordered access): after the list's submission has run, the range
      /// is copied back into title memory, where the title reads it; until
-@@ -6080,11 +6750,16 @@ impl Shadow {
+@@ -6080,11 +6812,16 @@ impl Shadow {
              let wc_left = if wc_pieces_any() {
                  wc_no_back_cutoff().is_some_and(|min| self.len >= min) || self.mapped && !self.window
              } else {
@@ -7680,7 +7787,7 @@ index aeaaa751..ceb6c7b8 100644
                  list.defer_gpu_write(self, a as usize, (b - a) as usize);
              }
              return;
-@@ -6099,13 +6774,20 @@ impl Shadow {
+@@ -6099,13 +6836,20 @@ impl Shadow {
              && self.write_combined()
          {
              let clamped = len.min(self.left(address));
@@ -7707,7 +7814,7 @@ index aeaaa751..ceb6c7b8 100644
          }
          self.written.store(true, Ordering::Relaxed);
          let len = len.min(self.left(address));
-@@ -6115,6 +6797,24 @@ impl Shadow {
+@@ -6115,6 +6859,24 @@ impl Shadow {
          list.defer_gpu_write(self, address as usize, len as usize);
      }
  
@@ -7732,7 +7839,7 @@ index aeaaa751..ceb6c7b8 100644
      /// Shaders of `list` may write `[address, address + len)` through an
      /// unordered-access view. Unlike [`Shadow::gpu_writes`] (which also serves
      /// explicit host-recorded `CopyBufferRegion` destinations), this subtracts
-@@ -6136,10 +6836,17 @@ impl Shadow {
+@@ -6136,10 +6898,17 @@ impl Shadow {
              let wc_left = if wc_pieces_any() {
                  wc_no_back() && self.len >= wc_no_back_min() || self.mapped && !self.window
              } else {
@@ -7752,7 +7859,7 @@ index aeaaa751..ceb6c7b8 100644
                  #[cfg(feature = "diagnostics")]
                  crate::host::wide_write(a, b - a, pipeline);
                  list.defer_gpu_write(self, a as usize, (b - a) as usize);
-@@ -6152,13 +6859,20 @@ impl Shadow {
+@@ -6152,13 +6921,20 @@ impl Shadow {
              && self.write_combined()
          {
              let clamped = len.min(self.left(address));
@@ -7779,7 +7886,7 @@ index aeaaa751..ceb6c7b8 100644
          }
          let len = len.min(self.left(address));
          if len == 0 {
-@@ -7098,6 +7812,53 @@ impl Shadow {
+@@ -7098,6 +7874,53 @@ impl Shadow {
          same
      }
  
@@ -7833,7 +7940,7 @@ index aeaaa751..ceb6c7b8 100644
      /// What [`Shadow::nothing_new`] of `[from, to)` reads under this copy's
      /// locks: the answer, or the range cut to the buffer with its pages'
      /// notes from `copied`, for [`nothing_new_all`] to answer
-@@ -8571,6 +9332,31 @@ fn find_buffer(
+@@ -8571,6 +9394,31 @@ fn find_buffer(
          .map(|(k, _)| *k)
  }
  
@@ -7865,7 +7972,7 @@ index aeaaa751..ceb6c7b8 100644
  /// Title buffers by (start address, resource), with their copy once made.
  ///
  /// Read by every view a draw names, on all recording threads at once, and
-@@ -8579,11 +9365,20 @@ static BUFFERS: std::sync::RwLock<Buffers> = std::sync::RwLock::new(Buffers::new
+@@ -8579,11 +9427,20 @@ static BUFFERS: std::sync::RwLock<Buffers> = std::sync::RwLock::new(Buffers::new
  
  fn buffers() -> std::sync::RwLockWriteGuard<'static, Buffers> {
      let map = BUFFERS.write().unwrap_or_else(|e| e.into_inner());
@@ -7887,7 +7994,7 @@ index aeaaa751..ceb6c7b8 100644
  /// How often [`BUFFERS`] was taken to be changed.
  static BUFFERS_CHANGED: AtomicU64 = AtomicU64::new(1);
  
-@@ -8617,9 +9412,8 @@ fn found_at(address: u64, len: u64) -> usize {
+@@ -8617,9 +9474,8 @@ fn found_at(address: u64, len: u64) -> usize {
      (h >> 54) as usize % FOUND_MOST
  }
  
@@ -7899,7 +8006,7 @@ index aeaaa751..ceb6c7b8 100644
      let shadow = FOUND.with(|f| {
          let f = f.borrow();
          let (a, n, at, shadow) = f.get(found_at(address, len))?;
-@@ -8642,6 +9436,46 @@ fn remember(address: u64, len: u64, changed: u64, shadow: &Arc<Shadow>) {
+@@ -8642,6 +9498,46 @@ fn remember(address: u64, len: u64, changed: u64, shadow: &Arc<Shadow>) {
      });
  }
  
@@ -7946,7 +8053,7 @@ index aeaaa751..ceb6c7b8 100644
  fn buffers_read() -> std::sync::RwLockReadGuard<'static, Buffers> {
      BUFFERS.read().unwrap_or_else(|e| e.into_inner())
  }
-@@ -8964,12 +9798,18 @@ fn lookup(address: u64, len: u64, any: bool) -> Option<Arc<Shadow>> {
+@@ -8964,12 +9860,18 @@ fn lookup(address: u64, len: u64, any: bool) -> Option<Arc<Shadow>> {
  
  fn lookup_buffer(address: u64, len: u64) -> BufferHit {
      let quick = quick_find();
@@ -7968,7 +8075,7 @@ index aeaaa751..ceb6c7b8 100644
      {
          let state = buffers_read();
          match find_buffer(&state.map, state.max_size(), address, end).and_then(|k| state.map.get(&k)) {
-@@ -8983,11 +9823,16 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
+@@ -8983,11 +9885,16 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
              }
              Some(_) => {}
              None => {
@@ -7986,7 +8093,7 @@ index aeaaa751..ceb6c7b8 100644
      let Some(key) = find_buffer(&state.map, state.max_size(), address, end) else {
          return BufferHit::Miss;
      };
-@@ -9009,14 +9854,20 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
+@@ -9009,14 +9916,20 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
          if let Some(placed) = crate::port::place_for(key.0, len, false) {
              let shadow = Arc::new(Shadow::placed(placed, key.0, len, false));
              remember_placed(&shadow);
@@ -8009,7 +8116,7 @@ index aeaaa751..ceb6c7b8 100644
          }
          // Write-combined memory with `VICTORY_WC_BAR`: one buffer in the card's
          // memory that the CPU maps, no CPU's side, nothing sent, and what
-@@ -9038,8 +9889,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
+@@ -9038,8 +9951,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
              let mut shadow = Shadow::new(buffer, data, gpu, key.0, len);
              shadow.mapped = true;
              *shadow.wc.get_mut() = 2;
@@ -8023,7 +8130,7 @@ index aeaaa751..ceb6c7b8 100644
          }
          let admission = card_admission(size);
          // The copies the policy refuses a device-local side are the ones that would stay in
-@@ -9050,8 +9904,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
+@@ -9050,8 +9966,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
          {
              let shadow = Arc::new(Shadow::placed(placed, key.0, len, false));
              remember_placed(&shadow);
@@ -8036,7 +8143,7 @@ index aeaaa751..ceb6c7b8 100644
          }
          let Some((buffer, data, cpu)) = buffer_sides(size, card_for, &CARD_BYTES[0]) else {
              return BufferHit::Found(None);
-@@ -9100,7 +9957,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
+@@ -9100,7 +10019,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
          if shadow.card.is_some() {
              carded(&shadow);
          }
@@ -8048,7 +8155,7 @@ index aeaaa751..ceb6c7b8 100644
      }
      BufferHit::Found(entry.shadow.clone())
  }
-@@ -9534,24 +10395,38 @@ fn loose(address: u64, end: u64, unsized_ask: bool, any: bool) -> Option<Arc<Sha
+@@ -9534,24 +10457,38 @@ fn loose(address: u64, end: u64, unsized_ask: bool, any: bool) -> Option<Arc<Sha
              }
          }
          if shadow.asked[0].load(Ordering::Relaxed) > address {
@@ -8062,16 +8169,16 @@ index aeaaa751..ceb6c7b8 100644
          if unsized_ask {
 -            shadow.unsized_asks.fetch_add(1, Ordering::Relaxed);
 +            shadow.unsized_asks.fetch_add(1, Ordering::Release);
-+        }
-+    };
+         }
+     };
 +    let ask_expands = |shadow: &Shadow| -> bool {
 +        if !unified_alias_range_active() {
 +            return false;
-         }
++        }
 +        shadow.asked[0].load(Ordering::Acquire) > address
 +            || shadow.asked[1].load(Ordering::Acquire) < end
 +            || (unsized_ask && shadow.unsized_asks.load(Ordering::Acquire) == 0)
-     };
++    };
      if grow() {
 -        return grown(address, end, unsized_ask, &note);
 +        return grown(address, end, unsized_ask, &note, &ask_expands);
@@ -8092,7 +8199,7 @@ index aeaaa751..ceb6c7b8 100644
          }
      }
      let mut map = LOOSE.write().unwrap_or_else(|e| e.into_inner());
-@@ -9577,12 +10452,20 @@ fn loose(address: u64, end: u64, unsized_ask: bool, any: bool) -> Option<Arc<Sha
+@@ -9577,12 +10514,20 @@ fn loose(address: u64, end: u64, unsized_ask: bool, any: bool) -> Option<Arc<Sha
          named
      };
      if let Some(shadow) = map.get(&(start, len)) {
@@ -8114,7 +8221,7 @@ index aeaaa751..ceb6c7b8 100644
      Some(shadow)
  }
  
-@@ -9700,7 +10583,13 @@ fn grow_reach(cell: u64, end: u64, unsized_ask: bool, reach: u64) -> u64 {
+@@ -9700,7 +10645,13 @@ fn grow_reach(cell: u64, end: u64, unsized_ask: bool, reach: u64) -> u64 {
  
  /// [`loose`] with [`grow`]: the window of the ask's cell, grown first if it
  /// does not hold the ask.
@@ -8129,7 +8236,7 @@ index aeaaa751..ceb6c7b8 100644
      let (cell, _) = window_of(address, end, WINDOW);
      let reach = grow_reach(cell, end, unsized_ask, reach());
      // The window that begins in the cell, if it holds the ask. Not one of
-@@ -9709,13 +10598,26 @@ fn grown(address: u64, end: u64, unsized_ask: bool, note: &dyn Fn(&Shadow)) -> O
+@@ -9709,13 +10660,26 @@ fn grown(address: u64, end: u64, unsized_ask: bool, note: &dyn Fn(&Shadow)) -> O
      // made on the first would show a window nothing brings up to date (it
      // was not taken over). One window per cell, changed only by a takeover;
      // memory at a cell's line may be in two windows.
@@ -8159,7 +8266,7 @@ index aeaaa751..ceb6c7b8 100644
          return Some(shadow);
      }
      // The cell's window now (one at most begins in a cell), which the new
-@@ -9735,13 +10637,18 @@ fn grown(address: u64, end: u64, unsized_ask: bool, note: &dyn Fn(&Shadow)) -> O
+@@ -9735,13 +10699,18 @@ fn grown(address: u64, end: u64, unsized_ask: bool, note: &dyn Fn(&Shadow)) -> O
              taken.insert(old.buffer.as_raw() as usize, old.clone());
              TAKEN_OVER_N.store(taken.len() as u64, Ordering::Relaxed);
          }
@@ -8181,7 +8288,7 @@ index aeaaa751..ceb6c7b8 100644
      Some(shadow)
  }
  
-@@ -11559,4 +12466,112 @@ mod overlapping_tests {
+@@ -11559,4 +12528,112 @@ mod overlapping_tests {
          assert_eq!(seen, 0);
          assert!(peek_overlapping(u64::MAX - 1, 4096).is_empty());
      }

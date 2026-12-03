@@ -2,6 +2,13 @@
 
 ## Unreleased (2026-12-01)
 
+- **2026-12-03, later, built and unit-tested, the game not started:** a **Steady** preset in the
+  launcher with 0Arbor0/Arbor-mix's measured profile (31.0 fps on their RTX 5070 Ti / Ryzen 7
+  9700X; not yet measured on NonbigR), its `VICTORY_FORCE_PRESSURE` ported to the runtime (off by
+  default), a survey of Arbor-mix, VIctory-Hydra, longroad and VIctory-LITE, and a benchmark of
+  `VICTORY_PASSES_HOT` on this PC's processor (`1` worse under load: the default stays off).
+  docs/research/OTHER_PROJECTS.md has the details.
+
 - **2026-12-03, launcher 0.5.0, built and unit-tested (79 tests), the game not started:** a new
   look you set yourself. Settings has sections (Appearance, Game & graphics, Downloads, Updates,
   Folders, Advanced); Appearance holds 8 themes plus a custom one from three colours, drifting
