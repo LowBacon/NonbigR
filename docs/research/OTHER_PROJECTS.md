@@ -89,7 +89,7 @@ Not ported: `VICTORY_PORT_L0` (the title's 32-bit graphics heap as a CUSTOM writ
 its own addresses, with `VICTORY_PORT_CONSTANTS`). It is about 1,000 lines in `xmem.rs` and
 `port.rs`, where NonbigR's runtime has diverged (2,400 lines of its own in `xmem.rs`), and a
 failure there ends the title (Arbor-mix's own exit code 0x7C10003). It needs a game run to
-check, so it waits. Without it, the in-place constants heap reads over the bus on NVIDIA
+check, so it waits: the plan is in [PORT_L0_PLAN.md](PORT_L0_PLAN.md). Without it, the in-place constants heap reads over the bus on NVIDIA
 (2.6-3.3 fps upstream): Steady leaves it off.
 
 Arbor-mix's read-back pool (`VICTORY_READBACK_POOL`) is covered: NonbigR's runtime already keeps
