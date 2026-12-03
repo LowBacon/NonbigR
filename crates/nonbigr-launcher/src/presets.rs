@@ -155,7 +155,10 @@ impl Preset {
     pub fn blurb(self) -> &'static str {
         match self {
             Preset::Fast => "Series X at 1440p, every\nspeed switch. 14 fps measured.",
-            Preset::Steady => "Arbor-mix's profile (31 fps on\ntheir RTX 5070 Ti). Not yet\nmeasured on this project.",
+            // Not measured whole here; two of its switches ran slower in single runs on this
+            // project's PC (2026-12-01 sweep: SUBMIT_SPLIT with ASK_FIRST and OFF_LINE 14.2 fps,
+            // THIN_THREADS=6 with others 14.8, the baselines 16.5 and 18.9).
+            Preset::Steady => "Arbor-mix's profile (31 fps on\ntheir RTX 5070 Ti). Untested\nhere whole; parts ran slower.",
             Preset::Performance => "Fast, plus DLSS and frame\ngeneration, worker pools,\nbatched mapping, High priority.",
             Preset::AllInOne => "FSR 3.1 + the game's ray\ntracing + reflections stand-in.\nExperimental, slow with rays.",
             Preset::SeriesSFsr => "720p inside, AMD FSR 3.1 to\n1080p. Any GPU (AMD's DLLs).",

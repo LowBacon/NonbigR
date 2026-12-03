@@ -85,12 +85,18 @@ The settings that differ, for the switches Arbor-mix turns on: `VICTORY_SUBMIT_S
 NonbigR's profile turns on (`VICTORY_SLOT_EVICT`, `VICTORY_ALLOCATOR_TRIM`, `VICTORY_BUDGET_PACK`).
 The launcher's **Steady** preset sends exactly these.
 
-Not ported: `VICTORY_PORT_L0` (the title's 32-bit graphics heap as a CUSTOM write-back L0 heap at
-its own addresses, with `VICTORY_PORT_CONSTANTS`). It is about 1,000 lines in `xmem.rs` and
-`port.rs`, where NonbigR's runtime has diverged (2,400 lines of its own in `xmem.rs`), and a
-failure there ends the title (Arbor-mix's own exit code 0x7C10003). It needs a game run to
-check, so it waits: the plan is in [PORT_L0_PLAN.md](PORT_L0_PLAN.md). Without it, the in-place constants heap reads over the bus on NVIDIA
-(2.6-3.3 fps upstream): Steady leaves it off.
+A caution from this project's own runs: two of these switches were tried before, in a sweep on
+the frozen save (2026-12-01, the older runtime `victory-nvidia4`, one short run each), and both
+runs were slower than the baselines (16.5 and 18.9 fps): `VICTORY_SUBMIT_SPLIT=1` together with
+`VICTORY_ASK_FIRST=1` and `VICTORY_OFF_LINE=1` at 14.2 fps, and `VICTORY_THIN_THREADS=6` together
+with `VICTORY_WIDE_THREADS=4` and `VICTORY_LAND_THREADS=2` at 14.8. Single runs with other
+switches beside, so not a verdict on Steady; the `steady` step of the measurement script settles it.
+
+`VICTORY_PORT_L0` (the title's 32-bit graphics heap as a CUSTOM write-back L0 heap at its own
+addresses, with `VICTORY_PORT_CONSTANTS`) is ported since (runtime `e403230d`, off by default),
+built and unit-tested, not yet run in the game: [PORT_L0_PLAN.md](PORT_L0_PLAN.md). Without it,
+the in-place constants heap reads over the bus on NVIDIA (2.6-3.3 fps upstream): Steady leaves
+port 1 off.
 
 Arbor-mix's read-back pool (`VICTORY_READBACK_POOL`) is covered: NonbigR's runtime already keeps
 read-back buffers, more of them (`Host::read_back_buffer`, and the texture read-backs in

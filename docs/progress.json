@@ -1,6 +1,6 @@
 {
   "title": "Road to a 100 % playable build",
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "rule": "Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fix in a build 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.",
   "areas": [
     {
@@ -67,7 +67,7 @@
       "weight": 5,
       "step": 4,
       "kind": "step",
-      "evidence": "0.4.x released; every page seen running on the test PC (window up in 190 ms, 117 MB)."
+      "evidence": "0.5.0 (2026-12-03): the redesigned launcher, carrying the 44-commit runtime. Every page seen running on the test PC: 92 MB at start, 113 MB after opening every page."
     },
     {
       "name": "Characters' heads (0.4.0 base)",

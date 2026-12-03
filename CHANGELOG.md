@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased (2026-12-01)
+## 2026-12-03 - NonbigR 0.5.0: a redesigned launcher, a new runtime inside
+
+The release's `NonbigR.exe` carries the runtime built from VIctory-NVIDIA `5fabb46e` and all 44
+commits of the patch (0.4.4 carried an older base). Commits 1-37 ran the hands-free bench in game
+(2026-12-01, 13.7-20.5 fps median), 38-41 one warm-up run (2026-12-02); 42-44 are built and
+unit-tested, not yet run in the game. After updating, Prepare runs once more (new shader keys).
+Since 0.4.4, in the order they were made (newest first):
+
+- **2026-12-03, release:** the Steady preset's description says it is not measured here as a
+  whole and that two of its switches ran slower in single runs of an earlier sweep (2026-12-01:
+  `SUBMIT_SPLIT` with `ASK_FIRST` and `OFF_LINE` 14.2 fps, `THIN_THREADS=6` with others 14.8, the
+  baselines 16.5 and 18.9). A benchmark of the runtime's fault-safe copy on the test PC's
+  processor: as fast as `memcpy` from 4 KiB up, so nothing to gain there. README, ENGINEERING_STATUS
+  and docs/dev/DEVELOPMENT.md brought up to date.
+
 
 - **2026-12-03, latest, built and unit-tested, the game not started:** Arbor-mix's
   `VICTORY_PORT_L0` ported to the runtime (commit `e403230d`, off by default; only with
