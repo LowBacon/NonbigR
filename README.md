@@ -185,12 +185,10 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 ## Current status
 
 <!-- board:start -->
-### Overall: **72 %** of the way to a playable build
+### Overall: **80.5 %** of the way to a playable build
 
-<<<<<<< HEAD
-`████████████████████████████░░░░░░░░░░░░` **82.5 %** (updated 2026-12-04)
 =======
-`████████████████████████████░░░░░░░░░░░░` **71.5 %** (updated 2026-12-04)
+`████████████████████████████░░░░░░░░░░░░` **80.5 %** (updated 2026-12-04)
 >>>>>>> d61fbbb57bd2ff8d290bbf7d48f3019554c798bb
 
 | Area | Progress | Weight | Evidence |
