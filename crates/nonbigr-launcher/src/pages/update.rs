@@ -8,21 +8,25 @@ use crate::update::{self, State};
 use crate::{App, style};
 
 impl App {
+    /// The update window is on screen (the toast waits meanwhile).
+    pub fn update_window_shown(&self) -> bool {
+        matches!(self.update, State::Available(_) | State::Downloading { .. } | State::Installed(_)) && !self.update_hidden
+    }
+
     pub fn update_window(&mut self, ctx: &egui::Context, t: f32) {
-        let show = matches!(self.update, State::Available(_) | State::Downloading { .. } | State::Installed(_)) && !self.update_hidden;
-        if !show {
+        if !self.update_window_shown() {
             return;
         }
         // A veil over the window.
         let screen = ctx.screen_rect();
         let veil = ctx.layer_painter(egui::LayerId::new(Order::Middle, egui::Id::new("update-veil")));
-        veil.rect_filled(screen, 0.0, style::alpha(style::NIGHT, 0.55));
+        veil.rect_filled(screen, 0.0, style::alpha(style::night(), 0.55));
         let size = Vec2::new(560.0, 470.0);
         let mut action = None;
         egui::Area::new(egui::Id::new("update-window")).order(Order::Foreground).fixed_pos(screen.center() - size / 2.0).show(ctx, |ui| {
             let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
-            style::glass_at(ui.painter(), rect, 28.0, style::PINK, 1.3);
-            ui.painter().rect_filled(rect, 28.0, style::alpha(style::INK, 0.55));
+            style::glass_at(ui.painter(), rect, 28.0, style::accent(), 1.3);
+            ui.painter().rect_filled(rect, 28.0, style::alpha(style::ink(), 0.55));
             ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect.shrink(28.0)), |ui| {
                 style::overline(ui, "Update available");
                 match &self.update {
@@ -30,11 +34,11 @@ impl App {
                         let name = r.name.clone().unwrap_or_else(|| format!("NonbigR {}", r.tag_name));
                         ui.label(RichText::new(name).font(style::bold(26.0)).color(Color32::WHITE));
                         ui.horizontal(|ui| {
-                            style::chip(ui, &format!("installed {}", env!("CARGO_PKG_VERSION")), style::MUTED);
-                            ui.label(RichText::new("→").color(style::SOFT));
-                            style::chip(ui, &format!("new {}", r.tag_name.trim_start_matches('v')), style::PINK);
+                            style::chip(ui, &format!("installed {}", env!("CARGO_PKG_VERSION")), style::muted());
+                            ui.label(RichText::new("→").color(style::soft()));
+                            style::chip(ui, &format!("new {}", r.tag_name.trim_start_matches('v')), style::accent());
                             if let Some(a) = r.exe() {
-                                style::chip(ui, &mb(a.size), style::CYAN);
+                                style::chip(ui, &mb(a.size), style::accent2());
                             }
                             if r.digest().is_some() {
                                 style::chip(ui, "SHA-256 checked", style::GOOD);
@@ -45,14 +49,14 @@ impl App {
                             ui.set_width(ui.available_width());
                             egui::ScrollArea::vertical().max_height(170.0).show(ui, |ui| {
                                 let notes = update::notes(r, 40);
-                                ui.label(RichText::new(if notes.is_empty() { "No release notes.".to_string() } else { notes }).size(13.0).color(style::SOFT));
+                                ui.label(RichText::new(if notes.is_empty() { "No release notes.".to_string() } else { notes }).size(13.0).color(style::soft()));
                             });
                         });
                         ui.add_space(10.0);
                     }
                     State::Installed(v) => {
                         ui.label(RichText::new(format!("NonbigR {v} is installed")).font(style::bold(26.0)).color(Color32::WHITE));
-                        ui.label(RichText::new("It starts the next time NonbigR starts. Your settings, saves and caches are kept. The previous launcher is kept as a backup (Settings → Updates → Roll back).").color(style::SOFT));
+                        ui.label(RichText::new("It starts the next time NonbigR starts. Your settings, saves and caches are kept. The previous launcher is kept as a backup (Settings → Updates → Roll back).").color(style::soft()));
                         ui.add_space(10.0);
                     }
                     _ => {}
@@ -60,7 +64,7 @@ impl App {
                 if let State::Downloading { progress, rate, .. } = &self.update {
                     let done = progress.done.load(std::sync::atomic::Ordering::Relaxed);
                     let total = progress.total.load(std::sync::atomic::Ordering::Relaxed);
-                    style::bar(ui, progress.fraction(), 10.0, style::PINK, t);
+                    style::bar(ui, progress.fraction(), 10.0, style::accent(), t);
                     let mut line = if total > 0 { format!("{} of {}", mb(done), mb(total)) } else { format!("{} so far", mb(done)) };
                     if let Some(r) = rate.per_second() {
                         line.push_str(&format!(" · {}/s", mb(r as u64)));
@@ -68,13 +72,13 @@ impl App {
                     if let Some(eta) = rate.eta(done, total) {
                         line.push_str(&format!(" · {} left", clock(eta)));
                     }
-                    ui.label(RichText::new(line).size(12.5).color(style::SOFT));
+                    ui.label(RichText::new(line).size(12.5).color(style::soft()));
                 }
                 ui.with_layout(Layout::bottom_up(Align::Max), |ui| {
                     ui.horizontal(|ui| {
                         match &self.update {
                             State::Available(r) => {
-                                if style::liquid_button(ui, "Download and install", style::PINK, Vec2::new(230.0, 50.0), t).clicked() {
+                                if style::liquid_button(ui, "Download and install", style::accent(), Vec2::new(230.0, 50.0), t).clicked() {
                                     action = Some(1);
                                 }
                                 if style::pill(ui, "Later", false).clicked() {
@@ -90,7 +94,7 @@ impl App {
                                 }
                             }
                             State::Installed(_) => {
-                                if style::liquid_button(ui, "Restart now", style::PINK, Vec2::new(200.0, 50.0), t).clicked() {
+                                if style::liquid_button(ui, "Restart now", style::accent(), Vec2::new(200.0, 50.0), t).clicked() {
                                     action = Some(4);
                                 }
                                 if style::pill(ui, "Later", false).clicked() {

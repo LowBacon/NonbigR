@@ -3130,10 +3130,18 @@ index d2e8e0f6..669108e7 100644
      }
      // shortcut: memory sizes are the title's split (GPU-optimal, standard),
 diff --git a/crates/victory-gpu/src/host.rs b/crates/victory-gpu/src/host.rs
-index 48e74c5c..5bc16d3d 100644
+index 48e74c5c..e3d1a403 100644
 --- a/crates/victory-gpu/src/host.rs
 +++ b/crates/victory-gpu/src/host.rs
-@@ -2648,6 +2648,20 @@ mod prelude_tests {
+@@ -1575,6 +1575,7 @@ fn say_separation_switches() {
+         "VICTORY_INPLACE_MB",
+         "VICTORY_INPLACE_PROBE",
+         "VICTORY_PORT_CONSTANTS",
++        "VICTORY_PORT_L0",
+         "VICTORY_MEMORY_CARD_MB",
+         "VICTORY_MEMORY_REPORT",
+         "VICTORY_RELAY_COPY",
+@@ -2648,6 +2649,20 @@ mod prelude_tests {
          assert!(all_unique_ptrs(&[30, 10, 20, 40]));
          assert!(!all_unique_ptrs(&[10, 20, 10, 30]));
      }
@@ -3154,7 +3162,7 @@ index 48e74c5c..5bc16d3d 100644
  }
  
  /// The pass that draws the twin of a depth plane into the plane: one
-@@ -4585,6 +4599,10 @@ struct Deferred {
+@@ -4585,6 +4600,10 @@ struct Deferred {
      /// Buffer ranges refreshed since the last title copy (host copy,
      /// address, bytes): refreshing them again would find the same bytes.
      refreshed: std::collections::HashSet<(usize, usize, usize), std::hash::BuildHasherDefault<AddressHash>>,
@@ -3165,7 +3173,7 @@ index 48e74c5c..5bc16d3d 100644
      /// Ranges declared written by shaders since the list last wrote title
      /// memory (host copy, address, bytes): declaring them again would
      /// change nothing.
-@@ -4654,6 +4672,7 @@ impl Deferred {
+@@ -4654,6 +4673,7 @@ impl Deferred {
      /// date before them is not any more.
      fn title_written(&mut self) {
          self.refreshed.clear();
@@ -3173,7 +3181,7 @@ index 48e74c5c..5bc16d3d 100644
          self.gpu_written.clear();
          self.filled.clear();
          self.constants.clear();
-@@ -4676,6 +4695,7 @@ impl Deferred {
+@@ -4676,6 +4696,7 @@ impl Deferred {
          self.kept.clear();
          self.bound.clear();
          self.refreshed.clear();
@@ -3181,7 +3189,7 @@ index 48e74c5c..5bc16d3d 100644
          self.gpu_written.clear();
          self.filled.clear();
          self.constants.clear();
-@@ -7355,10 +7375,11 @@ fn late_line(frames: f64) {
+@@ -7355,10 +7376,11 @@ fn late_line(frames: f64) {
      if place::on() {
          let t: Vec<f64> = place::STATS.iter().map(|r| r.swap(0, Ordering::Relaxed) as f64 / frames).collect();
          let constants = place::CONSTANTS.swap(0, Ordering::Relaxed) as f64 / frames;
@@ -3194,7 +3202,7 @@ index 48e74c5c..5bc16d3d 100644
              t[0],
              t[1] / 1024.0,
              t[2],
-@@ -7366,6 +7387,7 @@ fn late_line(frames: f64) {
+@@ -7366,6 +7388,7 @@ fn late_line(frames: f64) {
              constants,
              t[4],
              u8::from(place::forward_on()),
@@ -3202,7 +3210,7 @@ index 48e74c5c..5bc16d3d 100644
          );
      }
      place::log_narrow(frames);
-@@ -10312,6 +10334,13 @@ impl Host {
+@@ -10312,6 +10335,13 @@ impl Host {
              }
              SPLIT[8].fetch_add(split.so_far(), Ordering::Relaxed);
              next("submit: asking the write watch");
@@ -3216,7 +3224,7 @@ index 48e74c5c..5bc16d3d 100644
              match asked_first {
                  // Begun beside the first steps: waited for here. Made again,
                  // whole, if flights were waited for or settled since (what
-@@ -10330,6 +10359,7 @@ impl Host {
+@@ -10330,6 +10360,7 @@ impl Host {
                  }
                  None => crate::watch::ask_once(&batch.ranges),
              }
@@ -3224,7 +3232,7 @@ index 48e74c5c..5bc16d3d 100644
              split.part(0);
              next("submit: title bytes under flights' writes");
              // Behind flights: the title wrote memory that a flight's shaders
-@@ -10356,6 +10386,7 @@ impl Host {
+@@ -10356,6 +10387,7 @@ impl Host {
          split.part(1);
          // What flights in the air may write.
          let air = line().written.clone();
@@ -3232,7 +3240,7 @@ index 48e74c5c..5bc16d3d 100644
          next("submit: refreshes ahead of writes");
          if refresh_front() {
              batch.refresh_front(runs, &parts);
-@@ -10396,6 +10427,7 @@ impl Host {
+@@ -10396,6 +10428,7 @@ impl Host {
          batch.fill();
          next("submit: the last refreshes");
          batch.flush();
@@ -3240,7 +3248,7 @@ index 48e74c5c..5bc16d3d 100644
          crate::watch::ask_once_end();
          split.part(2);
          next("submit: snapshots");
-@@ -12312,6 +12344,9 @@ impl HostList {
+@@ -12312,6 +12345,9 @@ impl HostList {
          let mut deferred = self.deferred();
          let key = (std::sync::Arc::as_ptr(shadow) as usize, address, len);
          if deferred.refreshed.insert(key) {
@@ -3250,7 +3258,7 @@ index 48e74c5c..5bc16d3d 100644
              deferred
                  .copies
                  .push(Step::Refresh(shadow.clone(), address, len));
-@@ -12335,6 +12370,9 @@ impl HostList {
+@@ -12335,6 +12371,9 @@ impl HostList {
          }
          let key = (std::sync::Arc::as_ptr(shadow) as usize, address, len);
          if deferred.gpu_written.insert(key) || !declare_once() {
@@ -3260,7 +3268,7 @@ index 48e74c5c..5bc16d3d 100644
              deferred.copies.push(Step::GpuWrite(shadow.clone(), address, len));
          }
      }
-@@ -12915,6 +12953,12 @@ impl HostList {
+@@ -12915,6 +12954,12 @@ impl HostList {
          Some(source)
      }
  
@@ -3273,7 +3281,7 @@ index 48e74c5c..5bc16d3d 100644
      /// Runs the list's submission-time steps; refreshes go into `batch`
      /// (the title's big buffers, a 174 MB one among them, are read by most
      /// lists of a submission, through many ranges). Copies and fills that
-@@ -12938,13 +12982,18 @@ impl HostList {
+@@ -12938,13 +12983,18 @@ impl HostList {
                  {
                      copies += 1;
                  }
@@ -3293,7 +3301,7 @@ index 48e74c5c..5bc16d3d 100644
                  batch.copy = Some((dst, src, len));
                  if !join_copies() {
                      batch.flush_copy();
-@@ -12977,6 +13026,7 @@ impl HostList {
+@@ -12977,6 +13027,7 @@ impl HostList {
                          (started, len)
                      } else if wide_fills() {
                          batch.fills.push((dst, src, len));
@@ -3301,7 +3309,7 @@ index 48e74c5c..5bc16d3d 100644
                          bytes += len as u64;
                          continue;
                      } else {
-@@ -12986,14 +13036,17 @@ impl HostList {
+@@ -12986,14 +13037,17 @@ impl HostList {
                      }
                  }
                  Step::Placed(p) => {
@@ -3321,7 +3329,7 @@ index 48e74c5c..5bc16d3d 100644
                      }
                      let kept = batch.forwards.iter().any(|f| f.copy == (n, i));
                      match p.prepare(free, kept) {
-@@ -13034,6 +13087,7 @@ impl HostList {
+@@ -13034,6 +13088,7 @@ impl HostList {
                      // submission's one asking ends, later refreshes ask anew.
                      if matches!(step, Step::Run(_)) {
                          crate::watch::ask_once_end();
@@ -3329,7 +3337,7 @@ index 48e74c5c..5bc16d3d 100644
                      }
                      #[cfg(feature = "diagnostics")]
                      {
-@@ -13157,6 +13211,18 @@ static SPLIT: [std::sync::atomic::AtomicU64; 16] = [const { std::sync::atomic::A
+@@ -13157,6 +13212,18 @@ static SPLIT: [std::sync::atomic::AtomicU64; 16] = [const { std::sync::atomic::A
  /// heaps' records with the slots after it (15), the lists sent (5).
  static SEND_SPLIT: [std::sync::atomic::AtomicU64; 16] = [const { std::sync::atomic::AtomicU64::new(0) }; 16];
  
@@ -3348,7 +3356,7 @@ index 48e74c5c..5bc16d3d 100644
  /// Since the last frame-rate line: flushes of refreshes, their refreshes,
  /// those known to copy nothing, and those done on several threads.
  static FLUSHES: [std::sync::atomic::AtomicU64; 4] = [const { std::sync::atomic::AtomicU64::new(0) }; 4];
-@@ -13246,6 +13312,23 @@ impl Drop for SubmissionTiming {
+@@ -13246,6 +13313,23 @@ impl Drop for SubmissionTiming {
      }
  }
  
@@ -3372,7 +3380,7 @@ index 48e74c5c..5bc16d3d 100644
  /// Counts into [`SPLIT`], or [`SEND_SPLIT`].
  struct Split(std::cell::Cell<std::time::Instant>, &'static [std::sync::atomic::AtomicU64; 16]);
  
-@@ -13314,6 +13397,12 @@ fn submit_split_line(frames: f64) {
+@@ -13314,6 +13398,12 @@ fn submit_split_line(frames: f64) {
          ms[14],
          ms[15],
      );
@@ -3385,7 +3393,7 @@ index 48e74c5c..5bc16d3d 100644
      let [begun, made_again, more] = [0, 1, 2].map(|i| ASKED_FIRST[i].swap(0, Ordering::Relaxed) as f64 / frames);
      if begun > 0.0 {
          tracing::info!(
-@@ -13388,6 +13477,15 @@ fn split_line(frames: f64) {
+@@ -13388,6 +13478,15 @@ fn split_line(frames: f64) {
          s[2] / 1048576.0,
          s[3],
      );
@@ -3401,7 +3409,7 @@ index 48e74c5c..5bc16d3d 100644
      tracing::info!(
          "the pass over the heap's views per frame: {:.1} ms looking at slots, {:.1} their copies' spans and refreshes, {:.1} textures; the \
           first two beside the recording (VICTORY_HEAP_PASS_ASIDE), {:.1} ms waited for at the lists' close (or submission)",
-@@ -13461,6 +13559,19 @@ mod wide_refresh_tests {
+@@ -13461,6 +13560,19 @@ mod wide_refresh_tests {
      }
  }
  
@@ -3421,7 +3429,7 @@ index 48e74c5c..5bc16d3d 100644
  /// A submission's refreshes not done yet, merged per buffer copy into the
  /// range that covers them: done before a step that writes title memory or
  /// gives a range to shaders, and before the lists run.
-@@ -13487,6 +13598,8 @@ struct Batch {
+@@ -13487,6 +13599,8 @@ struct Batch {
      placed: Vec<(std::sync::Arc<crate::shadow::Shadow>, usize, Vec<u8>)>,
      /// Fills not done yet (destination, source, bytes): [`wide_fills`].
      fills: Vec<(usize, usize, usize)>,
@@ -3430,7 +3438,7 @@ index 48e74c5c..5bc16d3d 100644
      /// One CPU copy waiting for the next step, so adjacent copies in this
      /// and the next list can be made by one `copy_mapped` call.
      copy: Option<(usize, usize, usize)>,
-@@ -13499,6 +13612,18 @@ struct Batch {
+@@ -13499,6 +13613,18 @@ struct Batch {
      ahead: ByCopy<(usize, usize)>,
      /// Reusable snapshot of `watch`'s `ahead` ranges across flushes (zero alloc).
      ahead_snap: Vec<(usize, usize)>,
@@ -3449,7 +3457,7 @@ index 48e74c5c..5bc16d3d 100644
      /// `ahead` holds everything the submission refreshes
      /// ([`Batch::refresh_front`]).
      front: bool,
-@@ -13581,6 +13706,39 @@ fn refresh_front() -> bool {
+@@ -13581,6 +13707,39 @@ fn refresh_front() -> bool {
      ahead_of_writes() && (joins_asked().0 > 1 || *ON.get_or_init(|| crate::switch::on("VICTORY_REFRESH_FRONT")))
  }
  
@@ -3489,7 +3497,7 @@ index 48e74c5c..5bc16d3d 100644
  /// With very many refreshes in front of a submission, those known to copy
  /// nothing are sifted out on all threads before the write watch is asked
  /// ahead, as they are with few: it is asked for those left only, and the
-@@ -13854,6 +14012,92 @@ mod written_spans_tests {
+@@ -13854,6 +14013,92 @@ mod written_spans_tests {
      }
  }
  
@@ -3582,7 +3590,7 @@ index 48e74c5c..5bc16d3d 100644
  /// Whether the fills of a submission's upload memory are done together on
  /// several threads (`VICTORY_WIDE_FILLS=0`: one after the other, where the
  /// lists name them).
-@@ -13903,10 +14147,16 @@ impl Batch {
+@@ -13903,10 +14148,16 @@ impl Batch {
          self.forwards.clear();
          self.kept.clear();
          self.fills.clear();
@@ -3599,7 +3607,7 @@ index 48e74c5c..5bc16d3d 100644
          self.spans.clear();
          self.spans_at.clear();
          self.ranges.clear();
-@@ -13984,12 +14234,89 @@ impl Batch {
+@@ -13984,12 +14235,89 @@ impl Batch {
          stale_of(self.spans.iter().filter(|s| s.0.writes_pending()).cloned().collect())
      }
  
@@ -3690,7 +3698,7 @@ index 48e74c5c..5bc16d3d 100644
          match self.index.get(&key) {
              Some(&at) => {
                  let r = &mut self.refreshes[at];
-@@ -14008,7 +14335,11 @@ impl Batch {
+@@ -14008,7 +14336,11 @@ impl Batch {
          // From here on it is refreshed around what the shaders write. (What
          // is in front of all the steps was, up to here.)
          if !self.front {
@@ -3703,7 +3711,7 @@ index 48e74c5c..5bc16d3d 100644
          }
          if self.refreshes.is_empty() {
              return;
-@@ -14022,7 +14353,13 @@ impl Batch {
+@@ -14022,7 +14354,13 @@ impl Batch {
              self.index.insert(std::sync::Arc::as_ptr(&moved.0) as usize, at);
          }
          let started = std::time::Instant::now();
@@ -3718,7 +3726,7 @@ index 48e74c5c..5bc16d3d 100644
              Self::update(&shadow, from, to);
          }
          let ns = started.elapsed().as_nanos() as u64;
-@@ -14056,6 +14393,43 @@ impl Batch {
+@@ -14056,6 +14394,43 @@ impl Batch {
          self.flush();
          self.ahead.clear();
          self.textures.clear();
@@ -3762,7 +3770,7 @@ index 48e74c5c..5bc16d3d 100644
      }
  
      /// Before the steps of `runs` ([`refresh_front`]), a new part of the
-@@ -14119,7 +14493,7 @@ impl Batch {
+@@ -14119,7 +14494,7 @@ impl Batch {
          // Very many are sifted on all threads with `VICTORY_FRONT_SIFT`.
          const FEW: usize = 256;
          let parallel_sift = front_sift() && !batch && self.front_spans.len() > FEW;
@@ -3771,7 +3779,7 @@ index 48e74c5c..5bc16d3d 100644
              crate::watch::ahead_snapshot_into(&mut self.ahead_snap);
          }
          let mut all = 0usize;
-@@ -14254,14 +14628,33 @@ impl Batch {
+@@ -14254,14 +14629,33 @@ impl Batch {
              .into_iter()
              .filter_map(|(key, from, to)| Some((copies.get(&key)?.clone(), from, to)))
              .collect();
@@ -3811,7 +3819,7 @@ index 48e74c5c..5bc16d3d 100644
          }
          if due.is_empty() {
              let ns = started.elapsed().as_nanos() as u64;
-@@ -14298,6 +14691,9 @@ impl Batch {
+@@ -14298,6 +14692,9 @@ impl Batch {
      /// Makes the pending CPU copy and updates the same bookkeeping as one
      /// `Step::Copy`, once for the whole contiguous range.
      fn flush_copy(&mut self) {
@@ -3821,7 +3829,7 @@ index 48e74c5c..5bc16d3d 100644
          let Some((dst, src, len)) = self.copy.take() else {
              return;
          };
-@@ -14326,7 +14722,69 @@ impl Batch {
+@@ -14326,7 +14723,69 @@ impl Batch {
              return;
          }
          let started = std::time::Instant::now();
@@ -3892,7 +3900,7 @@ index 48e74c5c..5bc16d3d 100644
              for (dst, src, len) in self.fills.drain(..) {
                  copy_mapped(dst as *mut u8, src as *const u8, len, false);
              }
-@@ -14369,15 +14827,24 @@ impl Batch {
+@@ -14369,15 +14828,24 @@ impl Batch {
      fn flush(&mut self) {
          self.refresh_textures();
          self.index.clear();
@@ -3919,7 +3927,7 @@ index 48e74c5c..5bc16d3d 100644
      }
  
      fn flush_all(&mut self) {
-@@ -14390,16 +14857,18 @@ impl Batch {
+@@ -14390,16 +14858,18 @@ impl Batch {
          let light = crate::watch::light();
          let batch = crate::shadow::new_batch();
          let kept = crate::watch::is_kept();
@@ -3942,7 +3950,7 @@ index 48e74c5c..5bc16d3d 100644
                  let ahead_snap = &self.ahead_snap;
                  self.refreshes.retain(|(shadow, from, to)| !shadow.nothing_new_with(ahead_snap, *from, *to - *from));
              }
-@@ -14414,7 +14883,7 @@ impl Batch {
+@@ -14414,7 +14884,7 @@ impl Batch {
          let mut lap = std::time::Instant::now();
          // With an asking kept for the whole submission, the parallel update
          // does the no-op checks itself (PR 3762).
@@ -3951,7 +3959,7 @@ index 48e74c5c..5bc16d3d 100644
          if sifted {
              let started = std::time::Instant::now();
              if !snapped {
-@@ -14455,7 +14924,7 @@ impl Batch {
+@@ -14455,7 +14925,7 @@ impl Batch {
              AMONG[1].fetch_add(lap.elapsed().as_nanos() as u64, Ordering::Relaxed);
              lap = std::time::Instant::now();
          }
@@ -3960,7 +3968,7 @@ index 48e74c5c..5bc16d3d 100644
          if wide_refresh() && self.refreshes.len() >= 4 {
              // Each copy on its own, several at a time: a copy's refresh
              // writes that copy and reads title memory, nothing of another's.
-@@ -16188,6 +16657,7 @@ impl Meter {
+@@ -16188,6 +16658,7 @@ impl Meter {
          spans::line(frames);
          crate::shadow::back_line(frames);
          submit_split_line(frames);
@@ -3968,7 +3976,7 @@ index 48e74c5c..5bc16d3d 100644
          fresh_open_line(frames);
          crate::mesh_rest::line(frames);
          crate::heap_marks::line(frames);
-@@ -16695,8 +17165,8 @@ impl Meter {
+@@ -16695,8 +17166,8 @@ impl Meter {
          let Some(caption) = &self.caption else { return };
          // With frame generation showing more frames than are rendered, both rates.
          let text = match crate::streamline::shown_per_frame() {
@@ -3979,7 +3987,7 @@ index 48e74c5c..5bc16d3d 100644
          };
          let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
          text.push(0);
-@@ -18635,7 +19105,7 @@ extern "system" fn window_proc(
+@@ -18635,7 +19106,7 @@ extern "system" fn window_proc(
  }
  
  fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
@@ -3988,7 +3996,7 @@ index 48e74c5c..5bc16d3d 100644
      // SAFETY: registers our class once and creates a window of it.
      unsafe {
          let instance = GetModuleHandleW(None)?;
-@@ -18667,7 +19137,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
+@@ -18667,7 +19138,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
          CreateWindowExW(
              ex,
              CLASS,
@@ -3997,7 +4005,7 @@ index 48e74c5c..5bc16d3d 100644
              WS_OVERLAPPEDWINDOW | WS_VISIBLE,
              at,
              at,
-@@ -20640,3 +21110,38 @@ void main(uint3 tid : SV_DispatchThreadID) {
+@@ -20640,3 +21111,38 @@ void main(uint3 tid : SV_DispatchThreadID) {
      }
  }
  
@@ -6231,6 +6239,21 @@ index dc93e36d..209291d7 100644
 +    assert_eq!(views_default(16), 8);
 +    assert_eq!(views_default(32), 8);
 +}
+diff --git a/crates/victory-gpu/src/lib.rs b/crates/victory-gpu/src/lib.rs
+index f686bd0d..c5ef0b66 100644
+--- a/crates/victory-gpu/src/lib.rs
++++ b/crates/victory-gpu/src/lib.rs
+@@ -159,6 +159,10 @@ mod port;
+ pub fn port_constants_on() -> bool {
+     port::on()
+ }
++/// `VICTORY_PORT_L0` (renderer port 1's 32-bit graphics heap made a driver L0 heap at the
++/// title's own addresses): the GPU side's half, which the runtime's memory side calls.
++#[cfg(windows)]
++pub use port::{L0Made, port_l0_make, port_l0_ready};
+ #[cfg(windows)]
+ mod port_cbv;
+ #[cfg(windows)]
 diff --git a/crates/victory-gpu/src/list.rs b/crates/victory-gpu/src/list.rs
 index edd1e51e..45997920 100644
 --- a/crates/victory-gpu/src/list.rs
@@ -6715,6 +6738,683 @@ index 75e2d366..1ca8afda 100644
      use super::*;
  
      /// A size the host cannot give is refused, not fatal; others are zeros.
+diff --git a/crates/victory-gpu/src/port.rs b/crates/victory-gpu/src/port.rs
+index a1582c3b..95eff04e 100644
+--- a/crates/victory-gpu/src/port.rs
++++ b/crates/victory-gpu/src/port.rs
+@@ -51,11 +51,21 @@
+ //! the air writes there: in place nothing tells the flights' writes, so
+ //! nothing waits for them. The title's constants are its CPU's; how many
+ //! such steps there are is on the frame-rate line ([`log`]).
++//!
++//! `VICTORY_PORT_L0=1` (with `VICTORY_PORT_CONSTANTS=1`, off by default): the
++//! heap opened from an address above is imported memory, which NVIDIA's
++//! driver serves the card 8-22 times slower (2.6-3.3 fps here, tb-next2,
++//! 2026-11-30). With it, once the title has mapped all of the 32-bit graphics
++//! heap, the memory side has it made again as a driver CUSTOM write-back L0
++//! heap at the title's own addresses ([`port_l0_make`]): the card reads it as
++//! memory of its own kind. Design and code: 0Arbor0's Arbor-mix
++//! (GPL-3.0-or-later), after XCL's `groom` and `remake` (reference).
+ 
+ use std::sync::Mutex;
+ use std::sync::atomic::{AtomicU64, Ordering};
+ 
+ use windows::Win32::Graphics::Direct3D12::*;
++use windows_sys::Win32::System::Memory as mem;
+ 
+ use crate::inplace::{Placed, cover, native_stretch};
+ 
+@@ -117,12 +127,19 @@ pub(crate) fn on() -> bool {
+ struct Region {
+     start: u64,
+     end: u64,
+-    /// The section the stretch is a run of (the runtime's handle number, for a section close).
+-    section: usize,
++    /// The section the stretch is a run of (the runtime's handle number, for a section close);
++    /// `None` for a driver L0 heap, which is no view of a section.
++    section: Option<usize>,
+     heap: ID3D12Heap,
+     /// Our own view of the stretch; the heap was opened on it and every placed buffer keeps it
+-    /// alive, so the title's own views of the same pages stay free to change.
+-    view: std::sync::Arc<crate::inplace::SectionView>,
++    /// alive, so the title's own views of the same pages stay free to change. `None` for a
++    /// driver L0 heap.
++    view: Option<std::sync::Arc<crate::inplace::SectionView>>,
++    /// A driver heap mapped at the title's own addresses (`VICTORY_PORT_L0`, [`port_l0_make`]):
++    /// buffers in it are placed without the cross-adapter flag, and it is never forgotten.
++    l0: bool,
++    /// For `l0`: the buffer over all of it, mapped for good (the mapping is the title's memory).
++    _whole: Option<ID3D12Resource>,
+ }
+ 
+ // SAFETY: D3D12 heaps are free-threaded.
+@@ -207,10 +224,15 @@ pub(crate) fn place_in(device: &ID3D12Device, start: u64, len: u64) -> Result<Pl
+         }
+     };
+     let region = &regions[i];
+-    let buffer = crate::inplace::place(device, &region.heap, at - region.start, end - at).map_err(|e| (6, format!("no buffer placed in the region: {e}")))?;
++    let buffer = if region.l0 {
++        place_l0(device, &region.heap, at - region.start, end - at)
++    } else {
++        crate::inplace::place(device, &region.heap, at - region.start, end - at)
++    }
++    .map_err(|e| (6, format!("no buffer placed in the region: {e}")))?;
+     // SAFETY: a live buffer.
+     let gpu = unsafe { buffer.GetGPUVirtualAddress() } + (start - at);
+-    Ok(Placed { buffer, heap: region.heap.clone(), gpu, bias: start - at, keep: Some(region.view.clone()) })
++    Ok(Placed { buffer, heap: region.heap.clone(), gpu, bias: start - at, keep: region.view.clone() })
+ }
+ 
+ /// Opens the stretch around `[at, end)` (64 KiB aligned) as a heap through
+@@ -260,7 +282,7 @@ fn open_region(device: &ID3D12Device, at: u64, end: u64) -> Result<Region, (usiz
+                 view = format_args!("{:#x}", view.base()),
+                 "renderer port 1: a stretch of the title's graphics memory opened as a host heap through a view of ours"
+             );
+-            Ok(Region { start: first, end: first + bytes, section, heap, view })
++            Ok(Region { start: first, end: first + bytes, section: Some(section), heap, view: Some(view), l0: false, _whole: None })
+         }
+         Err(e) => Err((5, format!("refused by the host: {e}"))),
+     }
+@@ -273,6 +295,428 @@ fn bounds(regions: &[Region]) {
+     BOUNDS[1].store(hi, Ordering::Relaxed);
+ }
+ 
++/// A buffer of `size` bytes at `offset` of a driver L0 heap ([`port_l0_make`]),
++/// which shaders may read and write: as [`crate::inplace::place`], without
++/// the cross-adapter flag (the heap is not shared).
++fn place_l0(device: &ID3D12Device, heap: &ID3D12Heap, offset: u64, size: u64) -> windows::core::Result<ID3D12Resource> {
++    let mut placed: Option<ID3D12Resource> = None;
++    // SAFETY: plain creation in a live heap.
++    unsafe { device.CreatePlacedResource(heap, offset, &l0_buffer_desc(size), D3D12_RESOURCE_STATE_COMMON, None, &mut placed)? };
++    placed.ok_or_else(windows::core::Error::empty)
++}
++
++fn l0_buffer_desc(size: u64) -> D3D12_RESOURCE_DESC {
++    D3D12_RESOURCE_DESC {
++        Dimension: D3D12_RESOURCE_DIMENSION_BUFFER,
++        Width: size.max(1),
++        Height: 1,
++        DepthOrArraySize: 1,
++        MipLevels: 1,
++        SampleDesc: windows::Win32::Graphics::Dxgi::Common::DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
++        Layout: D3D12_TEXTURE_LAYOUT_ROW_MAJOR,
++        Flags: D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
++        ..Default::default()
++    }
++}
++
++/// For `VICTORY_PORT_L0` (xmem asks before it takes its locks): the host
++/// device is made and the maker thread started ([`maker`]), so that
++/// [`port_l0_make`] finds both and starts no thread under those locks.
++pub fn port_l0_ready() -> bool {
++    on() && crate::host::host().is_some() && maker().is_some()
++}
++
++/// Reserves every free stretch that `len` bytes fit in, outside `[hole,
++/// hole + len)`, so that the driver's next mapping of `len` bytes can only
++/// go to the hole (XCL's `groom`): stretches of `len.min(1 GiB)` or more,
++/// less room for the driver's own small mappings at the start of each
++/// (`min(256 MiB, len / 2)`), but none in the stretch that holds the hole
++/// (room there, next to the hole, would let the mapping start below it).
++/// Returns the reservations made.
++///
++/// `whole`: false, only what lies below the hole (stretches that start
++/// below it, cut at it): Windows places a mapping with no address asked
++/// at the lowest free stretch it fits in, so that is enough when the
++/// driver maps bottom-up, and it leaves the space above the hole (and the
++/// rest of the 32-bit space) free. True, all of the address space, for a
++/// driver that maps elsewhere ([`port_l0_make`] tries that second).
++/// Either way the reservations stand only while the heap is made, with
++/// the process's other threads held still ([`Still`]): nothing else of
++/// ours or the title's asks for address space meanwhile, but for the
++/// driver's own threads and the case where the driver takes longer than
++/// [`L0_STILL`] (then big allocations of other threads may fail for the
++/// rest of the call).
++///
++/// # Safety
++/// Reserves address space of the process; [`ungroom`] gives it back.
++unsafe fn groom(hole: usize, len: usize, whole: bool) -> Vec<usize> {
++    let (min_region, headroom) = (len.min(1 << 30), (256usize << 20).min(len / 2) & !0xFFFF);
++    let (top, mut a, mut got) = (0x7FFF_FFFE_0000usize, 0x1_0000usize, Vec::new());
++    while a < top {
++        // SAFETY: plain data filled in by the query.
++        let mut m: mem::MEMORY_BASIC_INFORMATION = unsafe { std::mem::zeroed() };
++        // SAFETY: a valid out pointer of the right size.
++        if unsafe { mem::VirtualQuery(a as *const _, &mut m, size_of_val(&m)) } == 0 {
++            break;
++        }
++        let (base, end) = (m.BaseAddress as usize, (m.BaseAddress as usize).saturating_add(m.RegionSize).min(top));
++        if end <= a || (!whole && base >= hole) {
++            break;
++        }
++        a = end;
++        if m.State != mem::MEM_FREE || m.RegionSize < min_region {
++            continue;
++        }
++        let holds = base <= hole && hole + len <= end;
++        let s = ((base + 0xFFFF) & !0xFFFF).saturating_add(if holds { 0 } else { headroom });
++        let above = if whole { (s.max(hole + len), end) } else { (0, 0) };
++        for (s, e) in [(s, end.min(hole)), above] {
++            let mut s = s;
++            while s < e {
++                let n = (e - s).min(1 << 40);
++                // SAFETY: a reservation of free address space.
++                let p = unsafe { mem::VirtualAlloc(s as *const _, n, mem::MEM_RESERVE, mem::PAGE_NOACCESS) };
++                if !p.is_null() {
++                    got.push(p as usize);
++                }
++                s += n;
++            }
++        }
++    }
++    got
++}
++
++/// # Safety
++/// `got` are [`groom`]'s reservations.
++unsafe fn ungroom(got: Vec<usize>) {
++    for p in got {
++        // SAFETY: our own reservation.
++        unsafe { mem::VirtualFree(p as *mut _, 0, mem::MEM_RELEASE) };
++    }
++}
++
++/// A CUSTOM write-back L0 heap of `len` bytes, write-watched, and a buffer
++/// over all of it mapped for the CPU: where the driver mapped it.
++fn l0_heap(device: &ID3D12Device, len: usize) -> Result<(ID3D12Heap, ID3D12Resource, usize), String> {
++    let desc = D3D12_HEAP_DESC {
++        SizeInBytes: len as u64,
++        Properties: D3D12_HEAP_PROPERTIES {
++            Type: D3D12_HEAP_TYPE_CUSTOM,
++            CPUPageProperty: D3D12_CPU_PAGE_PROPERTY_WRITE_BACK,
++            MemoryPoolPreference: D3D12_MEMORY_POOL_L0,
++            ..Default::default()
++        },
++        Alignment: K64,
++        // Write-watched, as the title's memory is: what its CPU writes
++        // there is found the way it was.
++        Flags: D3D12_HEAP_FLAG_ALLOW_ONLY_BUFFERS | D3D12_HEAP_FLAG_ALLOW_WRITE_WATCH,
++    };
++    let mut heap: Option<ID3D12Heap> = None;
++    // SAFETY: plain creation.
++    unsafe { device.CreateHeap(&desc, &mut heap) }.map_err(|e| format!("CreateHeap (CUSTOM, write-back, L0, write-watched): {e}"))?;
++    let heap = heap.ok_or("CreateHeap gave no heap")?;
++    let mut buffer: Option<ID3D12Resource> = None;
++    // SAFETY: plain creation in a live heap.
++    unsafe { device.CreatePlacedResource(&heap, 0, &l0_buffer_desc(len as u64), D3D12_RESOURCE_STATE_COMMON, None, &mut buffer) }
++        .map_err(|e| format!("CreatePlacedResource: {e}"))?;
++    let buffer = buffer.ok_or("CreatePlacedResource gave no buffer")?;
++    let mut p: *mut std::ffi::c_void = std::ptr::null_mut();
++    // SAFETY: a live buffer in a CPU-visible heap; nothing read.
++    unsafe { buffer.Map(0, Some(&D3D12_RANGE::default()), Some(&mut p)) }.map_err(|e| format!("Map: {e}"))?;
++    Ok((heap, buffer, p as usize))
++}
++
++/// How long [`port_l0_make`] holds the process's other threads still
++/// while the driver makes the heap. Past it they run again (a thread held
++/// still may hold a lock the driver waits for: the process heap's, the
++/// loader's, the driver's own), and are held again only for the filling.
++const L0_STILL: std::time::Duration = std::time::Duration::from_secs(2);
++
++/// The other threads of the process, held still (`SuspendThread`) while
++/// the title's 32-bit graphics heap is made again: from before the driver
++/// maps the heap (its pages are zeros at the title's addresses from then
++/// on) until the caller has copied the title's bytes in. A thread of the
++/// title (or ours, reading title memory) would otherwise read zeros there,
++/// or write bytes that the copy then puts the old ones over.
++///
++/// All handles are opened (and the list made) before any thread is held:
++/// while they are, the thread that holds them neither allocates nor logs
++/// nor locks anything another thread may hold. Threads started after the
++/// list was made are not held (none is expected: the title is mapping its
++/// memory, under the caller's locks).
++struct Still {
++    /// Handle, and whether it is held now.
++    threads: Vec<(windows_sys::Win32::Foundation::HANDLE, bool)>,
++}
++
++impl Still {
++    /// The process's threads but the caller's and `also`'s, opened.
++    fn open(also: u32) -> Self {
++        use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
++        use windows_sys::Win32::System::Diagnostics::ToolHelp::{
++            CreateToolhelp32Snapshot, TH32CS_SNAPTHREAD, THREADENTRY32, Thread32First, Thread32Next,
++        };
++        use windows_sys::Win32::System::Threading::{
++            GetCurrentProcessId, GetCurrentThreadId, OpenThread, THREAD_SUSPEND_RESUME,
++        };
++        let mut threads = Vec::with_capacity(256);
++        // SAFETY: plain queries and a snapshot of this process's threads.
++        let (me, process, snapshot) =
++            unsafe { (GetCurrentThreadId(), GetCurrentProcessId(), CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0)) };
++        if snapshot == INVALID_HANDLE_VALUE {
++            return Self { threads };
++        }
++        // SAFETY: zeroed is a valid THREADENTRY32; its size is set before use.
++        let mut entry: THREADENTRY32 = unsafe { std::mem::zeroed() };
++        entry.dwSize = size_of::<THREADENTRY32>() as u32;
++        // SAFETY: `snapshot` is open; `entry` is sized.
++        let mut more = unsafe { Thread32First(snapshot, &mut entry) } != 0;
++        while more {
++            let id = entry.th32ThreadID;
++            if entry.th32OwnerProcessID == process && id != me && id != also {
++                // SAFETY: a thread of our own process.
++                let handle = unsafe { OpenThread(THREAD_SUSPEND_RESUME, 0, id) };
++                if !handle.is_null() {
++                    threads.push((handle, false));
++                }
++            }
++            // SAFETY: as above.
++            more = unsafe { Thread32Next(snapshot, &mut entry) } != 0;
++        }
++        // SAFETY: we opened it.
++        unsafe { CloseHandle(snapshot) };
++        Self { threads }
++    }
++
++    /// Holds them still: how many are. Allocates nothing.
++    fn hold(&mut self) -> usize {
++        let mut n = 0;
++        for (handle, held) in &mut self.threads {
++            // SAFETY: an open handle to another thread of this process.
++            if !*held && unsafe { windows_sys::Win32::System::Threading::SuspendThread(*handle) } != u32::MAX {
++                *held = true;
++            }
++            n += usize::from(*held);
++        }
++        n
++    }
++
++    /// Lets them run again. Allocates nothing.
++    fn release(&mut self) {
++        for (handle, held) in &mut self.threads {
++            if std::mem::take(held) {
++                // SAFETY: a thread `hold` suspended.
++                unsafe { windows_sys::Win32::System::Threading::ResumeThread(*handle) };
++            }
++        }
++    }
++}
++
++impl Drop for Still {
++    fn drop(&mut self) {
++        self.release();
++        for (handle, _) in &self.threads {
++            // SAFETY: opened in `Still::open`.
++            unsafe { windows_sys::Win32::Foundation::CloseHandle(*handle) };
++        }
++    }
++}
++
++/// What [`port_l0_make`] did, for the caller's log.
++pub struct L0Made {
++    /// The reservations [`groom`] took the last time.
++    pub reservations: usize,
++    /// Whether the first, smaller groom (below the hole only) was not
++    /// enough and all of the address space was reserved.
++    pub whole: bool,
++    /// The other threads of the process held still.
++    pub suspended: usize,
++    /// How long they were held still, in microseconds (both times, when
++    /// `late`).
++    pub held_us: u64,
++    /// The driver took longer than [`L0_STILL`]: the threads ran again
++    /// before the heap was filled, and may have read its zeros or written
++    /// bytes that the filling then put the old ones over.
++    pub late: bool,
++}
++
++/// Heap, buffer, where the driver mapped it, reservations, whether all of
++/// the address space was groomed.
++type L0Parts = (ID3D12Heap, ID3D12Resource, usize, usize, bool);
++
++/// What the maker thread ([`maker`]) is at.
++enum Stage {
++    /// Waiting for [`Stage::Go`].
++    Idle,
++    /// Make the heap at `[base, base + len)` ([`l0_heap_at`]).
++    Go(usize, usize),
++    Done(Result<L0Parts, String>),
++}
++
++/// The job of the maker thread, and its wake-ups (both ways).
++static JOB: (Mutex<Stage>, std::sync::Condvar) = (Mutex::new(Stage::Idle), std::sync::Condvar::new());
++
++/// The maker thread's id (`None`: it could not be started).
++static MAKER: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
++
++/// The thread [`port_l0_make`] has the driver make the heap on, started
++/// once by [`port_l0_ready`] and never ending: a thread's start and end
++/// run the DLLs' thread attach and detach, which may come into xmem, so
++/// none starts or ends while xmem holds its locks for the remake. Its id.
++fn maker() -> Option<u32> {
++    *MAKER.get_or_init(|| {
++        use std::sync::PoisonError;
++        let (tx, rx) = std::sync::mpsc::channel();
++        let started = std::thread::Builder::new().name("victory-l0-maker".into()).spawn(move || {
++            // SAFETY: a plain query.
++            let _ = tx.send(unsafe { windows_sys::Win32::System::Threading::GetCurrentThreadId() });
++            drop(tx);
++            let (lock, wake) = &JOB;
++            loop {
++                let at = wake
++                    .wait_while(lock.lock().unwrap_or_else(PoisonError::into_inner), |at| !matches!(at, Stage::Go(..)))
++                    .unwrap_or_else(PoisonError::into_inner);
++                let Stage::Go(base, len) = *at else { continue };
++                drop(at);
++                let made = std::panic::catch_unwind(|| match crate::host::host_made() {
++                    Some(host) => l0_heap_at(&host.device, base, len),
++                    None => Err("no host device".to_owned()),
++                })
++                .unwrap_or_else(|_| Err("the making of the driver heap panicked".to_owned()));
++                *lock.lock().unwrap_or_else(PoisonError::into_inner) = Stage::Done(made);
++                wake.notify_all();
++            }
++        });
++        match started {
++            Ok(_) => rx.recv().ok(),
++            Err(e) => {
++                tracing::warn!(error = %e, "renderer port 1 (VICTORY_PORT_L0): no thread to make the driver heap on");
++                None
++            }
++        }
++    })
++}
++
++/// The heap made with all of the address space groomed, as in 003875c8a:
++/// the NVIDIA driver maps top-down, so grooming only below `base` first
++/// always lands elsewhere, and the second try then lost the hole to the
++/// driver's own reuse of what the first let go (p78b: 3 of 3 runs fell
++/// back to imported memory). `VICTORY_PORT_L0_BELOW=1` brings back the
++/// below-first try for a bottom-up driver.
++fn l0_heap_at(device: &ID3D12Device, base: usize, len: usize) -> Result<L0Parts, String> {
++    let mut last = Err("no try".to_owned());
++    let below_first = std::env::var("VICTORY_PORT_L0_BELOW").is_ok_and(|v| v == "1");
++    let tries: &[bool] = if below_first { &[false, true] } else { &[true] };
++    for &whole in tries {
++        // SAFETY: reservations of free address space, given back below.
++        let groomed = unsafe { groom(base, len, whole) };
++        let reservations = groomed.len();
++        let made = l0_heap(device, len);
++        // SAFETY: the reservations above.
++        unsafe { ungroom(groomed) };
++        let (heap, buffer, p) = made?;
++        if p == base || whole {
++            return Ok((heap, buffer, p, reservations, whole));
++        }
++        // Elsewhere: let go (the driver's mapping there with it).
++        // SAFETY: the buffer mapped by `l0_heap`.
++        unsafe { buffer.Unmap(0, None) };
++        drop((buffer, heap));
++        last = Err(format!("the driver mapped the heap at {p:#x}, not at {base:#x}"));
++    }
++    last
++}
++
++/// `VICTORY_PORT_L0=1`: `[base, base + len)`, which the caller has just
++/// released (the title's 32-bit graphics heap, its views unmapped), made a
++/// driver CUSTOM write-back L0 heap mapped at the same addresses (XCL's
++/// `remake`: the other free stretches it would fit in reserved meanwhile,
++/// [`groom`]), write-watched, and opened as the region of renderer port 1
++/// there.
++///
++/// The heap is made on the maker thread ([`maker`], started by
++/// [`port_l0_ready`]: none is started here) while all the other threads of
++/// the process are held still ([`Still`]), and `fill` (the caller's copy of
++/// the title's bytes into the heap at `base`) runs before they run again:
++/// no thread sees the heap's zeros or writes where the copy goes. `fill`
++/// runs with the threads held still: it must not allocate, log or lock.
++/// It runs only when the heap is at `base`. If the driver takes longer
++/// than [`L0_STILL`], the threads run again meanwhile (it may wait for one
++/// of them) and are held again for `fill` ([`L0Made::late`]).
++///
++/// `Ok`: what it took. `Err`: the addresses are free again (the heap is let
++/// go, `fill` did not run), and why.
++pub fn port_l0_make(base: usize, len: usize, fill: impl FnOnce()) -> Result<L0Made, String> {
++    use std::sync::PoisonError;
++    let watched = || {
++        let (mut one, mut n, mut page) = ([std::ptr::null_mut::<std::ffi::c_void>(); 1], 1usize, 0u32);
++        // SAFETY: out pointers of the right sizes; asks without resetting.
++        unsafe { mem::GetWriteWatch(0, base as *const _, len, one.as_mut_ptr(), &mut n, &mut page) == 0 }
++    };
++    let id = MAKER.get().copied().flatten().ok_or("the maker thread was not started (port_l0_ready)")?;
++    let (lock, wake) = &JOB;
++    if !matches!(*lock.lock().unwrap_or_else(PoisonError::into_inner), Stage::Idle) {
++        return Err("the maker thread is busy".to_owned());
++    }
++    // Opened (and allocated) before any thread is held.
++    let mut still = Still::open(id);
++    // From here until `release`: nothing allocated, logged or locked but
++    // `JOB` (which the maker holds for a moment only).
++    let held = std::time::Instant::now();
++    let suspended = still.hold();
++    let mut at = lock.lock().unwrap_or_else(PoisonError::into_inner);
++    *at = Stage::Go(base, len);
++    wake.notify_all();
++    let (mut at, waited) = wake
++        .wait_timeout_while(at, L0_STILL, |at| !matches!(at, Stage::Done(_)))
++        .unwrap_or_else(PoisonError::into_inner);
++    let late = waited.timed_out() && !matches!(*at, Stage::Done(_));
++    let mut held_us = 0;
++    if late {
++        // The driver may wait for a thread held still: let them run.
++        still.release();
++        held_us += held.elapsed().as_micros() as u64;
++        at = wake.wait_while(at, |at| !matches!(at, Stage::Done(_))).unwrap_or_else(PoisonError::into_inner);
++    }
++    let Stage::Done(made) = std::mem::replace(&mut *at, Stage::Idle) else {
++        unreachable!("the maker is done")
++    };
++    drop(at);
++    let again = std::time::Instant::now();
++    if matches!(&made, Ok((_, _, p, _, _)) if *p == base) && watched() {
++        if late {
++            still.hold();
++        }
++        fill();
++    }
++    still.release();
++    held_us += (if late { again } else { held }).elapsed().as_micros() as u64;
++    // The handles, closed now that the threads run again.
++    drop(still);
++    let (heap, buffer, p, reservations, whole) = made?;
++    if p != base || !watched() {
++        // SAFETY: the buffer mapped above.
++        unsafe { buffer.Unmap(0, None) };
++        drop((buffer, heap));
++        return Err(if p == base {
++            "GetWriteWatch cannot read the heap's mapping".to_owned()
++        } else {
++            format!("the driver mapped the heap at {p:#x}, not at {base:#x} ({reservations} reservations, all of the address space groomed)")
++        });
++    }
++    // New memory at the addresses, before it is a region (whatever was in
++    // place there is let go, and the region stays).
++    crate::watch::title_memory_remapped(base, len);
++    crate::watch::title_memory_allocated(base, len);
++    let mut regions = REGIONS.lock().unwrap_or_else(|e| e.into_inner());
++    regions.retain(|r| r.end <= base as u64 || r.start >= (base + len) as u64);
++    regions.push(Region { start: base as u64, end: (base + len) as u64, section: None, heap, view: None, l0: true, _whole: Some(buffer) });
++    STATS[0].fetch_add(1, Ordering::Relaxed);
++    STATS[1].fetch_add(len as u64, Ordering::Relaxed);
++    bounds(&regions);
++    Ok(L0Made { reservations, whole, suspended, held_us, late })
++}
++
+ /// The title maps other pages at `[at, at + len)`: the regions over it are
+ /// forgotten (what is placed in them is let go by the caller).
+ pub(crate) fn forget(at: usize, len: usize) {
+@@ -282,7 +726,17 @@ pub(crate) fn forget(at: usize, len: usize) {
+     }
+     let mut regions = REGIONS.lock().unwrap_or_else(|e| e.into_inner());
+     let before = regions.len();
+-    regions.retain(|r| r.end <= at || r.start >= end);
++    if regions.iter().any(|r| r.l0 && r.start < end && at < r.end) {
++        static SAID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++        if !SAID.swap(true, Ordering::Relaxed) {
++            tracing::warn!(
++                at = format_args!("{at:#x}"),
++                len = end - at,
++                "renderer port 1 (VICTORY_PORT_L0): title memory over the driver L0 heap changed: the heap is kept (said once)"
++            );
++        }
++    }
++    regions.retain(|r| r.l0 || r.end <= at || r.start >= end);
+     STATS[7].fetch_add((before - regions.len()) as u64, Ordering::Relaxed);
+     bounds(&regions);
+ }
+@@ -298,7 +752,7 @@ pub(crate) fn holds_any() -> bool {
+ pub(crate) fn section_gone(section: usize) {
+     let mut regions = REGIONS.lock().unwrap_or_else(|e| e.into_inner());
+     let before = regions.len();
+-    regions.retain(|r| r.section != section);
++    regions.retain(|r| r.l0 || r.section != Some(section));
+     STATS[7].fetch_add((before - regions.len()) as u64, Ordering::Relaxed);
+     bounds(&regions);
+ }
+@@ -465,6 +919,104 @@ mod tests {
+         }
+     }
+ 
++    /// `VICTORY_PORT_L0`'s heap: a CUSTOM write-back L0 heap, write-watched, mapped for the
++    /// CPU; what the CPU writes through the mapping, a buffer placed in it ([`place_l0`]) reads
++    /// on the card, and what the card writes there the CPU reads.
++    #[test]
++    fn warp_an_l0_heap_is_mapped_for_the_cpu_and_read_by_the_card() {
++        let _turn = crate::indirect::tests::warp_turn();
++        let Some(device) = crate::inplace::tests::warp() else { return };
++        const LEN: usize = 4 << 20;
++        let (heap, whole, p) = l0_heap(&device, LEN).unwrap_or_else(|e| panic!("no L0 heap on WARP: {e}"));
++        assert_ne!(p, 0);
++        assert_eq!(p % K64 as usize, 0, "the mapping starts on a 64 KiB boundary");
++        // SAFETY: the heap's mapping, LEN bytes, read-write.
++        let bytes = unsafe { std::slice::from_raw_parts_mut(p as *mut u8, LEN) };
++        for (i, b) in bytes.iter_mut().enumerate() {
++            *b = (i * 13 + 5) as u8;
++        }
++        // The write watch reads the mapping (port_l0_make refuses a heap it cannot).
++        let (mut one, mut n, mut page) = ([std::ptr::null_mut::<std::ffi::c_void>(); 1], 1usize, 0u32);
++        // SAFETY: out pointers of the right sizes; asks without resetting.
++        assert_eq!(unsafe { mem::GetWriteWatch(0, p as *const _, LEN, one.as_mut_ptr(), &mut n, &mut page) }, 0, "write-watched");
++        let placed = place_l0(&device, &heap, 2 * K64, 3 * K64).unwrap();
++        let mut rig = crate::inplace::Rig::new(&device).unwrap();
++        let got = rig.fetch(&placed, 0, 3 * K64 as usize).unwrap();
++        assert!(got == bytes[2 * K64 as usize..5 * K64 as usize], "the card reads what the CPU wrote");
++        rig.store(&placed, K64, &[0xa5; 512]).unwrap();
++        assert!(bytes[3 * K64 as usize..3 * K64 as usize + 512].iter().all(|&b| b == 0xa5), "the CPU reads what the card wrote");
++        drop(placed);
++        // SAFETY: mapped by `l0_heap`.
++        unsafe { whole.Unmap(0, None) };
++    }
++
++    /// [`Still`] holds the process's other threads (a counting one among them) and lets them
++    /// run again.
++    #[test]
++    fn still_holds_other_threads_and_lets_them_run_again() {
++        use std::sync::atomic::AtomicBool;
++        static COUNT: AtomicU64 = AtomicU64::new(0);
++        static STOP: AtomicBool = AtomicBool::new(false);
++        let counting = std::thread::spawn(|| {
++            while !STOP.load(Ordering::Relaxed) {
++                COUNT.fetch_add(1, Ordering::Relaxed);
++                std::hint::spin_loop();
++            }
++        });
++        while COUNT.load(Ordering::Relaxed) == 0 {
++            std::thread::yield_now();
++        }
++        let mut still = Still::open(0);
++        assert!(still.hold() >= 1, "at least the counting thread is held");
++        // A held thread may still finish the increment it was in.
++        std::thread::sleep(std::time::Duration::from_millis(5));
++        let at = COUNT.load(Ordering::Relaxed);
++        std::thread::sleep(std::time::Duration::from_millis(40));
++        assert_eq!(COUNT.load(Ordering::Relaxed), at, "held still: no count");
++        still.release();
++        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
++        while COUNT.load(Ordering::Relaxed) == at && std::time::Instant::now() < deadline {
++            std::thread::yield_now();
++        }
++        assert!(COUNT.load(Ordering::Relaxed) > at, "running again");
++        drop(still);
++        STOP.store(true, Ordering::Relaxed);
++        counting.join().unwrap();
++    }
++
++    /// [`groom`] then the heap: the driver's mapping lands in a hole chosen beforehand (where
++    /// the title's 32-bit graphics heap was). Ignored by default: it reserves all of the
++    /// process's free address space for a moment, which other tests running meanwhile would
++    /// feel. Run alone: `cargo test -p victory-gpu --lib groom_ -- --ignored --test-threads=1`.
++    #[test]
++    #[ignore]
++    fn warp_groomed_the_l0_heap_lands_in_the_hole() {
++        let _turn = crate::indirect::tests::warp_turn();
++        let Some(device) = crate::inplace::tests::warp() else { return };
++        const LEN: usize = 16 << 20;
++        // A hole of LEN bytes below 4 GiB, as the title's heap is: reserved to find one, then let go.
++        let mut hole = 0usize;
++        let mut at = 0x1000_0000usize;
++        while at + LEN <= LOW as usize {
++            // SAFETY: a reservation of free address space, let go below.
++            let p = unsafe { mem::VirtualAlloc(at as *const _, LEN, mem::MEM_RESERVE, mem::PAGE_NOACCESS) };
++            if !p.is_null() {
++                hole = p as usize;
++                break;
++            }
++            at += LEN;
++        }
++        assert_ne!(hole, 0, "no free stretch below 4 GiB");
++        // SAFETY: our own reservation.
++        unsafe { mem::VirtualFree(hole as *mut _, 0, mem::MEM_RELEASE) };
++        let (heap, whole, p, reservations, all) = l0_heap_at(&device, hole, LEN).unwrap_or_else(|e| panic!("no L0 heap: {e}"));
++        eprintln!("groomed: {reservations} reservations, all of the address space: {all}; mapped at {p:#x}, hole {hole:#x}");
++        assert_eq!(p, hole, "the driver's mapping lands in the hole");
++        // SAFETY: mapped by `l0_heap`.
++        unsafe { whole.Unmap(0, None) };
++        drop((whole, heap));
++    }
++
+     #[test]
+     fn parse_mode_handles_explicit_values_and_defaults_to_none() {
+         assert_eq!(parse_mode(Some("1")), Some(true));
+diff --git a/crates/victory-gpu/src/residency.rs b/crates/victory-gpu/src/residency.rs
+index 1f30faaf..fdb3b5ba 100644
+--- a/crates/victory-gpu/src/residency.rs
++++ b/crates/victory-gpu/src/residency.rs
+@@ -312,7 +312,9 @@ pub(crate) fn refresh() {
+     let Some(status) = memory_status() else { return };
+     let (physical, commit) = (status.ullAvailPhys, available_commit(&status));
+     HEADROOM.store(physical.min(commit), Ordering::Relaxed);
+-    let was = pressured();
++    // The measured state, not the forced one: the warning below still says
++    // when the PC's own memory runs short.
++    let was = PRESSURED.load(Ordering::Relaxed);
+     let pressure = next_pressure(was, physical, commit);
+     if pressure != was {
+         PRESSURED.store(pressure, Ordering::Relaxed);
+@@ -344,8 +346,21 @@ pub(crate) fn physical_free() -> u64 {
+     memory_status().map_or(0, |s| s.ullAvailPhys)
+ }
+ 
++/// `VICTORY_FORCE_PRESSURE=1`: behave as under host memory pressure from the
++/// start (texture prefetch limited, idle upload storage given back). Without
++/// it the limit hinges on free RAM crossing 3 GiB; just above that the card's
++/// memory overflows into shared memory and the frame time doubles.
++///
++/// From 0Arbor0/Arbor-mix (GPL-3.0-or-later, as this), where it is part of the
++/// profile measured at 31.0 fps on an RTX 5070 Ti with a Ryzen 7 9700X (their
++/// figure, their PC); off by default here, not yet measured on NonbigR.
++fn forced_pressure() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var_os("VICTORY_FORCE_PRESSURE").is_some_and(|v| v == "1"))
++}
++
+ pub(crate) fn pressured() -> bool {
+-    PRESSURED.load(Ordering::Relaxed)
++    forced_pressure() || PRESSURED.load(Ordering::Relaxed)
+ }
+ 
+ /// How long host copies of placed textures whose title memory is no longer
 diff --git a/crates/victory-gpu/src/shader_cache.rs b/crates/victory-gpu/src/shader_cache.rs
 index 5433c9b5..51599caf 100644
 --- a/crates/victory-gpu/src/shader_cache.rs
@@ -6791,7 +7491,7 @@ index 5433c9b5..51599caf 100644
          assert!(read.contains(&"VICTORY_WAVE_WIDE"), "the translator's switches are listed: {read:?}");
          let unkeyed: Vec<&str> = read
 diff --git a/crates/victory-gpu/src/shadow.rs b/crates/victory-gpu/src/shadow.rs
-index aeaaa751..ceb6c7b8 100644
+index aeaaa751..e88e1517 100644
 --- a/crates/victory-gpu/src/shadow.rs
 +++ b/crates/victory-gpu/src/shadow.rs
 @@ -117,6 +117,9 @@ pub(crate) struct Shadow {
@@ -6923,7 +7623,76 @@ index aeaaa751..ceb6c7b8 100644
  }
  
  fn run_scoped_helper(workers: &Workers, work: ScopedWork, len: usize, grain: usize, chunks: usize) {
-@@ -3980,11 +4025,22 @@ fn cut_protections(all: &mut std::collections::BTreeMap<u64, (u64, u32)>, a: u64
+@@ -3595,6 +3640,68 @@ mod wide_tests {
+         busy_threads.into_iter().for_each(|t| t.join().unwrap());
+     }
+ 
++    /// What [`super::hot`] does to whole submissions: each takes it at its
++    /// start, as `Host::submit` does, then does 300 us of its own work and
++    /// 24 passes of as many 20 us pieces as there are threads, with 60 us of
++    /// its own work between passes, and lets it go at its end. Prints, per
++    /// `VICTORY_PASSES_HOT` value, the time beyond the work per submission:
++    /// mean, p99 and the longest (the spikes). Run with `cargo test --release
++    /// -p victory-gpu -- --ignored --nocapture submission_wake`
++    /// (`VICTORY_BENCH_LOAD=n`: n threads busy beside).
++    #[test]
++    #[ignore = "benchmark"]
++    fn submission_wake() {
++        const WORK: u64 = 20;
++        const PASSES: usize = 24;
++        const SUBMISSIONS: usize = 300;
++        let pieces = super::wide_threads() + 1;
++        let load: usize = std::env::var("VICTORY_BENCH_LOAD").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
++        let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
++        let busy_threads: Vec<_> = (0..load)
++            .map(|_| {
++                let stop = stop.clone();
++                std::thread::spawn(move || {
++                    let mut x = 0u64;
++                    while !stop.load(Ordering::Relaxed) {
++                        for i in 0..10_000u64 {
++                            x = std::hint::black_box(x.wrapping_mul(31).wrapping_add(i));
++                        }
++                    }
++                })
++            })
++            .collect();
++        for hot in [0u64, 1, 50, 200, 2000] {
++            super::set_passes_hot(Some(hot));
++            let mut took: Vec<f64> = Vec::with_capacity(SUBMISSIONS);
++            for _ in 0..SUBMISSIONS {
++                // Between submissions the helpers fall asleep, as between frames.
++                std::thread::sleep(std::time::Duration::from_millis(2));
++                let began = std::time::Instant::now();
++                let h = super::hot();
++                busy(300);
++                for _ in 0..PASSES {
++                    super::wide_each(pieces, |_| busy(WORK));
++                    busy(60);
++                }
++                drop(h);
++                let own = 300 + PASSES as u64 * (WORK + 60);
++                took.push(began.elapsed().as_secs_f64() * 1e6 - own as f64);
++            }
++            took.sort_by(f64::total_cmp);
++            let mean = took.iter().sum::<f64>() / SUBMISSIONS as f64;
++            println!(
++                "VICTORY_PASSES_HOT={hot} ({load} threads busy beside, {} helpers): beyond the work, a submission \
++                 {mean:.0} us in the mean, p99 {:.0} us, longest {:.0} us",
++                super::wide_threads(),
++                took[SUBMISSIONS * 99 / 100],
++                took[SUBMISSIONS - 1],
++            );
++        }
++        super::set_passes_hot(None);
++        stop.store(true, Ordering::Relaxed);
++        busy_threads.into_iter().for_each(|t| t.join().unwrap());
++    }
++
+     /// With the helpers kept awake ([`super::hot`]), every job still runs
+     /// once, and `wide` returns only when all have.
+     #[test]
+@@ -3980,11 +4087,22 @@ fn cut_protections(all: &mut std::collections::BTreeMap<u64, (u64, u32)>, a: u64
  
  /// The title let go of `[at, at + len)` (`len` 0: of the record at `at`).
  pub(crate) fn protection_freed(at: usize, len: usize) {
@@ -6951,7 +7720,7 @@ index aeaaa751..ceb6c7b8 100644
      }
  }
  
-@@ -4082,20 +4138,404 @@ fn unified_back() -> Option<[bool; mem_class::COUNT]> {
+@@ -4082,20 +4200,404 @@ fn unified_back() -> Option<[bool; mem_class::COUNT]> {
  /// the card is lost to it. Faces came out with vertices pulled to one point
  /// without this: data a pass writes into small write-combined buffers is
  /// read by a later pass through another copy.
@@ -7362,7 +8131,7 @@ index aeaaa751..ceb6c7b8 100644
          if aliased {
              ALIASED_BACK.fetch_add(b - a, Ordering::Relaxed);
          }
-@@ -4104,9 +4544,19 @@ fn unified_pieces(address: u64, len: u64, left: bool, wc_left: bool, owner: Opti
+@@ -4104,9 +4606,19 @@ fn unified_pieces(address: u64, len: u64, left: bool, wc_left: bool, owner: Opti
              out.push((a, b));
          } else {
              CLASS_BYTES[2][c].fetch_add(b - a, Ordering::Relaxed);
@@ -7383,7 +8152,7 @@ index aeaaa751..ceb6c7b8 100644
  }
  
  /// Whether [`unified_pieces`] copies back what another copy holds
-@@ -4156,12 +4606,23 @@ pub(crate) fn class_line(frames: f64) {
+@@ -4156,12 +4668,23 @@ pub(crate) fn class_line(frames: f64) {
      let row = |v: &[f64]| {
          mem_class::NAMES.iter().zip(v).map(|(n, v)| format!("{n} {v:.1}")).collect::<Vec<_>>().join(", ")
      };
@@ -7413,7 +8182,7 @@ index aeaaa751..ceb6c7b8 100644
  }
  
  #[cfg(test)]
-@@ -4194,6 +4655,112 @@ mod unified_class_tests {
+@@ -4194,6 +4717,112 @@ mod unified_class_tests {
      }
  }
  
@@ -7526,7 +8295,7 @@ index aeaaa751..ceb6c7b8 100644
  /// Title memory the title asked for write-combined (the console's 0x400
  /// protection bit), as `[start, end)` ([`title_memory_write_combined`]).
  static WRITE_COMBINED: RwLock<Vec<(u64, u64)>> = RwLock::new(Vec::new());
-@@ -4455,9 +5022,95 @@ fn writable_subranges(start: u64, len: u64) -> Option<Vec<(u64, u64)>> {
+@@ -4455,9 +5084,95 @@ fn writable_subranges(start: u64, len: u64) -> Option<Vec<(u64, u64)>> {
  ///   value it wrote before (a counter set to 0 again) would not go up.
  /// - Another host copy of the same bytes (a texture placed there) does not
  ///   see what shaders wrote through title memory.
@@ -7623,7 +8392,7 @@ index aeaaa751..ceb6c7b8 100644
  }
  
  /// With `VICTORY_UNIFIED_BACK`: whether the write-combined size rule takes
-@@ -5854,6 +6507,12 @@ impl Shadow {
+@@ -5854,6 +6569,12 @@ impl Shadow {
          self.watched.load(Ordering::Relaxed) == NOT_WATCHED
      }
  
@@ -7636,7 +8405,7 @@ index aeaaa751..ceb6c7b8 100644
      /// Whether a submission asks the kernel about the copy's ranges ahead:
      /// not of memory that is not watched, nor of view memory, which the
      /// kernel would refuse (and with it the ranges asked about together).
-@@ -5989,6 +6648,7 @@ impl Shadow {
+@@ -5989,6 +6710,7 @@ impl Shadow {
              asked: [AtomicU64::new(u64::MAX), AtomicU64::new(0)],
              unsized_asks: AtomicU64::new(0),
              written: Default::default(),
@@ -7644,7 +8413,7 @@ index aeaaa751..ceb6c7b8 100644
              id: {
                  static NEXT: AtomicU64 = AtomicU64::new(1);
                  NEXT.fetch_add(1, Ordering::Relaxed)
-@@ -6039,6 +6699,16 @@ impl Shadow {
+@@ -6039,6 +6761,16 @@ impl Shadow {
          guards
      }
  
@@ -7661,7 +8430,7 @@ index aeaaa751..ceb6c7b8 100644
      /// Shaders of `list` may write `[address, address + len)` of the copy
      /// (unordered access): after the list's submission has run, the range
      /// is copied back into title memory, where the title reads it; until
-@@ -6080,11 +6750,16 @@ impl Shadow {
+@@ -6080,11 +6812,16 @@ impl Shadow {
              let wc_left = if wc_pieces_any() {
                  wc_no_back_cutoff().is_some_and(|min| self.len >= min) || self.mapped && !self.window
              } else {
@@ -7680,7 +8449,7 @@ index aeaaa751..ceb6c7b8 100644
                  list.defer_gpu_write(self, a as usize, (b - a) as usize);
              }
              return;
-@@ -6099,13 +6774,20 @@ impl Shadow {
+@@ -6099,13 +6836,20 @@ impl Shadow {
              && self.write_combined()
          {
              let clamped = len.min(self.left(address));
@@ -7707,7 +8476,7 @@ index aeaaa751..ceb6c7b8 100644
          }
          self.written.store(true, Ordering::Relaxed);
          let len = len.min(self.left(address));
-@@ -6115,6 +6797,24 @@ impl Shadow {
+@@ -6115,6 +6859,24 @@ impl Shadow {
          list.defer_gpu_write(self, address as usize, len as usize);
      }
  
@@ -7732,7 +8501,7 @@ index aeaaa751..ceb6c7b8 100644
      /// Shaders of `list` may write `[address, address + len)` through an
      /// unordered-access view. Unlike [`Shadow::gpu_writes`] (which also serves
      /// explicit host-recorded `CopyBufferRegion` destinations), this subtracts
-@@ -6136,10 +6836,17 @@ impl Shadow {
+@@ -6136,10 +6898,17 @@ impl Shadow {
              let wc_left = if wc_pieces_any() {
                  wc_no_back() && self.len >= wc_no_back_min() || self.mapped && !self.window
              } else {
@@ -7752,7 +8521,7 @@ index aeaaa751..ceb6c7b8 100644
                  #[cfg(feature = "diagnostics")]
                  crate::host::wide_write(a, b - a, pipeline);
                  list.defer_gpu_write(self, a as usize, (b - a) as usize);
-@@ -6152,13 +6859,20 @@ impl Shadow {
+@@ -6152,13 +6921,20 @@ impl Shadow {
              && self.write_combined()
          {
              let clamped = len.min(self.left(address));
@@ -7779,7 +8548,7 @@ index aeaaa751..ceb6c7b8 100644
          }
          let len = len.min(self.left(address));
          if len == 0 {
-@@ -7098,6 +7812,53 @@ impl Shadow {
+@@ -7098,6 +7874,53 @@ impl Shadow {
          same
      }
  
@@ -7833,7 +8602,7 @@ index aeaaa751..ceb6c7b8 100644
      /// What [`Shadow::nothing_new`] of `[from, to)` reads under this copy's
      /// locks: the answer, or the range cut to the buffer with its pages'
      /// notes from `copied`, for [`nothing_new_all`] to answer
-@@ -8571,6 +9332,31 @@ fn find_buffer(
+@@ -8571,6 +9394,31 @@ fn find_buffer(
          .map(|(k, _)| *k)
  }
  
@@ -7865,7 +8634,7 @@ index aeaaa751..ceb6c7b8 100644
  /// Title buffers by (start address, resource), with their copy once made.
  ///
  /// Read by every view a draw names, on all recording threads at once, and
-@@ -8579,11 +9365,20 @@ static BUFFERS: std::sync::RwLock<Buffers> = std::sync::RwLock::new(Buffers::new
+@@ -8579,11 +9427,20 @@ static BUFFERS: std::sync::RwLock<Buffers> = std::sync::RwLock::new(Buffers::new
  
  fn buffers() -> std::sync::RwLockWriteGuard<'static, Buffers> {
      let map = BUFFERS.write().unwrap_or_else(|e| e.into_inner());
@@ -7887,7 +8656,7 @@ index aeaaa751..ceb6c7b8 100644
  /// How often [`BUFFERS`] was taken to be changed.
  static BUFFERS_CHANGED: AtomicU64 = AtomicU64::new(1);
  
-@@ -8617,9 +9412,8 @@ fn found_at(address: u64, len: u64) -> usize {
+@@ -8617,9 +9474,8 @@ fn found_at(address: u64, len: u64) -> usize {
      (h >> 54) as usize % FOUND_MOST
  }
  
@@ -7899,7 +8668,7 @@ index aeaaa751..ceb6c7b8 100644
      let shadow = FOUND.with(|f| {
          let f = f.borrow();
          let (a, n, at, shadow) = f.get(found_at(address, len))?;
-@@ -8642,6 +9436,46 @@ fn remember(address: u64, len: u64, changed: u64, shadow: &Arc<Shadow>) {
+@@ -8642,6 +9498,46 @@ fn remember(address: u64, len: u64, changed: u64, shadow: &Arc<Shadow>) {
      });
  }
  
@@ -7946,7 +8715,7 @@ index aeaaa751..ceb6c7b8 100644
  fn buffers_read() -> std::sync::RwLockReadGuard<'static, Buffers> {
      BUFFERS.read().unwrap_or_else(|e| e.into_inner())
  }
-@@ -8964,12 +9798,18 @@ fn lookup(address: u64, len: u64, any: bool) -> Option<Arc<Shadow>> {
+@@ -8964,12 +9860,18 @@ fn lookup(address: u64, len: u64, any: bool) -> Option<Arc<Shadow>> {
  
  fn lookup_buffer(address: u64, len: u64) -> BufferHit {
      let quick = quick_find();
@@ -7968,7 +8737,7 @@ index aeaaa751..ceb6c7b8 100644
      {
          let state = buffers_read();
          match find_buffer(&state.map, state.max_size(), address, end).and_then(|k| state.map.get(&k)) {
-@@ -8983,11 +9823,16 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
+@@ -8983,11 +9885,16 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
              }
              Some(_) => {}
              None => {
@@ -7986,7 +8755,7 @@ index aeaaa751..ceb6c7b8 100644
      let Some(key) = find_buffer(&state.map, state.max_size(), address, end) else {
          return BufferHit::Miss;
      };
-@@ -9009,14 +9854,20 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
+@@ -9009,14 +9916,20 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
          if let Some(placed) = crate::port::place_for(key.0, len, false) {
              let shadow = Arc::new(Shadow::placed(placed, key.0, len, false));
              remember_placed(&shadow);
@@ -8009,7 +8778,7 @@ index aeaaa751..ceb6c7b8 100644
          }
          // Write-combined memory with `VICTORY_WC_BAR`: one buffer in the card's
          // memory that the CPU maps, no CPU's side, nothing sent, and what
-@@ -9038,8 +9889,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
+@@ -9038,8 +9951,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
              let mut shadow = Shadow::new(buffer, data, gpu, key.0, len);
              shadow.mapped = true;
              *shadow.wc.get_mut() = 2;
@@ -8023,7 +8792,7 @@ index aeaaa751..ceb6c7b8 100644
          }
          let admission = card_admission(size);
          // The copies the policy refuses a device-local side are the ones that would stay in
-@@ -9050,8 +9904,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
+@@ -9050,8 +9966,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
          {
              let shadow = Arc::new(Shadow::placed(placed, key.0, len, false));
              remember_placed(&shadow);
@@ -8036,7 +8805,7 @@ index aeaaa751..ceb6c7b8 100644
          }
          let Some((buffer, data, cpu)) = buffer_sides(size, card_for, &CARD_BYTES[0]) else {
              return BufferHit::Found(None);
-@@ -9100,7 +9957,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
+@@ -9100,7 +10019,11 @@ fn lookup_buffer(address: u64, len: u64) -> BufferHit {
          if shadow.card.is_some() {
              carded(&shadow);
          }
@@ -8048,7 +8817,7 @@ index aeaaa751..ceb6c7b8 100644
      }
      BufferHit::Found(entry.shadow.clone())
  }
-@@ -9534,24 +10395,38 @@ fn loose(address: u64, end: u64, unsized_ask: bool, any: bool) -> Option<Arc<Sha
+@@ -9534,24 +10457,38 @@ fn loose(address: u64, end: u64, unsized_ask: bool, any: bool) -> Option<Arc<Sha
              }
          }
          if shadow.asked[0].load(Ordering::Relaxed) > address {
@@ -8062,16 +8831,16 @@ index aeaaa751..ceb6c7b8 100644
          if unsized_ask {
 -            shadow.unsized_asks.fetch_add(1, Ordering::Relaxed);
 +            shadow.unsized_asks.fetch_add(1, Ordering::Release);
-+        }
-+    };
+         }
+     };
 +    let ask_expands = |shadow: &Shadow| -> bool {
 +        if !unified_alias_range_active() {
 +            return false;
-         }
++        }
 +        shadow.asked[0].load(Ordering::Acquire) > address
 +            || shadow.asked[1].load(Ordering::Acquire) < end
 +            || (unsized_ask && shadow.unsized_asks.load(Ordering::Acquire) == 0)
-     };
++    };
      if grow() {
 -        return grown(address, end, unsized_ask, &note);
 +        return grown(address, end, unsized_ask, &note, &ask_expands);
@@ -8092,7 +8861,7 @@ index aeaaa751..ceb6c7b8 100644
          }
      }
      let mut map = LOOSE.write().unwrap_or_else(|e| e.into_inner());
-@@ -9577,12 +10452,20 @@ fn loose(address: u64, end: u64, unsized_ask: bool, any: bool) -> Option<Arc<Sha
+@@ -9577,12 +10514,20 @@ fn loose(address: u64, end: u64, unsized_ask: bool, any: bool) -> Option<Arc<Sha
          named
      };
      if let Some(shadow) = map.get(&(start, len)) {
@@ -8114,7 +8883,7 @@ index aeaaa751..ceb6c7b8 100644
      Some(shadow)
  }
  
-@@ -9700,7 +10583,13 @@ fn grow_reach(cell: u64, end: u64, unsized_ask: bool, reach: u64) -> u64 {
+@@ -9700,7 +10645,13 @@ fn grow_reach(cell: u64, end: u64, unsized_ask: bool, reach: u64) -> u64 {
  
  /// [`loose`] with [`grow`]: the window of the ask's cell, grown first if it
  /// does not hold the ask.
@@ -8129,7 +8898,7 @@ index aeaaa751..ceb6c7b8 100644
      let (cell, _) = window_of(address, end, WINDOW);
      let reach = grow_reach(cell, end, unsized_ask, reach());
      // The window that begins in the cell, if it holds the ask. Not one of
-@@ -9709,13 +10598,26 @@ fn grown(address: u64, end: u64, unsized_ask: bool, note: &dyn Fn(&Shadow)) -> O
+@@ -9709,13 +10660,26 @@ fn grown(address: u64, end: u64, unsized_ask: bool, note: &dyn Fn(&Shadow)) -> O
      // made on the first would show a window nothing brings up to date (it
      // was not taken over). One window per cell, changed only by a takeover;
      // memory at a cell's line may be in two windows.
@@ -8159,7 +8928,7 @@ index aeaaa751..ceb6c7b8 100644
          return Some(shadow);
      }
      // The cell's window now (one at most begins in a cell), which the new
-@@ -9735,13 +10637,18 @@ fn grown(address: u64, end: u64, unsized_ask: bool, note: &dyn Fn(&Shadow)) -> O
+@@ -9735,13 +10699,18 @@ fn grown(address: u64, end: u64, unsized_ask: bool, note: &dyn Fn(&Shadow)) -> O
              taken.insert(old.buffer.as_raw() as usize, old.clone());
              TAKEN_OVER_N.store(taken.len() as u64, Ordering::Relaxed);
          }
@@ -8181,7 +8950,7 @@ index aeaaa751..ceb6c7b8 100644
      Some(shadow)
  }
  
-@@ -11559,4 +12466,112 @@ mod overlapping_tests {
+@@ -11559,4 +12528,112 @@ mod overlapping_tests {
          assert_eq!(seen, 0);
          assert!(peek_overlapping(u64::MAX - 1, 4096).is_empty());
      }
@@ -10647,10 +11416,480 @@ index 94fb48be..ac04e892 100644
      all.push(apu::module());
      #[cfg(windows)]
 diff --git a/crates/victory-hle/src/modules/xmem.rs b/crates/victory-hle/src/modules/xmem.rs
-index d9f200cb..c6f4fcb2 100644
+index d9f200cb..6a63744a 100644
 --- a/crates/victory-hle/src/modules/xmem.rs
 +++ b/crates/victory-hle/src/modules/xmem.rs
-@@ -3253,7 +3253,7 @@ fn refusal_message(
+@@ -1314,6 +1314,21 @@ impl Shown {
+         }
+     }
+ 
++    /// Whether a page of `section`'s `[index, index + n)` is shown anywhere
++    /// but at `first` plus its place in that stretch (an alias, which a
++    /// remake of the stretch at `first` would leave on the old pages).
++    /// Allocates nothing.
++    fn shown_elsewhere(&self, section: &Arc<Section>, index: usize, n: usize, first: usize) -> bool {
++        let section = Arc::as_ptr(section) as usize;
++        let elsewhere = |at: usize, page: usize| at != first + (page - index) * PAGE;
++        let long = self.long.iter().any(|&(base, len, of, from)| {
++            let page = from.max(index);
++            of == section && from < index + n && index < from + len / PAGE && elsewhere(base + (page - from) * PAGE, page)
++        });
++        long || (index..index + n)
++            .any(|page| self.pages.get(&(section, page)).is_some_and(|at| at.iter().any(|&at| elsewhere(at, page))))
++    }
++
+     /// Where the title sees the page at `slice`: addresses and bytes.
+     fn at(&self, slice: &Slice) -> Vec<(usize, usize)> {
+         let section = Arc::as_ptr(&slice.section) as usize;
+@@ -1609,7 +1624,8 @@ fn runs(pages: &[usize], offset: usize, len: usize) -> Option<Vec<(Slice, usize)
+         match runs.last_mut() {
+             Some((first, n))
+                 if Arc::ptr_eq(&first.section, &slice.section)
+-                    && slice.index == first.index + *n =>
++                    && slice.index == first.index + *n
++                    && l0_address(first, 1).is_some() == l0_address(slice, 1).is_some() =>
+             {
+                 *n += 1;
+             }
+@@ -1654,7 +1670,7 @@ pub(crate) fn write_physical(pages: &[usize], offset: usize, data: &[u8]) -> boo
+     let (mut within, mut done) = (offset % PAGE, 0);
+     for (slice, n) in &runs {
+         let k = (n * PAGE - within).min(data.len() - done);
+-        if let Some(at) = slice.section.window(slice.index, *n) {
++        if let Some(at) = l0_address(slice, *n).or_else(|| slice.section.window(slice.index, *n)) {
+             // SAFETY: committed bytes of the section's view, which `runs`
+             // holds; the title's other uses of them race as on the console.
+             unsafe { std::ptr::copy_nonoverlapping(data[done..].as_ptr(), (at + within) as *mut u8, k) };
+@@ -1707,7 +1723,7 @@ pub(crate) fn page_window(pages: &[usize], offset: usize, len: usize) -> Option<
+     let [(slice, n)] = runs.as_slice() else {
+         return None;
+     };
+-    let view = match slice.section.window(slice.index, *n) {
++    let view = match l0_address(slice, *n).or_else(|| slice.section.window(slice.index, *n)) {
+         Some(at) => Window::Kept(at, slice.section.clone()),
+         None => Window::Own(View::map(slice, *n)?),
+     };
+@@ -1939,6 +1955,310 @@ fn port_on() -> bool {
+     *ON
+ }
+ 
++/// `VICTORY_PORT_L0=1`, with `VICTORY_PORT_CONSTANTS=1` only (off by
++/// default): once the title has mapped all of its 32-bit graphics heap
++/// ([`LOW_RESERVATIONS`], one stretch of one section), the heap is made a
++/// driver CUSTOM write-back L0 heap mapped at the same addresses
++/// ([`l0_remake`], the GPU side's `port_l0_make`), in place of the
++/// section's views: the card reads and writes it as memory of its own
++/// kind, not as imported memory (which NVIDIA's driver makes 8-22x slower
++/// for the GPU).
++fn port_l0_on() -> bool {
++    static ON: LazyLock<bool> =
++        LazyLock::new(|| port_on() && parse_port_mode(std::env::var("VICTORY_PORT_L0").ok().as_deref()).unwrap_or_default());
++    *ON
++}
++
++/// The title's 32-bit graphics heap as a driver heap ([`port_l0_on`]):
++/// where, and the section pages it shows (from `first` on, `len / PAGE` of
++/// them), which writes by page number go to through it
++/// ([`l0_address`]). The section stays: the title's page numbers name it.
++struct L0Heap {
++    base: usize,
++    len: usize,
++    section: Arc<Section>,
++    first: usize,
++}
++
++static L0: std::sync::OnceLock<L0Heap> = std::sync::OnceLock::new();
++
++/// Tried once (or found not to be possible): never again.
++static L0_TRIED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++/// Whether `[at, at + len)` touches the driver L0 heap.
++fn l0_hit(at: usize, len: usize) -> bool {
++    L0.get().is_some_and(|l| l.hit(at, len))
++}
++
++/// Where `n` section pages from `slice` on are in the driver L0 heap, if
++/// all of them are.
++fn l0_address(slice: &Slice, n: usize) -> Option<usize> {
++    L0.get()?.address(slice, n)
++}
++
++impl L0Heap {
++    /// [`l0_hit`] for this heap.
++    fn hit(&self, at: usize, len: usize) -> bool {
++        at < self.base + self.len && self.base < at.saturating_add(len.max(1))
++    }
++
++    /// [`l0_address`] for this heap.
++    fn address(&self, slice: &Slice, n: usize) -> Option<usize> {
++        (Arc::ptr_eq(&slice.section, &self.section) && slice.index >= self.first && slice.index + n <= self.first + self.len / PAGE)
++            .then(|| self.base + (slice.index - self.first) * PAGE)
++    }
++}
++
++/// The 32-bit graphics reservation `base` is in: start and bytes.
++fn low_reservation(base: usize) -> Option<(usize, usize)> {
++    LOW_RESERVATIONS
++        .lock()
++        .unwrap_or_else(|e| e.into_inner())
++        .iter()
++        .copied()
++        .find(|&(at, len)| at <= base && base < at + len)
++}
++
++/// After a mapping in a 32-bit graphics reservation ([`port_l0_on`]): if
++/// the views now cover all of it, one stretch of one section, it is made a
++/// driver L0 heap at its own addresses, once. `ready`: the GPU side's host
++/// device was there (asked before the locks). The caller holds the views
++/// and the change of mapping, as for any unmapping.
++///
++/// Steps: the pages that are not all zeros are kept; the views are
++/// unmapped to placeholders (the title still sees the pages there: what
++/// shows them stays noted, [`SHOWN`]), joined and released; the GPU side
++/// makes the heap where they were. If it cannot, the addresses are
++/// reserved as one placeholder again and the same views mapped there (the
++/// section held all the bytes meanwhile): nothing is lost. If the
++/// addresses cannot be had back, the process stops: the title's memory
++/// would be gone.
++fn l0_remake(physical: &mut Physical, base: usize, ready: bool) {
++    let Some((first, bytes)) = low_reservation(base) else {
++        return;
++    };
++    if L0_TRIED.load(Ordering::Acquire) {
++        return;
++    }
++    let end = first + bytes;
++    let refuse = |why: &str| {
++        L0_TRIED.store(true, Ordering::Release);
++        tracing::warn!(
++            at = format_args!("{first:#x}"),
++            bytes,
++            why,
++            "renderer port 1 (VICTORY_PORT_L0): the 32-bit graphics heap stays imported memory as before"
++        );
++        tracing::info!(at = format_args!("{first:#x}"), bytes, "renderer port 1: path imported (the section's views, as before)");
++    };
++    if physical.views.range(..first).next_back().is_some_and(|(at, (size, _))| at + size > first) {
++        refuse("a view reaches into the reservation from below it");
++        return;
++    }
++    // All of it mapped, in order: views side by side, one section, its
++    // pages one after another.
++    let mut views: Vec<(usize, usize, Slice)> = Vec::new();
++    let mut at = first;
++    for (&v, (size, slice)) in physical.views.range(first..end) {
++        if v != at {
++            return; // not all mapped yet
++        }
++        if let Some((_, n, last)) = views.last()
++            && (!Arc::ptr_eq(&last.section, &slice.section) || slice.index != last.index + n / PAGE)
++        {
++            refuse("its views are not one stretch of one section");
++            return;
++        }
++        views.push((v, *size, slice.clone()));
++        at = v + size;
++    }
++    if at < end {
++        return; // not all mapped yet
++    }
++    if at > end {
++        refuse("a view reaches past its end");
++        return;
++    }
++    L0_TRIED.store(true, Ordering::Release);
++    if lazy_views() || soft_views() & SOFT_POOL != 0 {
++        refuse("views are mapped lazily (VICTORY_LAZY_VIEWS / VICTORY_SOFT_VIEWS)");
++        return;
++    }
++    if on_wine() {
++        refuse("not under Wine");
++        return;
++    }
++    if !ready {
++        refuse("no host device");
++        return;
++    }
++    let started = std::time::Instant::now();
++    let (section, index) = (views[0].2.section.clone(), views[0].2.index);
++    // Its pages shown at other addresses too (by the title, or by us):
++    // those would keep showing the section's pages, which the title no
++    // longer writes once its bytes are in the driver heap.
++    if SHOWN.read().unwrap_or_else(|e| e.into_inner()).shown_elsewhere(&section, index, bytes / PAGE, first) {
++        refuse("its pages are shown at other addresses too (aliases)");
++        return;
++    }
++    // The bytes, read through a view of the section of ours (the title's
++    // views may be guarded): the pages that are not all zeros.
++    let mut own = None;
++    let Some(read) = section.window(index, bytes / PAGE).or_else(|| {
++        own = View::map(&views[0].2, bytes / PAGE);
++        own.as_ref().map(|v| v.at.Value as usize)
++    }) else {
++        refuse("its pages could not be read");
++        return;
++    };
++    // Back to the views: those in `views[..n]` are placeholders now.
++    let remap = |physical: &mut Physical, n: usize| {
++        for (at, size, slice) in &views[..n] {
++            // Noted still (kept below): noted again by `map`.
++            shown_mut().forget(*at, *size, slice);
++            if !map(physical, *at, *size, slice.clone()) {
++                tracing::error!(at = format_args!("{at:#x}"), size, "renderer port 1 (VICTORY_PORT_L0): a view of the 32-bit graphics heap could not be mapped again");
++            }
++        }
++    };
++    for (i, (at, size, _)) in views.iter().enumerate() {
++        physical.views.remove(at);
++        victory_gpu::title_memory_unmapping(*at, *size);
++        // SAFETY: a view we mapped; it becomes a placeholder again.
++        let gone = counted(Call::Unmap, || unsafe {
++            UnmapViewOfFile2(
++                GetCurrentProcess(),
++                MEMORY_MAPPED_VIEW_ADDRESS { Value: *at as *mut c_void },
++                MEM_PRESERVE_PLACEHOLDER,
++            )
++        });
++        if gone == 0 {
++            let error = std::io::Error::last_os_error();
++            // Still mapped: back in the books as it was.
++            let (_, size, slice) = &views[i];
++            physical.views.insert(*at, (*size, slice.clone()));
++            victory_gpu::title_memory_remapped(*at, *size);
++            victory_gpu::title_memory_view(*at, *size, slice.section.handle as usize, (slice.index * PAGE) as u64);
++            remap(physical, i);
++            refuse(&format!("a view would not unmap: {error}"));
++            return;
++        }
++    }
++    physical.holes.retain(|&at, _| at < first || at >= end);
++    const MEM_COALESCE_PLACEHOLDERS: u32 = 0x1;
++    // SAFETY: placeholders of one reservation, joined, then let go.
++    let released = unsafe {
++        VirtualFree(first as *mut c_void, bytes, MEM_RELEASE | MEM_COALESCE_PLACEHOLDERS) != 0
++            || views.len() == 1
++    } && unsafe { VirtualFree(first as *mut c_void, 0, MEM_RELEASE) } != 0;
++    if !released {
++        let error = std::io::Error::last_os_error();
++        remap(physical, views.len());
++        refuse(&format!("its placeholders would not be released: {error}"));
++        return;
++    }
++    // The bytes, from the section (which held them all along; the title's
++    // views are gone, its faults held meanwhile): the pages that are not
++    // all zeros (the heap is zeros). Run by `port_l0_make` with the
++    // process's other threads held still: nothing allocated, logged or
++    // locked here.
++    let mut kept = 0usize;
++    let fill = || {
++        for k in (0..bytes).step_by(PAGE) {
++            // SAFETY: committed bytes of a view of the section, held,
++            // 8-byte aligned.
++            let words = unsafe { std::slice::from_raw_parts((read + k) as *const u64, PAGE / 8) };
++            if words.iter().any(|&w| w != 0) {
++                // SAFETY: the driver heap's mapping, read-write, at the
++                // title's addresses; not the section's view.
++                unsafe { std::ptr::copy_nonoverlapping((read + k) as *const u8, (first + k) as *mut u8, PAGE) };
++                kept += 1;
++            }
++        }
++    };
++    match victory_gpu::port_l0_make(first, bytes, fill) {
++        Ok(made) => {
++            drop(own);
++            let _ = L0.set(L0Heap { base: first, len: bytes, section, first: index });
++            tracing::info!(
++                at = format_args!("{first:#x}"),
++                bytes,
++                mb = bytes >> 20,
++                views = views.len(),
++                pages_kept = kept,
++                reservations = made.reservations,
++                groomed_whole = made.whole,
++                threads_suspended = made.suspended,
++                suspended_ms = made.held_us as f64 / 1000.0,
++                late = made.late,
++                ms = started.elapsed().as_millis() as u64,
++                "renderer port 1: path driver L0 (VICTORY_PORT_L0=1): the 32-bit graphics heap is a CUSTOM write-back L0 heap of the driver mapped at its own addresses, write-watched"
++            );
++            if made.late {
++                tracing::warn!(
++                    at = format_args!("{first:#x}"),
++                    threads = made.suspended,
++                    "renderer port 1 (VICTORY_PORT_L0): the driver took over 2 s to make the heap: the other threads ran again meanwhile and may have seen its zeros before it was filled"
++                );
++            }
++        }
++        Err(why) => {
++            // SAFETY: the addresses just released, one placeholder again.
++            let reserve = || unsafe {
++                VirtualAlloc2(
++                    GetCurrentProcess(),
++                    first as *const c_void,
++                    bytes,
++                    MEM_RESERVE | MEM_RESERVE_PLACEHOLDER,
++                    PAGE_NOACCESS,
++                    std::ptr::null_mut(),
++                    0,
++                )
++            };
++            // A few tries: what took the addresses meanwhile may let go.
++            let mut again = reserve();
++            for _ in 0..20 {
++                if again as usize == first {
++                    break;
++                }
++                std::thread::sleep(std::time::Duration::from_millis(1));
++                again = reserve();
++            }
++            if again as usize != first {
++                let message = format!(
++                    "VIctory: renderer port 1 (VICTORY_PORT_L0=1): the 32-bit graphics heap at {first:#x} ({bytes} bytes) could not be reserved again \
++                     (got {again:p}: {}) after the driver heap failed ({why}); stopping before the title uses memory that is gone \
++                     (exit code 0x7C10003; {} ms into the remake). Run without VICTORY_PORT_L0 to keep the imported heap.\n",
++                    std::io::Error::last_os_error(),
++                    started.elapsed().as_millis()
++                );
++                tracing::error!("{message}");
++                victory_loader::log_crash(&message);
++                // SAFETY: ends this process.
++                unsafe { windows_sys::Win32::System::Threading::TerminateProcess(GetCurrentProcess(), 0x7C1_0003) };
++                std::process::abort();
++            }
++            remap(physical, views.len());
++            refuse(&format!("the driver heap: {why}"));
++        }
++    }
++}
++
++/// A mapping change over the driver L0 heap ([`port_l0_on`]), refused: its
++/// memory is the driver's, not views of ours.
++fn l0_refused(at: usize, len: usize) {
++    static SAID: AtomicU64 = AtomicU64::new(0);
++    let n = SAID.fetch_add(1, Ordering::Relaxed) + 1;
++    if n <= 8 || n.is_power_of_two() {
++        tracing::warn!(
++            at = format_args!("{at:#x}"),
++            len,
++            n,
++            "renderer port 1 (VICTORY_PORT_L0): a change of mapping over the driver L0 heap refused"
++        );
++    }
++}
++
+ /// The title's reservations of 64 KiB pages for 32-bit graphics memory:
+ /// base and bytes (one, of 185 MB, in the game).
+ static LOW_RESERVATIONS: Mutex<Vec<(usize, usize)>> = Mutex::new(Vec::new());
+@@ -2119,6 +2439,12 @@ fn map_pages(address: *mut c_void, n: usize, pages: *const usize, lazy: bool) ->
+     {
+         arrange(base, pages);
+     }
++    // `VICTORY_PORT_L0`: the host device made and the maker thread started
++    // before any lock is taken (the device's making waits on other threads;
++    // a thread's start runs the DLLs' attach, which may come into xmem),
++    // for `l0_remake` below.
++    let l0 = (port_l0_on() && pages.is_some() && !L0_TRIED.load(Ordering::Acquire) && low_reservation(base).is_some())
++        .then(victory_gpu::port_l0_ready);
+     let mut costed = Costed::begin(Some(n));
+     let _called = victory_gpu::timeline::span("the title's XMemMapPhysicalPages");
+     let _busy = Busy::begin();
+@@ -2128,10 +2454,19 @@ fn map_pages(address: *mut c_void, n: usize, pages: *const usize, lazy: bool) ->
+     // into that gap (`victory_gpu::title_memory_remapping`). Taken before
+     // the views, as everywhere: a reader that holds it may fault into a
+     // lazy view and need the views to make it real ([`materialize`]).
+-    let (_changing, mut physical) = remapping_and_views(&[(base, n * PAGE)]);
++    // With the remake to come, all of the reservation: it is unmapped and
++    // released whole.
++    let l0_span = l0.filter(|&ready| ready).and_then(|_| low_reservation(base));
++    let wanted: Vec<(usize, usize)> = [(base, n.saturating_mul(PAGE))].into_iter().chain(l0_span).collect();
++    let (_changing, mut physical) = remapping_and_views(&wanted);
+     if let Some(costed) = &mut costed {
+         costed.waited = costed.started.elapsed().as_nanos() as u64;
+     }
++    if l0_hit(base, n.saturating_mul(PAGE)) {
++        l0_refused(base, n * PAGE);
++        // An unmapping: the driver heap stays, as said.
++        return if pages.is_none() { address } else { std::ptr::null_mut() };
++    }
+     // Pages that show the pages asked for already, at these addresses:
+     // nothing to do (`VICTORY_REMAP_SAME`).
+     if let Some(pages) = &pages
+@@ -2162,6 +2497,11 @@ fn map_pages(address: *mut c_void, n: usize, pages: *const usize, lazy: bool) ->
+         tracing::warn!(page = pages[i], "XMemMapPhysicalPages: unknown page, nothing changed");
+         return std::ptr::null_mut();
+     }
++    if L0.get().is_some() && slices.iter().flatten().any(|s| l0_address(s, 1).is_some()) {
++        // Its bytes are in the driver heap now, not in the section.
++        l0_refused(base, n * PAGE);
++        return std::ptr::null_mut();
++    }
+     unmap(&mut physical, base, n * PAGE);
+     let mut i = 0;
+     while i < n {
+@@ -2184,6 +2524,9 @@ fn map_pages(address: *mut c_void, n: usize, pages: *const usize, lazy: bool) ->
+         }
+         i += run;
+     }
++    if let Some(ready) = l0 {
++        l0_remake(&mut physical, base, ready);
++    }
+     address
+ }
+ 
+@@ -2204,7 +2547,7 @@ pub extern "system" fn XMemMapPhysicalPagesScatter(
+             // SAFETY: the title passes `n` addresses and, unless null, `n` pages.
+             .map(|i| unsafe { (*addresses.add(i) as usize, if pages.is_null() { 0 } else { *pages.add(i) }) })
+             .collect();
+-        if wanted.iter().all(|w| w.0 % PAGE == 0) {
++        if wanted.iter().all(|w| w.0 % PAGE == 0 && !l0_hit(w.0, PAGE)) {
+             return scatter(&wanted).into();
+         }
+     }
+@@ -2260,6 +2603,10 @@ fn alias_as(to: u64, from: u64, len: u64, runs_in_one: bool, lazy: bool) -> bool
+ /// caller ([`remapping_and_views`] of `[to, to + len)` at least).
+ fn alias_held(physical: &mut Physical, to: usize, from: usize, len: usize, runs_in_one: bool, lazy: Option<Soft>) -> bool {
+     low_hit_said("page-mapping copy", to, len, format_args!("from {from:#x}"));
++    if l0_hit(to, len) || (from != 0 && l0_hit(from, len)) {
++        l0_refused(to, len);
++        return false;
++    }
+     // Every page of `to` shows what `from` shows there already: nothing to do
+     // (`VICTORY_REMAP_SAME`).
+     if from != 0
+@@ -2589,6 +2936,10 @@ fn alias_all(ranges: &[(u64, u64, u64)], runs_in_one: bool, lazy: bool) -> bool
+ /// call fails either way.)
+ fn alias_constant(physical: &mut Physical, to: usize, from: usize, n: usize, lazy: Option<Soft>) -> bool {
+     let len = n * PAGE;
++    if l0_hit(to, len) || l0_hit(from, PAGE) {
++        l0_refused(to, len);
++        return false;
++    }
+     // The page among the destinations: a page after the other, as they came.
+     if from < to + len && to < from + PAGE {
+         return (0..n).all(|k| alias_held(physical, to + k * PAGE, from, PAGE, false, lazy));
+@@ -2645,6 +2996,10 @@ fn map_aliases_by_page(pages: &[(usize, Option<usize>)]) -> bool {
+         let _busy = Busy::begin();
+         let next: Vec<(usize, usize)> = pages[start..end].iter().map(|p| (p.0, PAGE)).collect();
+         let (_changing, mut physical) = remapping_and_views(&next);
++        if pages[start..end].iter().any(|&(to, from)| l0_hit(to, PAGE) || from.is_some_and(|from| l0_hit(from, PAGE))) {
++            l0_refused(pages[start].0, PAGE);
++            return false;
++        }
+         let mut ops: Vec<Op> = Vec::with_capacity(end - start);
+         for &(to, from) in &pages[start..end] {
+             let slice = match from {
+@@ -2724,6 +3079,10 @@ fn scatter(wanted: &[(usize, usize)]) -> bool {
+         if let Some(costed) = &mut costed {
+             costed.waited = costed.started.elapsed().as_nanos() as u64;
+         }
++        if wanted[at..].iter().any(|w| l0_hit(w.0, PAGE)) {
++            l0_refused(wanted[at].0, PAGE);
++            return false;
++        }
+         {
+             let table = page_table();
+             let mut touched = std::collections::HashSet::new();
+@@ -3253,7 +3612,7 @@ fn refusal_message(
      refusal: std::fmt::Arguments<'_>,
      info: Option<&PERFORMANCE_INFORMATION>,
  ) -> String {
@@ -10659,7 +11898,64 @@ index d9f200cb..c6f4fcb2 100644
      if let Some(info) = info {
          use std::fmt::Write;
  
-@@ -5560,44 +5560,56 @@ mod tests {
+@@ -4291,6 +4650,56 @@ pub(crate) fn module() -> HleModule {
+ mod tests {
+     use super::*;
+ 
++    /// `VICTORY_PORT_L0`'s books: which addresses the driver heap holds, and where a run of
++    /// its section's pages is in it (all of the run, or none).
++    #[test]
++    fn l0_heap_hits_and_addresses_only_its_own_pages() {
++        let section = Arc::new(Section::new(8 * PAGE, 8, None).unwrap());
++        let other = Arc::new(Section::new(2 * PAGE, 2, None).unwrap());
++        let base = 0x3431_0000usize;
++        let heap = L0Heap { base, len: 4 * PAGE, section: section.clone(), first: 2 };
++        assert!(heap.hit(base, 1));
++        assert!(heap.hit(base + 4 * PAGE - 1, 1));
++        assert!(heap.hit(base - PAGE, PAGE + 1), "reaching into it from below");
++        assert!(!heap.hit(base - PAGE, PAGE), "ending where it starts");
++        assert!(!heap.hit(base + 4 * PAGE, PAGE), "starting where it ends");
++        assert!(heap.hit(base, 0), "no bytes: the page at the address");
++        let at = |index, n| heap.address(&Slice { section: section.clone(), index }, n);
++        assert_eq!(at(2, 1), Some(base));
++        assert_eq!(at(3, 3), Some(base + PAGE));
++        assert_eq!(at(5, 1), Some(base + 3 * PAGE));
++        assert_eq!(at(1, 1), None, "before its first page");
++        assert_eq!(at(1, 2), None, "starting before it");
++        assert_eq!(at(5, 2), None, "running past it");
++        assert_eq!(heap.address(&Slice { section: other, index: 2 }, 1), None, "another section");
++    }
++
++    /// A remake of a stretch at its own addresses is refused when one of its pages is shown
++    /// anywhere else too (it would keep showing the section's old bytes).
++    #[test]
++    fn a_stretch_shown_only_where_it_is_is_not_shown_elsewhere() {
++        let section = Arc::new(Section::new(200 * PAGE, 200, None).unwrap());
++        let slice = |index| Slice { section: section.clone(), index };
++        let first = 0x3431_0000usize;
++        let mut shown = Shown::default();
++        // The stretch as the title maps it: a short view and a long one, side by side.
++        shown.note(first, 4 * PAGE, &slice(10));
++        shown.note(first + 4 * PAGE, 100 * PAGE, &slice(14));
++        assert!(!shown.shown_elsewhere(&section, 10, 104, first));
++        // A short alias of one of its pages.
++        shown.note(0x5000_0000, PAGE, &slice(12));
++        assert!(shown.shown_elsewhere(&section, 10, 104, first));
++        shown.forget(0x5000_0000, PAGE, &slice(12));
++        assert!(!shown.shown_elsewhere(&section, 10, 104, first));
++        // A long alias overlapping its end.
++        shown.note(0x6000_0000, 80 * PAGE, &slice(100));
++        assert!(shown.shown_elsewhere(&section, 10, 104, first));
++        shown.forget(0x6000_0000, 80 * PAGE, &slice(100));
++        // Pages of the section past the stretch, shown elsewhere: not its business.
++        shown.note(0x7000_0000, 2 * PAGE, &slice(150));
++        assert!(!shown.shown_elsewhere(&section, 10, 104, first));
++    }
++
+     fn query(address: *const c_void) -> BasicInformation {
+         // SAFETY: plain data; zero is a valid value.
+         let mut info: BasicInformation = unsafe { std::mem::zeroed() };
+@@ -5560,44 +5969,56 @@ mod tests {
              (x as *mut u8).write(1);
              ((y + PAGE + 5) as *mut u8).write(2);
          }

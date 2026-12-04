@@ -1,4 +1,4 @@
-//! The pages: Home, Library, Performance, Build Manager, Settings, Diagnostics and About, and
+//! The pages: Play, Library, Performance, Build Manager, Settings, Diagnostics and About, and
 //! the update window. Every control does what it says; every number shown comes from what is
 //! on disk or measured, never made up.
 
@@ -16,10 +16,11 @@ use crate::installer::{self, Found, Step};
 use crate::library::{ago, duration};
 use crate::presets::Preset;
 use crate::setup::Status;
+use crate::style::Icon;
 use crate::{App, Page, style, system};
 
 pub fn label_value(ui: &mut egui::Ui, k: &str, v: &str) {
-    ui.label(RichText::new(k).color(style::MUTED));
+    ui.label(RichText::new(k).color(style::muted()));
     // Long values end in an ellipsis inside the card (the whole value shows on hover).
     ui.add(egui::Label::new(RichText::new(v).color(Color32::WHITE).font(style::semibold(14.0))).truncate()).on_hover_text(v);
     ui.end_row();
@@ -27,11 +28,11 @@ pub fn label_value(ui: &mut egui::Ui, k: &str, v: &str) {
 
 pub fn status_look(s: &Status) -> (&'static str, Color32, String) {
     match s {
-        Status::Pending => ("waiting", style::MUTED, String::new()),
-        Status::Running(d, Some(t)) => ("running", style::VIOLET, format!("{d} of {t}")),
-        Status::Running(d, None) => ("running", style::VIOLET, if *d > 0 { format!("{d} so far") } else { String::new() }),
+        Status::Pending => ("waiting", style::muted(), String::new()),
+        Status::Running(d, Some(t)) => ("running", style::accent3(), format!("{d} of {t}")),
+        Status::Running(d, None) => ("running", style::accent3(), if *d > 0 { format!("{d} so far") } else { String::new() }),
         Status::Done(m) => ("done", style::GOOD, m.clone()),
-        Status::NotApplicable(m) => ("not needed", style::CYAN, m.clone()),
+        Status::NotApplicable(m) => ("not needed", style::accent2(), m.clone()),
         Status::Blocked(m) => ("blocked", style::WARN, m.clone()),
         Status::Failed(m) => ("failed", style::STOP, m.clone()),
     }
@@ -78,11 +79,11 @@ pub fn stage_row(ui: &mut egui::Ui, n: usize, label: &str, status: &Status, took
         ui.vertical(|ui| {
             ui.set_max_width(ui.available_width() - 120.0);
             ui.horizontal(|ui| {
-                ui.label(RichText::new(format!("{n:02}")).font(style::semibold(11.0)).color(style::MUTED));
-                ui.label(RichText::new(label).font(style::semibold(14.0)).color(if look == "waiting" { style::SOFT } else { Color32::WHITE }));
+                ui.label(RichText::new(format!("{n:02}")).font(style::semibold(11.0)).color(style::muted()));
+                ui.label(RichText::new(label).font(style::semibold(14.0)).color(if look == "waiting" { style::soft() } else { Color32::WHITE }));
             });
             if !detail.is_empty() {
-                ui.label(RichText::new(&detail).size(12.0).color(if look == "failed" { style::STOP } else { style::SOFT }));
+                ui.label(RichText::new(&detail).size(12.0).color(if look == "failed" { style::STOP } else { style::soft() }));
             }
             if look == "running" {
                 style::bar(ui, fraction, 4.0, color, t);
@@ -90,7 +91,7 @@ pub fn stage_row(ui: &mut egui::Ui, n: usize, label: &str, status: &Status, took
         });
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let time = took.or(running_for).map(clock).unwrap_or_default();
-            ui.label(RichText::new(time).font(style::semibold(12.0)).color(style::MUTED));
+            ui.label(RichText::new(time).font(style::semibold(12.0)).color(style::muted()));
         });
     });
 }
@@ -133,11 +134,20 @@ impl NextStep {
         }
     }
 
+    fn glyph(self) -> Icon {
+        match self {
+            NextStep::ChooseFolder => Icon::Folder,
+            NextStep::GetEverything => Icon::Download,
+            NextStep::Prepare => Icon::Spark,
+            NextStep::Play => Icon::Play,
+        }
+    }
+
     fn color(self) -> Color32 {
         match self {
-            NextStep::ChooseFolder | NextStep::GetEverything => style::VIOLET,
-            NextStep::Prepare => style::CYAN,
-            NextStep::Play => style::PINK,
+            NextStep::ChooseFolder | NextStep::GetEverything => style::accent3(),
+            NextStep::Prepare => style::accent2(),
+            NextStep::Play => style::accent(),
         }
     }
 }
@@ -146,27 +156,34 @@ fn found_look(f: &Found) -> (&'static str, Color32) {
     match f {
         Found::Present(_) => ("installed", style::GOOD),
         Found::Missing => ("missing", style::WARN),
-        Found::NotHere(_) => ("not for this PC", style::CYAN),
+        Found::NotHere(_) => ("not for this PC", style::accent2()),
     }
 }
 
 fn step_look(s: &Step) -> (&'static str, Color32) {
     match s {
-        Step::Waiting => ("waiting", style::MUTED),
-        Step::Skipped(_) => ("not needed", style::CYAN),
-        Step::Downloading => ("running", style::VIOLET),
-        Step::Verifying => ("running", style::CYAN),
-        Step::Installing => ("running", style::PINK),
+        Step::Waiting => ("waiting", style::muted()),
+        Step::Skipped(_) => ("not needed", style::accent2()),
+        Step::Downloading => ("running", style::accent3()),
+        Step::Verifying => ("running", style::accent2()),
+        Step::Installing => ("running", style::accent()),
         Step::Done(_) => ("done", style::GOOD),
         Step::Failed(_) => ("failed", style::STOP),
     }
+}
+
+/// What a click on the Play page asks for, done once the page is drawn.
+enum HomeAction {
+    Next(NextStep),
+    StopGame,
+    Page(Page),
 }
 
 impl App {
     pub fn shader_cache_state(&self) -> (String, Color32) {
         let (bytes, files) = self.cache_stats.shaders;
         if !self.cache_stats.measured {
-            ("not measured yet".into(), style::MUTED)
+            ("not measured yet".into(), style::muted())
         } else if files == 0 {
             ("not prepared".into(), style::WARN)
         } else {
@@ -176,7 +193,7 @@ impl App {
 
     pub fn pipeline_cache_state(&self) -> (String, Color32) {
         if self.config.preset.classic() {
-            return ("built while playing (Classic)".into(), style::CYAN);
+            return ("built while playing (Classic)".into(), style::accent2());
         }
         let (_, cache, _) = self.config.folders_for(self.config.preset);
         let dir = Path::new(cache).join("pipelines");
@@ -202,7 +219,7 @@ impl App {
                     ui.label(
                         RichText::new("Translates the game's shaders into the shader cache and makes the recorded pipelines ahead, from your own copy, then writes a report. The game is not started.")
                             .size(13.0)
-                            .color(style::SOFT),
+                            .color(style::soft()),
                     );
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -212,7 +229,7 @@ impl App {
                         {
                             s.cancel();
                         }
-                    } else if style::liquid_button(ui, if self.setup.is_some() { "Run again" } else { "Prepare" }, style::VIOLET, Vec2::new(190.0, 54.0), t).clicked() {
+                    } else if style::liquid_button(ui, if self.setup.is_some() { "Run again" } else { "Prepare" }, style::accent3(), Vec2::new(190.0, 54.0), t).clicked() {
                         self.start_setup();
                     }
                 });
@@ -220,19 +237,19 @@ impl App {
             if let Some(s) = &self.setup {
                 ui.add_space(10.0);
                 let f = s.fraction();
-                style::bar(ui, Some(f), 8.0, style::VIOLET, t);
+                style::bar(ui, Some(f), 8.0, style::accent3(), t);
                 let text = if !s.running() {
                     if s.ready() { "Every step done.".to_string() } else { "Every step settled: see those blocked or failed.".to_string() }
                 } else {
                     format!("{:.0} % of the steps", f * 100.0)
                 };
-                ui.label(RichText::new(text).size(12.0).color(style::SOFT));
+                ui.label(RichText::new(text).size(12.0).color(style::soft()));
                 ui.add_space(6.0);
                 for (i, (step, status)) in s.steps.iter().enumerate() {
                     stage_row(ui, i + 1, step.label(), status, None, None, t);
                 }
                 if let Some(r) = &s.report {
-                    ui.label(RichText::new(format!("Report: {}", r.display())).small().color(style::MUTED));
+                    ui.label(RichText::new(format!("Report: {}", r.display())).small().color(style::muted()));
                 }
             }
         });
@@ -241,7 +258,7 @@ impl App {
     /// "Get everything": what this PC has and needs, and the run when one was started.
     fn install_panel(&mut self, ui: &mut egui::Ui, t: f32) {
         let running = self.install.as_ref().is_some_and(|i| i.running());
-        style::card_tinted(ui, style::PINK, |ui| {
+        style::card_tinted(ui, style::accent(), |ui| {
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
                     ui.set_max_width(ui.available_width() - 250.0);
@@ -250,7 +267,7 @@ impl App {
                     ui.label(
                         RichText::new("Finds what this PC already has and fetches the rest from its makers' own servers: NVIDIA DLSS, AMD FSR 3 and, for RTX 20 and 30 cards, the MFG Unlocker. Each file is checked before use.")
                             .size(13.0)
-                            .color(style::SOFT),
+                            .color(style::soft()),
                     );
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -260,15 +277,15 @@ impl App {
                         {
                             i.cancel();
                         }
-                    } else if style::liquid_button(ui, "Get everything", style::PINK, Vec2::new(210.0, 54.0), t).clicked() {
+                    } else if style::liquid_button(ui, "Get everything", style::accent(), Vec2::new(210.0, 54.0), t).clicked() {
                         self.get_everything();
                     }
                 });
             });
             ui.add_space(8.0);
             if let Some(run) = &self.install {
-                style::bar(ui, Some(run.fraction()), 8.0, style::PINK, t);
-                ui.label(RichText::new(format!("{:.0} % · {}", run.fraction() * 100.0, clock(run.started.elapsed()))).size(12.0).color(style::SOFT));
+                style::bar(ui, Some(run.fraction()), 8.0, style::accent(), t);
+                ui.label(RichText::new(format!("{:.0} % · {}", run.fraction() * 100.0, clock(run.started.elapsed()))).size(12.0).color(style::soft()));
                 ui.add_space(4.0);
                 for task in &run.tasks {
                     let c = installer::component(task.id);
@@ -299,7 +316,7 @@ impl App {
                                 Step::Skipped(w) | Step::Done(w) | Step::Failed(w) => w.clone(),
                                 Step::Waiting => c.why.to_string(),
                             };
-                            ui.label(RichText::new(detail).size(12.0).color(if look == "failed" { style::STOP } else { style::SOFT }));
+                            ui.label(RichText::new(detail).size(12.0).color(if look == "failed" { style::STOP } else { style::soft() }));
                             if look == "running" {
                                 style::bar(ui, task.progress.fraction(), 4.0, color, t);
                             }
@@ -321,7 +338,7 @@ impl App {
     }
 
     /// What the player does next, in order: the folder, what the PC needs, the one-time
-    /// preparation, then play. The hero's button does it; the checklist shows them all.
+    /// preparation, then play. The Orb does it; the status lights show them all.
     fn next_step(&self) -> NextStep {
         let blocked = self.deps.iter().any(|c| c.blocks());
         let prepared = self.config.preset.classic() || !self.cache_stats.measured || self.cache_stats.shaders.1 > 0;
@@ -336,161 +353,199 @@ impl App {
         }
     }
 
+    /// The Play page: the game and the Orb, the status lights, the preset, what is running,
+    /// then playtime, the card and recent activity, and the road to a playable build.
     pub fn page_home(&mut self, ui: &mut egui::Ui, t: f32) {
         if !self.cache_stats.measured {
             self.measure_caches();
         }
         let next = self.next_step();
         let running_game = self.job.as_ref().is_some_and(|j| j.kind == crate::jobs::Kind::Game);
-        // The hero: the game's own art from its folder when there is some, darkened, under glass.
-        let splash = self.splash.clone();
-        let mut go_settings = false;
-        // (The art's place: inside the panel, so above its solid fill and below the words.)
-        let (behind, hero) = style::panel(ui, style::PINK, 28.0, 260.0, egui::Margin::symmetric(34.0, 28.0), |ui| {
+        let working = if running_game { None } else { self.activity_line() };
+        // The game's own art from its folder, darkened, behind the words (not twice when it is
+        // already the window's backdrop).
+        let art = if self.config.look.effective().backdrop == 4 { None } else { self.splash.clone() };
+        let mut action: Option<HomeAction> = None;
+        let (behind, hero) = style::panel(ui, style::accent(), 28.0, 292.0, egui::Margin::symmetric(34.0, 28.0), |ui| {
             let behind = ui.painter().add(egui::Shape::Noop);
             let inner = ui.max_rect();
-            // Two columns of fixed places: the words on the left, the actions on the right edge.
-            let actions = Rect::from_min_max(Pos2::new(inner.right() - 236.0, inner.top()), Pos2::new(inner.right(), inner.top() + 190.0));
-            let words = Rect::from_min_max(inner.min, Pos2::new(actions.left() - 24.0, inner.top() + 190.0));
+            let h = 236.0;
+            let d = 172.0;
+            let orb = Rect::from_center_size(Pos2::new(inner.right() - d / 2.0 - 8.0, inner.top() + h / 2.0), Vec2::splat(d));
+            let words = Rect::from_min_max(inner.min, Pos2::new(orb.left() - 30.0, inner.top() + h));
             ui.allocate_new_ui(egui::UiBuilder::new().max_rect(words), |ui| {
                 let tags = if self.game.found { format!("{}  ·  WINDOWS  ·  NONBIGR {}", self.config.preset.label().to_uppercase(), env!("CARGO_PKG_VERSION")) } else { "WELCOME".into() };
                 style::overline(ui, &tags);
                 let name = if self.game.found { self.game.name.clone() } else { "Choose your game folder".into() };
-                ui.label(RichText::new(name).font(style::display(40.0)).color(Color32::WHITE));
+                ui.add(egui::Label::new(RichText::new(name).font(style::bold(42.0)).color(Color32::WHITE)).truncate());
                 if self.game.found {
-                    ui.label(RichText::new(format!("Version {}  ·  {}", self.game.version, self.game.publisher)).size(13.5).color(style::SOFT));
+                    ui.add(egui::Label::new(RichText::new(format!("Version {}  ·  {}", self.game.version, self.game.publisher)).size(13.5).color(style::soft())).truncate());
                 }
+                ui.add_space(10.0);
+                ui.add(egui::Label::new(RichText::new(next.hint()).font(style::semibold(14.0)).color(style::highlight())).wrap());
                 ui.add_space(12.0);
-                ui.label(RichText::new(next.hint()).font(style::semibold(14.0)).color(style::GOLD));
-            });
-            ui.allocate_new_ui(egui::UiBuilder::new().max_rect(actions).layout(Layout::top_down(Align::Max)), |ui| {
-                if style::pill(ui, "📁  Change game folder", false).clicked() {
-                    go_settings = true;
-                }
-                ui.add_space(58.0);
-                if running_game {
-                    if style::liquid_button(ui, "Stop", style::STOP, Vec2::new(230.0, 62.0), t).clicked()
-                        && let Some(job) = &mut self.job
-                    {
-                        job.stop();
+                ui.horizontal(|ui| {
+                    if style::pill(ui, "Change game folder", false).clicked() {
+                        action = Some(HomeAction::Next(NextStep::ChooseFolder));
                     }
-                } else if style::liquid_button(ui, next.button(), next.color(), Vec2::new(230.0, 62.0), t).clicked() {
-                    match next {
-                        NextStep::ChooseFolder => go_settings = true,
-                        NextStep::GetEverything => self.get_everything(),
-                        NextStep::Prepare => self.start_setup(),
-                        NextStep::Play => self.play(),
+                    if style::pill(ui, "Library", false).clicked() {
+                        action = Some(HomeAction::Page(Page::Library));
                     }
-                }
+                });
             });
+            let response = if running_game {
+                style::orb(ui, orb, "Stop", Icon::Stop, style::STOP, None, t)
+            } else if let Some((what, fraction)) = &working {
+                style::orb(ui, orb, "Working", Icon::Spark, style::accent3(), *fraction, t).on_hover_text(what.as_str())
+            } else {
+                style::orb(ui, orb, next.button(), next.glyph(), next.color(), None, t)
+            };
+            if response.clicked() {
+                action = Some(if running_game {
+                    HomeAction::StopGame
+                } else if working.is_some() {
+                    HomeAction::Page(if self.build_run.as_ref().is_some_and(|b| b.running()) { Page::Builds } else { Page::Home })
+                } else {
+                    HomeAction::Next(next)
+                });
+            }
             behind
         });
-        if go_settings {
-            self.page = crate::Page::Settings;
+        if let Some(tex) = art {
+            let r = style::round(28.0);
+            let cover = style::cover(hero, &tex, r, Color32::from_white_alpha(230));
+            let veil = style::rounded_mesh(hero, r, style::alpha(style::bg(), 0.94), style::alpha(style::bg(), 0.35));
+            ui.painter().set(behind, egui::Shape::Vec(vec![cover, egui::Shape::mesh(veil)]));
         }
-        if let Some(tex) = splash {
-            let rect = hero;
-            let size = tex.size_vec2();
-            let scale = (rect.width() / size.x).max(rect.height() / size.y);
-            let shown = size * scale;
-            let (uw, uh) = (rect.width() / shown.x, rect.height() / shown.y);
-            let mut shape = egui::epaint::RectShape::filled(rect, Rounding::same(16.0), Color32::from_white_alpha(230));
-            shape.fill_texture_id = tex.id();
-            shape.uv = Rect::from_min_max(Pos2::new((1.0 - uw) / 2.0, (1.0 - uh) / 2.0), Pos2::new((1.0 + uw) / 2.0, (1.0 + uh) / 2.0));
-            let veil = style::rounded_mesh(rect, 16.0, style::alpha(style::BACKGROUND, 0.92), style::alpha(style::BACKGROUND, 0.25));
-            ui.painter().set(behind, egui::Shape::Vec(vec![egui::Shape::Rect(shape), egui::Shape::mesh(veil)]));
-        }
-        ui.add_space(16.0);
+        style::gap(ui);
 
-        // The checklist: everything a start needs, each with its state.
+        // The status lights: everything a start needs, each with its state; a click does what
+        // is missing.
         let runtime_ok = crate::deps::is_ours(Path::new(self.config.folders_for(self.config.preset).0));
         let met = self.deps.iter().filter(|c| c.state == State::Ok).count();
         let blocked = self.deps.iter().filter(|c| c.blocks()).count();
         let (shaders, shaders_color) = self.shader_cache_state();
         let (pipelines, pipelines_color) = self.pipeline_cache_state();
-        let mut clicked: Option<NextStep> = None;
-        style::card(ui, |ui| {
-            style::overline(ui, "Setup");
-            ui.add_space(6.0);
+        let shaders_built = shaders_color == style::GOOD;
+        let setup_running = self.setup.as_ref().is_some_and(|s| s.running());
+        let space = if style::compact() { 8.0 } else { 12.0 };
+        let w = ((ui.available_width() - 4.0 * space) / 5.0).max(150.0);
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = Vec2::new(space, space);
             let game_detail = if self.game.found {
                 format!("{}  ·  {} archives  ·  {}", self.game.executable, self.game.archives, system::gb(self.game.bytes))
             } else {
                 "No game folder chosen: Settings → Game, or let the scan find it".into()
             };
-            if style::check_row(ui, "📁", "Game files", &game_detail, if self.game.found { "Ready" } else { "Not found" }, if self.game.found { style::GOOD } else { style::WARN }).clicked() {
-                clicked = Some(NextStep::ChooseFolder);
+            let (word, color) = if self.game.found { ("Ready", style::GOOD) } else { ("Choose its folder", style::WARN) };
+            if style::light(ui, w, "Game files", word, color, !self.game.found, t).on_hover_text(game_detail).clicked() {
+                action = Some(HomeAction::Next(NextStep::ChooseFolder));
             }
-            style::check_row(ui, "⚙", "Runtime", "VIctory-NVIDIA with NonbigR's changes, inside this launcher", if runtime_ok { "Ready" } else { "Missing" }, if runtime_ok { style::GOOD } else { style::STOP });
-            let req = format!("{met} of {} met: DLSS, FSR 3, the Direct3D 12 runtime and what the card needs", self.deps.len());
-            if style::check_row(ui, "⬇", "Requirements", &req, if blocked == 0 { "Ready" } else { "Missing" }, if blocked == 0 { style::GOOD } else { style::WARN }).clicked() && blocked > 0 {
-                clicked = Some(NextStep::GetEverything);
+            let (word, color) = if runtime_ok { ("Ready", style::GOOD) } else { ("Missing: build it", style::STOP) };
+            if style::light(ui, w, "Runtime", word, color, !runtime_ok, t)
+                .on_hover_text("VIctory-NVIDIA with NonbigR's changes, inside this launcher")
+                .clicked()
+            {
+                action = Some(HomeAction::Page(Page::Builds));
             }
-            let shaders_word = if shaders_color == style::GOOD { "Built" } else if shaders_color == style::MUTED { "Checking" } else { "Not built" };
-            if style::check_row(ui, "✨", "Shaders", &format!("Translated once from your copy (about 25 minutes, resumable): {shaders}"), shaders_word, shaders_color).clicked() {
-                clicked = Some(NextStep::Prepare);
+            let word = if blocked == 0 { format!("{met} of {} met", self.deps.len()) } else { format!("{blocked} missing: get them") };
+            if style::light(ui, w, "Requirements", &word, if blocked == 0 { style::GOOD } else { style::WARN }, blocked > 0, t)
+                .on_hover_text("DLSS, FSR 3, the Direct3D 12 runtime and what the card needs")
+                .clicked()
+            {
+                action = Some(HomeAction::Next(NextStep::GetEverything));
             }
-            let pipelines_word = if pipelines_color == style::GOOD { "Made ahead" } else if pipelines_color == style::CYAN { "While playing" } else { "Waiting" };
-            style::check_row(ui, "🧩", "Pipelines", &pipelines, pipelines_word, pipelines_color);
-            ui.add_space(8.0);
-            style::overline(ui, "Preset");
-            ui.add_space(4.0);
-            let labels: Vec<&str> = Preset::ALL.iter().map(|p| p.label()).collect();
-            let chosen = Preset::ALL.iter().position(|p| *p == self.config.preset).unwrap_or(0);
-            if let Some(i) = style::segmented(ui, &labels, chosen) {
-                self.config.preset = Preset::ALL[i];
-                self.config.save();
-                self.deps = crate::deps::check(&self.config, &self.sys);
-                self.cache_stats.measured = false;
-                self.caches = None;
+            let word = if shaders_built { "Built" } else if shaders_color == style::muted() { "Checking" } else { "Not built" };
+            let can_build = !shaders_built && !setup_running && self.cache_stats.measured;
+            if style::light(ui, w, "Shaders", word, shaders_color, can_build, t)
+                .on_hover_text(format!("Translated once from your copy (about 25 minutes, resumable): {shaders}"))
+                .clicked()
+            {
+                action = Some(HomeAction::Next(NextStep::Prepare));
             }
-            ui.add_space(4.0);
-            ui.add(egui::Label::new(RichText::new(self.config.preset.blurb()).size(12.5).color(style::SOFT)).wrap());
+            let word = if pipelines_color == style::GOOD { "Made ahead" } else if pipelines_color == style::accent2() { "While playing" } else { "Waiting" };
+            style::light(ui, w, "Pipelines", word, pipelines_color, false, t).on_hover_text(pipelines);
         });
-        match clicked {
-            Some(NextStep::ChooseFolder) => self.page = crate::Page::Settings,
-            Some(NextStep::GetEverything) => self.get_everything(),
-            Some(NextStep::Prepare) if self.setup.as_ref().is_none_or(|s| !s.running()) => self.start_setup(),
+        style::gap(ui);
+
+        style::card(ui, |ui| {
+            ui.horizontal(|ui| {
+                style::overline(ui, "Preset");
+                ui.add_space(8.0);
+                let labels: Vec<&str> = Preset::ALL.iter().map(|p| p.label()).collect();
+                let chosen = Preset::ALL.iter().position(|p| *p == self.config.preset).unwrap_or(0);
+                if let Some(i) = style::segmented(ui, &labels, chosen) {
+                    self.config.preset = Preset::ALL[i];
+                    self.config.save();
+                    self.deps = crate::deps::check(&self.config, &self.sys);
+                    self.cache_stats.measured = false;
+                    self.caches = None;
+                }
+            });
+            ui.add_space(4.0);
+            ui.add(egui::Label::new(RichText::new(self.config.preset.blurb().replace('\n', " ")).size(12.5).color(style::soft())).wrap());
+        });
+        style::gap(ui);
+
+        match action {
+            Some(HomeAction::Next(NextStep::ChooseFolder)) => {
+                self.settings_tab = 1;
+                self.go(Page::Settings);
+            }
+            Some(HomeAction::Next(NextStep::GetEverything)) => self.get_everything(),
+            Some(HomeAction::Next(NextStep::Prepare)) => {
+                if self.setup.as_ref().is_none_or(|s| !s.running()) {
+                    self.start_setup();
+                }
+            }
+            Some(HomeAction::Next(NextStep::Play)) => self.play(),
+            Some(HomeAction::StopGame) => {
+                if let Some(job) = &mut self.job {
+                    job.stop();
+                }
+            }
+            Some(HomeAction::Page(p)) if p != Page::Home => self.go(p),
             _ => {}
         }
-        ui.add_space(14.0);
+
         // Runs in progress show their steps.
         if self.install.is_some() {
             self.install_panel(ui, t);
-            ui.add_space(14.0);
+            style::gap(ui);
         }
         if self.setup.is_some() {
             self.setup_panel(ui, t);
-            ui.add_space(14.0);
+            style::gap(ui);
         }
-        self.progress_panel(ui, t);
-        ui.add_space(14.0);
 
         let played = self.playtime.of(&self.game_key());
         let gpu = self.sys.gpus.iter().max_by_key(|g| g.vram.unwrap_or(0));
-        let w = ((ui.available_width() - 2.0 * 12.0) / 3.0).max(160.0);
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = Vec2::new(12.0, 12.0);
-            style::tile(ui, w, "Time played", &duration(played.seconds), &played.last.map(ago).map_or("never played".into(), |a| format!("last {a}")), style::CYAN);
-            let (g, v) = gpu.map_or(("No card found".to_string(), String::new()), |g| (g.name.replace("NVIDIA GeForce ", ""), g.vram.map(system::gb).unwrap_or_default()));
-            style::tile(ui, w, "Graphics", &g, &v, style::PINK);
-            let rt = self.sys.gpus.iter().any(|g| performance::hw_ray_tracing(&g.name));
-            style::tile(ui, w, "Ray tracing", if rt { "Supported" } else { "Not on this card" }, "DXR 1.1 on the card", if rt { style::GOOD } else { style::MUTED });
+        let rt = self.sys.gpus.iter().any(|g| performance::hw_ray_tracing(&g.name));
+        let (card_name, card_memory) = gpu.map_or(("No card found".to_string(), String::new()), |g| (g.name.replace("NVIDIA GeForce ", ""), g.vram.map(system::gb).unwrap_or_default()));
+        let last = played.last.map(ago).map_or("never played".into(), |a| format!("last {a}"));
+        ui.columns(2, |cols| {
+            let w = cols[0].available_width();
+            cols[0].spacing_mut().item_spacing.y = space;
+            style::tile(&mut cols[0], w, "Time played", &duration(played.seconds), &last, style::accent2());
+            style::tile(&mut cols[0], w, "Graphics", &card_name, &card_memory, style::accent());
+            style::tile(&mut cols[0], w, "Ray tracing", if rt { "Supported" } else { "Not on this card" }, "DXR 1.1 on the card", if rt { style::GOOD } else { style::muted() });
+            style::card(&mut cols[1], |ui| {
+                style::heading(ui, "Recent activity");
+                if self.activity.is_empty() {
+                    ui.label(RichText::new("Nothing yet: what the launcher does is listed here.").color(style::soft()));
+                }
+                for e in self.activity.iter().take(8) {
+                    ui.horizontal(|ui| {
+                        let (r, _) = ui.allocate_exact_size(Vec2::new(10.0, 18.0), Sense::hover());
+                        ui.painter().circle_filled(r.center(), 3.0, style::accent());
+                        ui.add(egui::Label::new(RichText::new(&e.text).size(13.0).color(Color32::WHITE)).truncate());
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.label(RichText::new(ago(e.when)).size(11.5).color(style::muted())));
+                    });
+                }
+            });
         });
-        ui.add_space(14.0);
-        style::card(ui, |ui| {
-            style::heading(ui, "Recent activity");
-            if self.activity.is_empty() {
-                ui.label(RichText::new("Nothing yet: what the launcher does is listed here.").color(style::SOFT));
-            }
-            for e in self.activity.iter().take(6) {
-                ui.horizontal(|ui| {
-                    let (r, _) = ui.allocate_exact_size(Vec2::new(10.0, 18.0), Sense::hover());
-                    ui.painter().circle_filled(r.center(), 3.0, style::PINK);
-                    ui.label(RichText::new(&e.text).size(13.0).color(Color32::WHITE));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.label(RichText::new(ago(e.when)).size(11.5).color(style::MUTED)));
-                });
-            }
-        });
+        style::gap(ui);
+        self.progress_panel(ui, t);
     }
 
     /// The road to a playable build: the whole as a ring and a bar, then the areas.
@@ -499,20 +554,20 @@ impl App {
         let whole = p.overall();
         let show_all = self.show_all_progress;
         let mut toggle = false;
-        style::card_tinted(ui, style::CYAN, |ui| {
+        style::card_tinted(ui, style::accent2(), |ui| {
             ui.horizontal(|ui| {
                 let (r, _) = ui.allocate_exact_size(Vec2::splat(112.0), Sense::hover());
                 let painter = ui.painter();
-                style::radial(painter, r.center(), 66.0, style::alpha(style::PINK, 0.16));
-                style::ring(painter, r.center(), 46.0, 8.0, Some(whole / 100.0), style::PINK, t);
+                style::radial(painter, r.center(), 66.0, style::alpha(style::accent(), 0.16));
+                style::ring(painter, r.center(), 46.0, 8.0, Some(whole / 100.0), style::accent(), t);
                 painter.text(r.center() - Vec2::new(0.0, 5.0), Align2::CENTER_CENTER, format!("{whole:.0}%"), style::bold(26.0), Color32::WHITE);
-                painter.text(r.center() + Vec2::new(0.0, 18.0), Align2::CENTER_CENTER, "playable", style::regular(10.5), style::MUTED);
+                painter.text(r.center() + Vec2::new(0.0, 18.0), Align2::CENTER_CENTER, "playable", style::regular(10.5), style::muted());
                 ui.add_space(14.0);
                 ui.vertical(|ui| {
                     style::overline(ui, &format!("Updated {}", p.updated));
                     style::heading(ui, &p.title);
-                    style::bar(ui, Some(whole / 100.0), 12.0, style::PINK, t);
-                    ui.label(RichText::new(format!("{whole:.1} % of the way. ") + &p.rule).size(12.0).color(style::SOFT));
+                    style::bar(ui, Some(whole / 100.0), 12.0, style::accent(), t);
+                    ui.label(RichText::new(format!("{whole:.1} % of the way. ") + &p.rule).size(12.0).color(style::soft()));
                 });
             });
             ui.add_space(8.0);
@@ -520,17 +575,17 @@ impl App {
             let n = if show_all { areas.len() } else { 6.min(areas.len()) };
             for a in areas.iter().take(n) {
                 let pc = a.percent();
-                let color = if pc >= 99.5 { style::GOOD } else if pc >= 60.0 { style::CYAN } else if pc >= 40.0 { style::WARN } else { style::STOP };
+                let color = if pc >= 99.5 { style::GOOD } else if pc >= 60.0 { style::accent2() } else if pc >= 40.0 { style::WARN } else { style::STOP };
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(&a.name).font(style::semibold(13.0)).color(Color32::WHITE));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         // Never rounded up to 100: 99.996 shows as 99.99.
-                        let shown = if pc < 100.0 && pc >= 99.0 { format!("{:.2}", (pc * 100.0).floor() / 100.0) } else { format!("{pc:.0}") };
-                        ui.label(RichText::new(format!("{shown} %  ·  weight {:.0}  ·  {}", a.weight, a.note())).size(12.0).color(style::SOFT));
+                        let shown = if (99.0..100.0).contains(&pc) { format!("{:.2}", (pc * 100.0).floor() / 100.0) } else { format!("{pc:.0}") };
+                        ui.label(RichText::new(format!("{shown} %  ·  weight {:.0}  ·  {}", a.weight, a.note())).size(12.0).color(style::soft()));
                     });
                 });
                 style::bar(ui, Some(pc / 100.0), 6.0, color, t);
-                ui.add(egui::Label::new(RichText::new(&a.evidence).size(11.5).color(style::MUTED)).wrap());
+                ui.add(egui::Label::new(RichText::new(&a.evidence).size(11.5).color(style::muted())).wrap());
                 ui.add_space(4.0);
             }
             if style::pill(ui, if show_all { "Show the heaviest six" } else { "Show every area" }, false).clicked() {
@@ -549,7 +604,7 @@ impl App {
         style::card(ui, |ui| {
             if !self.game.found {
                 style::heading(ui, "No game yet");
-                ui.label(RichText::new("Choose its folder under Settings, or scan this PC.").color(style::SOFT));
+                ui.label(RichText::new("Choose its folder under Settings, or scan this PC.").color(style::soft()));
                 if style::pill(ui, "Scan this PC", false).clicked() {
                     self.start_scan();
                 }
@@ -559,7 +614,7 @@ impl App {
                 let side = 180.0;
                 match &self.logo {
                     Some(tex) => {
-                        ui.add(egui::Image::new(tex).fit_to_exact_size(Vec2::splat(side)).rounding(Rounding::same(22.0)));
+                        ui.add(egui::Image::new(tex).fit_to_exact_size(Vec2::splat(side)).rounding(Rounding::same(style::round(22.0))));
                     }
                     None => {
                         let (r, _) = ui.allocate_exact_size(Vec2::splat(side), Sense::hover());
@@ -569,7 +624,7 @@ impl App {
                 ui.add_space(18.0);
                 ui.vertical(|ui| {
                     ui.label(RichText::new(&self.game.name).font(style::bold(26.0)).color(Color32::WHITE));
-                    ui.label(RichText::new(&self.game.publisher).color(style::SOFT));
+                    ui.label(RichText::new(&self.game.publisher).color(style::soft()));
                     ui.add_space(8.0);
                     let played = self.playtime.of(&self.game_key());
                     egui::Grid::new("lib").num_columns(2).spacing([26.0, 7.0]).show(ui, |ui| {
@@ -581,7 +636,7 @@ impl App {
                     });
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        if style::pill(ui, "▶  Play", true).clicked() {
+                        if style::pill(ui, "Play", true).clicked() {
                             self.play();
                         }
                         if style::pill(ui, "Prepare", false).clicked() {
@@ -591,7 +646,7 @@ impl App {
                 });
             });
         });
-        ui.add_space(14.0);
+        style::gap(ui);
         style::card(ui, |ui| {
             style::heading(ui, "Installed runtimes");
             let mut runtimes: Vec<(String, std::path::PathBuf)> = Vec::new();
@@ -608,7 +663,7 @@ impl App {
                 }
             }
             if runtimes.is_empty() {
-                ui.label(RichText::new("None found: NonbigR.exe unpacks its own on start; the Build Manager makes more.").color(style::SOFT));
+                ui.label(RichText::new("None found: NonbigR.exe unpacks its own on start; the Build Manager makes more.").color(style::soft()));
             }
             let mut choose = None;
             for (label, path) in &runtimes {
@@ -618,7 +673,7 @@ impl App {
                     ui.vertical(|ui| {
                         ui.set_max_width(ui.available_width() - 260.0);
                         ui.label(RichText::new(format!("{label} runtime")).font(style::semibold(14.0)).color(Color32::WHITE));
-                        ui.label(RichText::new(format!("{} · {}", path.display(), mb(size))).size(12.0).color(style::SOFT));
+                        ui.label(RichText::new(format!("{} · {}", path.display(), mb(size))).size(12.0).color(style::soft()));
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         let current = path.display().to_string() == self.config.runtime_exe;
@@ -627,7 +682,7 @@ impl App {
                         }
                         style::chip(ui, if ours { "NonbigR" } else { "not NonbigR's" }, if ours { style::GOOD } else { style::STOP });
                         if current {
-                            style::chip(ui, "in use", style::PINK);
+                            style::chip(ui, "in use", style::accent());
                         }
                     });
                 });
@@ -639,35 +694,35 @@ impl App {
                 self.deps = crate::deps::check(&self.config, &self.sys);
             }
         });
-        ui.add_space(14.0);
+        style::gap(ui);
         style::card(ui, |ui| {
             style::heading(ui, "Storage");
             let s = &self.cache_stats;
             if !s.measured {
                 ui.horizontal(|ui| {
-                    ui.add(egui::Spinner::new().color(style::PINK));
-                    ui.label(RichText::new("Measuring…").color(style::SOFT));
+                    ui.add(egui::Spinner::new().color(style::accent()));
+                    ui.label(RichText::new("Measuring…").color(style::soft()));
                 });
                 return;
             }
             let rows = [
-                ("Shader cache", s.shaders, style::PINK),
-                ("Pipeline cache", s.pipelines, style::VIOLET),
-                ("Runtimes", s.runtimes, style::CYAN),
-                ("Downloads and updates", s.downloads, style::SUN),
-                ("Logs", s.logs, style::MUTED),
+                ("Shader cache", s.shaders, style::accent()),
+                ("Pipeline cache", s.pipelines, style::accent3()),
+                ("Runtimes", s.runtimes, style::accent2()),
+                ("Downloads and updates", s.downloads, style::warm()),
+                ("Logs", s.logs, style::muted()),
             ];
             let most = rows.iter().map(|r| r.1.0).max().unwrap_or(1).max(1);
             for (label, (bytes, files), color) in rows {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(label).font(style::semibold(13.0)).color(Color32::WHITE));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.label(RichText::new(format!("{} · {files} files", mb(bytes))).size(12.0).color(style::SOFT)));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.label(RichText::new(format!("{} · {files} files", mb(bytes))).size(12.0).color(style::soft())));
                 });
                 style::bar(ui, Some(bytes as f32 / most as f32), 6.0, color, t);
                 ui.add_space(4.0);
             }
             if let Some(free) = system::free_space(&crate::config::app_dir()) {
-                ui.label(RichText::new(format!("{} free on the drive of NonbigR's folder.", system::gb(free))).size(12.0).color(style::MUTED));
+                ui.label(RichText::new(format!("{} free on the drive of NonbigR's folder.", system::gb(free))).size(12.0).color(style::muted()));
             }
             if style::pill(ui, "Measure again", false).clicked() {
                 self.cache_stats.measured = false;
@@ -675,7 +730,6 @@ impl App {
             }
         });
         ui.add_space(8.0);
-        ui.label(RichText::new("What is shown about a game is read from its own folder on this PC; NonbigR carries nothing of it.").small().color(style::MUTED));
-        let _ = Page::Library;
+        ui.label(RichText::new("What is shown about a game is read from its own folder on this PC; NonbigR carries nothing of it.").small().color(style::muted()));
     }
 }

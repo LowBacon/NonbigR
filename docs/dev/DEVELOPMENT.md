@@ -7,7 +7,8 @@ NonbigR lives in two places:
 | Repository | What you build there |
 |---|---|
 | **NonbigR** (this repository) | The launcher, `NonbigR.exe`; the diagnostic harness `nonbigr-gfxdiag`; the texture crate `nonbigr-texture`; the runtime patches |
-| **VIctory-NVIDIA** at `df2daafe` plus `patches/victory-nvidia` | The runtime, `victory.exe` |
+| **VIctory-NVIDIA** at `5fabb46e` plus `patches/victory-nvidia` | The runtime, `victory.exe` (inside 0.5.0) |
+| **Darner** at `e6245bf5` plus `patches/nonbigr-runtime` | NonbigR's own runtime, `nonbigr-runtime.exe` (the next one, not in a release yet) |
 
 ## Toolchain
 
@@ -37,21 +38,42 @@ To put the runtime inside the launcher, as releases do, set `NONBIGR_RUNTIME_EXE
 ## Building the runtime
 
 ```powershell
-git clone https://github.com/pepezin-ai/VIctory-NVIDIA
+# VIctory-NVIDIA answers HTTP 451 since 2026-12-01: use an existing clone that has 5fabb46e
 cd VIctory-NVIDIA
-git checkout df2daafe
+git checkout 5fabb46e
 git switch -c nonbigr
-git apply ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-df2daafe.patch
+git apply ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-5fabb46e.patch
 cargo build --release -p victory
 ```
 
-`df2daafe` is 50 upstream commits newer than `9d6300fa`, the base of NonbigR's earlier patch. The
-patch holds 9 commits over 32 files; they are listed in
-[`COMMITS-df2daafe.txt`](../../patches/victory-nvidia/COMMITS-df2daafe.txt). The patch on `9d6300fa`
-([`nonbigr-on-victory-nvidia-9d6300fa.patch`](../../patches/victory-nvidia/nonbigr-on-victory-nvidia-9d6300fa.patch),
-[`COMMITS.txt`](../../patches/victory-nvidia/COMMITS.txt)) stays for reference.
+The patch holds 44 commits over 48 files, listed in
+[`COMMITS-5fabb46e.txt`](../../patches/victory-nvidia/COMMITS-5fabb46e.txt); the patch's
+[README](../../patches/victory-nvidia/README.md) says how each was checked. Earlier bases' patches
+are in the repository's history. Release 0.5.0's runtime was built from these 44 commits with thin
+LTO (`CARGO_PROFILE_RELEASE_LTO=thin`): the workspace's fat LTO has crashed rustc on this tree.
 
-The result is `target\release\victory.exe`. Its commands, as the launcher uses them:
+### NonbigR's own runtime (on Darner, the next one)
+
+```powershell
+git clone https://codefloe.com/TrustNo1/Darner
+cd Darner
+git checkout e6245bf5
+git switch -c nonbigr
+git apply ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-e6245bf5.patch
+cargo build --release -p nonbigr-runtime
+```
+
+Crates `nonbigr-*`, program `nonbigr-runtime.exe`, switches `NONBIGR_*`; `VICTORY_X` and
+`DARNER_X` are read as `NONBIGR_X`, so the launcher's presets work unchanged. Its tests:
+`cargo test --release -p nonbigr-gpu --lib` (and `nonbigr-shader --lib`, `nonbigr-hle --lib`,
+`nonbigr-runtime`, `nonbigr-loader`, `nonbigr-core`). What each commit does and what was left
+out: [patches/nonbigr-runtime/README.md](../../patches/nonbigr-runtime/README.md). Update the
+patch with `git diff -M e6245bf5 HEAD > ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-e6245bf5.patch`.
+A new Darner base: rename it with `python tools/to_nonbigr.py` in a Darner checkout, then bring
+the commits over.
+
+The result on VIctory-NVIDIA is `target\release\victory.exe` (`nonbigr-runtime.exe` on NonbigR's
+own, with the same commands). Its commands, as the launcher uses them:
 
 | Command | What it does |
 |---|---|
@@ -65,7 +87,7 @@ The result is `target\release\victory.exe`. Its commands, as the launcher uses t
 
 `get-fsr`, `get-mfg` and `get-d3d12` check each download against a SHA-256. `get-dlss` checks only
 each file's size against NVIDIA's archive. The launcher runs them only when its Settings buttons are
-pressed; the launcher itself has no network code. `play` can still fetch by itself. It runs
+pressed. The launcher's own network code is `net.rs` alone (see the rules below). `play` can still fetch by itself. It runs
 `victory get-d3d12` (Microsoft's newer Direct3D 12 runtime from nuget.org, for Windows 10) where
 Windows' own is too old, without asking when it has no console, as when the launcher starts it. It also
 fetches MFG Unlocker when F1's MFG UNLOCKER is on.
@@ -86,9 +108,11 @@ The *Classic* runtime is built from fxceless's victory-gta6, as described in
 cargo test --release -p nonbigr-launcher
 ```
 
-The launcher's 34 unit tests cover settings and their migration, presets and their switches, setup
-progress, the output parsers, reading this PC, PNG decoding, playtime, and the offline policy. Two
-tests fail the build if a network crate or network code appears.
+The launcher's 80 unit tests (2026-12-03) cover settings and their migration, themes and the
+appearance options, presets and their switches, setup progress, the update check (version order,
+digests, the swap and its backup), downloads (allowed hosts, sizes and SHA-256), the output parsers,
+reading this PC, PNG decoding and playtime. Two tests fail the build if a network crate other than
+HTTPS through Windows' TLS appears, or if network code appears outside `net.rs`.
 
 ```powershell
 cargo test --workspace
@@ -102,20 +126,22 @@ hardware GPU, and `NONBIGR_D3D12_DEBUG=1` turns on the D3D12 debug layer. Withou
 **In the runtime checkout:**
 
 ```powershell
-cargo test --release --workspace --no-fail-fast
+cargo test --release -p victory-gpu --lib -- --test-threads=4
+cargo test --release -p victory-hle --lib
+cargo test --release -p victory-shader --lib
+cargo test --release -p victory-loader
+cargo test --release -p victory
 ```
 
-On the `df2daafe` build: 1,078 passed, 0 failed, 52 ignored (2026-11-28). The flaky upstream test passed in that run too.
+Run the crates one at a time: a whole-workspace run needs a lot of memory. The 44-commit build's
+results (2026-12-03) are in the README's [Testing](../../README.md#testing) table. Tests that need a
+title or a long run are ignored by design. Some GPU tests use the first hardware GPU as well as WARP,
+so close games first. If the workspace's fat LTO crashes rustc, set `CARGO_PROFILE_RELEASE_LTO=false`
+for tests.
 
-On the earlier `9d6300fa` build this ran 1,032 unit and integration tests. Another 52 were ignored by
-design: they need a title, or a long run. Some GPU tests use the first hardware GPU as well as WARP, so
-close games first.
-
-One upstream test, `victory-gpu`'s
-`watch::tests::what_is_put_in_beside_the_guards_is_told_at_every_view`, can fail when tests run in
-parallel, because they share the write-watch state. It passes run alone, and all 408 `victory-gpu`
-tests pass with `--test-threads 1`. On 2026-11-27, on the `9d6300fa` build, the other 1,031 tests
-passed. For the offline shader check against `dxil.dll`, see
+Some `victory-gpu` write-watch tests (such as `a_late_fault_leaves_the_guard_taken_since`) can fail
+when tests run in parallel, because they share the write-watch state; they pass run alone. For the
+offline shader check against `dxil.dll`, see
 [SHADER_TRANSLATION.md](SHADER_TRANSLATION.md#checking-it-yourself).
 
 ## Rules the code keeps
@@ -124,8 +150,10 @@ passed. For the offline shader check against `dxil.dll`, see
   screenshots of the game's art. The runtime's `victory-core` policy refuses to write game-derived
   output inside the source tree, and the offline shader test writes nothing.
 - **The game folder is read only.** Nothing writes, renames or links into it.
-- **Offline.** The launcher has no network dependency, which `offline.rs` enforces. The runtime keeps
-  the game to loopback. Only the runtime's `get-*` commands download, and `play`'s own fetch of the
+- **Network only where asked.** The launcher's one network file, `net.rs`, makes HTTPS GETs to a
+  fixed list of hosts: the update check (one request to api.github.com, a switch in Settings) and the
+  downloads the player presses a button for. `offline.rs`'s tests enforce that. The runtime keeps the
+  game to loopback. Only the runtime's `get-*` commands download, and `play`'s own fetch of the
   Direct3D 12 runtime and MFG Unlocker (see above).
 - **Measure before claiming.** A change that is meant to be faster comes with a before-and-after run on
   the same route. A rendering fix counts as done only once it has been seen in the game (see
@@ -141,8 +169,9 @@ passed. For the offline shader check against `dxil.dll`, see
 After committing on the `nonbigr` branch of the runtime checkout:
 
 ```powershell
-git diff df2daafe HEAD > ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-df2daafe.patch
-git log --oneline df2daafe..HEAD > ..\NonbigR\patches\victory-nvidia\COMMITS-df2daafe.txt
+git diff 5fabb46e HEAD > ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-5fabb46e.patch
+git log --oneline 5fabb46e..HEAD > ..\NonbigR\patches\victory-nvidia\COMMITS-5fabb46e.txt
 ```
 
-Leave the `9d6300fa` patch and `COMMITS.txt` as they are; they are kept for reference.
+Use `git diff`, not `git format-patch`, so the patch carries no author lines. Earlier bases' patches
+are in the repository's history.

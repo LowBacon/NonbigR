@@ -2,21 +2,21 @@
 
 # Progress
 
-Counted from [progress.json](progress.json) (updated 2026-12-02) and the import tables of [COMPATIBILITY.md](COMPATIBILITY.md). Raw numbers: [progress.json](progress.json). How it changed: [PROGRESS_HISTORY.md](PROGRESS_HISTORY.md).
+Counted from [progress.json](progress.json) (updated 2026-12-04) and the import tables of [COMPATIBILITY.md](COMPATIBILITY.md). Raw numbers: [progress.json](progress.json). How it changed: [PROGRESS_HISTORY.md](PROGRESS_HISTORY.md).
 
 [![progress map](img/progress-map.svg)](img/progress-map.svg)
 
 ## Playable build
 
-**68.51%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fix in a build 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
+**71.51%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fix in a build 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
 
 | Area | Weight | Measured or step | % | |
 |---|---:|---|---:|---|
 | World frame rate (goal 30 fps) | 30 | 16 of 30 | 53.33% | `███████████░░░░░░░░░` |
 | Shader programs pass Microsoft's validator | 12 | 25694 of 25694 | 100% | `████████████████████` |
 | Black or late textures | 6 | 3 of 5: fix in a build | 60% | `████████████░░░░░░░░` |
-| GPU failure: host command list did not close (0x80070057) | 8 | 4 of 5: seen in game | 80% | `████████████████░░░░` |
-| Crash after loading a save | 4 | 4 of 5: seen in game | 80% | `████████████████░░░░` |
+| GPU failure: host command list did not close (0x80070057) | 8 | 5 of 5: done | 100% | `████████████████████` |
+| Crash after loading a save | 4 | 5 of 5: done | 100% | `████████████████████` |
 | White screen while driving | 4 | 1 of 5: found | 20% | `████░░░░░░░░░░░░░░░░` |
 | Pipelines made ahead (no stutter) | 5 | 76595 of 76595 | 100% | `████████████████████` |
 | Reflections | 5 | 2 of 5: cause known | 40% | `████████░░░░░░░░░░░░` |
@@ -24,11 +24,11 @@ Counted from [progress.json](progress.json) (updated 2026-12-02) and the import 
 | Characters' heads (0.4.0 base) | 4 | 3 of 5: fix in a build | 60% | `████████████░░░░░░░░` |
 | Hardware ray tracing (DXR 1.1) | 4 | 3 of 5: fix in a build | 60% | `████████████░░░░░░░░` |
 | Character effects (decals, spatter, fire) | 3 | 50 of 71 | 70.42% | `██████████████░░░░░░` |
-| Runtime tests | 3 | 2420 of 2420 | 100% | `████████████████████` |
-| Mouth animation | 3 | 4 of 5: seen in game | 80% | `████████████████░░░░` |
+| Runtime tests | 3 | 2330 of 2330 | 100% | `████████████████████` |
+| Mouth animation | 3 | 5 of 5: done | 100% | `████████████████████` |
 | F1 settings kept across restarts | 2 | 3 of 5: fix in a build | 60% | `████████████░░░░░░░░` |
-| Launcher and tool tests | 2 | 94 of 94 | 100% | `████████████████████` |
-| **Weighted** | **100** | | **68.51%** | `██████████████░░░░░░` |
+| Launcher and tool tests | 2 | 81 of 81 | 100% | `████████████████████` |
+| **Weighted** | **100** | | **71.51%** | `██████████████░░░░░░` |
 
 ## Game imports
 
@@ -145,19 +145,20 @@ Bound in part:
 
 ## Tests passed
 
-**100%** (2514 of 2514 tests).
+**100%** (2411 of 2411 tests).
 
 | Part | Done | Of | % | |
 |---|---:|---:|---:|---|
-| victory-gpu | 1136 | 1136 | 100% | `████████████████████` |
-| victory-hle and victory-loader | 647 | 647 | 100% | `████████████████████` |
+| victory-gpu | 1140 | 1140 | 100% | `████████████████████` |
 | victory-shader | 541 | 541 | 100% | `████████████████████` |
+| victory-hle | 473 | 473 | 100% | `████████████████████` |
 | victory | 96 | 96 | 100% | `████████████████████` |
-| Launcher and tool tests | 94 | 94 | 100% | `████████████████████` |
+| victory-loader | 80 | 80 | 100% | `████████████████████` |
+| Launcher and tool tests | 81 | 81 | 100% | `████████████████████` |
 
-*Runtime tests:* cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 41 commits (2026-12-02): victory-gpu 1,136, victory-shader 541, victory 96 passed, 0 failed (one write-watch test, a_late_fault_leaves_the_guard_taken_since, failed once in a full parallel run and passed 8 of 8 alone: shared global state); victory-hle and victory-loader 647 passed (2026-11-30, unchanged since).
+*Runtime tests:* cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 44 commits (2026-12-03, the runtime inside 0.5.0): victory-gpu 1,140 (lib), victory-shader 541 (lib), victory-hle 473 (lib), victory 96, victory-loader 80 passed, 0 failed. Ignored by design: 68 GPU benchmarks and machine-specific checks, 11 shader, 2 app. One write-watch test can fail in a full parallel run (shared global state) and passes alone.
 
-*Launcher and tool tests:* cargo test --workspace (2026-11-30).
+*Launcher and tool tests:* cargo test -p nonbigr-launcher (2026-12-04): 81 passed, 0 failed.
 
 ## Pipelines made ahead
 
@@ -167,7 +168,7 @@ Bound in part:
 
 ## Problems and features
 
-**31 of 50 steps** on the five-step scale of [STATUS.md](STATUS.md): 1 found, 2 cause known, 3 fix in a build, 4 seen in game, 5 done.
+**34 of 50 steps** on the five-step scale of [STATUS.md](STATUS.md): 1 found, 2 cause known, 3 fix in a build, 4 seen in game, 5 done.
 
 | Area | Step | | Evidence |
 |---|---|---|---|
@@ -177,9 +178,9 @@ Bound in part:
 | Characters' heads (0.4.0 base) | 3 of 5: fix in a build | `●●●○○` | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
 | Hardware ray tracing (DXR 1.1) | 3 of 5: fix in a build | `●●●○○` | In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game. |
 | F1 settings kept across restarts | 3 of 5: fix in a build | `●●●○○` | VICTORY_HOME kept by play's restart. Not yet seen in game. |
-| GPU failure: host command list did not close (0x80070057) | 4 of 5: seen in game | `●●●●○` | Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7 (the console copies bytes; D3D12 refuses copies between format families). Fixed: such copies go through a buffer on the card. The same new-game save that failed at 5 min 17 s of world ran 10 minutes without a failure (exit code 0). One run so far. |
-| Launcher: one file, setup, builds, updates | 4 of 5: seen in game | `●●●●○` | 0.4.x released; every page seen running on the test PC (window up in 190 ms, 117 MB). |
-| Crash after loading a save | 4 of 5: seen in game | `●●●●○` | Fixed in 0.3.0; a session ran 12 minutes past the old crash point. |
-| Mouth animation | 4 of 5: seen in game | `●●●●○` | Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound right (player's report). |
+| Launcher: one file, setup, builds, updates | 4 of 5: seen in game | `●●●●○` | 0.5.0 (2026-12-03): the redesigned launcher, carrying the 44-commit runtime. Every page seen running on the test PC: 92 MB at start, 113 MB after opening every page. |
+| GPU failure: host command list did not close (0x80070057) | 5 of 5: done | `●●●●●` | Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none. |
+| Crash after loading a save | 5 of 5: done | `●●●●●` | Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH). |
+| Mouth animation | 5 of 5: done | `●●●●●` | Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04. |
 
 Map and badges: `python -I tools/make_progress_map.py`. The layout follows [AnyPS5](https://github.com/boykopovar/AnyPS5)'s progress map.

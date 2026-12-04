@@ -126,6 +126,17 @@ pub fn ram() -> (u64, u64) {
     }
 }
 
+/// Gives the launcher's memory pages back to Windows (they come back as they are used): done
+/// once when the window is minimized, so a launcher left in the background holds little.
+pub fn trim_memory() {
+    use windows_sys::Win32::System::ProcessStatus::K32EmptyWorkingSet;
+    use windows_sys::Win32::System::Threading::GetCurrentProcess;
+    // SAFETY: the pseudo-handle of this process, which needs no closing.
+    unsafe {
+        K32EmptyWorkingSet(GetCurrentProcess());
+    }
+}
+
 /// Free bytes on the drive holding `path` (or its nearest existing parent).
 pub fn free_space(path: &Path) -> Option<u64> {
     use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;

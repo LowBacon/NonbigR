@@ -23,7 +23,7 @@ impl App {
                 ui.vertical(|ui| {
                     style::overline(ui, title);
                     ui.label(RichText::new(now).font(style::bold(26.0)).color(Color32::WHITE));
-                    ui.label(RichText::new(sub).size(12.0).color(style::SOFT));
+                    ui.label(RichText::new(sub).size(12.0).color(style::soft()));
                 });
             });
             ui.add_space(6.0);
@@ -39,28 +39,28 @@ impl App {
         let card_vram = self.sys.gpus.iter().filter_map(|g| g.vram).max().unwrap_or(0);
         let pct = |v: Option<f32>| v.map_or("—".to_string(), |v| format!("{v:.0} %"));
         ui.columns(2, |cols| {
-            Self::graph_card(&mut cols[0], "Processor", pct(now.cpu), format!("{} · {} threads", self.sys.cpu.trim(), self.sys.threads), &cpu, 100.0, style::CYAN);
+            Self::graph_card(&mut cols[0], "Processor", pct(now.cpu), format!("{} · {} threads", self.sys.cpu.trim(), self.sys.threads), &cpu, 100.0, style::accent2());
             cols[0].add_space(12.0);
             let vram_now = now.vram.map_or("—".to_string(), mb);
             let vram_sub = if card_vram > 0 { format!("in use of {} on the card", system::gb(card_vram)) } else { "dedicated memory in use".into() };
             let vram_values: std::collections::VecDeque<f32> = vram.iter().map(|b| *b / (1u64 << 20) as f32).collect();
-            Self::graph_card(&mut cols[0], "Graphics memory", vram_now, vram_sub, &vram_values, (card_vram.max(1) >> 20) as f32, style::VIOLET);
+            Self::graph_card(&mut cols[0], "Graphics memory", vram_now, vram_sub, &vram_values, (card_vram.max(1) >> 20) as f32, style::accent3());
             let gpu_name = self.sys.gpus.iter().max_by_key(|g| g.vram.unwrap_or(0)).map_or("no card found".to_string(), |g| g.name.clone());
-            Self::graph_card(&mut cols[1], "Graphics card (3D)", pct(now.gpu), gpu_name, &gpu, 100.0, style::PINK);
+            Self::graph_card(&mut cols[1], "Graphics card (3D)", pct(now.gpu), gpu_name, &gpu, 100.0, style::accent());
             cols[1].add_space(12.0);
             let ram_now = if now.ram_total > 0 { format!("{} / {}", system::gb(now.ram_used), system::gb(now.ram_total)) } else { "—".into() };
-            Self::graph_card(&mut cols[1], "System memory", ram_now, "in use by everything on this PC".into(), &ram, 100.0, style::SUN);
+            Self::graph_card(&mut cols[1], "System memory", ram_now, "in use by everything on this PC".into(), &ram, 100.0, style::warm());
         });
         if samples == 0 {
-            ui.label(RichText::new("The first measurements arrive within two seconds.").small().color(style::MUTED));
+            ui.label(RichText::new("The first measurements arrive within two seconds.").small().color(style::muted()));
         }
-        ui.add_space(14.0);
+        style::gap(ui);
         let running = self.job.as_ref().filter(|j| j.kind == crate::jobs::Kind::Game);
-        style::card_tinted(ui, style::PINK, |ui| {
+        style::card_tinted(ui, style::accent(), |ui| {
             style::heading(ui, "This session");
             match running {
                 None => {
-                    ui.label(RichText::new("The runtime is not running. While it runs, its own memory, its graphics memory and the frame rate it logs appear here.").color(style::SOFT));
+                    ui.label(RichText::new("The runtime is not running. While it runs, its own memory, its graphics memory and the frame rate it logs appear here.").color(style::soft()));
                 }
                 Some(job) => {
                     let w = ((ui.available_width() - 3.0 * 12.0) / 4.0).max(150.0);
@@ -68,15 +68,15 @@ impl App {
                         ui.spacing_mut().item_spacing = Vec2::new(12.0, 12.0);
                         let live = self.live.unwrap_or_default();
                         style::tile(ui, w, "Frames a second", &if live.fps > 0.0 { format!("{:.1}", live.fps) } else { "—".into() }, "from the runtime's log", if live.fps >= 30.0 { style::GOOD } else { style::WARN });
-                        style::tile(ui, w, "Frame time", &if live.ms > 0.0 { format!("{:.1} ms", live.ms) } else { "—".into() }, "33.3 ms is 30 fps", style::CYAN);
-                        style::tile(ui, w, "Runtime memory", &now.proc_ram.map_or("—".into(), mb), "its working set", style::SUN);
-                        style::tile(ui, w, "Runtime VRAM", &now.proc_vram.map_or("—".into(), mb), "its dedicated graphics memory", style::VIOLET);
+                        style::tile(ui, w, "Frame time", &if live.ms > 0.0 { format!("{:.1} ms", live.ms) } else { "—".into() }, "33.3 ms is 30 fps", style::accent2());
+                        style::tile(ui, w, "Runtime memory", &now.proc_ram.map_or("—".into(), mb), "its working set", style::warm());
+                        style::tile(ui, w, "Runtime VRAM", &now.proc_vram.map_or("—".into(), mb), "its dedicated graphics memory", style::accent3());
                     });
-                    ui.label(RichText::new(format!("Running for {}.", super::clock(job.started.elapsed()))).size(12.0).color(style::MUTED));
+                    ui.label(RichText::new(format!("Running for {}.", super::clock(job.started.elapsed()))).size(12.0).color(style::muted()));
                 }
             }
         });
-        ui.add_space(14.0);
+        style::gap(ui);
         ui.columns(2, |cols| {
             style::card(&mut cols[0], |ui| {
                 style::heading(ui, "This PC");
@@ -125,7 +125,7 @@ impl App {
                 });
             });
         });
-        ui.add_space(14.0);
+        style::gap(ui);
         style::card(ui, |ui| {
             style::heading(ui, "Caches");
             let (s, sc) = self.shader_cache_state();
@@ -134,10 +134,10 @@ impl App {
             style::status_row(ui, "Pipeline cache", &pp, if pc == style::GOOD { "ready" } else { "pending" }, pc);
             if self.cache_stats.measured {
                 let (b, f) = self.cache_stats.pipelines;
-                ui.label(RichText::new(format!("Pipeline files: {} in {f} files", mb(b))).small().color(style::MUTED));
+                ui.label(RichText::new(format!("Pipeline files: {} in {f} files", mb(b))).small().color(style::muted()));
             }
             if let Some(total) = self.config.shader_total {
-                ui.label(RichText::new(format!("The last preparation counted {total} shaders.")).small().color(style::MUTED));
+                ui.label(RichText::new(format!("The last preparation counted {total} shaders.")).small().color(style::muted()));
             }
             if style::pill(ui, "Measure caches again", false).clicked() {
                 self.cache_stats.measured = false;

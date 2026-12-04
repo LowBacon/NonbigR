@@ -6,8 +6,8 @@
 //! everything"), `setup` (preparing shaders and pipelines), `builds` (the Build Manager),
 //! `update` (GitHub Releases), `net` (the only network code), `jobs` (processes and their
 //! progress), `presets` (switch sets), `diagnostics` (logs), `scan` (finding things),
-//! `activity` (recent events), `offline` (the network policy), `pages` and `style` (the
-//! interface).
+//! `activity` (recent events), `offline` (the network policy), `theme` (the looks to choose
+//! from), `pages` and `style` (the interface).
 #![windows_subsystem = "windows"]
 
 mod activity;
@@ -29,9 +29,10 @@ mod scan;
 mod setup;
 mod style;
 mod system;
+mod theme;
 mod update;
 
-use eframe::egui::{self, Align, Layout, RichText};
+use eframe::egui::{self, Align, Color32, Layout, RichText};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -39,6 +40,8 @@ use std::time::{Duration, Instant};
 
 use config::Config;
 use jobs::{Job, Kind, Live};
+use style::Icon;
+use theme::Look;
 
 fn main() -> eframe::Result<()> {
     update::clean_up();
@@ -47,7 +50,7 @@ fn main() -> eframe::Result<()> {
         viewport: egui::ViewportBuilder::default()
             .with_title("NonbigR")
             .with_inner_size([1320.0, 840.0])
-            .with_min_inner_size([1080.0, 700.0])
+            .with_min_inner_size([980.0, 640.0])
             .with_icon(icon()),
         centered: true,
         ..Default::default()
@@ -72,7 +75,7 @@ fn icon() -> egui::IconData {
 
 pub use mark::mark_pixels;
 
-#[derive(PartialEq, Eq, Clone, Copy, Debug)]
+#[derive(PartialEq, Eq, Hash, Clone, Copy, Debug)]
 pub enum Page {
     Home,
     Library,
@@ -82,6 +85,37 @@ pub enum Page {
     Diagnostics,
     About,
 }
+
+/// The pages in the order the navigation shows them.
+pub const PAGES: [Page; 7] = [Page::Home, Page::Library, Page::Performance, Page::Builds, Page::Diagnostics, Page::Settings, Page::About];
+
+/// A page's short name, for the rail, the tabs and the dock.
+pub fn page_label(page: Page) -> &'static str {
+    match page {
+        Page::Home => "Play",
+        Page::Library => "Library",
+        Page::Performance => "Monitor",
+        Page::Builds => "Builds",
+        Page::Settings => "Settings",
+        Page::Diagnostics => "Doctor",
+        Page::About => "About",
+    }
+}
+
+pub fn page_icon(page: Page) -> Icon {
+    match page {
+        Page::Home => Icon::Play,
+        Page::Library => Icon::Library,
+        Page::Performance => Icon::Pulse,
+        Page::Builds => Icon::Cube,
+        Page::Settings => Icon::Gear,
+        Page::Diagnostics => Icon::Doc,
+        Page::About => Icon::Info,
+    }
+}
+
+/// How long a message stays on screen.
+const TOAST_SECS: f32 = 7.0;
 
 /// Caches as measured on demand (walking a cache of thousands of files is not done every frame).
 #[derive(Default, Clone)]
@@ -102,10 +136,12 @@ pub struct App {
     pub game: library::Game,
     pub splash: Option<egui::TextureHandle>,
     pub logo: Option<egui::TextureHandle>,
-    /// NonbigR's own logo, for the sidebar and About.
+    /// NonbigR's own logo, for the navigation and About.
     pub brand: Option<egui::TextureHandle>,
     pub playtime: library::Playtime,
     pub page: Page,
+    /// The Settings page's section shown.
+    pub settings_tab: u8,
     pub job: Option<Job>,
     pub setup: Option<setup::Setup>,
     pub install: Option<installer::Install>,
@@ -115,6 +151,7 @@ pub struct App {
     /// The update window was closed for this session.
     pub update_hidden: bool,
     pub live: Option<Live>,
+    /// The last thing the launcher has to say: shown as a toast for a few seconds.
     pub message: String,
     pub activity: Vec<activity::Entry>,
     pub scanning: Option<std::sync::mpsc::Receiver<scan::Found>>,
@@ -129,13 +166,23 @@ pub struct App {
     pub show_all_progress: bool,
     pub confirm_clear: bool,
     pub report: Option<PathBuf>,
+    /// The look last put in force, and whether things moved then.
+    applied: Option<(Look, bool)>,
+    /// The message on screen, and since when.
+    shown: (String, Instant),
+    /// What the window does on the next frame after the game started (`Config::after_play`).
+    after_start: Option<u8>,
+    /// The memory was given back since the window was minimized.
+    trimmed: bool,
     polled: Instant,
     played_tick: Instant,
 }
 
 impl App {
     fn new(cc: &eframe::CreationContext<'_>, migrated: Option<String>) -> Self {
-        style::apply(&cc.egui_ctx);
+        cc.egui_ctx.set_theme(egui::Theme::Dark);
+        // The size is Settings → Appearance's; Ctrl and +/- would fight it.
+        cc.egui_ctx.options_mut(|o| o.zoom_with_keyboard = false);
         let mut config = Config::load();
         unpack_runtime(&mut config);
         let sys = system::read();
@@ -154,6 +201,7 @@ impl App {
             brand: None,
             playtime: library::Playtime::load(),
             page: Page::Home,
+            settings_tab: 0,
             job: None,
             setup: None,
             install: None,
@@ -175,9 +223,14 @@ impl App {
             show_all_progress: false,
             confirm_clear: false,
             report: None,
+            applied: None,
+            shown: (String::new(), Instant::now()),
+            after_start: None,
+            trimmed: false,
             polled: Instant::now(),
             played_tick: Instant::now(),
         };
+        app.apply_look(&cc.egui_ctx, 0.0);
         app.load_art(&cc.egui_ctx);
         // `--page <name>` opens on a page (for screenshots and shortcuts).
         let args: Vec<String> = std::env::args().collect();
@@ -198,14 +251,45 @@ impl App {
         app
     }
 
-    /// The title's own images, from its folder.
+    /// Puts the chosen look in force: the colours (turning slowly with the drift), roundness,
+    /// cards, density, motion, the faces (only when the headings' face changed) and the size.
+    fn apply_look(&mut self, ctx: &egui::Context, now: f32) -> Look {
+        let look = self.config.look.effective();
+        let motion = self.config.animations && !look.lite;
+        let drifting = look.drift && motion;
+        let changed = self.applied.as_ref().is_none_or(|(l, m)| *l != look || *m != motion);
+        if changed || drifting {
+            let base = theme::palette(&look);
+            style::set_palette(&if drifting { theme::drifted(&base, now * 8.0) } else { base });
+            style::set_knobs(&look, motion);
+            if self.applied.as_ref().is_none_or(|(l, _)| l.slanted != look.slanted) {
+                style::fonts(ctx, look.slanted);
+            }
+            style::visuals(ctx);
+            self.applied = Some((look.clone(), motion));
+        }
+        // Not while a slider is held: the page would grow under the pointer.
+        if (ctx.zoom_factor() - look.scale).abs() > 0.001 && !ctx.input(|i| i.pointer.any_down()) {
+            ctx.set_zoom_factor(look.scale);
+        }
+        look
+    }
+
+    /// The title's own images, from its folder, and NonbigR's logo. The lite mode keeps none
+    /// (the drawn mark stands in).
     pub fn load_art(&mut self, ctx: &egui::Context) {
+        if self.config.look.lite {
+            self.splash = None;
+            self.logo = None;
+            self.brand = None;
+            return;
+        }
         let tex = |path: &Option<PathBuf>, name: &str, side: u32| {
             let (size, px) = library::load_image(path.as_ref()?, side)?;
             Some(ctx.load_texture(name, egui::ColorImage::from_rgba_unmultiplied(size, &px), egui::TextureOptions::LINEAR))
         };
-        self.splash = tex(&self.game.splash, "splash", 1600);
-        self.logo = tex(&self.game.logo, "logo", 320);
+        self.splash = tex(&self.game.splash, "splash", 1280);
+        self.logo = tex(&self.game.logo, "logo", 256);
         if self.brand.is_none() {
             self.brand = library::decode_image(LOGO, 256)
                 .map(|(size, px)| ctx.load_texture("nonbigr", egui::ColorImage::from_rgba_unmultiplied(size, &px), egui::TextureOptions::LINEAR));
@@ -222,6 +306,14 @@ impl App {
         activity::note(text);
         self.activity = activity::load();
         self.message = text.to_string();
+    }
+
+    /// Shows a page (and measures the caches for the pages that show them).
+    pub fn go(&mut self, page: Page) {
+        self.page = page;
+        if matches!(page, Page::Performance | Page::Library | Page::Home) {
+            self.measure_caches();
+        }
     }
 
     pub fn start_scan(&mut self) {
@@ -369,6 +461,7 @@ impl App {
                 self.job = Some(job);
                 let text = format!("{} started ({})", self.game.name, preset.label());
                 self.note(&text);
+                self.after_start = Some(self.config.after_play);
             }
             Err(e) => self.message = format!("Could not start the game: {e}."),
         }
@@ -555,7 +648,7 @@ impl App {
         }
     }
 
-    /// One line on what is running, for the sidebar.
+    /// One line on what is running, and its share done when known.
     fn activity_line(&self) -> Option<(String, Option<f32>)> {
         if let Some(b) = &self.build_run
             && b.running()
@@ -576,17 +669,248 @@ impl App {
         let secs = job.started.elapsed().as_secs();
         Some((format!("{} running, {}:{:02}", capitalized(job.kind.label()), secs / 60, secs % 60), None))
     }
+
+    /// The monitor's latest measurements.
+    fn sample(&self) -> monitor::Sample {
+        self.monitor.metrics.lock().map(|m| m.now.clone()).unwrap_or_default()
+    }
+
+    /// The pages for the navigation, each with its icon, short name and a dot for news.
+    fn nav_items(&self) -> Vec<(Page, Icon, &'static str, Option<Color32>)> {
+        let update_badge = matches!(self.update, update::State::Available(_)).then(style::accent);
+        let build_badge = self.build_run.as_ref().filter(|b| b.running()).map(|_| style::accent3());
+        PAGES
+            .iter()
+            .map(|&p| {
+                let badge = match p {
+                    Page::Builds => build_badge,
+                    Page::Settings => update_badge,
+                    _ => None,
+                };
+                (p, page_icon(p), page_label(p), badge)
+            })
+            .collect()
+    }
+
+    /// The rail on the left: the logo, the pages, what is running, the version.
+    fn rail(&mut self, ctx: &egui::Context, t: f32) {
+        let items = self.nav_items();
+        egui::SidePanel::left("nav")
+            .exact_width(if style::compact() { 78.0 } else { 88.0 })
+            .resizable(false)
+            .show_separator_line(false)
+            .frame(egui::Frame::none().inner_margin(egui::Margin { left: 12.0, right: 4.0, top: 14.0, bottom: 14.0 }))
+            .show(ctx, |ui| {
+                let rect = ui.max_rect();
+                style::glass_at(ui.painter(), rect, 24.0, style::accent3(), 1.0);
+                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(3.0, 10.0))), |ui| {
+                    style::brand_mark(ui, self.brand.as_ref());
+                    ui.add_space(8.0);
+                    ui.spacing_mut().item_spacing.y = 3.0;
+                    for (page, glyph, label, badge) in &items {
+                        if style::rail_item(ui, *glyph, label, self.page == *page, *badge).clicked() {
+                            self.go(*page);
+                        }
+                    }
+                    ui.with_layout(Layout::bottom_up(Align::Center), |ui| {
+                        ui.label(RichText::new(format!("v{}", env!("CARGO_PKG_VERSION"))).size(11.0).color(style::muted()));
+                        if let Some((what, f)) = self.activity_line() {
+                            let (r, response) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), egui::Sense::hover());
+                            style::ring(ui.painter(), r.center(), 13.0, 3.5, f, style::accent(), t);
+                            response.on_hover_text(what);
+                        }
+                    });
+                });
+            });
+    }
+
+    /// Tabs along the top: the wordmark, the pages and the meters.
+    fn top_tabs(&mut self, ctx: &egui::Context, look: &Look) {
+        let items = self.nav_items();
+        egui::TopBottomPanel::top("top")
+            .exact_height(if style::compact() { 58.0 } else { 66.0 })
+            .show_separator_line(false)
+            .frame(egui::Frame::none().inner_margin(egui::Margin { left: 14.0, right: 14.0, top: 12.0, bottom: 2.0 }))
+            .show(ctx, |ui| {
+                let rect = ui.max_rect();
+                style::glass_at(ui.painter(), rect, 22.0, style::accent3(), 1.0);
+                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(12.0, 0.0))), |ui| {
+                    ui.horizontal_centered(|ui| {
+                        style::wordmark(ui, self.brand.as_ref());
+                        ui.add_space(12.0);
+                        let room = (ui.available_width() - if look.meters { 230.0 } else { 0.0 }).max(200.0);
+                        if let Some(page) = style::tabs(ui, &items, self.page, room) {
+                            self.go(page);
+                        }
+                        if look.meters {
+                            let m = self.sample();
+                            let ram = (m.ram_total > 0).then(|| m.ram_used as f32 / m.ram_total as f32 * 100.0);
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                style::meter_bars(ui, &[("RAM", ram, style::accent3()), ("GPU", m.gpu, style::accent()), ("CPU", m.cpu, style::accent2())]);
+                            });
+                        }
+                    });
+                });
+            });
+    }
+
+    /// The status bar: the runtime, the game, the scan and what is running on the left; the
+    /// update, the launcher's own memory and the meters on the right. Along the bottom, or along
+    /// the top with the dock.
+    fn status_bar(&mut self, ctx: &egui::Context, look: &Look) {
+        let docked = look.nav == 2;
+        let panel = if docked { egui::TopBottomPanel::top("status") } else { egui::TopBottomPanel::bottom("status") };
+        panel
+            .exact_height(if docked { 56.0 } else if style::compact() { 40.0 } else { 46.0 })
+            .show_separator_line(false)
+            .frame(egui::Frame::none().inner_margin(egui::Margin { left: 14.0, right: 14.0, top: if docked { 10.0 } else { 4.0 }, bottom: if docked { 2.0 } else { 8.0 } }))
+            .show(ctx, |ui| {
+                let rect = ui.max_rect();
+                style::glass_at(ui.painter(), rect, 16.0, style::accent3(), 0.8);
+                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(12.0, 0.0))), |ui| {
+                    ui.horizontal_centered(|ui| {
+                        if docked {
+                            style::wordmark(ui, self.brand.as_ref());
+                            ui.add_space(8.0);
+                        }
+                        self.status_items(ui, look);
+                    });
+                });
+            });
+    }
+
+    fn status_items(&mut self, ui: &mut egui::Ui, look: &Look) {
+        let ours = deps::is_ours(Path::new(&self.config.runtime_exe));
+        style::chip(ui, if ours { "Runtime ready" } else { "No runtime" }, if ours { style::GOOD } else { style::STOP });
+        if self.job.as_ref().is_some_and(|j| j.kind == Kind::Game) {
+            style::chip(ui, "Game running", style::accent());
+        } else if let Some((what, _)) = self.activity_line() {
+            style::chip(ui, &what, style::accent3());
+        }
+        if self.scanning.is_some() {
+            style::chip(ui, &format!("Scanning ({} folders)", self.scan_seen.load(Ordering::Relaxed)), style::accent2());
+        }
+        let m = self.sample();
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            match &self.update {
+                update::State::Available(r) => {
+                    if style::pill(ui, &format!("Update {}", r.tag_name), true).clicked() {
+                        self.update_hidden = false;
+                    }
+                }
+                update::State::Checking(_) => style::chip(ui, "Checking for updates", style::accent3()),
+                update::State::Installed(_) => style::chip(ui, "Restart to update", style::accent()),
+                _ => {}
+            }
+            if let Some(own) = m.own_ram {
+                style::chip(ui, &format!("Launcher {} MB", own / (1024 * 1024)), style::accent2());
+            }
+            if look.meters && look.nav != 1 {
+                let ram = (m.ram_total > 0).then(|| m.ram_used as f32 / m.ram_total as f32 * 100.0);
+                style::meter_bars(ui, &[("RAM", ram, style::accent3()), ("GPU", m.gpu, style::accent()), ("CPU", m.cpu, style::accent2())]);
+            }
+        });
+    }
+
+    /// A page's name and what it is for, above it.
+    fn page_header(&self, ui: &mut egui::Ui) {
+        let (title, sub) = page_info(self.page);
+        ui.label(RichText::new(title).font(style::bold(if style::compact() { 24.0 } else { 28.0 })).color(Color32::WHITE));
+        ui.label(RichText::new(sub).size(12.5).color(style::soft()));
+        style::gap(ui);
+    }
+
+    /// The dock along the bottom.
+    fn dock(&mut self, ctx: &egui::Context) {
+        let items = self.nav_items();
+        let size = if style::compact() { 40.0 } else { 46.0 };
+        egui::Area::new(egui::Id::new("dock"))
+            .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -6.0))
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                if let Some(page) = style::dock(ui, size, &items, self.page) {
+                    self.go(page);
+                }
+            });
+    }
+
+    /// The last message as a toast for a few seconds (a click puts it away).
+    fn toast(&mut self, ctx: &egui::Context, docked: bool) {
+        if self.message.is_empty() || self.update_window_shown() {
+            return;
+        }
+        if self.shown.0 != self.message {
+            self.shown = (self.message.clone(), Instant::now());
+        }
+        let age = self.shown.1.elapsed().as_secs_f32();
+        if age > TOAST_SECS {
+            self.message.clear();
+            return;
+        }
+        let fade = if style::motion() { (age / 0.25).min((TOAST_SECS - age) / 0.5).clamp(0.0, 1.0) } else { 1.0 };
+        let lift = if docked { 132.0 } else { 58.0 };
+        let width = (ctx.screen_rect().width() * 0.4).clamp(300.0, 520.0);
+        let mut dismissed = false;
+        egui::Area::new(egui::Id::new("toast"))
+            .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -lift))
+            .order(egui::Order::Foreground)
+            .show(ctx, |ui| {
+                dismissed = style::toast(ui, &self.message, width, fade).clicked();
+            });
+        if dismissed {
+            self.message.clear();
+        }
+        let soon = if style::motion() && (age < 0.3 || age > TOAST_SECS - 0.6) { 33 } else { 250 };
+        ctx.request_repaint_after(Duration::from_millis(soon));
+    }
+
+    /// How soon to draw again: about 30 frames a second while something moves, slower when
+    /// idle, rarely in the background or minimized (input always draws at once).
+    fn pace(&self, look: &Look, focused: bool, minimized: bool) -> Duration {
+        let busy = self.busy() || self.scanning.is_some() || self.update.busy();
+        let moving = style::motion();
+        let ms = if minimized {
+            2000
+        } else if !focused {
+            1000
+        } else if busy {
+            if moving { 33 } else { 250 }
+        } else if moving {
+            33
+        } else if look.lite {
+            2000
+        } else {
+            1000
+        };
+        Duration::from_millis(ms)
+    }
+
+    /// Minimizes or closes the window once the game has started, as chosen; gives the
+    /// launcher's memory back to Windows once while minimized.
+    fn window_actions(&mut self, ctx: &egui::Context, minimized: bool) {
+        match self.after_start.take() {
+            Some(1) => ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true)),
+            Some(2) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            _ => {}
+        }
+        if minimized && !self.trimmed {
+            system::trim_memory();
+            self.trimmed = true;
+        } else if !minimized {
+            self.trimmed = false;
+        }
+    }
 }
 
-/// A page's name and what it is for, for the top bar.
+/// A page's name and what it is for, above it.
 pub fn page_info(page: Page) -> (&'static str, &'static str) {
     match page {
-        Page::Home => ("Home", "Get everything, prepare the game, and play."),
+        Page::Home => ("Play", "Get everything, prepare the game, and play."),
         Page::Library => ("Library", "Your game, the runtimes on this PC, and what they take on disk."),
-        Page::Performance => ("Performance", "Live from Windows' performance counters, once a second. Nothing here is estimated."),
+        Page::Performance => ("Monitor", "Live from Windows' performance counters, once a second. Nothing here is estimated."),
         Page::Builds => ("Build Manager", "Build the runtime from its source, watch every stage, keep track of what was built."),
         Page::Settings => ("Settings", "Saved as you change them, in nonbigr-launcher.json."),
-        Page::Diagnostics => ("Diagnostics", "What this PC has, what the last runs said, and a report to share when asking for help."),
+        Page::Diagnostics => ("Doctor", "What this PC has, what the last runs said, and a report to share when asking for help."),
         Page::About => ("About", "NonbigR, its links, credits and licences."),
     }
 }
@@ -600,19 +924,24 @@ pub fn capitalized(s: &str) -> String {
 pub const RUNTIME_NAME: &str = "NonbigR-Runtime.exe";
 
 /// With a runtime inside this executable (`NONBIGR_RUNTIME_EXE` at build time), it is unpacked
-/// to `%LOCALAPPDATA%\NonbigR\runtime\NonbigR-Runtime.exe` when missing or different (byte for
-/// byte), and used when no other runtime is set. The `victory.exe` earlier versions unpacked
-/// there is removed and the setting moved to the new name.
+/// to `%LOCALAPPDATA%\NonbigR\runtime\NonbigR-Runtime.exe` when missing or different, and used
+/// when no other runtime is set. The copy is known by its length and the fingerprint written
+/// beside it (`build.rs`), so the runtime inside is not read at every start. The `victory.exe`
+/// earlier versions unpacked there is removed and the setting moved to the new name.
 fn unpack_runtime(config: &mut Config) {
     #[cfg(embedded_runtime)]
     {
         static RUNTIME: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/runtime.bin"));
+        const RUNTIME_ID: &str = include_str!(concat!(env!("OUT_DIR"), "/runtime.id"));
         let dir = config::app_dir().join("runtime");
         let exe = dir.join(RUNTIME_NAME);
-        let same = std::fs::read(&exe).is_ok_and(|b| b == RUNTIME);
+        let stamp = dir.join("NonbigR-Runtime.id");
+        let same = std::fs::metadata(&exe).is_ok_and(|m| m.len() == RUNTIME.len() as u64) && std::fs::read_to_string(&stamp).is_ok_and(|s| s.trim() == RUNTIME_ID);
         if !same {
             let _ = std::fs::create_dir_all(&dir);
-            let _ = std::fs::write(&exe, RUNTIME);
+            if std::fs::write(&exe, RUNTIME).is_ok() {
+                let _ = std::fs::write(&stamp, RUNTIME_ID);
+            }
         }
         let old = dir.join("victory.exe");
         if old.is_file() {
@@ -629,112 +958,46 @@ fn unpack_runtime(config: &mut Config) {
 
 impl eframe::App for App {
     fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
-        [0.04, 0.02, 0.12, 1.0]
+        style::bg().to_normalized_gamma_f32()
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll(ctx);
-        let t = ctx.input(|i| i.time) as f32;
-        let focused = ctx.input(|i| i.focused);
-        let busy = self.busy() || self.scanning.is_some() || self.update.busy();
-        // About 30 frames a second while something moves; once a second when idle or hidden.
-        let pace = if !focused {
-            Duration::from_secs(1)
-        } else if self.config.animations || busy {
-            Duration::from_millis(33)
-        } else {
-            Duration::from_millis(500)
-        };
-        ctx.request_repaint_after(pace);
+        let now = ctx.input(|i| i.time) as f32;
+        let look = self.apply_look(ctx, now);
+        let t = if style::motion() { now } else { 0.0 };
+        let (focused, minimized) = ctx.input(|i| (i.focused, i.viewport().minimized.unwrap_or(false)));
+        ctx.request_repaint_after(self.pace(&look, focused, minimized));
+        self.window_actions(ctx, minimized);
+        if minimized {
+            return;
+        }
 
         let screen = ctx.screen_rect();
-        let bg = ctx.layer_painter(egui::LayerId::background());
-        style::backdrop(&bg, screen, t, self.config.animations);
+        let back = ctx.layer_painter(egui::LayerId::background());
+        let art = if look.backdrop == 4 { self.splash.as_ref() } else { None };
+        style::backdrop(&back, screen, t, look.backdrop, art, look.dim);
+        if look.cursor_light
+            && let Some(p) = ctx.input(|i| i.pointer.hover_pos())
+        {
+            style::cursor_light(&back, p);
+        }
 
-        egui::SidePanel::left("nav")
-            .exact_width(84.0)
-            .resizable(false)
-            .show_separator_line(false)
-            .frame(egui::Frame::none().inner_margin(egui::Margin { left: 12.0, right: 4.0, top: 14.0, bottom: 14.0 }))
-            .show(ctx, |ui| {
-                let rect = ui.max_rect();
-                style::glass_at(ui.painter(), rect, 24.0, style::VIOLET, 1.0);
-                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(6.0, 12.0))), |ui| {
-                    style::brand_mark(ui, self.brand.as_ref());
-                    ui.add_space(14.0);
-                    ui.spacing_mut().item_spacing.y = 8.0;
-                    let update_badge = matches!(self.update, update::State::Available(_)).then_some(style::PINK);
-                    let build_badge = self.build_run.as_ref().filter(|b| b.running()).map(|_| style::VIOLET);
-                    for (page, label, icon, badge) in [
-                        (Page::Home, "Home", "🏠", None),
-                        (Page::Library, "Library", "📚", None),
-                        (Page::Performance, "Performance", "📈", None),
-                        (Page::Builds, "Build Manager", "🔧", build_badge),
-                        (Page::Settings, "Settings", "⚙", update_badge),
-                        (Page::Diagnostics, "Diagnostics", "📋", None),
-                        (Page::About, "About", "ℹ", None),
-                    ] {
-                        if style::rail_item(ui, icon, label, self.page == page, badge).clicked() {
-                            self.page = page;
-                            if matches!(page, Page::Performance | Page::Library | Page::Home) {
-                                self.measure_caches();
-                            }
-                        }
-                    }
-                    ui.with_layout(Layout::bottom_up(Align::Center), |ui| {
-                        ui.label(RichText::new(format!("v{}", env!("CARGO_PKG_VERSION"))).size(11.0).color(style::MUTED));
-                        let busy = self.activity_line().is_some();
-                        if busy {
-                            let (r, _) = ui.allocate_exact_size(egui::vec2(36.0, 36.0), egui::Sense::hover());
-                            let f = self.activity_line().and_then(|(_, f)| f);
-                            style::ring(ui.painter(), r.center(), 13.0, 3.5, f, style::PINK, t);
-                        }
-                    });
-                });
-            });
-
-        egui::TopBottomPanel::top("top")
-            .exact_height(78.0)
-            .show_separator_line(false)
-            .frame(egui::Frame::none().inner_margin(egui::Margin { left: 18.0, right: 22.0, top: 14.0, bottom: 4.0 }))
-            .show(ctx, |ui| {
-                let rect = ui.max_rect();
-                style::glass_at(ui.painter(), rect, 22.0, style::VIOLET, 1.0);
-                let (title, sub) = page_info(self.page);
-                let p = ui.painter();
-                p.text(egui::pos2(rect.left() + 24.0, rect.center().y - 9.0), egui::Align2::LEFT_CENTER, title, style::bold(23.0), egui::Color32::WHITE);
-                p.text(egui::pos2(rect.left() + 25.0, rect.center().y + 14.0), egui::Align2::LEFT_CENTER, sub, style::regular(12.5), style::SOFT);
-                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(18.0, 0.0))), |ui| {
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        match &self.update {
-                            update::State::Available(r) => {
-                                if style::pill(ui, &format!("Update {}", r.tag_name), true).clicked() {
-                                    self.update_hidden = false;
-                                }
-                            }
-                            update::State::Checking(_) => style::chip(ui, "Checking for updates", style::VIOLET),
-                            update::State::UpToDate(_) => style::chip(ui, "Up to date", style::GOOD),
-                            update::State::Installed(_) => style::chip(ui, "Restart to update", style::PINK),
-                            _ => {}
-                        }
-                        let m = self.monitor.metrics.lock().map(|m| m.now.clone()).unwrap_or_default();
-                        let ram = (m.ram_total > 0).then(|| m.ram_used as f32 / m.ram_total as f32 * 100.0);
-                        style::top_meter(ui, "RAM", ram, style::VIOLET);
-                        style::top_meter(ui, "GPU", m.gpu, style::PINK);
-                        style::top_meter(ui, "CPU", m.cpu, style::CYAN);
-                        ui.add_space(8.0);
-                        let ours = deps::is_ours(Path::new(&self.config.runtime_exe));
-                        style::chip(ui, if ours { "Runtime ready" } else { "No runtime" }, if ours { style::GOOD } else { style::STOP });
-                        if self.job.as_ref().is_some_and(|j| j.kind == Kind::Game) {
-                            style::chip(ui, "Game running", style::PINK);
-                        }
-                    });
-                });
-            });
-
-        egui::CentralPanel::default().frame(egui::Frame::none().inner_margin(egui::Margin { left: 18.0, right: 22.0, top: 14.0, bottom: 10.0 })).show(ctx, |ui| {
-            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        match look.nav {
+            1 => self.top_tabs(ctx, &look),
+            2 => {}
+            _ => self.rail(ctx, t),
+        }
+        self.status_bar(ctx, &look);
+        let docked = look.nav == 2;
+        let side = if style::compact() { 14.0 } else { 20.0 };
+        let bottom = if docked { 132.0 } else { 10.0 };
+        egui::CentralPanel::default().frame(egui::Frame::none().inner_margin(egui::Margin { left: side, right: side + 4.0, top: 14.0, bottom })).show(ctx, |ui| {
+            egui::ScrollArea::vertical().id_salt(self.page).auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_max_width(ui.available_width().min(1400.0));
+                if self.page != Page::Home {
+                    self.page_header(ui);
+                }
                 match self.page {
                     Page::Home => self.page_home(ui, t),
                     Page::Library => self.page_library(ui, t),
@@ -747,7 +1010,10 @@ impl eframe::App for App {
                 ui.add_space(24.0);
             });
         });
-
+        if docked {
+            self.dock(ctx);
+        }
+        self.toast(ctx, docked);
         self.update_window(ctx, t);
     }
 }
@@ -761,5 +1027,13 @@ mod tests {
         assert_eq!(px[3], 0, "the corner is clear");
         let centre = ((n / 4 * n + n / 2) * 4 + 3) as usize;
         assert_eq!(px[centre], 255, "the upper middle is the disc");
+    }
+
+    #[test]
+    fn every_page_is_in_the_navigation_once() {
+        for p in super::PAGES {
+            assert_eq!(super::PAGES.iter().filter(|q| **q == p).count(), 1);
+            assert!(!super::page_label(p).is_empty());
+        }
     }
 }

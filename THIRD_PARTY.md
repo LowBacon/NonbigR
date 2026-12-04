@@ -44,6 +44,13 @@ Licence note on upstreams (an observation, not legal advice): XCL's `crates/xcl/
   "GITHUB.COM/LOWBACON/NONBIGR - BUILT ON VICTORY-NVIDIA".
   Since 2026-12-01 GitHub answers HTTP 451 (unavailable for legal reasons) for this repository and for
   Marvisak/VIctory.
+- **Darner** by TrustNo1 (trustno1-coder, VIctory-NVIDIA's author), GPL-3.0-or-later, at `e6245bf5`
+  (its `main`, 2026-12-02; codefloe.com/TrustNo1/Darner): VIctory-NVIDIA under a new name, and the
+  base of NonbigR's own runtime, which renames it NonbigR
+  (`patches/nonbigr-runtime/nonbigr-runtime-on-darner-e6245bf5.patch`, built and unit-tested, not
+  yet in a release). Its many contributors are listed in its `CREDITS.md`, which the runtime keeps,
+  with Darner's README as `docs/README-darner.md`. NonbigR's F1 menu keeps the credit:
+  "GITHUB.COM/LOWBACON/NONBIGR - BUILT ON DARNER".
 - **Pull requests to VIctory-NVIDIA that the patch carries** (ported by NonbigR; each author's work,
   GPL-3.0-or-later like the runtime): #4774, #4775, #4757 by henriazz10; #4876, #4877 and the views' thread count of #4875 by Kenzim; #4759 by steven-seagull27;
   #4920 by xteral67;
@@ -52,6 +59,11 @@ Licence note on upstreams (an observation, not legal advice): XCL's `crates/xcl/
   dheerajc8073, Yoshi-233, yumaste and Gauss999); #4576 by Mikey970; and the helper-thread count from
   foxhound `f00857a4`. What each changes, and its own measurements, are in
   [docs/research/UPSTREAM_COMPARISON.md](docs/research/UPSTREAM_COMPARISON.md).
+- **[Arbor-mix](https://github.com/0Arbor0/Arbor-mix)** by 0Arbor0, GPL-3.0-or-later (a fork of the same
+  VIctory-NVIDIA): `VICTORY_FORCE_PRESSURE` and `VICTORY_PORT_L0` (the title's 32-bit graphics heap
+  remade as a driver L0 heap at its own addresses; its `groom` and `remake` follow XCL's, which is a
+  reference only), ported by NonbigR in 2026-12, both off by default. The launcher's Steady preset
+  sends Arbor-mix's published profile. Details: [docs/research/PORT_L0_PLAN.md](docs/research/PORT_L0_PLAN.md).
 - **Crates the runtime is built with** (from its `Cargo.lock`): mostly MIT or Apache-2.0; also
   `opus-pure` (BSD-3-Clause), `zlib-rs` (Zlib), `blake3` (CC0-1.0 or Apache-2.0), `unicode-ident`
   ((MIT or Apache-2.0) and Unicode-3.0), `mimalloc` (MIT). None is copyleft. The full list is in

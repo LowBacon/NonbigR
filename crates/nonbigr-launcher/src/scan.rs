@@ -85,8 +85,10 @@ pub fn scan(progress: impl Fn(usize)) -> Found {
             found.game_dir = Some(dir.clone());
         }
         // NonbigR's own runtimes only (`deps::is_ours`): other builds of VIctory are passed by.
-        // A build's output is `victory.exe`; NonbigR names the ones it installs `NonbigR-Runtime*.exe`.
-        for exe in [dir.join("victory.exe"), dir.join(crate::RUNTIME_NAME)] {
+        // A build's output is `nonbigr-runtime.exe` (the same name as `NonbigR-Runtime.exe` to
+        // Windows), `darner.exe` on Darner or `victory.exe` on earlier bases; NonbigR names the
+        // ones it installs `NonbigR-Runtime*.exe`.
+        for exe in [dir.join("darner.exe"), dir.join("victory.exe"), dir.join(crate::RUNTIME_NAME)] {
             let in_build = dir.ends_with(Path::new("target").join("release"));
             let named = exe.file_name().is_some_and(|n| n == crate::RUNTIME_NAME);
             if exe.is_file() && (in_build || named) && !runtimes.contains(&exe) && crate::deps::is_ours(&exe) {

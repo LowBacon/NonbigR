@@ -1,6 +1,6 @@
 # NonbigR engineering status
 
-Updated 2026-12-02. Every line here is one of: **measured** (a number from a named run),
+Updated 2026-12-03. Every line here is one of: **measured** (a number from a named run),
 **observed** (seen in a log or by the player), **unmeasured** (built or written, not yet run in the
 game), or **open** (a known problem without a fix). Nothing is marked done because it compiles.
 
@@ -44,6 +44,11 @@ On the runtime branch `nonbigr/nvidia5`, built and unit-tested, **not yet run in
 - Added 2026-12-02, evening: the hardware ray tracing path's cache of decoded index buffers has a
   memory cap (`VICTORY_HWRT_DECODED_IB_MB`, 256 MB) and is logged; before, it was let go only when
   the title freed the memory it came from (a candidate for #4314's growing memory under DXR).
+- Added 2026-12-03, from 0Arbor0/Arbor-mix (GPL-3.0-or-later, 31.0 fps on its own RTX 5070 Ti):
+  `VICTORY_FORCE_PRESSURE` (runtime `602e3eab`) and `VICTORY_PORT_L0` (`e403230d`: the title's 32-bit
+  graphics heap remade as a driver L0 heap at its own addresses, so renderer port 1 no longer reads
+  imported memory). Both off by default; the launcher's Steady preset sends Arbor-mix's profile
+  without L0. Unit tests on WARP pass; see [docs/research/PORT_L0_PLAN.md](docs/research/PORT_L0_PLAN.md).
 - On a separate branch, not merged: #4926, #4890 (memory). They change behaviour with no switch
   and wait for measurement.
 
@@ -80,19 +85,36 @@ card read the title's memory over the PCIe bus, 2.6-3.3 fps against 18.5-18.9 (r
 ## Upstream
 
 trustno1-coder/VIctory-NVIDIA and Marvisak/VIctory answer HTTP 451 (blocked for legal reasons) since
-2026-12-01. NonbigR's base stays `5fabb46e`; fixes come from NonbigR from here on.
+2026-12-01. VIctory-NVIDIA's author goes on as **Darner** (codefloe.com/TrustNo1/Darner, from
+2026-12-02). NonbigR 0.5.0 stays on `5fabb46e`; the next runtime is NonbigR's own: Darner
+`e6245bf5` with 12 NonbigR commits, renamed (`nonbigr-runtime.exe`, `NONBIGR_` switches;
+`patches/nonbigr-runtime/`; tests: core 32, loader 94, app 126 pass; hle and GPU suites: the rename's 15 failures fixed, re-check pending; shader 559 pass on the same code before the rename (2 fail, Darner's own)). It goes into a release only after
+the `nonbigr` measurement below. Darner's own figures (RTX 5070, 1440p DLAA):
+16.3-16.7 fps against 14.1 from `HEAP_TWIN`, `CBV_ALIGN`, `WRITE_SITES`, `ASK_JOIN_COST` and page
+buffers mode 3 (2.7-2.9 GB less committed).
 
 ## Next, by measured impact
 
-1. In-run A/B of the new refresh changes, then of `VICTORY_SUBMIT_PARALLEL`, on the frozen save.
-2. A sampling profile of the submitting thread in the world (`VICTORY_PROFILE`), to rank its functions.
-3. Hardware ray tracing on this card: stability first (#4337 is in), then cost (#4759).
-4. The buffers left in COPY_DEST: a debug-layer run with and without `VICTORY_PLACE_SETTLE`, then
-   the remaining messages, if any.
-5. The title's Series S profile against Series X, one run each (no code change; costs picture
-   quality).
+The submitting thread's profile (run profnew, 2026-12-01, inclusive): waiting for the helper
+threads in `wide_each_scoped` 24.8 %, recording into the driver (`card_record`) 9.9 %, reading
+title memory (`host::read`) 9.5 %, copies (`copy_mapped`) 8.2 %, asking the write watch
+(`kernel_written`) 8.2 %. The next game runs, in order:
 
-All five are one prepared script, `bench/measure-next.sh` in the work folder (one game at a time,
+0. **nonbigr**: 0.5.0's runtime against NonbigR's own (on Darner), the same options,
+   alternating, after one warm-up run of the new one (own home and shader cache). Decides the next
+   release's runtime.
+1. **steady**: the launcher's Steady preset (Arbor-mix's profile) against Fast, alternating.
+2. **l0**: Steady against Steady with `VICTORY_PORT_CONSTANTS=1 VICTORY_PORT_L0=1`; the log must
+   say `path driver L0`. This is what would take the 17 MB a frame of the 32-bit heap's refreshes
+   off the submitting thread.
+3. **askfirst**: `VICTORY_ASK_FIRST=1` (the write watch asked on a thread of its own, beside the
+   submission's planning) against without: aims at the 8.2 %.
+4. **hot**: `VICTORY_PASSES_HOT=0` against the play profile's `1` (a benchmark on this processor,
+   `wide_tests::submission_wake`, found `1` slower with every core busy: p99 9.1 ms against 4.9).
+5. Then the older steps: the in-run A/B of the refresh changes, hardware ray tracing, the
+   debug-layer run, Series S against Series X.
+
+All of them are one prepared script, `bench/measure-next.sh` in the work folder (one game at a time,
 each started only when the user says so; it waits for the last game to exit and 20 GB of RAM).
 
 The previous status (2026-11-24: milestones A to E, about 1 fps in the world) is in this file's git

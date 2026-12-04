@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Preset {
     Fast,
+    Steady,
     Performance,
     AllInOne,
     SeriesSFsr,
@@ -61,6 +62,38 @@ const FAST: &[(&str, &str)] = &[
     ("VICTORY_PIPELINE_BOOK", "1"),
 ];
 
+/// Steady: 0Arbor0/Arbor-mix's measured profile (GPL-3.0-or-later; same VIctory-NVIDIA parent
+/// as NonbigR's runtime), put over Fast. Arbor-mix measured its profile at 31.0 fps, no frame
+/// over 100 ms, on an RTX 5070 Ti with a Ryzen 7 9700X (their figure, their PC, 2026-12-02).
+/// Left out: its constants heap in place (`VICTORY_PORT_CONSTANTS` with `VICTORY_PORT_L0`),
+/// whose L0 heap code NonbigR's runtime does not have; without it the in-place heap reads over
+/// the bus on NVIDIA (2.6-3.3 fps upstream). Not yet measured on NonbigR. Always sent with
+/// `--set`, also where Fast has the same value: the runtime's own profile differs there.
+const STEADY: &[(&str, &str)] = &[
+    // A submission prepared while the last one is sent (upstream #3854)
+    ("VICTORY_SUBMIT_SPLIT", "1"),
+    // Texture prefetch held back from the start; six thin-list workers
+    ("VICTORY_FORCE_PRESSURE", "1"),
+    ("VICTORY_THIN_THREADS", "6"),
+    // The card's write windows (1 GB) and the Resizable BAR window (3 GB)
+    ("VICTORY_CARD_WINDOWS_MB", "1024"),
+    ("VICTORY_WINDOWS_BAR_MB", "3072"),
+    // Pageable CPU mirrors (#1823), next-frame re-read of partly written textures (#1793)
+    ("VICTORY_CARD_CPU_HEAP", "1"),
+    ("VICTORY_PARTIAL_WRITTEN", "1"),
+    // A pipeline still being made is waited for 25 ms at most
+    ("VICTORY_PIPELINE_WAIT_MS", "25"),
+    ("VICTORY_CARD_AWAKE", "1"),
+    ("VICTORY_TEXTURE_CATCHUP", "0"),
+    ("VICTORY_TEXTURE_STAGE_MS", "16"),
+    // Arbor-mix measured without the memory stack (slot eviction, allocator trims, budget packing)
+    ("VICTORY_SLOT_EVICT", "0"),
+    ("VICTORY_ALLOCATOR_TRIM", "0"),
+    ("VICTORY_BUDGET_PACK", "0"),
+    // Heat haze left out; 02384a60fda6f2d0 drawn again (no cost measured there)
+    ("VICTORY_LEAVE_OUT", "731a39171b568298"),
+];
+
 /// The earlier runtime's `play-fast` switches (measured 5.8-6.9 fps median).
 const CLASSIC: &[(&str, &str)] = &[
     ("VICTORY_LOG", "info"),
@@ -105,11 +138,12 @@ const CLASSIC: &[(&str, &str)] = &[
 ];
 
 impl Preset {
-    pub const ALL: [Preset; 6] = [Preset::Fast, Preset::Performance, Preset::AllInOne, Preset::SeriesSFsr, Preset::RayTracing, Preset::Classic];
+    pub const ALL: [Preset; 7] = [Preset::Fast, Preset::Steady, Preset::Performance, Preset::AllInOne, Preset::SeriesSFsr, Preset::RayTracing, Preset::Classic];
 
     pub fn label(self) -> &'static str {
         match self {
             Preset::Fast => "Fast",
+            Preset::Steady => "Steady",
             Preset::Performance => "Performance",
             Preset::AllInOne => "All in one",
             Preset::SeriesSFsr => "Series S + FSR 3.1",
@@ -121,6 +155,10 @@ impl Preset {
     pub fn blurb(self) -> &'static str {
         match self {
             Preset::Fast => "Series X at 1440p, every\nspeed switch. 14 fps measured.",
+            // Not measured whole here; two of its switches ran slower in single runs on this
+            // project's PC (2026-12-01 sweep: SUBMIT_SPLIT with ASK_FIRST and OFF_LINE 14.2 fps,
+            // THIN_THREADS=6 with others 14.8, the baselines 16.5 and 18.9).
+            Preset::Steady => "Arbor-mix's profile (31 fps on\ntheir RTX 5070 Ti). Untested\nhere whole; parts ran slower.",
             Preset::Performance => "Fast, plus DLSS and frame\ngeneration, worker pools,\nbatched mapping, High priority.",
             Preset::AllInOne => "FSR 3.1 + the game's ray\ntracing + reflections stand-in.\nExperimental, slow with rays.",
             Preset::SeriesSFsr => "720p inside, AMD FSR 3.1 to\n1080p. Any GPU (AMD's DLLs).",
@@ -154,6 +192,12 @@ impl Preset {
         };
         if self.console() == Some("series-x") {
             out.push(("VICTORY_NATIVE_1440P", "1"));
+        }
+        if self == Preset::Steady {
+            for (k, v) in STEADY {
+                out.retain(|(key, _)| key != k);
+                out.push((k, v));
+            }
         }
         if self == Preset::Performance {
             // VIctory-NVIDIA's play-gta6-framegen.ps1: Vice-Tay's placed order (with its worker
@@ -343,7 +387,9 @@ pub fn play_command(c: &crate::config::Config, preset: Preset, game_exe: &str) -
     for (k, v) in &all {
         if KEPT.contains(&k.as_str()) || k == crate::jobs::PRIORITY {
             env.push((k.clone(), v.clone()));
-        } else if !MENU_OWNED.contains(&k.as_str()) && !FAST.iter().any(|(f, fv)| f == k && fv == v) {
+        } else if !MENU_OWNED.contains(&k.as_str())
+            && (!FAST.iter().any(|(f, fv)| f == k && fv == v) || (preset == Preset::Steady && STEADY.iter().any(|(s, _)| s == k)))
+        {
             args.push("--set".into());
             args.push(format!("{k}={v}"));
         }
@@ -396,6 +442,17 @@ mod tests {
         // No NVIDIA files in a default config: no DLSS asked for.
         assert_eq!(get(&env, "VICTORY_DLSS"), None);
         assert_eq!(get(&environment(&Config::default(), Preset::Fast), crate::jobs::PRIORITY), None);
+    }
+
+    #[test]
+    fn steady_sends_arbor_mixs_profile_whole_and_keeps_the_constants_heap_copied() {
+        let (args, _) = play_command(&Config::default(), Preset::Steady, "G/game_scarlett_master.exe");
+        for (k, v) in STEADY {
+            assert!(args.iter().any(|a| *a == format!("{k}={v}")), "{k}={v} is sent");
+        }
+        assert!(!args.iter().any(|a| a.starts_with("VICTORY_PORT_CONSTANTS") || a.starts_with("VICTORY_PORT_L0")));
+        let (fast, _) = play_command(&Config::default(), Preset::Fast, "G/game_scarlett_master.exe");
+        assert!(!fast.iter().any(|a| a.starts_with("VICTORY_SUBMIT_SPLIT") || a.starts_with("VICTORY_FORCE_PRESSURE")), "Fast is as before");
     }
 
     #[test]

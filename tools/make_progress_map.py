@@ -56,8 +56,8 @@ STEP_NAMES = ['found', 'cause known', 'fix in a build', 'seen in game', 'done']
 # up to its area's total and appear in its evidence, or the area is drawn as one block.
 SPLITS = {
     'Shader programs': [('vertex and pixel', 14247), ('mesh', 8765), ('compute', 2682)],
-    'Runtime tests': [('victory-gpu', 1136), ('victory-hle and victory-loader', 647),
-                      ('victory-shader', 541), ('victory', 96)],
+    'Runtime tests': [('victory-gpu', 1140), ('victory-shader', 541), ('victory-hle', 473),
+                      ('victory', 96), ('victory-loader', 80)],
 }
 
 # The map's groups of measured areas: title, area name prefixes, what one item is.

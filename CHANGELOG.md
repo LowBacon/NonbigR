@@ -1,6 +1,74 @@
 # Changelog
 
-## Unreleased (2026-12-01)
+## Unreleased
+
+- **2026-12-04, progress from the logs:** mouth movement, the crash after loading a save and the
+  GPU failure (0x80070057) are done (100 %). Mouth movement: seen right in game on 0.4.4 and
+  confirmed by the player. The crash after loading: 32 complete bench runs loaded the save and ran
+  their full time, none crashed. The GPU failure: the 17 complete runs after the fix have none.
+  Overall: 72 % (71.5 %), from docs/progress.json. Frame rate (16 of 30 fps), textures, heads,
+  hardware ray tracing, reflections, the white screen and F1 settings across restarts stay where
+  their evidence puts them: the logs do not show them done.
+
+- **2026-12-03, built and unit-tested, the game not started: NonbigR's own runtime.** Built on
+  **Darner** `e6245bf5` (TrustNo1's VIctory-NVIDIA under a new name, codefloe.com, GPL-3.0-or-later)
+  and renamed NonbigR: crates `nonbigr-*`, program `nonbigr-runtime.exe`, switches `NONBIGR_*`
+  (`VICTORY_` and `DARNER_` still read), home `%LOCALAPPDATA%\NonbigR\home`. 12 commits of one
+  subject each in `patches/nonbigr-runtime/`: the audio delay, the FidelityFX stand-in, the shader
+  translator's last program, `PLACE_SETTLE`, Arbor-mix's `FORCE_PRESSURE` and `PORT_L0` (off), a
+  submission-wake benchmark, safety (the old saves folder never moved, no update check), the preload
+  per set of switches, NonbigR's name (the F1 credit to Darner kept), the mechanical rename
+  (`tools/to_nonbigr.py`), the runtime's own home, and three spots the rename broke (found by its tests). Left out where Darner has its own (the BC3
+  copy, depth state, ray tracing index cap, pipeline library trim); the 12 ported pull requests and
+  the scoped flush wait for measurements against Darner's rewrite. Tests: core 32, loader 94, app 126 pass; hle and GPU suites: the rename's 15 failures fixed, re-check pending; shader 559 pass on the same code before the rename (2 fail, Darner's own); the launcher 81 passed. The launcher
+  builds `apps\nonbigr-runtime` (and Darner's and VIctory's layouts) and knows its `NONBIGR_` marker.
+  `bench/measure-next.sh nonbigr` is prepared (0.5.0's runtime against it, alternating, its own home
+  and cache), not run. Darner's own figures (RTX 5070, 1440p DLAA): 16.3-16.7 fps against 14.1; not
+  measured on NonbigR's test PC; 30 fps not reached in any measured run.
+
+## 2026-12-03 - NonbigR 0.5.0: a redesigned launcher, a new runtime inside
+
+The release's `NonbigR.exe` carries the runtime built from VIctory-NVIDIA `5fabb46e` and all 44
+commits of the patch (0.4.4 carried an older base). Commits 1-37 ran the hands-free bench in game
+(2026-12-01, 13.7-20.5 fps median), 38-41 one warm-up run (2026-12-02); 42-44 are built and
+unit-tested, not yet run in the game. After updating, Prepare runs once more (new shader keys).
+Since 0.4.4, in the order they were made (newest first):
+
+- **2026-12-03, release:** the Steady preset's description says it is not measured here as a
+  whole and that two of its switches ran slower in single runs of an earlier sweep (2026-12-01:
+  `SUBMIT_SPLIT` with `ASK_FIRST` and `OFF_LINE` 14.2 fps, `THIN_THREADS=6` with others 14.8, the
+  baselines 16.5 and 18.9). A benchmark of the runtime's fault-safe copy on the test PC's
+  processor: as fast as `memcpy` from 4 KiB up, so nothing to gain there. README, ENGINEERING_STATUS
+  and docs/dev/DEVELOPMENT.md brought up to date.
+
+
+- **2026-12-03, latest, built and unit-tested, the game not started:** Arbor-mix's
+  `VICTORY_PORT_L0` ported to the runtime (commit `e403230d`, off by default; only with
+  `VICTORY_PORT_CONSTANTS=1 VICTORY_PORT_L0=1`): the title's 32-bit graphics heap remade as a
+  driver L0 heap at its own addresses instead of imported memory, which NVIDIA serves 8-22 times
+  slower. New unit tests on WARP pass (the heap mapped and read by the card, a thread held still,
+  the groomed mapping landing in the hole); victory-gpu 1,140 and victory-hle 473 tests pass. The
+  patch now has 44 commits. Not measured in the game: docs/research/PORT_L0_PLAN.md.
+
+- **2026-12-03, later, built and unit-tested, the game not started:** a **Steady** preset in the
+  launcher with 0Arbor0/Arbor-mix's measured profile (31.0 fps on their RTX 5070 Ti / Ryzen 7
+  9700X; not yet measured on NonbigR), its `VICTORY_FORCE_PRESSURE` ported to the runtime (off by
+  default), a survey of Arbor-mix, VIctory-Hydra, longroad and VIctory-LITE, and a benchmark of
+  `VICTORY_PASSES_HOT` on this PC's processor (`1` worse under load: the default stays off).
+  docs/research/OTHER_PROJECTS.md has the details.
+
+- **2026-12-03, launcher 0.5.0, built and unit-tested (79 tests), the game not started:** a new
+  look you set yourself. Settings has sections (Appearance, Game & graphics, Downloads, Updates,
+  Folders, Advanced); Appearance holds 8 themes plus a custom one from three colours, drifting
+  colours, brighter text, navigation as a side rail, top tabs or a dock, five backgrounds (aurora,
+  neon grid, gradient, solid, the game's own art), four card styles (glass, solid, outline, neon),
+  slanted or upright headings, roundness, size and density, and a pointer light. The Play page is
+  rebuilt around one button that shows the next step, with five status lights. Messages now show
+  as a toast (before, some were never shown). Memory: the launcher shows its own use (the game not
+  counted), a Lite mode keeps no art and redraws little, the window gives its memory back when
+  minimized, the launcher minimizes when the game starts (or stays, or closes: your choice), and
+  the embedded runtime is no longer read at every start. A settings file from before keeps every
+  setting. CI builds and tests the launcher on every push (`.github/workflows/launcher.yml`).
 
 - **2026-12-02, evening, built and unit-tested, not yet measured in the game:** the hardware ray
   tracing path's decoded index buffers have a memory cap (`VICTORY_HWRT_DECODED_IB_MB`, 256 MB)
