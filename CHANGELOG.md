@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **2026-12-04, progress from the logs:** mouth movement, the crash after loading a save and the
+  GPU failure (0x80070057) are done (100 %). Mouth movement: seen right in game on 0.4.4 and
+  confirmed by the player. The crash after loading: 32 complete bench runs loaded the save and ran
+  their full time, none crashed. The GPU failure: the 17 complete runs after the fix have none.
+  Overall: 72 % (71.5 %), from docs/progress.json. Frame rate (16 of 30 fps), textures, heads,
+  hardware ray tracing, reflections, the white screen and F1 settings across restarts stay where
+  their evidence puts them: the logs do not show them done.
+
 - **2026-12-03, built and unit-tested, the game not started: NonbigR's own runtime.** Built on
   **Darner** `e6245bf5` (TrustNo1's VIctory-NVIDIA under a new name, codefloe.com, GPL-3.0-or-later)
   and renamed NonbigR: crates `nonbigr-*`, program `nonbigr-runtime.exe`, switches `NONBIGR_*`

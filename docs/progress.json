@@ -1,6 +1,6 @@
 {
   "title": "Road to a 100 % playable build",
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "rule": "Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fix in a build 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.",
   "areas": [
     {
@@ -29,16 +29,16 @@
     {
       "name": "GPU failure: host command list did not close (0x80070057)",
       "weight": 8,
-      "step": 4,
+      "step": 5,
       "kind": "step",
-      "evidence": "Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7 (the console copies bytes; D3D12 refuses copies between format families). Fixed: such copies go through a buffer on the card. The same new-game save that failed at 5 min 17 s of world ran 10 minutes without a failure (exit code 0). One run so far."
+      "evidence": "Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none."
     },
     {
       "name": "Crash after loading a save",
       "weight": 4,
-      "step": 4,
+      "step": 5,
       "kind": "step",
-      "evidence": "Fixed in 0.3.0; a session ran 12 minutes past the old crash point."
+      "evidence": "Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH)."
     },
     {
       "name": "White screen while driving",
@@ -102,9 +102,9 @@
     {
       "name": "Mouth animation",
       "weight": 3,
-      "step": 4,
+      "step": 5,
       "kind": "step",
-      "evidence": "Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound right (player's report)."
+      "evidence": "Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04."
     },
     {
       "name": "F1 settings kept across restarts",

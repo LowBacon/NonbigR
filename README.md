@@ -185,17 +185,17 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 ## Current status
 
 <!-- board:start -->
-### Overall: **69 %** of the way to a playable build
+### Overall: **72 %** of the way to a playable build
 
-`███████████████████████████░░░░░░░░░░░░░` **68.5 %** (updated 2026-12-03)
+`████████████████████████████░░░░░░░░░░░░` **71.5 %** (updated 2026-12-04)
 
 | Area | Progress | Weight | Evidence |
 |---|---|---|---|
 | 🟡 World frame rate (goal 30 fps) | `██████████░░░░░░░░░░` **53.3 %** | 30 | Hands-free bench 2026-12-01 on the frozen save (ray tracing off, DLSS balanced, frame generation off): 13.7 to 20.5 fps median across runs of the same build (run-to-run spread 14-18 fps). The submitting thread prepares each frame for 45-61 ms (refreshing host copies of title memory about 25 ms in 43 flushes, copies to the card about 10 ms) while the card idles 38-41 ms. 30 fps not reached. The runtime changes of 2026-12-02 (scoped flush, 12 ported pull requests) are built and tested, not yet measured in game. |
 | ✅ Shader programs pass Microsoft's validator | `████████████████████` **100 %** | 12 | Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game. |
 | 🟡 Black or late textures | `████████████░░░░░░░░` **60 %** | 6 | Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Not yet seen in game. |
-| 🟢 GPU failure: host command list did not close (0x80070057) | `████████████████░░░░` **80 %** | 8 | Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7 (the console copies bytes; D3D12 refuses copies between format families). Fixed: such copies go through a buffer on the card. The same new-game save that failed at 5 min 17 s of world ran 10 minutes without a failure (exit code 0). One run so far. |
-| 🟢 Crash after loading a save | `████████████████░░░░` **80 %** | 4 | Fixed in 0.3.0; a session ran 12 minutes past the old crash point. |
+| ✅ GPU failure: host command list did not close (0x80070057) | `████████████████████` **100 %** | 8 | Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none. |
+| ✅ Crash after loading a save | `████████████████████` **100 %** | 4 | Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH). |
 | 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** | 4 | Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. |
 | ✅ Pipelines made ahead (no stutter) | `████████████████████` **100 %** | 5 | 0.4.3 preloaded every recorded pipeline before the game started (76,595 in 26.3 min). 0.4.4: a change of shader-affecting settings (ray tracing) preloads again instead of stuttering. |
 | 🟡 Reflections | `████████░░░░░░░░░░░░` **40 %** | 5 | Cause known: reflection rays miss without the game's ray-tracing structures; the estimate covers opaque surfaces only. |
@@ -204,7 +204,7 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 | 🟡 Hardware ray tracing (DXR 1.1) | `████████████░░░░░░░░` **60 %** | 4 | In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game. |
 | 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70.4 %** | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. |
 | ✅ Runtime tests | `████████████████████` **100 %** | 3 | cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 44 commits (2026-12-03, the runtime inside 0.5.0): victory-gpu 1,140 (lib), victory-shader 541 (lib), victory-hle 473 (lib), victory 96, victory-loader 80 passed, 0 failed. Ignored by design: 68 GPU benchmarks and machine-specific checks, 11 shader, 2 app. One write-watch test can fail in a full parallel run (shared global state) and passes alone. |
-| 🟢 Mouth animation | `████████████████░░░░` **80 %** | 3 | Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound right (player's report). |
+| ✅ Mouth animation | `████████████████████` **100 %** | 3 | Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04. |
 | 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
 | ✅ Launcher and tool tests | `████████████████████` **100 %** | 2 | cargo test -p nonbigr-launcher (2026-12-04): 81 passed, 0 failed. |
 <!-- board:end -->
@@ -221,7 +221,7 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 | ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
 | ✅ | **Tests**: launcher 81 of 81; runtime suites, see [Testing](#testing) | Passing (2026-12-04) |
 | ✅ | **No game files shipped**, game reaches only this PC (loopback) | Done |
-| 🟢 | **Crash after loading a save** | Fixed, seen in game (0.3.0) |
+| ✅ | **Crash after loading a save** | Done: fixed in 0.3.0; 32 complete bench runs loaded the save and ran their full time, none crashed (2026-12-01/02) |
 | 🟡 | **Black or late textures**: gray stand-ins instead of black; Memory: Balanced | In a build, not tested in game |
 | 🟡 | **Broken heads** (0.4.0's base) | Fixed upstream, not tested in game |
 | 🟡 | **Hardware ray tracing** (DXR 1.1, Ray tracing preset) | In a build, not tested in game |
@@ -229,8 +229,9 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 | 🟡 | **Stutter after changing settings**: switching ray tracing on made hundreds of pipelines a second mid-game (seconds at 0.2-0.9 fps); 0.4.4 preloads once instead | Cause seen in game; fix in a build |
 | 🟡 | **F1 menu redesign** (NonbigR colours) | Rendered offline, not seen in game |
 | 🟡 | **Frame rate of 0.4.3**: 10.9 fps median with ray tracing on and frame generation off; the card idles, CPU copy work (about 50 ms a frame) is the limit | Measured in game 2026-11-30 |
-| 🟢 | **Cutscenes** (new game from the start, 0.4.4): play in time, mouth movement and sound right; some stutter and a few small details load late | Seen in game 2026-12-01 |
-| 🟢 | **GPU failure "host command list did not close" (0x80070057)**: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer | Fixed; the save that failed at 5 min ran 10 min clean (2026-12-01, one run) |
+| ✅ | **Mouth movement**: mouths move in time with speech in the cutscenes | Done: seen in game on 0.4.4 (2026-12-01), confirmed by the player 2026-12-04 |
+| 🟢 | **Cutscenes** (new game from the start, 0.4.4): play in time, with sound right; some stutter and a few small details load late | Seen in game 2026-12-01 |
+| ✅ | **GPU failure "host command list did not close" (0x80070057)**: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer | Done: 17 complete bench runs after the fix, none failed (2026-12-01/02) |
 | ⚪ | **Missions, loading times** on 0.4.x | Not measured |
 | ⚪ | **Input lag** | Not measured |
 | 🔴 | **30 fps without frame generation** | Not reached in any measured run |
