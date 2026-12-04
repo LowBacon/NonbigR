@@ -12,6 +12,35 @@ use crate::config::Config;
 use crate::jobs::{self, Job, Kind};
 use crate::setup::Status;
 
+/// The runtime source's layout: NonbigR's own runtime (`apps/nonbigr-runtime`, from 0.6),
+/// Darner's (`apps/darner`) or VIctory's (`apps/victory`, earlier bases). Its package, its
+/// shader crate and its program follow.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Source {
+    pub package: &'static str,
+    pub shader: &'static str,
+}
+
+impl Source {
+    pub fn of(src: &Path) -> Option<Source> {
+        if src.join("apps").join("nonbigr-runtime").is_dir() {
+            Some(Source { package: "nonbigr-runtime", shader: "nonbigr-shader" })
+        } else if src.join("apps").join("darner").is_dir() {
+            Some(Source { package: "darner", shader: "darner-shader" })
+        } else if src.join("apps").join("victory").is_dir() {
+            Some(Source { package: "victory", shader: "victory-shader" })
+        } else {
+            None
+        }
+    }
+
+    /// The built program: `target/release/<package>.exe`.
+    pub fn exe(src: &Path) -> PathBuf {
+        let package = Source::of(src).map_or("victory", |s| s.package);
+        src.join("target").join("release").join(format!("{package}.exe"))
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
     Environment,
@@ -470,15 +499,16 @@ impl Build {
                 }
             }
             Stage::Configuration => {
-                if !src.join("Cargo.toml").is_file() || !src.join("apps").join("victory").is_dir() {
-                    self.set(stage, Status::Blocked("set the runtime's source folder (with Cargo.toml and apps\\victory) in Settings".into()));
+                if !src.join("Cargo.toml").is_file() || Source::of(&src).is_none() {
+                    self.set(stage, Status::Blocked("set the runtime's source folder (with Cargo.toml and apps\\darner or apps\\victory) in Settings".into()));
                     self.stop_rest("waits for the source folder");
                 } else {
                     let channel = std::fs::read_to_string(src.join("rust-toolchain.toml"))
                         .ok()
                         .and_then(|t| t.lines().find(|l| l.trim_start().starts_with("channel")).map(|l| l.split('"').nth(1).unwrap_or("").to_string()))
                         .unwrap_or_else(|| "the default toolchain".into());
-                    self.set(stage, Status::Done(format!("release profile, package victory, {channel}")));
+                    let package = Source::of(&src).map_or("victory", |s| s.package);
+                    self.set(stage, Status::Done(format!("release profile, package {package}, {channel}")));
                 }
             }
             Stage::Download => {
@@ -493,7 +523,8 @@ impl Build {
                 self.set(stage, Status::Done(msg));
             }
             Stage::Rust => {
-                if self.start_job(stage, Kind::Build, &cargo, &["build", "--release", "-p", "victory", "--message-format=json-render-diagnostics"], Some(&src), &[], &logs) {
+                let package = Source::of(&src).map_or("victory", |s| s.package);
+                if self.start_job(stage, Kind::Build, &cargo, &["build", "--release", "-p", package, "--message-format=json-render-diagnostics"], Some(&src), &[], &logs) {
                     self.set(Stage::Native, Status::Running(0, None));
                 } else {
                     self.stop_rest("the compile did not start");
@@ -501,7 +532,7 @@ impl Build {
             }
             Stage::Native => self.set(stage, Status::Done("built with the Rust components".into())),
             Stage::Shaders => {
-                let exe = src.join("target").join("release").join("victory.exe");
+                let exe = Source::exe(&src);
                 if !config.build_shaders {
                     self.set(stage, Status::NotApplicable("off in Settings (Home → Initialize does it too)".into()));
                 } else if !crate::scan::is_game_dir(Path::new(&config.game_dir)) {
@@ -523,7 +554,7 @@ impl Build {
             }
             Stage::Pipelines => {
                 let (_, cache, _) = config.folders_for(config.preset);
-                let exe = src.join("target").join("release").join("victory.exe");
+                let exe = Source::exe(&src);
                 if !Path::new(cache).join("pipelines").join("known-pipelines.bin").is_file() || !config.build_shaders {
                     self.set(stage, Status::NotApplicable("no recorded pipelines yet (they are written during play)".into()));
                 } else {
@@ -533,17 +564,19 @@ impl Build {
             }
             Stage::Tests => {
                 if config.build_tests {
-                    self.start_job(stage, Kind::Build, &cargo, &["test", "--release", "-p", "victory-shader", "--lib"], Some(&src), &[], &logs);
+                    let shader = Source::of(&src).map_or("victory-shader", |s| s.shader);
+                    self.start_job(stage, Kind::Build, &cargo, &["test", "--release", "-p", shader, "--lib"], Some(&src), &[], &logs);
                 } else {
                     self.set(stage, Status::NotApplicable("off in Settings (the shader tests take several minutes)".into()));
                 }
             }
             Stage::Output => {
-                let exe = src.join("target").join("release").join("victory.exe");
+                let exe = Source::exe(&src);
+                let name = exe.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
                 if !exe.is_file() {
-                    self.set(stage, Status::Failed("no target\\release\\victory.exe".into()));
+                    self.set(stage, Status::Failed(format!("no target\\release\\{name}")));
                 } else if !crate::update::looks_like_windows_program(&exe) {
-                    self.set(stage, Status::Failed("victory.exe is not a Windows program".into()));
+                    self.set(stage, Status::Failed(format!("{name} is not a Windows program")));
                 } else if !crate::deps::is_ours(&exe) {
                     self.set(stage, Status::Failed("this source is not NonbigR's runtime (its F1 menu does not name NonbigR)".into()));
                 } else {
@@ -587,6 +620,24 @@ pub fn status_text(s: &Status) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Darner's source layout and VIctory's: the package, the shader crate and the program follow.
+    #[test]
+    fn the_source_layout_names_the_package_and_the_program() {
+        let dir = std::env::temp_dir().join(format!("nonbigr-source-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(Source::of(&dir), None);
+        std::fs::create_dir_all(dir.join("apps").join("victory")).unwrap();
+        assert_eq!(Source::of(&dir).map(|s| (s.package, s.shader)), Some(("victory", "victory-shader")));
+        assert!(Source::exe(&dir).ends_with(Path::new("target").join("release").join("victory.exe")));
+        std::fs::create_dir_all(dir.join("apps").join("darner")).unwrap();
+        assert_eq!(Source::of(&dir).map(|s| (s.package, s.shader)), Some(("darner", "darner-shader")));
+        assert!(Source::exe(&dir).ends_with(Path::new("target").join("release").join("darner.exe")));
+        std::fs::create_dir_all(dir.join("apps").join("nonbigr-runtime")).unwrap();
+        assert_eq!(Source::of(&dir).map(|s| (s.package, s.shader)), Some(("nonbigr-runtime", "nonbigr-shader")));
+        assert!(Source::exe(&dir).ends_with(Path::new("target").join("release").join("nonbigr-runtime.exe")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn cargos_messages_are_counted() {

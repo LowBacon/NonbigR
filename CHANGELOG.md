@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- **2026-12-03, built and unit-tested, the game not started: NonbigR's own runtime.** Built on
+  **Darner** `e6245bf5` (TrustNo1's VIctory-NVIDIA under a new name, codefloe.com, GPL-3.0-or-later)
+  and renamed NonbigR: crates `nonbigr-*`, program `nonbigr-runtime.exe`, switches `NONBIGR_*`
+  (`VICTORY_` and `DARNER_` still read), home `%LOCALAPPDATA%\NonbigR\home`. 12 commits of one
+  subject each in `patches/nonbigr-runtime/`: the audio delay, the FidelityFX stand-in, the shader
+  translator's last program, `PLACE_SETTLE`, Arbor-mix's `FORCE_PRESSURE` and `PORT_L0` (off), a
+  submission-wake benchmark, safety (the old saves folder never moved, no update check), the preload
+  per set of switches, NonbigR's name (the F1 credit to Darner kept), the mechanical rename
+  (`tools/to_nonbigr.py`), the runtime's own home, and three spots the rename broke (found by its tests). Left out where Darner has its own (the BC3
+  copy, depth state, ray tracing index cap, pipeline library trim); the 12 ported pull requests and
+  the scoped flush wait for measurements against Darner's rewrite. Tests: core 32, loader 94, app 126 pass; hle and GPU suites: the rename's 15 failures fixed, re-check pending; shader 559 pass on the same code before the rename (2 fail, Darner's own); the launcher 81 passed. The launcher
+  builds `apps\nonbigr-runtime` (and Darner's and VIctory's layouts) and knows its `NONBIGR_` marker.
+  `bench/measure-next.sh nonbigr` is prepared (0.5.0's runtime against it, alternating, its own home
+  and cache), not run. Darner's own figures (RTX 5070, 1440p DLAA): 16.3-16.7 fps against 14.1; not
+  measured on NonbigR's test PC; 30 fps not reached in any measured run.
+
 ## 2026-12-03 - NonbigR 0.5.0: a redesigned launcher, a new runtime inside
 
 The release's `NonbigR.exe` carries the runtime built from VIctory-NVIDIA `5fabb46e` and all 44

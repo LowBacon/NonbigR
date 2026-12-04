@@ -7,7 +7,8 @@ NonbigR lives in two places:
 | Repository | What you build there |
 |---|---|
 | **NonbigR** (this repository) | The launcher, `NonbigR.exe`; the diagnostic harness `nonbigr-gfxdiag`; the texture crate `nonbigr-texture`; the runtime patches |
-| **VIctory-NVIDIA** at `5fabb46e` plus `patches/victory-nvidia` | The runtime, `victory.exe` |
+| **VIctory-NVIDIA** at `5fabb46e` plus `patches/victory-nvidia` | The runtime, `victory.exe` (inside 0.5.0) |
+| **Darner** at `e6245bf5` plus `patches/nonbigr-runtime` | NonbigR's own runtime, `nonbigr-runtime.exe` (the next one, not in a release yet) |
 
 ## Toolchain
 
@@ -51,7 +52,28 @@ The patch holds 44 commits over 48 files, listed in
 are in the repository's history. Release 0.5.0's runtime was built from these 44 commits with thin
 LTO (`CARGO_PROFILE_RELEASE_LTO=thin`): the workspace's fat LTO has crashed rustc on this tree.
 
-The result is `target\release\victory.exe`. Its commands, as the launcher uses them:
+### NonbigR's own runtime (on Darner, the next one)
+
+```powershell
+git clone https://codefloe.com/TrustNo1/Darner
+cd Darner
+git checkout e6245bf5
+git switch -c nonbigr
+git apply ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-e6245bf5.patch
+cargo build --release -p nonbigr-runtime
+```
+
+Crates `nonbigr-*`, program `nonbigr-runtime.exe`, switches `NONBIGR_*`; `VICTORY_X` and
+`DARNER_X` are read as `NONBIGR_X`, so the launcher's presets work unchanged. Its tests:
+`cargo test --release -p nonbigr-gpu --lib` (and `nonbigr-shader --lib`, `nonbigr-hle --lib`,
+`nonbigr-runtime`, `nonbigr-loader`, `nonbigr-core`). What each commit does and what was left
+out: [patches/nonbigr-runtime/README.md](../../patches/nonbigr-runtime/README.md). Update the
+patch with `git diff -M e6245bf5 HEAD > ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-e6245bf5.patch`.
+A new Darner base: rename it with `python tools/to_nonbigr.py` in a Darner checkout, then bring
+the commits over.
+
+The result on VIctory-NVIDIA is `target\release\victory.exe` (`nonbigr-runtime.exe` on NonbigR's
+own, with the same commands). Its commands, as the launcher uses them:
 
 | Command | What it does |
 |---|---|

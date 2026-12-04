@@ -27,7 +27,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-03) and the import 
 | Runtime tests | 3 | 2330 of 2330 | 100% | `████████████████████` |
 | Mouth animation | 3 | 4 of 5: seen in game | 80% | `████████████████░░░░` |
 | F1 settings kept across restarts | 2 | 3 of 5: fix in a build | 60% | `████████████░░░░░░░░` |
-| Launcher and tool tests | 2 | 80 of 80 | 100% | `████████████████████` |
+| Launcher and tool tests | 2 | 81 of 81 | 100% | `████████████████████` |
 | **Weighted** | **100** | | **68.51%** | `██████████████░░░░░░` |
 
 ## Game imports
@@ -145,7 +145,7 @@ Bound in part:
 
 ## Tests passed
 
-**100%** (2410 of 2410 tests).
+**100%** (2411 of 2411 tests).
 
 | Part | Done | Of | % | |
 |---|---:|---:|---:|---|
@@ -154,11 +154,11 @@ Bound in part:
 | victory-hle | 473 | 473 | 100% | `████████████████████` |
 | victory | 96 | 96 | 100% | `████████████████████` |
 | victory-loader | 80 | 80 | 100% | `████████████████████` |
-| Launcher and tool tests | 80 | 80 | 100% | `████████████████████` |
+| Launcher and tool tests | 81 | 81 | 100% | `████████████████████` |
 
 *Runtime tests:* cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 44 commits (2026-12-03, the runtime inside 0.5.0): victory-gpu 1,140 (lib), victory-shader 541 (lib), victory-hle 473 (lib), victory 96, victory-loader 80 passed, 0 failed. Ignored by design: 68 GPU benchmarks and machine-specific checks, 11 shader, 2 app. One write-watch test can fail in a full parallel run (shared global state) and passes alone.
 
-*Launcher and tool tests:* cargo test -p nonbigr-launcher (2026-12-03, 0.5.0): 80 passed, 0 failed.
+*Launcher and tool tests:* cargo test -p nonbigr-launcher (2026-12-04): 81 passed, 0 failed.
 
 ## Pipelines made ahead
 

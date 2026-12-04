@@ -116,10 +116,10 @@
     {
       "name": "Launcher and tool tests",
       "weight": 2,
-      "done": 80,
-      "total": 80,
+      "done": 81,
+      "total": 81,
       "kind": "measured",
-      "evidence": "cargo test -p nonbigr-launcher (2026-12-03, 0.5.0): 80 passed, 0 failed."
+      "evidence": "cargo test -p nonbigr-launcher (2026-12-04): 81 passed, 0 failed."
     }
   ]
 }

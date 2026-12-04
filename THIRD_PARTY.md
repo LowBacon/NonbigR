@@ -44,6 +44,13 @@ Licence note on upstreams (an observation, not legal advice): XCL's `crates/xcl/
   "GITHUB.COM/LOWBACON/NONBIGR - BUILT ON VICTORY-NVIDIA".
   Since 2026-12-01 GitHub answers HTTP 451 (unavailable for legal reasons) for this repository and for
   Marvisak/VIctory.
+- **Darner** by TrustNo1 (trustno1-coder, VIctory-NVIDIA's author), GPL-3.0-or-later, at `e6245bf5`
+  (its `main`, 2026-12-02; codefloe.com/TrustNo1/Darner): VIctory-NVIDIA under a new name, and the
+  base of NonbigR's own runtime, which renames it NonbigR
+  (`patches/nonbigr-runtime/nonbigr-runtime-on-darner-e6245bf5.patch`, built and unit-tested, not
+  yet in a release). Its many contributors are listed in its `CREDITS.md`, which the runtime keeps,
+  with Darner's README as `docs/README-darner.md`. NonbigR's F1 menu keeps the credit:
+  "GITHUB.COM/LOWBACON/NONBIGR - BUILT ON DARNER".
 - **Pull requests to VIctory-NVIDIA that the patch carries** (ported by NonbigR; each author's work,
   GPL-3.0-or-later like the runtime): #4774, #4775, #4757 by henriazz10; #4876, #4877 and the views' thread count of #4875 by Kenzim; #4759 by steven-seagull27;
   #4920 by xteral67;

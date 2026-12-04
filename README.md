@@ -44,8 +44,9 @@
 > [!WARNING]
 > **Upstream is blocked.** Since 2026-12-01, GitHub answers HTTP 451 (unavailable for legal
 > reasons) for VIctory-NVIDIA and VIctory, the runtimes NonbigR builds on. NonbigR's runtime patch
-> applies to VIctory-NVIDIA `5fabb46e`, which you need from an existing copy. Fixes now come from
-> NonbigR itself; see [where things stand](#where-things-stand-2026-12-03).
+> applies to VIctory-NVIDIA `5fabb46e`, which you need from an existing copy. Its author goes on
+> as **Darner** on codefloe.com. NonbigR's next runtime is its own, built on Darner
+> ([patches/nonbigr-runtime](patches/nonbigr-runtime/README.md)); see [where things stand](#where-things-stand-2026-12-03).
 
 ---
 
@@ -154,7 +155,22 @@ keeps the evidence):
   the game's addresses, so the card stops reading it as imported memory (8-22 times slower on
   NVIDIA). Off by default; [the plan and its tests](docs/research/PORT_L0_PLAN.md).
 
-**Next measurements, prepared and waiting** (one game at a time, alternating runs): the Steady
+**Next runtime: NonbigR's own** (built and unit-tested, not yet run in the game). It is
+**Darner** `e6245bf5` (VIctory-NVIDIA under a new name, by the same author, on codefloe.com since
+2026-12-02) with NonbigR's work on top in 12 commits of one subject each, renamed NonbigR:
+program `nonbigr-runtime.exe`, switches `NONBIGR_*`, home `%LOCALAPPDATA%\NonbigR\home`
+([patches/nonbigr-runtime](patches/nonbigr-runtime/README.md)). Earlier `VICTORY_` and `DARNER_`
+switches and settings files still work. Your `%LOCALAPPDATA%\victory` folder (your earlier saves)
+is never moved, and the runtime makes no update request of its own. Darner's own measurements
+(its maintainer's RTX 5070, 1440p DLAA): 16.3-16.7 fps against 14.1 before its write-watch and
+heap changes (the graphics heap as watched memory with a twin on the card, 256-byte constant
+buffers, the title's known write sites watched directly, askings joined by their cost) and
+2.7-2.9 GB less committed memory. The 12 ported pull requests wait until each is measured against
+Darner's rewrite of that code. Not in a release until it is measured on the test PC
+(`bench/measure-next.sh nonbigr`: 0.5.0's runtime against it, alternating). Tests: core 32, loader 94, app 126 pass; hle and GPU suites: the rename's 15 failures fixed, re-check pending; shader 559 pass on the same code before the rename (2 fail, Darner's own) ([details](patches/nonbigr-runtime/README.md#checked)).
+
+**Next measurements, prepared and waiting** (one game at a time, alternating runs): NonbigR's own
+runtime against 0.5.0's; the Steady
 preset against Fast; Steady with and without the L0 heap; the write-watch asking on its own thread
 (`VICTORY_ASK_FIRST`); and `VICTORY_PASSES_HOT=0`, which a benchmark on this processor found
 better than the current `1` with every core busy. Separate runs of one build ranged from 14
@@ -190,7 +206,7 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 | ✅ Runtime tests | `████████████████████` **100 %** | 3 | cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 44 commits (2026-12-03, the runtime inside 0.5.0): victory-gpu 1,140 (lib), victory-shader 541 (lib), victory-hle 473 (lib), victory 96, victory-loader 80 passed, 0 failed. Ignored by design: 68 GPU benchmarks and machine-specific checks, 11 shader, 2 app. One write-watch test can fail in a full parallel run (shared global state) and passes alone. |
 | 🟢 Mouth animation | `████████████████░░░░` **80 %** | 3 | Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound right (player's report). |
 | 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
-| ✅ Launcher and tool tests | `████████████████████` **100 %** | 2 | cargo test -p nonbigr-launcher (2026-12-03, 0.5.0): 80 passed, 0 failed. |
+| ✅ Launcher and tool tests | `████████████████████` **100 %** | 2 | cargo test -p nonbigr-launcher (2026-12-04): 81 passed, 0 failed. |
 <!-- board:end -->
 
 ### What is done, what is not, what is not tested
@@ -199,10 +215,11 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 |---|---|---|
 | ✅ | **Launcher 0.5.0** (Rust, egui): 7 pages, themes and layouts of your own, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running (2026-12-03) |
 | ✅ | **Runtime on VIctory-NVIDIA `5fabb46e`** with 44 commits, inside 0.5.0 | Commits 1-37 ran the bench in game (2026-12-01), 38-41 one warm-up run (2026-12-02); 42-44 built and unit-tested only |
+| 🟡 | **NonbigR's own runtime** (`nonbigr-runtime.exe`): Darner `e6245bf5` (VIctory-NVIDIA's successor) with 12 NonbigR commits, [patches/nonbigr-runtime](patches/nonbigr-runtime/README.md) | Built and unit-tested (2026-12-03); not run in the game, not in a release |
 | ✅ | **Shader and pipeline preload**: 76,595 pipelines made before the game starts (26.3 min, once) | Done, seen in game |
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
 | ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
-| ✅ | **Tests**: launcher 80 of 80; runtime suites, see [Testing](#testing) | Passing (2026-12-03) |
+| ✅ | **Tests**: launcher 81 of 81; runtime suites, see [Testing](#testing) | Passing (2026-12-04) |
 | ✅ | **No game files shipped**, game reaches only this PC (loopback) | Done |
 | 🟢 | **Crash after loading a save** | Fixed, seen in game (0.3.0) |
 | 🟡 | **Black or late textures**: gray stand-ins instead of black; Memory: Balanced | In a build, not tested in game |
@@ -423,7 +440,7 @@ other hardware and are not claimed here.
 ```powershell
 git clone https://github.com/LowBacon/NonbigR
 cd NonbigR
-cargo test -p nonbigr-launcher          # 80 tests
+cargo test -p nonbigr-launcher          # 81 tests
 cargo build --release -p nonbigr-launcher
 # -> target\release\NonbigR.exe (without a runtime inside)
 ```
@@ -438,6 +455,19 @@ git apply ..\NonbigR\patches\victory-nvidia\nonbigr-on-victory-nvidia-5fabb46e.p
 cargo build --release -p victory        # about 6 minutes on 16 threads
 # -> target\release\victory.exe
 ```
+
+NonbigR's own runtime (the next one, not in a release yet):
+
+```powershell
+git clone https://codefloe.com/TrustNo1/Darner
+cd Darner
+git checkout e6245bf5
+git apply ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-e6245bf5.patch
+cargo build --release -p nonbigr-runtime
+# -> target\release\nonbigr-runtime.exe (VICTORY_ and DARNER_ settings still work)
+```
+
+The Build Manager builds every layout (`apps\nonbigr-runtime`, `apps\darner`, `apps\victory`).
 
 For in-run A/B measurements, build with `--features ab` and run with
 `VICTORY_AB=<seconds>,<switch>,<switch>,...`; `python tools/ab_report.py <log>` sums it up.
@@ -464,12 +494,13 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| Launcher | `cargo test -p nonbigr-launcher` | 80 passed, 0 failed (2026-12-03) |
+| Launcher | `cargo test -p nonbigr-launcher` | 81 passed, 0 failed (2026-12-04) |
 | Runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | 541 passed, 0 failed, 11 ignored (2026-12-03) |
 | Runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | 1,140 passed, 0 failed, 68 ignored benchmarks and machine-specific checks (2026-12-03; one write-watch test can fail in a full parallel run because it shares global state, and passes alone) |
 | Runtime: app | `cargo test --release -p victory` | 96 passed, 0 failed, 2 ignored (2026-12-03) |
 | Runtime: HLE | `cargo test --release -p victory-hle --lib` | 473 passed, 0 failed (2026-12-03) |
 | Runtime: loader | `cargo test --release -p victory-loader` | 80 passed, 0 failed (2026-12-03) |
+| NonbigR's own runtime (next) | `cargo test --release -p nonbigr-<crate>` in its checkout | core 32, loader 94, app 126 pass; hle and GPU suites: the rename's 15 failures fixed, re-check pending; shader 559 pass on the same code before the rename (2 fail, Darner's own) (2026-12-04) |
 | Shader census (your game files) | `victory translate --validate` ([docs/TESTING.md](docs/TESTING.md)) | 25,694 of 25,694 validated (2026-12-01) |
 | In-game bench (hands-free) | `bash tools/bench.sh` / `tools/sweep.sh` ([docs/TESTING.md](docs/TESTING.md)) | 10 complete runs, 2026-12-01 |
 | Graphics checks (WARP or your card) | `cargo test -p nonbigr-gfxdiag` (`NONBIGR_ADAPTER=hw` for your card) | see [docs/STATUS.md](docs/STATUS.md) |

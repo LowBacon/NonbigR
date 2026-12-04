@@ -157,8 +157,10 @@ pub fn check(config: &Config, sys: &System) -> Vec<Check> {
 
 /// What NonbigR's runtimes carry and other builds of VIctory do not: its repository line in
 /// the F1 menu (`NONBIGR` since 0.4.0) or
-/// its own switch, the sound delay (every runtime of the project since 0.1, Classic too).
-const MARKERS: [&[u8]; 2] = [b"GITHUB.COM/LOWBACON/NONBIGR", b"VICTORY_AUDIO_DELAY_MS"];
+/// its own switch, the sound delay (every runtime of the project since 0.1, Classic too;
+/// `DARNER_` on Darner, `NONBIGR_` on NonbigR's own runtime).
+const MARKERS: [&[u8]; 4] =
+    [b"GITHUB.COM/LOWBACON/NONBIGR", b"VICTORY_AUDIO_DELAY_MS", b"DARNER_AUDIO_DELAY_MS", b"NONBIGR_AUDIO_DELAY_MS"];
 
 /// Whether `exe` is one of NonbigR's runtimes, read from the file (it is not run).
 pub fn is_ours(exe: &Path) -> bool {
@@ -180,11 +182,18 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("nonbigr-ours-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (ours, other) = (dir.join("ours.exe"), dir.join("other.exe"));
+        let (darner, darner_other) = (dir.join("darner.exe"), dir.join("darner-other.exe"));
         std::fs::write(&ours, b"MZ...VICTORY_AUDIO_DELAY_MS...").unwrap();
         std::fs::write(&other, b"MZ...VICTORY_LOG...").unwrap();
+        std::fs::write(&darner, b"MZ...DARNER_AUDIO_DELAY_MS...").unwrap();
+        std::fs::write(&darner_other, b"MZ...DARNER_LOG...").unwrap();
         let (a, b) = (is_ours(&ours), is_ours(&other));
+        let (c, d) = (is_ours(&darner), is_ours(&darner_other));
+        let own = dir.join("own.exe");
+        std::fs::write(&own, b"MZ...NONBIGR_AUDIO_DELAY_MS...").unwrap();
+        let e = is_ours(&own);
         let _ = std::fs::remove_dir_all(&dir);
-        assert!(a && !b);
+        assert!(a && !b && c && !d && e);
         assert!(!is_ours(Path::new("no such file.exe")));
     }
 

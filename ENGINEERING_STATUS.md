@@ -85,7 +85,13 @@ card read the title's memory over the PCIe bus, 2.6-3.3 fps against 18.5-18.9 (r
 ## Upstream
 
 trustno1-coder/VIctory-NVIDIA and Marvisak/VIctory answer HTTP 451 (blocked for legal reasons) since
-2026-12-01. NonbigR's base stays `5fabb46e`; fixes come from NonbigR from here on.
+2026-12-01. VIctory-NVIDIA's author goes on as **Darner** (codefloe.com/TrustNo1/Darner, from
+2026-12-02). NonbigR 0.5.0 stays on `5fabb46e`; the next runtime is NonbigR's own: Darner
+`e6245bf5` with 12 NonbigR commits, renamed (`nonbigr-runtime.exe`, `NONBIGR_` switches;
+`patches/nonbigr-runtime/`; tests: core 32, loader 94, app 126 pass; hle and GPU suites: the rename's 15 failures fixed, re-check pending; shader 559 pass on the same code before the rename (2 fail, Darner's own)). It goes into a release only after
+the `nonbigr` measurement below. Darner's own figures (RTX 5070, 1440p DLAA):
+16.3-16.7 fps against 14.1 from `HEAP_TWIN`, `CBV_ALIGN`, `WRITE_SITES`, `ASK_JOIN_COST` and page
+buffers mode 3 (2.7-2.9 GB less committed).
 
 ## Next, by measured impact
 
@@ -94,6 +100,9 @@ threads in `wide_each_scoped` 24.8 %, recording into the driver (`card_record`) 
 title memory (`host::read`) 9.5 %, copies (`copy_mapped`) 8.2 %, asking the write watch
 (`kernel_written`) 8.2 %. The next game runs, in order:
 
+0. **nonbigr**: 0.5.0's runtime against NonbigR's own (on Darner), the same options,
+   alternating, after one warm-up run of the new one (own home and shader cache). Decides the next
+   release's runtime.
 1. **steady**: the launcher's Steady preset (Arbor-mix's profile) against Fast, alternating.
 2. **l0**: Steady against Steady with `VICTORY_PORT_CONSTANTS=1 VICTORY_PORT_L0=1`; the log must
    say `path driver L0`. This is what would take the 17 MB a frame of the 32-bit heap's refreshes
