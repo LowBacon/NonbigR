@@ -122,14 +122,7 @@ impl Gpu {
             let mut highest = 0u32;
             for sm in (0x60..=0x69).rev() {
                 let mut d = D3D12_FEATURE_DATA_SHADER_MODEL { HighestShaderModel: D3D_SHADER_MODEL(sm) };
-                if device
-                    .CheckFeatureSupport(
-                        D3D12_FEATURE_SHADER_MODEL,
-                        &mut d as *mut _ as *mut c_void,
-                        size_of_val(&d) as u32,
-                    )
-                    .is_ok()
-                {
+                if device.CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL, &mut d as *mut _ as *mut c_void, size_of_val(&d) as u32).is_ok() {
                     highest = d.HighestShaderModel.0 as u32;
                     break;
                 }
@@ -144,10 +137,8 @@ impl Gpu {
                 0
             };
 
-            let queue: ID3D12CommandQueue = device.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC {
-                Type: D3D12_COMMAND_LIST_TYPE_DIRECT,
-                ..Default::default()
-            })?;
+            let queue: ID3D12CommandQueue =
+                device.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC { Type: D3D12_COMMAND_LIST_TYPE_DIRECT, ..Default::default() })?;
             let fence: ID3D12Fence = device.CreateFence(0, D3D12_FENCE_FLAG_NONE)?;
             Ok(Gpu {
                 device,
@@ -170,8 +161,7 @@ impl Gpu {
         // SAFETY: the allocator and list live until the fence says the GPU is done.
         unsafe {
             let alloc: ID3D12CommandAllocator = self.device.CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT)?;
-            let list: ID3D12GraphicsCommandList =
-                self.device.CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, &alloc, None)?;
+            let list: ID3D12GraphicsCommandList = self.device.CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, &alloc, None)?;
             record(&list)?;
             list.Close()?;
             let started = Instant::now();
@@ -231,7 +221,13 @@ impl Gpu {
         out
     }
 
-    pub fn buffer(&self, heap: D3D12_HEAP_TYPE, size: u64, flags: D3D12_RESOURCE_FLAGS, state: D3D12_RESOURCE_STATES) -> Result<ID3D12Resource> {
+    pub fn buffer(
+        &self,
+        heap: D3D12_HEAP_TYPE,
+        size: u64,
+        flags: D3D12_RESOURCE_FLAGS,
+        state: D3D12_RESOURCE_STATES,
+    ) -> Result<ID3D12Resource> {
         let desc = D3D12_RESOURCE_DESC {
             Dimension: D3D12_RESOURCE_DIMENSION_BUFFER,
             Width: size,
@@ -257,21 +253,15 @@ impl Gpu {
         let mut res: Option<ID3D12Resource> = None;
         // SAFETY: descriptors are locals; the out pointer is a local Option.
         unsafe {
-            self.device.CreateCommittedResource(
-                &props,
-                D3D12_HEAP_FLAG_NONE,
-                desc,
-                state,
-                clear.map(|c| c as *const _),
-                &mut res,
-            )?;
+            self.device.CreateCommittedResource(&props, D3D12_HEAP_FLAG_NONE, desc, state, clear.map(|c| c as *const _), &mut res)?;
         }
         res.ok_or_else(|| Error::Fail("CreateCommittedResource gave no resource".into()))
     }
 
     /// An upload buffer holding `bytes`.
     pub fn upload(&self, bytes: &[u8]) -> Result<ID3D12Resource> {
-        let buf = self.buffer(D3D12_HEAP_TYPE_UPLOAD, bytes.len().max(1) as u64, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ)?;
+        let buf =
+            self.buffer(D3D12_HEAP_TYPE_UPLOAD, bytes.len().max(1) as u64, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ)?;
         // SAFETY: the mapping covers the whole buffer, which is at least `bytes.len()` long.
         unsafe {
             let mut p: *mut c_void = std::ptr::null_mut();
@@ -289,7 +279,10 @@ impl Gpu {
             let mut err: Option<ID3DBlob> = None;
             if let Err(e) = D3D12SerializeRootSignature(desc, D3D_ROOT_SIGNATURE_VERSION_1, &mut blob, Some(&mut err)) {
                 let msg = err
-                    .map(|b| String::from_utf8_lossy(std::slice::from_raw_parts(b.GetBufferPointer().cast::<u8>(), b.GetBufferSize())).into_owned())
+                    .map(|b| {
+                        String::from_utf8_lossy(std::slice::from_raw_parts(b.GetBufferPointer().cast::<u8>(), b.GetBufferSize()))
+                            .into_owned()
+                    })
                     .unwrap_or_default();
                 return Err(Error::Fail(format!("root signature: {e} {msg}")));
             }
@@ -541,9 +534,7 @@ pub fn gpu_upload_heap_supported(gpu: &Gpu) -> bool {
     let mut o16 = D3D12_FEATURE_DATA_D3D12_OPTIONS16::default();
     // SAFETY: a sized out structure.
     unsafe {
-        gpu.device
-            .CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS16, &mut o16 as *mut _ as *mut c_void, size_of_val(&o16) as u32)
-            .is_ok()
+        gpu.device.CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS16, &mut o16 as *mut _ as *mut c_void, size_of_val(&o16) as u32).is_ok()
             && o16.GPUUploadHeapSupported.as_bool()
     }
 }
@@ -714,10 +705,7 @@ pub fn may_hang(source: CountSource, max: u32, guard: CountGuard) -> bool {
 /// Each draw adds 1/255 to red, so red counts draws up to 255.
 pub fn indirect_draws(gpu: &Gpu, source: CountSource, max: u32, guard: CountGuard) -> Result<(u32, Timings)> {
     assert!(max <= 255, "red channel counts at most 255 draws");
-    if !gpu.info.software
-        && may_hang(source, max, guard)
-        && !std::env::var("NONBIGR_ALLOW_HANG_REPRO").is_ok_and(|v| v == "1")
-    {
+    if !gpu.info.software && may_hang(source, max, guard) && !std::env::var("NONBIGR_ALLOW_HANG_REPRO").is_ok_and(|v| v == "1") {
         return Err(Error::Skip(
             "an unguarded count above MaxCommandCount hung an NVIDIA device once; not run on hardware \
              (NONBIGR_ALLOW_HANG_REPRO=1 runs it)"
@@ -972,9 +960,7 @@ pub fn check_bc1_texture(gpu: &Gpu) -> Result<Timings> {
                 Format: DXGI_FORMAT_BC1_UNORM,
                 ViewDimension: D3D12_SRV_DIMENSION_TEXTURE2D,
                 Shader4ComponentMapping: D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING,
-                Anonymous: D3D12_SHADER_RESOURCE_VIEW_DESC_0 {
-                    Texture2D: D3D12_TEX2D_SRV { MipLevels: 1, ..Default::default() },
-                },
+                Anonymous: D3D12_SHADER_RESOURCE_VIEW_DESC_0 { Texture2D: D3D12_TEX2D_SRV { MipLevels: 1, ..Default::default() } },
             }),
             heap.GetCPUDescriptorHandleForHeapStart(),
         );
@@ -1023,11 +1009,7 @@ pub fn check_bc1_texture(gpu: &Gpu) -> Result<Timings> {
             let got = px[y * 8 + x];
             let index = (u32::from_le_bytes([b[4], b[5], b[6], b[7]]) >> (2 * j)) & 3;
             let fixed = index < 2 || exact_ref[j] == [0, 0, 0, 0];
-            let ok = if fixed {
-                got == exact_ref[j]
-            } else {
-                near(got, exact_ref[j], 3) || near(got, nv_ref[j], 1)
-            };
+            let ok = if fixed { got == exact_ref[j] } else { near(got, exact_ref[j], 3) || near(got, nv_ref[j], 1) };
             if !ok {
                 bad.push(format!("({x},{y}) got {got:?} want {:?} or NVIDIA {:?}", exact_ref[j], nv_ref[j]));
             }

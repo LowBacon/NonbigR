@@ -31,8 +31,7 @@ pub enum BcFormat {
 }
 
 impl BcFormat {
-    pub const ALL: [BcFormat; 6] =
-        [BcFormat::Bc1, BcFormat::Bc3, BcFormat::Bc4, BcFormat::Bc5, BcFormat::Bc6h, BcFormat::Bc7];
+    pub const ALL: [BcFormat; 6] = [BcFormat::Bc1, BcFormat::Bc3, BcFormat::Bc4, BcFormat::Bc5, BcFormat::Bc6h, BcFormat::Bc7];
 
     /// The format for a request's BCPack mode. BC2 (mode 2) has no decoder
     /// in any inspected implementation; mode 0 means "no BCPack".
@@ -142,8 +141,7 @@ impl Backend for VictoryBackend {
     }
 
     fn decode(&self, format: BcFormat, src: &[u8], dst: &mut [u8]) -> Result<(), UnpackError> {
-        victory_formats::bcpack::decode(format.mode(), src, dst, &self.tables)
-            .map_err(|e| UnpackError::Stream(e.to_string()))
+        victory_formats::bcpack::decode(format.mode(), src, dst, &self.tables).map_err(|e| UnpackError::Stream(e.to_string()))
     }
 }
 
@@ -305,10 +303,7 @@ mod tests {
         let mut empty: [u8; 0] = [];
         assert!(matches!(unpack_strict(&FillsOnes, 1, &[0], &mut empty), Err(UnpackError::BadDestination { .. })));
         let mut odd = vec![SENTINEL; 12];
-        assert_eq!(
-            unpack_strict(&FillsOnes, 7, &[0], &mut odd),
-            Err(UnpackError::BadDestination { len: 12, block: 16 })
-        );
+        assert_eq!(unpack_strict(&FillsOnes, 7, &[0], &mut odd), Err(UnpackError::BadDestination { len: 12, block: 16 }));
         assert!(odd.iter().all(|&b| b == SENTINEL));
         let mut bc1 = vec![SENTINEL; 24];
         assert_eq!(unpack_strict(&FillsOnes, 1, &[0], &mut bc1), Ok(()));

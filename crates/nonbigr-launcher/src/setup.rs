@@ -177,7 +177,10 @@ impl Setup {
                 let blocking: Vec<&str> = checks.iter().filter(|c| c.blocks()).map(|c| c.name).collect();
                 if blocking.is_empty() {
                     let optional = checks.iter().filter(|c| c.state != crate::deps::State::Ok).count();
-                    self.set(step, Status::Done(format!("all required present; {optional} optional or recommended missing (see Diagnostics)")));
+                    self.set(
+                        step,
+                        Status::Done(format!("all required present; {optional} optional or recommended missing (see Diagnostics)")),
+                    );
                 } else {
                     self.set(step, Status::Blocked(format!("missing: {} (see Diagnostics for what to do)", blocking.join(", "))));
                     self.stop_rest("waits for the dependencies");
@@ -193,7 +196,10 @@ impl Setup {
                     self.set(step, Status::Blocked("the game folder lacks its archives (shaders.rpf): is the copy complete?".into()));
                     self.stop_rest("waits for complete game files");
                 } else {
-                    self.set(step, Status::Done(format!("{} {} : {} archives, {}", g.name, g.version, g.archives, crate::system::gb(g.bytes))));
+                    self.set(
+                        step,
+                        Status::Done(format!("{} {} : {} archives, {}", g.name, g.version, g.archives, crate::system::gb(g.bytes))),
+                    );
                 }
             }
             Step::Configuration => {
@@ -227,7 +233,10 @@ impl Setup {
             }
             Step::Pipelines => {
                 if config.preset.classic() {
-                    self.set(step, Status::NotApplicable("the Classic runtime has no pipeline warm-up; it builds pipelines while playing".into()));
+                    self.set(
+                        step,
+                        Status::NotApplicable("the Classic runtime has no pipeline warm-up; it builds pipelines while playing".into()),
+                    );
                 } else if !cache.join("pipelines").join("known-pipelines.bin").is_file() {
                     self.set(
                         step,
@@ -258,7 +267,9 @@ impl Setup {
                 let gpu = sys.gpus.iter().max_by_key(|g| g.vram.unwrap_or(0));
                 let msg = match gpu {
                     Some(g) if g.vendor() == "NVIDIA" => format!("{}: the runtime's tested vendor", g.name),
-                    Some(g) if g.vendor() == "AMD" => format!("{}: supported by its base (foxhound was made on an RX 7900 XTX); not yet tested with this build", g.name),
+                    Some(g) if g.vendor() == "AMD" => {
+                        format!("{}: supported by its base (foxhound was made on an RX 7900 XTX); not yet tested with this build", g.name)
+                    }
                     Some(g) => format!("{}: not tested", g.name),
                     None => "no graphics card found".into(),
                 };
@@ -272,7 +283,13 @@ impl Setup {
                 let (bytes, files) = crate::system::folder_size(&cache.join("shaders"));
                 let game_ok = crate::scan::is_game_dir(Path::new(&config.game_dir));
                 if files > 0 && game_ok {
-                    self.set(step, Status::Done(format!("shader cache {} in {files} files; game files in place; settings saved", crate::system::gb(bytes))));
+                    self.set(
+                        step,
+                        Status::Done(format!(
+                            "shader cache {} in {files} files; game files in place; settings saved",
+                            crate::system::gb(bytes)
+                        )),
+                    );
                 } else if !game_ok {
                     self.set(step, Status::Failed("the game folder changed during setup".into()));
                 } else {

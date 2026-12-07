@@ -1,0 +1,4 @@
+# The project's existing style: wider lines than rustfmt's default (see
+# docs/engineering/REDESIGN_PLAN.md step 1). CI checks it with `cargo fmt --all -- --check`.
+max_width = 140
+use_small_heuristics = "Max"

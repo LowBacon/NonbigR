@@ -209,7 +209,8 @@ pub fn fonts(ctx: &egui::Context, slanted: bool) {
     }
     let fallback = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     let family = |first: &str| std::iter::once(first.to_string()).chain(fallback.iter().cloned()).collect::<Vec<_>>();
-    let (heading, button) = if slanted { ("nonbigr-display", "nonbigr-display-semibold") } else { ("poppins-semibold", "poppins-semibold") };
+    let (heading, button) =
+        if slanted { ("nonbigr-display", "nonbigr-display-semibold") } else { ("poppins-semibold", "poppins-semibold") };
     fonts.families.insert(FontFamily::Proportional, family("poppins"));
     fonts.families.insert(FontFamily::Name("semibold".into()), family("poppins-semibold"));
     fonts.families.insert(FontFamily::Name("display".into()), family(heading));
@@ -336,7 +337,10 @@ fn grid(painter: &egui::Painter, rect: Rect, t: f32) {
     let spread = rect.width() / 9.0;
     for i in -14..=14 {
         let k = i as f32;
-        lines.line_segment([Pos2::new(cx + k * spread * 0.12, horizon), Pos2::new(cx + k * spread * 1.6, rect.bottom())], Stroke::new(1.0_f32, alpha(a2, 0.22)));
+        lines.line_segment(
+            [Pos2::new(cx + k * spread * 0.12, horizon), Pos2::new(cx + k * spread * 1.6, rect.bottom())],
+            Stroke::new(1.0_f32, alpha(a2, 0.22)),
+        );
     }
     let phase = (t * 0.22).fract();
     for k in 0..14 {
@@ -344,7 +348,10 @@ fn grid(painter: &egui::Painter, rect: Rect, t: f32) {
         let y = horizon + (rect.bottom() - horizon) * z * z;
         lines.line_segment([Pos2::new(rect.left(), y), Pos2::new(rect.right(), y)], Stroke::new(1.0_f32, alpha(a2, 0.06 + 0.30 * z)));
     }
-    painter.line_segment([Pos2::new(rect.left(), horizon), Pos2::new(rect.right(), horizon)], Stroke::new(1.5_f32, alpha(mix(a1, warm(), 0.4), 0.8)));
+    painter.line_segment(
+        [Pos2::new(rect.left(), horizon), Pos2::new(rect.right(), horizon)],
+        Stroke::new(1.5_f32, alpha(mix(a1, warm(), 0.4), 0.8)),
+    );
     radial(painter, Pos2::new(cx, horizon), rect.width() * 0.45, alpha(a1, 0.10));
 }
 
@@ -363,7 +370,11 @@ fn sun(painter: &egui::Painter, c: Pos2, r: f32, horizon: f32) {
         let dy = ((y0 + y1) / 2.0 - c.y).abs().min(r);
         let half = (r * r - dy * dy).sqrt();
         let u = i as f32 / (steps - 1) as f32;
-        painter.rect_filled(Rect::from_min_max(Pos2::new(c.x - half, y0), Pos2::new(c.x + half, y1)), Rounding::ZERO, mix(highlight(), accent(), u));
+        painter.rect_filled(
+            Rect::from_min_max(Pos2::new(c.x - half, y0), Pos2::new(c.x + half, y1)),
+            Rounding::ZERO,
+            mix(highlight(), accent(), u),
+        );
     }
 }
 
@@ -486,7 +497,14 @@ pub fn card_tinted<R>(ui: &mut Ui, tint: Color32, body: impl FnOnce(&mut Ui) -> 
 
 /// A card of at least `min_height`, painted behind what `body` draws; the space it takes is
 /// reserved in the layout (nothing after it overlaps it).
-pub fn panel<R>(ui: &mut Ui, tint: Color32, round: f32, min_height: f32, margin: egui::Margin, body: impl FnOnce(&mut Ui) -> R) -> (R, Rect) {
+pub fn panel<R>(
+    ui: &mut Ui,
+    tint: Color32,
+    round: f32,
+    min_height: f32,
+    margin: egui::Margin,
+    body: impl FnOnce(&mut Ui) -> R,
+) -> (R, Rect) {
     let behind = ui.painter().add(Shape::Noop);
     let out = egui::Frame::none().inner_margin(margin).show(ui, |ui| {
         ui.set_width(ui.available_width());
@@ -552,7 +570,10 @@ pub fn icon(painter: &egui::Painter, glyph: Icon, c: Pos2, s: f32, color: Color3
             }
         }
         Icon::Pulse => {
-            painter.add(Shape::line(vec![at(-1.0, 0.1), at(-0.5, 0.1), at(-0.22, -0.75), at(0.18, 0.8), at(0.45, -0.15), at(1.0, -0.15)], line));
+            painter.add(Shape::line(
+                vec![at(-1.0, 0.1), at(-0.5, 0.1), at(-0.22, -0.75), at(0.18, 0.8), at(0.45, -0.15), at(1.0, -0.15)],
+                line,
+            ));
         }
         Icon::Cube => {
             let hex: Vec<Pos2> = (0..6)
@@ -587,7 +608,10 @@ pub fn icon(painter: &egui::Painter, glyph: Icon, c: Pos2, s: f32, color: Color3
             painter.line_segment([at(0.0, -0.1), at(0.0, 0.5)], line);
         }
         Icon::Folder => {
-            painter.add(Shape::closed_line(vec![at(-1.0, -0.72), at(-0.3, -0.72), at(-0.12, -0.48), at(1.0, -0.48), at(1.0, 0.78), at(-1.0, 0.78)], line));
+            painter.add(Shape::closed_line(
+                vec![at(-1.0, -0.72), at(-0.3, -0.72), at(-0.12, -0.48), at(1.0, -0.48), at(1.0, 0.78), at(-1.0, 0.78)],
+                line,
+            ));
         }
         Icon::Download => {
             painter.line_segment([at(0.0, -0.95), at(0.0, 0.35)], line);
@@ -693,7 +717,8 @@ pub fn rail_item(ui: &mut Ui, glyph: Icon, label: &str, selected: bool, badge: O
 /// other than the chosen one is clicked.
 pub fn segmented(ui: &mut Ui, options: &[&str], chosen: usize) -> Option<usize> {
     let (room, h) = if compact() { (22.0, 34.0) } else { (30.0, 40.0) };
-    let widths: Vec<f32> = options.iter().map(|o| ui.painter().layout_no_wrap(o.to_string(), semibold(13.0), Color32::WHITE).size().x + room).collect();
+    let widths: Vec<f32> =
+        options.iter().map(|o| ui.painter().layout_no_wrap(o.to_string(), semibold(13.0), Color32::WHITE).size().x + room).collect();
     let total = widths.iter().sum::<f32>() + 8.0;
     let (track, track_response) = ui.allocate_exact_size(Vec2::new(total, h), Sense::hover());
     ui.painter().rect_filled(track, Rounding::same(round(12.0)), surface_hi());
@@ -726,7 +751,10 @@ pub fn segmented(ui: &mut Ui, options: &[&str], chosen: usize) -> Option<usize> 
 pub fn tabs<T: Copy + PartialEq>(ui: &mut Ui, items: &[(T, Icon, &str, Option<Color32>)], chosen: T, room: f32) -> Option<T> {
     let font = semibold(13.5);
     let h = if compact() { 36.0 } else { 42.0 };
-    let natural: Vec<f32> = items.iter().map(|(_, _, label, _)| ui.painter().layout_no_wrap(label.to_string(), font.clone(), Color32::WHITE).size().x + 48.0).collect();
+    let natural: Vec<f32> = items
+        .iter()
+        .map(|(_, _, label, _)| ui.painter().layout_no_wrap(label.to_string(), font.clone(), Color32::WHITE).size().x + 48.0)
+        .collect();
     let icons_only = natural.iter().sum::<f32>() > room;
     let widths: Vec<f32> = if icons_only { vec![44.0; items.len()] } else { natural };
     let (strip, strip_response) = ui.allocate_exact_size(Vec2::new(widths.iter().sum::<f32>(), h), Sense::hover());
@@ -794,7 +822,10 @@ pub fn dock<T: Copy + PartialEq>(ui: &mut Ui, size: f32, items: &[(T, Icon, &str
         })
         .collect();
     let total = scales.iter().map(|s| s * size).sum::<f32>() + n.saturating_sub(1) as f32 * space;
-    let tray = Rect::from_min_max(Pos2::new(area.center().x - total / 2.0 - 14.0, floor - size - 18.0), Pos2::new(area.center().x + total / 2.0 + 14.0, floor + 6.0));
+    let tray = Rect::from_min_max(
+        Pos2::new(area.center().x - total / 2.0 - 14.0, floor - size - 18.0),
+        Pos2::new(area.center().x + total / 2.0 + 14.0, floor + 6.0),
+    );
     glass_at(ui.painter(), tray, 20.0, accent3(), 1.0);
     let mut x = area.center().x - total / 2.0;
     let mut picked = None;
@@ -877,7 +908,13 @@ pub fn orb(ui: &mut Ui, rect: Rect, label: &str, glyph: Icon, color: Color32, pr
     let size = (inner * 0.17).clamp(11.0, 16.0);
     line_fit(painter, c + Vec2::new(0.0, inner * 0.30), Align2::CENTER_CENTER, label, display(size), Color32::WHITE, inner * 1.6);
     if let Some(f) = progress {
-        painter.text(c + Vec2::new(0.0, inner * 0.58), Align2::CENTER_CENTER, format!("{:.0}%", f.clamp(0.0, 1.0) * 100.0), semibold(11.5), soft());
+        painter.text(
+            c + Vec2::new(0.0, inner * 0.58),
+            Align2::CENTER_CENTER,
+            format!("{:.0}%", f.clamp(0.0, 1.0) * 100.0),
+            semibold(11.5),
+            soft(),
+        );
     }
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
@@ -943,12 +980,23 @@ pub fn swatch(ui: &mut Ui, name: &str, colors: [Color32; 3], back: Color32, chos
         painter.circle_filled(at, 11.0, *c);
         painter.circle_stroke(at, 11.0, Stroke::new(2.0_f32, back));
     }
-    line_fit(painter, Pos2::new(rect.left() + 12.0, rect.bottom() - 15.0), Align2::LEFT_CENTER, name, semibold(12.5), Color32::WHITE, rect.width() - 24.0);
+    line_fit(
+        painter,
+        Pos2::new(rect.left() + 12.0, rect.bottom() - 15.0),
+        Align2::LEFT_CENTER,
+        name,
+        semibold(12.5),
+        Color32::WHITE,
+        rect.width() - 24.0,
+    );
     if chosen {
         painter.rect_stroke(rect, r, Stroke::new(2.0_f32, colors[0]));
         let at = Pos2::new(rect.right() - 15.0, rect.top() + 15.0);
         painter.circle_filled(at, 8.0, colors[0]);
-        painter.add(Shape::line(vec![at + Vec2::new(-4.0, 0.0), at + Vec2::new(-1.0, 3.0), at + Vec2::new(4.0, -3.0)], Stroke::new(2.0_f32, on(colors[0]))));
+        painter.add(Shape::line(
+            vec![at + Vec2::new(-4.0, 0.0), at + Vec2::new(-1.0, 3.0), at + Vec2::new(4.0, -3.0)],
+            Stroke::new(2.0_f32, on(colors[0])),
+        ));
     } else {
         painter.rect_stroke(rect, r, Stroke::new(1.0_f32, alpha(Color32::WHITE, 0.08 + 0.14 * hover)));
     }
@@ -1115,7 +1163,10 @@ pub fn sparkline(ui: &mut Ui, values: &std::collections::VecDeque<f32>, max: f32
     p.rect_filled(rect, Rounding::same(round(10.0)), alpha(Color32::BLACK, 0.18));
     for k in 1..4 {
         let y = rect.top() + rect.height() * k as f32 / 4.0;
-        p.line_segment([Pos2::new(rect.left() + 6.0, y), Pos2::new(rect.right() - 6.0, y)], Stroke::new(1.0_f32, alpha(Color32::WHITE, 0.05)));
+        p.line_segment(
+            [Pos2::new(rect.left() + 6.0, y), Pos2::new(rect.right() - 6.0, y)],
+            Stroke::new(1.0_f32, alpha(Color32::WHITE, 0.05)),
+        );
     }
     if values.len() < 2 || max <= 0.0 {
         p.text(rect.center(), Align2::CENTER_CENTER, "collecting…", regular(12.0), muted());
@@ -1165,7 +1216,15 @@ pub fn tile(ui: &mut Ui, width: f32, label: &str, value: &str, sub: &str, color:
     glass_at(p, rect, 18.0, color, 0.9);
     p.circle_filled(Pos2::new(rect.left() + 18.0, rect.top() + 20.0), 4.0, color);
     p.circle_filled(Pos2::new(rect.left() + 18.0, rect.top() + 20.0), 8.0, alpha(color, 0.25));
-    line_fit(p, Pos2::new(rect.left() + 32.0, rect.top() + 20.0), Align2::LEFT_CENTER, &label.to_uppercase(), semibold(10.5), muted(), rect.width() - 44.0);
+    line_fit(
+        p,
+        Pos2::new(rect.left() + 32.0, rect.top() + 20.0),
+        Align2::LEFT_CENTER,
+        &label.to_uppercase(),
+        semibold(10.5),
+        muted(),
+        rect.width() - 44.0,
+    );
     let v = p.layout(value.to_string(), bold(21.0), Color32::WHITE, rect.width() - 32.0);
     p.galley(Pos2::new(rect.left() + 16.0, rect.top() + 34.0), v, Color32::WHITE);
     line_fit(p, Pos2::new(rect.left() + 16.0, rect.bottom() - 14.0), Align2::LEFT_CENTER, sub, regular(11.5), soft(), rect.width() - 28.0);

@@ -67,7 +67,15 @@ pub fn indicator(painter: &egui::Painter, c: Pos2, look: &str, color: Color32, f
 }
 
 /// One row of a stage list: indicator, label, detail, and a time on the right.
-pub fn stage_row(ui: &mut egui::Ui, n: usize, label: &str, status: &Status, took: Option<std::time::Duration>, running_for: Option<std::time::Duration>, t: f32) {
+pub fn stage_row(
+    ui: &mut egui::Ui,
+    n: usize,
+    label: &str,
+    status: &Status,
+    took: Option<std::time::Duration>,
+    running_for: Option<std::time::Duration>,
+    t: f32,
+) {
     let (look, color, detail) = status_look(status);
     let fraction = match status {
         Status::Running(d, Some(total)) if *total > 0 => Some(*d as f32 / *total as f32),
@@ -80,7 +88,11 @@ pub fn stage_row(ui: &mut egui::Ui, n: usize, label: &str, status: &Status, took
             ui.set_max_width(ui.available_width() - 120.0);
             ui.horizontal(|ui| {
                 ui.label(RichText::new(format!("{n:02}")).font(style::semibold(11.0)).color(style::muted()));
-                ui.label(RichText::new(label).font(style::semibold(14.0)).color(if look == "waiting" { style::soft() } else { Color32::WHITE }));
+                ui.label(RichText::new(label).font(style::semibold(14.0)).color(if look == "waiting" {
+                    style::soft()
+                } else {
+                    Color32::WHITE
+                }));
             });
             if !detail.is_empty() {
                 ui.label(RichText::new(&detail).size(12.0).color(if look == "failed" { style::STOP } else { style::soft() }));
@@ -285,7 +297,11 @@ impl App {
             ui.add_space(8.0);
             if let Some(run) = &self.install {
                 style::bar(ui, Some(run.fraction()), 8.0, style::accent(), t);
-                ui.label(RichText::new(format!("{:.0} % · {}", run.fraction() * 100.0, clock(run.started.elapsed()))).size(12.0).color(style::soft()));
+                ui.label(
+                    RichText::new(format!("{:.0} % · {}", run.fraction() * 100.0, clock(run.started.elapsed())))
+                        .size(12.0)
+                        .color(style::soft()),
+                );
                 ui.add_space(4.0);
                 for task in &run.tasks {
                     let c = installer::component(task.id);
@@ -299,7 +315,13 @@ impl App {
                                 Step::Downloading => {
                                     let done = task.progress.done.load(std::sync::atomic::Ordering::Relaxed);
                                     let total = task.progress.total.load(std::sync::atomic::Ordering::Relaxed);
-                                    let mut s = if total > 0 { format!("{} of {}", mb(done), mb(total)) } else if done > 0 { format!("{} so far", mb(done)) } else { format!("from {}", c.source) };
+                                    let mut s = if total > 0 {
+                                        format!("{} of {}", mb(done), mb(total))
+                                    } else if done > 0 {
+                                        format!("{} so far", mb(done))
+                                    } else {
+                                        format!("from {}", c.source)
+                                    };
                                     if let Some(rate) = task.rate.per_second() {
                                         s.push_str(&format!(" · {}/s", mb(rate as u64)));
                                     }
@@ -324,7 +346,10 @@ impl App {
                     });
                 }
             } else {
-                for c in installer::COMPONENTS.iter().filter(|c| self.config.developer || installer::need(c.id, &self.sys) != installer::Need::Developer) {
+                for c in installer::COMPONENTS
+                    .iter()
+                    .filter(|c| self.config.developer || installer::need(c.id, &self.sys) != installer::Need::Developer)
+                {
                     let f = installer::detect(c.id, &self.config, &self.sys);
                     let (word, color) = found_look(&f);
                     let detail = match &f {
@@ -374,12 +399,23 @@ impl App {
             let orb = Rect::from_center_size(Pos2::new(inner.right() - d / 2.0 - 8.0, inner.top() + h / 2.0), Vec2::splat(d));
             let words = Rect::from_min_max(inner.min, Pos2::new(orb.left() - 30.0, inner.top() + h));
             ui.allocate_new_ui(egui::UiBuilder::new().max_rect(words), |ui| {
-                let tags = if self.game.found { format!("{}  ·  WINDOWS  ·  NONBIGR {}", self.config.preset.label().to_uppercase(), env!("CARGO_PKG_VERSION")) } else { "WELCOME".into() };
+                let tags = if self.game.found {
+                    format!("{}  ·  WINDOWS  ·  NONBIGR {}", self.config.preset.label().to_uppercase(), env!("CARGO_PKG_VERSION"))
+                } else {
+                    "WELCOME".into()
+                };
                 style::overline(ui, &tags);
                 let name = if self.game.found { self.game.name.clone() } else { "Choose your game folder".into() };
                 ui.add(egui::Label::new(RichText::new(name).font(style::bold(42.0)).color(Color32::WHITE)).truncate());
                 if self.game.found {
-                    ui.add(egui::Label::new(RichText::new(format!("Version {}  ·  {}", self.game.version, self.game.publisher)).size(13.5).color(style::soft())).truncate());
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(format!("Version {}  ·  {}", self.game.version, self.game.publisher))
+                                .size(13.5)
+                                .color(style::soft()),
+                        )
+                        .truncate(),
+                    );
                 }
                 ui.add_space(10.0);
                 ui.add(egui::Label::new(RichText::new(next.hint()).font(style::semibold(14.0)).color(style::highlight())).wrap());
@@ -455,7 +491,13 @@ impl App {
             {
                 action = Some(HomeAction::Next(NextStep::GetEverything));
             }
-            let word = if shaders_built { "Built" } else if shaders_color == style::muted() { "Checking" } else { "Not built" };
+            let word = if shaders_built {
+                "Built"
+            } else if shaders_color == style::muted() {
+                "Checking"
+            } else {
+                "Not built"
+            };
             let can_build = !shaders_built && !setup_running && self.cache_stats.measured;
             if style::light(ui, w, "Shaders", word, shaders_color, can_build, t)
                 .on_hover_text(format!("Translated once from your copy (about 25 minutes, resumable): {shaders}"))
@@ -463,7 +505,13 @@ impl App {
             {
                 action = Some(HomeAction::Next(NextStep::Prepare));
             }
-            let word = if pipelines_color == style::GOOD { "Made ahead" } else if pipelines_color == style::accent2() { "While playing" } else { "Waiting" };
+            let word = if pipelines_color == style::GOOD {
+                "Made ahead"
+            } else if pipelines_color == style::accent2() {
+                "While playing"
+            } else {
+                "Waiting"
+            };
             style::light(ui, w, "Pipelines", word, pipelines_color, false, t).on_hover_text(pipelines);
         });
         style::gap(ui);
@@ -521,14 +569,23 @@ impl App {
         let played = self.playtime.of(&self.game_key());
         let gpu = self.sys.gpus.iter().max_by_key(|g| g.vram.unwrap_or(0));
         let rt = self.sys.gpus.iter().any(|g| performance::hw_ray_tracing(&g.name));
-        let (card_name, card_memory) = gpu.map_or(("No card found".to_string(), String::new()), |g| (g.name.replace("NVIDIA GeForce ", ""), g.vram.map(system::gb).unwrap_or_default()));
+        let (card_name, card_memory) = gpu.map_or(("No card found".to_string(), String::new()), |g| {
+            (g.name.replace("NVIDIA GeForce ", ""), g.vram.map(system::gb).unwrap_or_default())
+        });
         let last = played.last.map(ago).map_or("never played".into(), |a| format!("last {a}"));
         ui.columns(2, |cols| {
             let w = cols[0].available_width();
             cols[0].spacing_mut().item_spacing.y = space;
             style::tile(&mut cols[0], w, "Time played", &duration(played.seconds), &last, style::accent2());
             style::tile(&mut cols[0], w, "Graphics", &card_name, &card_memory, style::accent());
-            style::tile(&mut cols[0], w, "Ray tracing", if rt { "Supported" } else { "Not on this card" }, "DXR 1.1 on the card", if rt { style::GOOD } else { style::muted() });
+            style::tile(
+                &mut cols[0],
+                w,
+                "Ray tracing",
+                if rt { "Supported" } else { "Not on this card" },
+                "DXR 1.1 on the card",
+                if rt { style::GOOD } else { style::muted() },
+            );
             style::card(&mut cols[1], |ui| {
                 style::heading(ui, "Recent activity");
                 if self.activity.is_empty() {
@@ -539,7 +596,9 @@ impl App {
                         let (r, _) = ui.allocate_exact_size(Vec2::new(10.0, 18.0), Sense::hover());
                         ui.painter().circle_filled(r.center(), 3.0, style::accent());
                         ui.add(egui::Label::new(RichText::new(&e.text).size(13.0).color(Color32::WHITE)).truncate());
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.label(RichText::new(ago(e.when)).size(11.5).color(style::muted())));
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            ui.label(RichText::new(ago(e.when)).size(11.5).color(style::muted()))
+                        });
                     });
                 }
             });
@@ -560,7 +619,13 @@ impl App {
                 let painter = ui.painter();
                 style::radial(painter, r.center(), 66.0, style::alpha(style::accent(), 0.16));
                 style::ring(painter, r.center(), 46.0, 8.0, Some(whole / 100.0), style::accent(), t);
-                painter.text(r.center() - Vec2::new(0.0, 5.0), Align2::CENTER_CENTER, format!("{whole:.0}%"), style::bold(26.0), Color32::WHITE);
+                painter.text(
+                    r.center() - Vec2::new(0.0, 5.0),
+                    Align2::CENTER_CENTER,
+                    format!("{whole:.0}%"),
+                    style::bold(26.0),
+                    Color32::WHITE,
+                );
                 painter.text(r.center() + Vec2::new(0.0, 18.0), Align2::CENTER_CENTER, "playable", style::regular(10.5), style::muted());
                 ui.add_space(14.0);
                 ui.vertical(|ui| {
@@ -575,13 +640,24 @@ impl App {
             let n = if show_all { areas.len() } else { 6.min(areas.len()) };
             for a in areas.iter().take(n) {
                 let pc = a.percent();
-                let color = if pc >= 99.5 { style::GOOD } else if pc >= 60.0 { style::accent2() } else if pc >= 40.0 { style::WARN } else { style::STOP };
+                let color = if pc >= 99.5 {
+                    style::GOOD
+                } else if pc >= 60.0 {
+                    style::accent2()
+                } else if pc >= 40.0 {
+                    style::WARN
+                } else {
+                    style::STOP
+                };
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(&a.name).font(style::semibold(13.0)).color(Color32::WHITE));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         // Never rounded up to 100: 99.996 shows as 99.99.
-                        let shown = if (99.0..100.0).contains(&pc) { format!("{:.2}", (pc * 100.0).floor() / 100.0) } else { format!("{pc:.0}") };
-                        ui.label(RichText::new(format!("{shown} %  ·  weight {:.0}  ·  {}", a.weight, a.note())).size(12.0).color(style::soft()));
+                        let shown =
+                            if (99.0..100.0).contains(&pc) { format!("{:.2}", (pc * 100.0).floor() / 100.0) } else { format!("{pc:.0}") };
+                        ui.label(
+                            RichText::new(format!("{shown} %  ·  weight {:.0}  ·  {}", a.weight, a.note())).size(12.0).color(style::soft()),
+                        );
                     });
                 });
                 style::bar(ui, Some(pc / 100.0), 6.0, color, t);
@@ -663,7 +739,9 @@ impl App {
                 }
             }
             if runtimes.is_empty() {
-                ui.label(RichText::new("None found: NonbigR.exe unpacks its own on start; the Build Manager makes more.").color(style::soft()));
+                ui.label(
+                    RichText::new("None found: NonbigR.exe unpacks its own on start; the Build Manager makes more.").color(style::soft()),
+                );
             }
             let mut choose = None;
             for (label, path) in &runtimes {
@@ -716,13 +794,17 @@ impl App {
             for (label, (bytes, files), color) in rows {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(label).font(style::semibold(13.0)).color(Color32::WHITE));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.label(RichText::new(format!("{} · {files} files", mb(bytes))).size(12.0).color(style::soft())));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        ui.label(RichText::new(format!("{} · {files} files", mb(bytes))).size(12.0).color(style::soft()))
+                    });
                 });
                 style::bar(ui, Some(bytes as f32 / most as f32), 6.0, color, t);
                 ui.add_space(4.0);
             }
             if let Some(free) = system::free_space(&crate::config::app_dir()) {
-                ui.label(RichText::new(format!("{} free on the drive of NonbigR's folder.", system::gb(free))).size(12.0).color(style::muted()));
+                ui.label(
+                    RichText::new(format!("{} free on the drive of NonbigR's folder.", system::gb(free))).size(12.0).color(style::muted()),
+                );
             }
             if style::pill(ui, "Measure again", false).clicked() {
                 self.cache_stats.measured = false;
@@ -730,6 +812,10 @@ impl App {
             }
         });
         ui.add_space(8.0);
-        ui.label(RichText::new("What is shown about a game is read from its own folder on this PC; NonbigR carries nothing of it.").small().color(style::muted()));
+        ui.label(
+            RichText::new("What is shown about a game is read from its own folder on this PC; NonbigR carries nothing of it.")
+                .small()
+                .color(style::muted()),
+        );
     }
 }

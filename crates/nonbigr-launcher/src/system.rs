@@ -3,9 +3,7 @@
 //! goes over the network.
 
 use std::path::Path;
-use windows_sys::Win32::System::Registry::{
-    HKEY, HKEY_LOCAL_MACHINE, RRF_RT_ANY, RegGetValueW, REG_BINARY, REG_DWORD, REG_QWORD, REG_SZ,
-};
+use windows_sys::Win32::System::Registry::{HKEY, HKEY_LOCAL_MACHINE, REG_BINARY, REG_DWORD, REG_QWORD, REG_SZ, RRF_RT_ANY, RegGetValueW};
 
 #[derive(Clone, Debug, Default)]
 pub struct Gpu {
@@ -160,7 +158,8 @@ pub fn read() -> System {
     // (ProductName still says Windows 10 on Windows 11.)
     let family = if build >= 22000 { "Windows 11" } else { "Windows 10" };
     System {
-        cpu: text(reg(r"HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString")).unwrap_or_else(|| "unknown processor".into()),
+        cpu: text(reg(r"HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString"))
+            .unwrap_or_else(|| "unknown processor".into()),
         threads: std::thread::available_parallelism().map_or(0, |n| n.get()),
         gpus: gpus(),
         ram_total: ram().0,

@@ -291,8 +291,9 @@ impl App {
         self.splash = tex(&self.game.splash, "splash", 1280);
         self.logo = tex(&self.game.logo, "logo", 256);
         if self.brand.is_none() {
-            self.brand = library::decode_image(LOGO, 256)
-                .map(|(size, px)| ctx.load_texture("nonbigr", egui::ColorImage::from_rgba_unmultiplied(size, &px), egui::TextureOptions::LINEAR));
+            self.brand = library::decode_image(LOGO, 256).map(|(size, px)| {
+                ctx.load_texture("nonbigr", egui::ColorImage::from_rgba_unmultiplied(size, &px), egui::TextureOptions::LINEAR)
+            });
         }
     }
 
@@ -532,7 +533,11 @@ impl App {
             let env = presets::environment(&self.config, self.config.preset);
             s.advance(&mut self.config, &self.sys, &env);
             if !s.running() {
-                let text = if s.ready() { "Game prepared: shaders and pipelines ready" } else { "Preparation ended: see the steps for what is left" };
+                let text = if s.ready() {
+                    "Game prepared: shaders and pipelines ready"
+                } else {
+                    "Preparation ended: see the steps for what is left"
+                };
                 self.note(text);
                 self.deps = deps::check(&self.config, &self.sys);
                 self.cache_stats.measured = false;
@@ -544,7 +549,11 @@ impl App {
             i.advance(&mut self.config, &self.sys);
             if !i.running() {
                 let failed = i.tasks.iter().filter(|t| matches!(t.step, installer::Step::Failed(_))).count();
-                let text = if failed == 0 { "Every component is in place".to_string() } else { format!("Get everything ended: {failed} component(s) did not install") };
+                let text = if failed == 0 {
+                    "Every component is in place".to_string()
+                } else {
+                    format!("Get everything ended: {failed} component(s) did not install")
+                };
                 self.note(&text);
                 self.deps = deps::check(&self.config, &self.sys);
             }
@@ -594,7 +603,8 @@ impl App {
             self.deps = deps::check(&self.config, &self.sys);
         }
         if self.page == Page::Diagnostics {
-            let log = self.job.as_ref().map(|j| j.log.clone()).or_else(|| diagnostics::newest_log(Path::new(&self.config.logs_dir), "game"));
+            let log =
+                self.job.as_ref().map(|j| j.log.clone()).or_else(|| diagnostics::newest_log(Path::new(&self.config.logs_dir), "game"));
             if let Some(log) = log {
                 let text = jobs::tail(&log, 128 * 1024);
                 let lines: Vec<&str> = text
@@ -746,7 +756,10 @@ impl App {
                             let m = self.sample();
                             let ram = (m.ram_total > 0).then(|| m.ram_used as f32 / m.ram_total as f32 * 100.0);
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                                style::meter_bars(ui, &[("RAM", ram, style::accent3()), ("GPU", m.gpu, style::accent()), ("CPU", m.cpu, style::accent2())]);
+                                style::meter_bars(
+                                    ui,
+                                    &[("RAM", ram, style::accent3()), ("GPU", m.gpu, style::accent()), ("CPU", m.cpu, style::accent2())],
+                                );
                             });
                         }
                     });
@@ -761,9 +774,20 @@ impl App {
         let docked = look.nav == 2;
         let panel = if docked { egui::TopBottomPanel::top("status") } else { egui::TopBottomPanel::bottom("status") };
         panel
-            .exact_height(if docked { 56.0 } else if style::compact() { 40.0 } else { 46.0 })
+            .exact_height(if docked {
+                56.0
+            } else if style::compact() {
+                40.0
+            } else {
+                46.0
+            })
             .show_separator_line(false)
-            .frame(egui::Frame::none().inner_margin(egui::Margin { left: 14.0, right: 14.0, top: if docked { 10.0 } else { 4.0 }, bottom: if docked { 2.0 } else { 8.0 } }))
+            .frame(egui::Frame::none().inner_margin(egui::Margin {
+                left: 14.0,
+                right: 14.0,
+                top: if docked { 10.0 } else { 4.0 },
+                bottom: if docked { 2.0 } else { 8.0 },
+            }))
             .show(ctx, |ui| {
                 let rect = ui.max_rect();
                 style::glass_at(ui.painter(), rect, 16.0, style::accent3(), 0.8);
@@ -936,7 +960,8 @@ fn unpack_runtime(config: &mut Config) {
         let dir = config::app_dir().join("runtime");
         let exe = dir.join(RUNTIME_NAME);
         let stamp = dir.join("NonbigR-Runtime.id");
-        let same = std::fs::metadata(&exe).is_ok_and(|m| m.len() == RUNTIME.len() as u64) && std::fs::read_to_string(&stamp).is_ok_and(|s| s.trim() == RUNTIME_ID);
+        let same = std::fs::metadata(&exe).is_ok_and(|m| m.len() == RUNTIME.len() as u64)
+            && std::fs::read_to_string(&stamp).is_ok_and(|s| s.trim() == RUNTIME_ID);
         if !same {
             let _ = std::fs::create_dir_all(&dir);
             if std::fs::write(&exe, RUNTIME).is_ok() {
@@ -992,24 +1017,26 @@ impl eframe::App for App {
         let docked = look.nav == 2;
         let side = if style::compact() { 14.0 } else { 20.0 };
         let bottom = if docked { 132.0 } else { 10.0 };
-        egui::CentralPanel::default().frame(egui::Frame::none().inner_margin(egui::Margin { left: side, right: side + 4.0, top: 14.0, bottom })).show(ctx, |ui| {
-            egui::ScrollArea::vertical().id_salt(self.page).auto_shrink([false, false]).show(ui, |ui| {
-                ui.set_max_width(ui.available_width().min(1400.0));
-                if self.page != Page::Home {
-                    self.page_header(ui);
-                }
-                match self.page {
-                    Page::Home => self.page_home(ui, t),
-                    Page::Library => self.page_library(ui, t),
-                    Page::Performance => self.page_performance(ui, t),
-                    Page::Builds => self.page_builds(ui, t),
-                    Page::Settings => self.page_settings(ui, ctx, t),
-                    Page::Diagnostics => self.page_diagnostics(ui),
-                    Page::About => self.page_about(ui, ctx),
-                }
-                ui.add_space(24.0);
+        egui::CentralPanel::default()
+            .frame(egui::Frame::none().inner_margin(egui::Margin { left: side, right: side + 4.0, top: 14.0, bottom }))
+            .show(ctx, |ui| {
+                egui::ScrollArea::vertical().id_salt(self.page).auto_shrink([false, false]).show(ui, |ui| {
+                    ui.set_max_width(ui.available_width().min(1400.0));
+                    if self.page != Page::Home {
+                        self.page_header(ui);
+                    }
+                    match self.page {
+                        Page::Home => self.page_home(ui, t),
+                        Page::Library => self.page_library(ui, t),
+                        Page::Performance => self.page_performance(ui, t),
+                        Page::Builds => self.page_builds(ui, t),
+                        Page::Settings => self.page_settings(ui, ctx, t),
+                        Page::Diagnostics => self.page_diagnostics(ui),
+                        Page::About => self.page_about(ui, ctx),
+                    }
+                    ui.add_space(24.0);
+                });
             });
-        });
         if docked {
             self.dock(ctx);
         }

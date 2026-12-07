@@ -19,7 +19,11 @@ impl App {
                 ui.vertical(|ui| {
                     ui.set_max_width(ui.available_width() - 260.0);
                     style::overline(ui, "Runtime source");
-                    let src = if self.config.source_dir.is_empty() { "not set (Settings → Runtimes and folders)".to_string() } else { self.config.source_dir.clone() };
+                    let src = if self.config.source_dir.is_empty() {
+                        "not set (Settings → Runtimes and folders)".to_string()
+                    } else {
+                        self.config.source_dir.clone()
+                    };
                     ui.label(RichText::new(src).font(style::semibold(15.0)).color(Color32::WHITE));
                     let commit = crate::builds::commit(Path::new(&self.config.source_dir));
                     ui.label(
@@ -50,7 +54,15 @@ impl App {
                         {
                             b.cancel();
                         }
-                    } else if style::liquid_button(ui, if self.build_run.is_some() { "Build again" } else { "Build runtime" }, style::accent3(), Vec2::new(220.0, 60.0), t).clicked() {
+                    } else if style::liquid_button(
+                        ui,
+                        if self.build_run.is_some() { "Build again" } else { "Build runtime" },
+                        style::accent3(),
+                        Vec2::new(220.0, 60.0),
+                        t,
+                    )
+                    .clicked()
+                    {
                         self.start_build();
                     }
                 });
@@ -64,16 +76,32 @@ impl App {
                 ui.horizontal(|ui| {
                     let (r, _) = ui.allocate_exact_size(Vec2::splat(120.0), Sense::hover());
                     let f = b.fraction();
-                    let color = if !b.running() && !b.ok() { style::STOP } else if !b.running() { style::GOOD } else { style::accent() };
+                    let color = if !b.running() && !b.ok() {
+                        style::STOP
+                    } else if !b.running() {
+                        style::GOOD
+                    } else {
+                        style::accent()
+                    };
                     let p = ui.painter();
                     style::radial(p, r.center(), 70.0, style::alpha(color, 0.18));
                     style::ring(p, r.center(), 48.0, 8.0, Some(f), color, t);
-                    p.text(r.center() - Vec2::new(0.0, 6.0), Align2::CENTER_CENTER, format!("{:.0}%", f * 100.0), style::bold(26.0), Color32::WHITE);
+                    p.text(
+                        r.center() - Vec2::new(0.0, 6.0),
+                        Align2::CENTER_CENTER,
+                        format!("{:.0}%", f * 100.0),
+                        style::bold(26.0),
+                        Color32::WHITE,
+                    );
                     p.text(r.center() + Vec2::new(0.0, 18.0), Align2::CENTER_CENTER, "of the stages", style::regular(10.5), style::muted());
                     ui.add_space(16.0);
                     ui.vertical(|ui| {
                         let state = if b.running() {
-                            format!("Stage {} of 13: {}", b.rows.iter().position(|r| !r.status.settled()).map_or(13, |i| i + 1), b.current().map_or("", |s| s.label()))
+                            format!(
+                                "Stage {} of 13: {}",
+                                b.rows.iter().position(|r| !r.status.settled()).map_or(13, |i| i + 1),
+                                b.current().map_or("", |s| s.label())
+                            )
                         } else if b.ok() {
                             "Built, checked and installed".to_string()
                         } else {
@@ -83,7 +111,11 @@ impl App {
                         let elapsed = b.ended.unwrap_or_else(|| b.started.elapsed());
                         let mut line = format!("Elapsed {}", clock(elapsed));
                         if let Some(eta) = b.compile_eta() {
-                            line.push_str(&format!(" · about {} left in the compile (from the last build's {} units)", clock(eta), b.expected_units.unwrap_or(0)));
+                            line.push_str(&format!(
+                                " · about {} left in the compile (from the last build's {} units)",
+                                clock(eta),
+                                b.expected_units.unwrap_or(0)
+                            ));
                         }
                         ui.label(RichText::new(line).size(13.0).color(style::soft()));
                         let doing = if !b.cargo.current.is_empty() && b.current() == Some(crate::builds::Stage::Rust) {
@@ -148,10 +180,25 @@ impl App {
                 for r in self.history.iter().take(8) {
                     ui.horizontal(|ui| {
                         let (c, _) = ui.allocate_exact_size(Vec2::new(26.0, 26.0), Sense::hover());
-                        super::indicator(ui.painter(), c.center(), if r.ok { "done" } else { "failed" }, if r.ok { style::GOOD } else { style::STOP }, None, t);
+                        super::indicator(
+                            ui.painter(),
+                            c.center(),
+                            if r.ok { "done" } else { "failed" },
+                            if r.ok { style::GOOD } else { style::STOP },
+                            None,
+                            t,
+                        );
                         ui.vertical(|ui| {
                             let commit = if r.commit.is_empty() { "no commit".to_string() } else { r.commit.clone() };
-                            ui.label(RichText::new(format!("{commit} · {} · {} units", clock(std::time::Duration::from_secs(r.seconds)), r.units)).font(style::semibold(13.0)).color(Color32::WHITE));
+                            ui.label(
+                                RichText::new(format!(
+                                    "{commit} · {} · {} units",
+                                    clock(std::time::Duration::from_secs(r.seconds)),
+                                    r.units
+                                ))
+                                .font(style::semibold(13.0))
+                                .color(Color32::WHITE),
+                            );
                             ui.label(RichText::new(format!("{} · {}", library::ago(r.when), r.note)).size(11.5).color(style::soft()));
                         });
                     });
@@ -164,8 +211,14 @@ impl App {
                     State::Idle => ("not checked", style::muted(), "Checks run at start when allowed in Settings.".to_string()),
                     State::Checking(_) => ("checking", style::accent3(), "Asking GitHub…".into()),
                     State::UpToDate(v) => ("up to date", style::GOOD, format!("{v} is the newest release.")),
-                    State::Available(r) => ("available", style::accent(), format!("{} on GitHub: {} MB", r.tag_name, r.exe().map_or(0, |a| a.size) / 1_000_000)),
-                    State::Downloading { progress, .. } => ("downloading", style::accent3(), format!("{:.0} %", progress.fraction().unwrap_or(0.0) * 100.0)),
+                    State::Available(r) => (
+                        "available",
+                        style::accent(),
+                        format!("{} on GitHub: {} MB", r.tag_name, r.exe().map_or(0, |a| a.size) / 1_000_000),
+                    ),
+                    State::Downloading { progress, .. } => {
+                        ("downloading", style::accent3(), format!("{:.0} %", progress.fraction().unwrap_or(0.0) * 100.0))
+                    }
                     State::Installed(v) => ("installed", style::GOOD, format!("{v} starts on the next start.")),
                     State::Failed(e) => ("failed", style::STOP, e.clone()),
                 };
@@ -180,7 +233,14 @@ impl App {
                 });
                 ui.add_space(6.0);
                 style::overline(ui, "Downloads");
-                ui.label(RichText::new(format!("Kept in NonbigR's updates folder ({}), with a backup of each replaced launcher.", mb(self.cache_stats.downloads.0))).size(12.0).color(style::soft()));
+                ui.label(
+                    RichText::new(format!(
+                        "Kept in NonbigR's updates folder ({}), with a backup of each replaced launcher.",
+                        mb(self.cache_stats.downloads.0)
+                    ))
+                    .size(12.0)
+                    .color(style::soft()),
+                );
             });
         });
     }

@@ -75,7 +75,10 @@ fn get(url: &str, range_from: u64) -> Result<ureq::Response, String> {
     })?;
     // The redirect's end must be allowed too.
     if !allowed(resp.get_url()) {
-        return Err(format!("{url} redirected to {}, which the launcher does not reach", host_of(resp.get_url()).unwrap_or("another host")));
+        return Err(format!(
+            "{url} redirected to {}, which the launcher does not reach",
+            host_of(resp.get_url()).unwrap_or("another host")
+        ));
     }
     Ok(resp)
 }

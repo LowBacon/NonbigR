@@ -93,7 +93,8 @@ fn find_rc() -> Option<PathBuf> {
         return p.is_file().then_some(p);
     }
     let base = std::env::var_os("ProgramFiles(x86)").map(PathBuf::from)?.join("Windows Kits").join("10").join("bin");
-    let mut versions: Vec<PathBuf> = std::fs::read_dir(&base).ok()?.flatten().map(|e| e.path().join("x64").join("rc.exe")).filter(|p| p.is_file()).collect();
+    let mut versions: Vec<PathBuf> =
+        std::fs::read_dir(&base).ok()?.flatten().map(|e| e.path().join("x64").join("rc.exe")).filter(|p| p.is_file()).collect();
     versions.sort();
     versions.pop()
 }

@@ -255,7 +255,8 @@ mod tests {
 
     #[test]
     fn an_older_launchers_config_moves_to_classic() {
-        let old = r#"{"game_dir":"G","runtime_exe":"old.exe","nvidia_exe":"new.exe","cache_dir":"C","data_dir":"D","preset":"Performance"}"#;
+        let old =
+            r#"{"game_dir":"G","runtime_exe":"old.exe","nvidia_exe":"new.exe","cache_dir":"C","data_dir":"D","preset":"Performance"}"#;
         let c = Config::from_text(old);
         assert_eq!(c.preset, Preset::Fast, "an unknown preset reads as Fast");
         assert_eq!((c.classic_exe.as_str(), c.classic_data_dir.as_str(), c.runtime_exe.as_str()), ("old.exe", "D", "new.exe"));

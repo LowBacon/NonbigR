@@ -200,11 +200,7 @@ pub fn parse_pipelines(text: &str) -> PipelineProgress {
         } else if l.contains(" made in ") && l.contains(" have no host pipeline") {
             p.finished = true;
             p.done = number_before(l, " made in").map_or(p.done, |n| n as u64);
-            p.refused = l
-                .split_once('(')
-                .and_then(|(_, r)| r.split_whitespace().next())
-                .and_then(|n| n.parse().ok())
-                .unwrap_or(0);
+            p.refused = l.split_once('(').and_then(|(_, r)| r.split_whitespace().next()).and_then(|n| n.parse().ok()).unwrap_or(0);
         }
     }
     p
@@ -226,7 +222,9 @@ mod tests {
         let mid = "1000 shaders in the cache, 12 s\n2000 shaders in the cache, 25 s\n";
         let p = parse_shaders(mid);
         assert_eq!((p.done, p.finished), (2000, false));
-        let end = format!("{mid}25866 shaders in the cache, 218 do not translate, 300 s\n    195  resources: an address in an SGPR that is no root parameter  (e.g. abcd)\n     22  emit: no wave32 lowering for this wave64 program  (e.g. ef01)\n");
+        let end = format!(
+            "{mid}25866 shaders in the cache, 218 do not translate, 300 s\n    195  resources: an address in an SGPR that is no root parameter  (e.g. abcd)\n     22  emit: no wave32 lowering for this wave64 program  (e.g. ef01)\n"
+        );
         let p = parse_shaders(&end);
         assert_eq!((p.done, p.finished, p.failed), (25866, true, 218));
         assert_eq!(p.reasons.len(), 2);

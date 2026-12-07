@@ -189,7 +189,10 @@ pub fn parse_tests(text: &str) -> (u64, u64) {
     let (mut passed, mut failed) = (0, 0);
     for l in text.lines().filter(|l| l.contains("test result:")) {
         let num = |word: &str| {
-            l.split(';').find(|p| p.contains(word)).and_then(|p| p.split_whitespace().rev().nth(1).and_then(|n| n.parse::<u64>().ok())).unwrap_or(0)
+            l.split(';')
+                .find(|p| p.contains(word))
+                .and_then(|p| p.split_whitespace().rev().nth(1).and_then(|n| n.parse::<u64>().ok()))
+                .unwrap_or(0)
         };
         passed += num(" passed");
         failed += num(" failed");
@@ -347,12 +350,23 @@ impl Build {
             units: self.cargo.units,
             sha256: self.sha256.clone().unwrap_or_default(),
             exe: self.built.as_ref().map(|p| p.display().to_string()).unwrap_or_default(),
-            note: failed.map(|r| format!("{}: {}", r.stage.label(), status_text(&r.status))).unwrap_or_else(|| "built and installed".into()),
+            note: failed
+                .map(|r| format!("{}: {}", r.stage.label(), status_text(&r.status)))
+                .unwrap_or_else(|| "built and installed".into()),
         });
         crate::activity::note(if ok { "Runtime built and installed" } else { "Runtime build did not finish" });
     }
 
-    fn start_job(&mut self, stage: Stage, kind: Kind, exe: &str, args: &[&str], cwd: Option<&Path>, env: &[(String, String)], logs: &Path) -> bool {
+    fn start_job(
+        &mut self,
+        stage: Stage,
+        kind: Kind,
+        exe: &str,
+        args: &[&str],
+        cwd: Option<&Path>,
+        env: &[(String, String)],
+        logs: &Path,
+    ) -> bool {
         let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
         match jobs::start(kind, exe, &args, env, cwd, logs) {
             Ok(job) => {
@@ -378,7 +392,16 @@ impl Build {
         let cargo = crate::installer::cargo().map(|p| p.display().to_string()).unwrap_or_default();
         if let Some(job) = &mut self.job {
             let text = jobs::tail(&job.log, 4 << 20);
-            self.tail = text.lines().rev().filter(|l| !l.trim_start().starts_with('{')).take(8).map(|l| jobs::strip_colours(l).trim_end().to_string()).collect::<Vec<_>>().into_iter().rev().collect();
+            self.tail = text
+                .lines()
+                .rev()
+                .filter(|l| !l.trim_start().starts_with('{'))
+                .take(8)
+                .map(|l| jobs::strip_colours(l).trim_end().to_string())
+                .collect::<Vec<_>>()
+                .into_iter()
+                .rev()
+                .collect();
             let ended = job.ended();
             match stage {
                 Stage::Download => {
@@ -387,7 +410,14 @@ impl Build {
                         None => self.set(stage, Status::Running(n, None)),
                         Some(s) if s.success() => {
                             self.job = None;
-                            self.set(stage, Status::Done(if n == 0 { "every crate was already here".into() } else { format!("{n} crates downloaded from crates.io") }));
+                            self.set(
+                                stage,
+                                Status::Done(if n == 0 {
+                                    "every crate was already here".into()
+                                } else {
+                                    format!("{n} crates downloaded from crates.io")
+                                }),
+                            );
                         }
                         Some(s) => {
                             self.job = None;
@@ -407,8 +437,17 @@ impl Build {
                         Some(s) if s.success() => {
                             self.job = None;
                             let c = self.cargo.clone();
-                            self.set(Stage::Rust, Status::Done(format!("{} units ({} up to date), {} warnings", c.units, c.fresh, c.warnings)));
-                            self.set(Stage::Native, Status::Done(format!("{} build scripts ran (Windows resources, shaders compiled at build time)", c.scripts)));
+                            self.set(
+                                Stage::Rust,
+                                Status::Done(format!("{} units ({} up to date), {} warnings", c.units, c.fresh, c.warnings)),
+                            );
+                            self.set(
+                                Stage::Native,
+                                Status::Done(format!(
+                                    "{} build scripts ran (Windows resources, shaders compiled at build time)",
+                                    c.scripts
+                                )),
+                            );
                         }
                         Some(s) => {
                             self.job = None;
@@ -444,7 +483,11 @@ impl Build {
                             self.job = None;
                             self.set(
                                 stage,
-                                if s.success() { Status::Done(format!("{} pipelines made, {} refused by the card", p.done, p.refused)) } else { Status::Failed(format!("ended with {s}")) },
+                                if s.success() {
+                                    Status::Done(format!("{} pipelines made, {} refused by the card", p.done, p.refused))
+                                } else {
+                                    Status::Failed(format!("ended with {s}"))
+                                },
                             );
                         }
                     }
@@ -477,7 +520,10 @@ impl Build {
                     self.set(stage, Status::Failed(format!("{}: the runtime needs Windows 10 1809 or later", sys.windows)));
                     self.stop_rest("waits for a newer Windows");
                 } else if free < 15 << 30 {
-                    self.set(stage, Status::Blocked(format!("{} free where the source is; a build needs about 15 GB", crate::system::gb(free))));
+                    self.set(
+                        stage,
+                        Status::Blocked(format!("{} free where the source is; a build needs about 15 GB", crate::system::gb(free))),
+                    );
                     self.stop_rest("waits for disk space");
                 } else {
                     self.set(stage, Status::Done(format!("{}, {} threads, {} free", sys.windows, sys.threads, crate::system::gb(free))));
@@ -494,18 +540,28 @@ impl Build {
                 if missing.is_empty() {
                     self.set(stage, Status::Done("cargo and the MSVC toolset are installed".into()));
                 } else {
-                    self.set(stage, Status::Blocked(format!("missing {}: Home → Get everything, with developer tools on", missing.join(" and "))));
+                    self.set(
+                        stage,
+                        Status::Blocked(format!("missing {}: Home → Get everything, with developer tools on", missing.join(" and "))),
+                    );
                     self.stop_rest("waits for the build tools");
                 }
             }
             Stage::Configuration => {
                 if !src.join("Cargo.toml").is_file() || Source::of(&src).is_none() {
-                    self.set(stage, Status::Blocked("set the runtime's source folder (with Cargo.toml and apps\\darner or apps\\victory) in Settings".into()));
+                    self.set(
+                        stage,
+                        Status::Blocked(
+                            "set the runtime's source folder (with Cargo.toml and apps\\darner or apps\\victory) in Settings".into(),
+                        ),
+                    );
                     self.stop_rest("waits for the source folder");
                 } else {
                     let channel = std::fs::read_to_string(src.join("rust-toolchain.toml"))
                         .ok()
-                        .and_then(|t| t.lines().find(|l| l.trim_start().starts_with("channel")).map(|l| l.split('"').nth(1).unwrap_or("").to_string()))
+                        .and_then(|t| {
+                            t.lines().find(|l| l.trim_start().starts_with("channel")).map(|l| l.split('"').nth(1).unwrap_or("").to_string())
+                        })
                         .unwrap_or_else(|| "the default toolchain".into());
                     let package = Source::of(&src).map_or("victory", |s| s.package);
                     self.set(stage, Status::Done(format!("release profile, package {package}, {channel}")));
@@ -524,7 +580,15 @@ impl Build {
             }
             Stage::Rust => {
                 let package = Source::of(&src).map_or("victory", |s| s.package);
-                if self.start_job(stage, Kind::Build, &cargo, &["build", "--release", "-p", package, "--message-format=json-render-diagnostics"], Some(&src), &[], &logs) {
+                if self.start_job(
+                    stage,
+                    Kind::Build,
+                    &cargo,
+                    &["build", "--release", "-p", package, "--message-format=json-render-diagnostics"],
+                    Some(&src),
+                    &[],
+                    &logs,
+                ) {
                     self.set(Stage::Native, Status::Running(0, None));
                 } else {
                     self.stop_rest("the compile did not start");
@@ -541,13 +605,23 @@ impl Build {
                     let threads = sys.threads.saturating_sub(2).max(1).to_string();
                     let env = crate::presets::environment(config, config.preset);
                     let game = config.game_dir.clone();
-                    self.start_job(stage, Kind::Shaders, &exe.display().to_string(), &["shaders", &game, "--jobs", &threads], None, &env, &logs);
+                    self.start_job(
+                        stage,
+                        Kind::Shaders,
+                        &exe.display().to_string(),
+                        &["shaders", &game, "--jobs", &threads],
+                        None,
+                        &env,
+                        &logs,
+                    );
                 }
             }
             Stage::ShaderCheck => {
                 let msg = match &self.shaders {
                     Some(p) if p.failed == 0 => Status::Done(format!("all {} translated programs passed", p.done)),
-                    Some(p) => Status::Done(format!("{} passed; {} the translator does not handle yet (listed in the log)", p.done, p.failed)),
+                    Some(p) => {
+                        Status::Done(format!("{} passed; {} the translator does not handle yet (listed in the log)", p.done, p.failed))
+                    }
                     None => Status::NotApplicable("no shaders were translated in this build".into()),
                 };
                 self.set(stage, msg);
@@ -669,7 +743,11 @@ warning: `victory-gpu` (lib) generated 1 warning
         }
         assert!(b.job.is_none(), "no process was started");
         assert!(!b.running(), "every stage settled");
-        assert!(b.rows.iter().any(|r| matches!(&r.status, Status::Blocked(w) if w.contains("source") || w.contains("tools") || w.contains("disk"))));
+        assert!(
+            b.rows
+                .iter()
+                .any(|r| matches!(&r.status, Status::Blocked(w) if w.contains("source") || w.contains("tools") || w.contains("disk")))
+        );
     }
 
     #[test]

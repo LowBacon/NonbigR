@@ -61,13 +61,55 @@ pub struct Component {
 }
 
 pub const COMPONENTS: [Component; 7] = [
-    Component { id: Id::Runtime, name: "NonbigR runtime", why: "Translates the console game's graphics, sound and system calls for Windows.", source: "inside NonbigR.exe (unpacked on first start)", size: "about 40 MB" },
-    Component { id: Id::Direct3D, name: "Direct3D 12", why: "The graphics interface the runtime draws through.", source: "part of Windows 10 and 11", size: "—" },
-    Component { id: Id::Dlss, name: "NVIDIA DLSS and Frame Generation", why: "Upscaling and frame generation on GeForce RTX cards: the biggest frame-rate gain.", source: "NVIDIA's Streamline SDK on GitHub (NVIDIA-RTX/Streamline)", size: "about 70 MB" },
-    Component { id: Id::Fsr, name: "AMD FSR 3 frame generation", why: "Frame generation on any card (used when DLSS frame generation is not available).", source: "AMD's FidelityFX SDK on GitHub (GPUOpen-LibrariesAndSDKs)", size: "about 30 MB" },
-    Component { id: Id::Mfg, name: "MFG Unlocker (community mod)", why: "Lets DLSS frame generation run on RTX 20 and 30 cards. Not NVIDIA's; MIT licence.", source: "github.com/dashdogy/MFG-Unlocker", size: "about 5 MB" },
-    Component { id: Id::Rust, name: "Rust toolchain", why: "Only to build the runtime from source in the Builds page.", source: "rustup from static.rust-lang.org, SHA-256 checked", size: "about 300 MB installed" },
-    Component { id: Id::BuildTools, name: "Visual Studio Build Tools (C++)", why: "The linker and Windows SDK Rust needs on Windows. Only to build from source.", source: "Microsoft (aka.ms/vs/17/release/vs_BuildTools.exe), signature checked", size: "about 3-6 GB installed" },
+    Component {
+        id: Id::Runtime,
+        name: "NonbigR runtime",
+        why: "Translates the console game's graphics, sound and system calls for Windows.",
+        source: "inside NonbigR.exe (unpacked on first start)",
+        size: "about 40 MB",
+    },
+    Component {
+        id: Id::Direct3D,
+        name: "Direct3D 12",
+        why: "The graphics interface the runtime draws through.",
+        source: "part of Windows 10 and 11",
+        size: "—",
+    },
+    Component {
+        id: Id::Dlss,
+        name: "NVIDIA DLSS and Frame Generation",
+        why: "Upscaling and frame generation on GeForce RTX cards: the biggest frame-rate gain.",
+        source: "NVIDIA's Streamline SDK on GitHub (NVIDIA-RTX/Streamline)",
+        size: "about 70 MB",
+    },
+    Component {
+        id: Id::Fsr,
+        name: "AMD FSR 3 frame generation",
+        why: "Frame generation on any card (used when DLSS frame generation is not available).",
+        source: "AMD's FidelityFX SDK on GitHub (GPUOpen-LibrariesAndSDKs)",
+        size: "about 30 MB",
+    },
+    Component {
+        id: Id::Mfg,
+        name: "MFG Unlocker (community mod)",
+        why: "Lets DLSS frame generation run on RTX 20 and 30 cards. Not NVIDIA's; MIT licence.",
+        source: "github.com/dashdogy/MFG-Unlocker",
+        size: "about 5 MB",
+    },
+    Component {
+        id: Id::Rust,
+        name: "Rust toolchain",
+        why: "Only to build the runtime from source in the Builds page.",
+        source: "rustup from static.rust-lang.org, SHA-256 checked",
+        size: "about 300 MB installed",
+    },
+    Component {
+        id: Id::BuildTools,
+        name: "Visual Studio Build Tools (C++)",
+        why: "The linker and Windows SDK Rust needs on Windows. Only to build from source.",
+        source: "Microsoft (aka.ms/vs/17/release/vs_BuildTools.exe), signature checked",
+        size: "about 3-6 GB installed",
+    },
 ];
 
 pub fn component(id: Id) -> &'static Component {
@@ -146,11 +188,7 @@ pub fn detect(id: Id, config: &Config, sys: &System) -> Found {
     match id {
         Id::Runtime => {
             let exe = Path::new(&config.runtime_exe);
-            if crate::deps::is_ours(exe) {
-                Found::Present(exe.display().to_string())
-            } else {
-                Found::Missing
-            }
+            if crate::deps::is_ours(exe) { Found::Present(exe.display().to_string()) } else { Found::Missing }
         }
         Id::Direct3D => {
             if crate::system::system32().join("d3d12.dll").is_file() {
@@ -174,7 +212,9 @@ pub fn detect(id: Id, config: &Config, sys: &System) -> Found {
         Id::Mfg => match nvidia {
             Some(g) if older_rtx(&g.name) => {
                 let dir = home().join("mfg-unlocker");
-                let dll = std::fs::read_dir(&dir).ok().and_then(|d| d.flatten().find(|e| e.path().extension().is_some_and(|x| x.eq_ignore_ascii_case("dll"))));
+                let dll = std::fs::read_dir(&dir)
+                    .ok()
+                    .and_then(|d| d.flatten().find(|e| e.path().extension().is_some_and(|x| x.eq_ignore_ascii_case("dll"))));
                 match dll {
                     Some(d) => Found::Present(d.path().display().to_string()),
                     None => Found::Missing,
@@ -244,7 +284,14 @@ impl Install {
         Install {
             tasks: ids
                 .iter()
-                .map(|&id| Task { id, step: Step::Waiting, progress: Arc::default(), rate: Rate::default(), started: None, log: Vec::new() })
+                .map(|&id| Task {
+                    id,
+                    step: Step::Waiting,
+                    progress: Arc::default(),
+                    rate: Rate::default(),
+                    started: None,
+                    log: Vec::new(),
+                })
                 .collect(),
             started: Instant::now(),
             work: None,
@@ -312,7 +359,16 @@ impl Install {
                 }
                 Work::Job(job) => {
                     let text = jobs::tail(&job.log, 16 * 1024);
-                    t.log = text.lines().rev().take(6).map(|l| jobs::strip_colours(l).trim().to_string()).filter(|l| !l.is_empty()).collect::<Vec<_>>().into_iter().rev().collect();
+                    t.log = text
+                        .lines()
+                        .rev()
+                        .take(6)
+                        .map(|l| jobs::strip_colours(l).trim().to_string())
+                        .filter(|l| !l.is_empty())
+                        .collect::<Vec<_>>()
+                        .into_iter()
+                        .rev()
+                        .collect();
                     if let Some(status) = job.ended() {
                         let id = t.id;
                         let log = job.log.clone();
@@ -356,7 +412,9 @@ impl Install {
             Found::Missing => {}
         }
         match t.id {
-            Id::Runtime => t.step = Step::Failed("not found: NonbigR.exe carries it; download the release again, or build it in Builds".into()),
+            Id::Runtime => {
+                t.step = Step::Failed("not found: NonbigR.exe carries it; download the release again, or build it in Builds".into())
+            }
             Id::Direct3D => t.step = Step::Failed("Windows lacks d3d12.dll: install Windows updates".into()),
             Id::Dlss | Id::Fsr | Id::Mfg => {
                 let exe = config.runtime_exe.clone();
@@ -426,10 +484,12 @@ fn run_installer(id: Id, file: &Path, logs: &Path) -> Result<Job, String> {
     let args: Vec<String> = match id {
         Id::Rust => ["-y", "--profile", "minimal", "--default-toolchain", "stable"].iter().map(|s| s.to_string()).collect(),
         // Microsoft's own window shows its progress (`--passive`); Windows asks for permission.
-        Id::BuildTools => ["--passive", "--wait", "--norestart", "--add", "Microsoft.VisualStudio.Workload.VCTools", "--includeRecommended"]
-            .iter()
-            .map(|s| s.to_string())
-            .collect(),
+        Id::BuildTools => {
+            ["--passive", "--wait", "--norestart", "--add", "Microsoft.VisualStudio.Workload.VCTools", "--includeRecommended"]
+                .iter()
+                .map(|s| s.to_string())
+                .collect()
+        }
         _ => return Err("not an installer".into()),
     };
     jobs::start(Kind::Install, &exe, &args, &[], None, logs)
@@ -439,8 +499,8 @@ fn run_installer(id: Id, file: &Path, logs: &Path) -> Result<Job, String> {
 /// certificate chain Windows trusts.
 pub fn signed(file: &Path) -> bool {
     use windows_sys::Win32::Security::WinTrust::{
-        WINTRUST_ACTION_GENERIC_VERIFY_V2, WINTRUST_DATA, WINTRUST_DATA_0, WINTRUST_FILE_INFO, WTD_CHOICE_FILE, WTD_REVOKE_NONE, WTD_STATEACTION_CLOSE,
-        WTD_STATEACTION_VERIFY, WTD_UI_NONE, WinVerifyTrust,
+        WINTRUST_ACTION_GENERIC_VERIFY_V2, WINTRUST_DATA, WINTRUST_DATA_0, WINTRUST_FILE_INFO, WTD_CHOICE_FILE, WTD_REVOKE_NONE,
+        WTD_STATEACTION_CLOSE, WTD_STATEACTION_VERIFY, WTD_UI_NONE, WinVerifyTrust,
     };
     let path: Vec<u16> = file.as_os_str().encode_wide_nul();
     // SAFETY: structures zeroed and filled as WinVerifyTrust documents; the path outlives the

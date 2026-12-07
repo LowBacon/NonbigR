@@ -31,11 +31,22 @@ impl App {
         std::fs::create_dir_all(&dir)?;
         let path = dir.join(format!("nonbigr-report-{}.txt", crate::library::now()));
         let mut t = format!("NonbigR {} diagnostic report\n\n", env!("CARGO_PKG_VERSION"));
-        t.push_str(&format!("Windows: {}\nProcessor: {} ({} threads)\nMemory: {}\n", self.sys.windows, self.sys.cpu.trim(), self.sys.threads, system::gb(self.sys.ram_total)));
+        t.push_str(&format!(
+            "Windows: {}\nProcessor: {} ({} threads)\nMemory: {}\n",
+            self.sys.windows,
+            self.sys.cpu.trim(),
+            self.sys.threads,
+            system::gb(self.sys.ram_total)
+        ));
         for g in &self.sys.gpus {
             t.push_str(&format!("Graphics: {} {}\n", g.name, g.vram.map(system::gb).unwrap_or_default()));
         }
-        t.push_str(&format!("\nPreset: {}\nRuntime: {} (NonbigR's: {})\n\nRequirements:\n", self.config.preset.label(), self.config.runtime_exe, crate::deps::is_ours(std::path::Path::new(&self.config.runtime_exe))));
+        t.push_str(&format!(
+            "\nPreset: {}\nRuntime: {} (NonbigR's: {})\n\nRequirements:\n",
+            self.config.preset.label(),
+            self.config.runtime_exe,
+            crate::deps::is_ours(std::path::Path::new(&self.config.runtime_exe))
+        ));
         for c in &self.deps {
             t.push_str(&format!("  {:<34} {:?} {}\n", c.name, c.state, c.detail));
         }
@@ -107,7 +118,11 @@ impl App {
                     ui.label(RichText::new(format!("Ended by: {c}")).color(style::STOP));
                 }
                 for (n, level, msg) in &sum.top {
-                    ui.label(RichText::new(format!("{n:>6} × {level}: {msg}")).monospace().size(11.5).color(if *level == "error" { style::STOP } else { style::soft() }));
+                    ui.label(RichText::new(format!("{n:>6} × {level}: {msg}")).monospace().size(11.5).color(if *level == "error" {
+                        style::STOP
+                    } else {
+                        style::soft()
+                    }));
                 }
             });
         }
@@ -148,8 +163,22 @@ impl App {
             shape.uv = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
             p.add(shape);
         }
-        style::glow_text(p, egui::pos2(hero.left() + 240.0, hero.center().y - 34.0), Align2::LEFT_CENTER, "NonbigR", style::bold(48.0), Color32::WHITE, style::accent());
-        p.text(egui::pos2(hero.left() + 242.0, hero.center().y + 10.0), Align2::LEFT_CENTER, format!("Launcher {} · GPL-3.0-or-later", env!("CARGO_PKG_VERSION")), style::semibold(15.0), style::soft());
+        style::glow_text(
+            p,
+            egui::pos2(hero.left() + 240.0, hero.center().y - 34.0),
+            Align2::LEFT_CENTER,
+            "NonbigR",
+            style::bold(48.0),
+            Color32::WHITE,
+            style::accent(),
+        );
+        p.text(
+            egui::pos2(hero.left() + 242.0, hero.center().y + 10.0),
+            Align2::LEFT_CENTER,
+            format!("Launcher {} · GPL-3.0-or-later", env!("CARGO_PKG_VERSION")),
+            style::semibold(15.0),
+            style::soft(),
+        );
         p.text(
             egui::pos2(hero.left() + 242.0, hero.center().y + 38.0),
             Align2::LEFT_CENTER,
@@ -211,7 +240,11 @@ impl App {
                 });
             }
             ui.add_space(6.0);
-            ui.label(RichText::new("The full list with versions and licence texts: THIRD_PARTY.md in the repository.").size(12.0).color(style::muted()));
+            ui.label(
+                RichText::new("The full list with versions and licence texts: THIRD_PARTY.md in the repository.")
+                    .size(12.0)
+                    .color(style::muted()),
+            );
         });
     }
 }

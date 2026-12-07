@@ -115,18 +115,37 @@ impl App {
                 });
                 ui.add_space(8.0);
             }
-            style::toggle_row(ui, "Drifting colours", "The theme's colours turn slowly round the colour wheel (needs animations).", &mut look.drift);
+            style::toggle_row(
+                ui,
+                "Drifting colours",
+                "The theme's colours turn slowly round the colour wheel (needs animations).",
+                &mut look.drift,
+            );
             style::toggle_row(ui, "Brighter text", "Lighter secondary text, easier to read.", &mut look.contrast);
         });
         style::gap(ui);
         style::card(ui, |ui| {
             style::heading(ui, "Layout");
             if look.lite {
-                ui.label(RichText::new("Lite mode is on: it uses the solid background and solid cards.").size(12.5).color(style::highlight()));
+                ui.label(
+                    RichText::new("Lite mode is on: it uses the solid background and solid cards.").size(12.5).color(style::highlight()),
+                );
                 ui.add_space(6.0);
             }
-            choice(ui, "Navigation", "Where the pages are: a rail on the left, tabs along the top, or a floating dock at the bottom.", &["Side rail", "Top tabs", "Dock"], &mut look.nav);
-            choice(ui, "Background", "Behind every page. Game art uses your copy's own key art.", &["Aurora", "Neon grid", "Gradient", "Solid", "Game art"], &mut look.backdrop);
+            choice(
+                ui,
+                "Navigation",
+                "Where the pages are: a rail on the left, tabs along the top, or a floating dock at the bottom.",
+                &["Side rail", "Top tabs", "Dock"],
+                &mut look.nav,
+            );
+            choice(
+                ui,
+                "Background",
+                "Behind every page. Game art uses your copy's own key art.",
+                &["Aurora", "Neon grid", "Gradient", "Solid", "Game art"],
+                &mut look.backdrop,
+            );
             choice(ui, "Cards", "How panels are drawn.", &["Glass", "Solid", "Outline", "Neon"], &mut look.cards);
             let mut face = u8::from(!look.slanted);
             if choice(ui, "Headings", "The slanted NonbigR face, or upright Poppins.", &["Slanted", "Upright"], &mut face) {
@@ -155,7 +174,12 @@ impl App {
         style::gap(ui);
         style::card(ui, |ui| {
             style::heading(ui, "Motion and light");
-            if style::toggle_row(ui, "Animations", "Moving backgrounds and hover motion. Off, the launcher redraws far less often.", &mut self.config.animations) {
+            if style::toggle_row(
+                ui,
+                "Animations",
+                "Moving backgrounds and hover motion. Off, the launcher redraws far less often.",
+                &mut self.config.animations,
+            ) {
                 c.settings = true;
             }
             style::toggle_row(ui, "Pointer light", "A soft glow follows the pointer.", &mut look.cursor_light);
@@ -173,10 +197,21 @@ impl App {
                 }
             });
             ui.add_space(8.0);
-            if style::toggle_row(ui, "Lite mode", "The lightest launcher: no art kept in memory, no motion, a plain background, few redraws.", &mut look.lite) {
+            if style::toggle_row(
+                ui,
+                "Lite mode",
+                "The lightest launcher: no art kept in memory, no motion, a plain background, few redraws.",
+                &mut look.lite,
+            ) {
                 c.art = true;
             }
-            if choice(ui, "When the game starts", "Minimize or close the launcher so it takes no room while you play.", &["Keep open", "Minimize", "Close"], &mut self.config.after_play) {
+            if choice(
+                ui,
+                "When the game starts",
+                "Minimize or close the launcher so it takes no room while you play.",
+                &["Keep open", "Minimize", "Close"],
+                &mut self.config.after_play,
+            ) {
                 c.settings = true;
             }
             note(
@@ -222,7 +257,13 @@ impl App {
                 1 => 1,
                 _ => 2,
             };
-            if choice(ui, "Memory", "Auto fills the card with textures up to nine tenths of its memory. Balanced and Low cap that: less memory, more textures arriving late.", &["Low", "Balanced", "Auto"], &mut memory) {
+            if choice(
+                ui,
+                "Memory",
+                "Auto fills the card with textures up to nine tenths of its memory. Balanced and Low cap that: less memory, more textures arriving late.",
+                &["Low", "Balanced", "Auto"],
+                &mut memory,
+            ) {
                 cfg.memory = 2 - memory;
                 c.settings = true;
             }
@@ -231,7 +272,13 @@ impl App {
                 60 => 1,
                 _ => 2,
             };
-            if choice(ui, "Frame cap", "A cap lets the processor and card rest between frames, and steadies the pacing.", &["30", "60", "Game's own"], &mut cap) {
+            if choice(
+                ui,
+                "Frame cap",
+                "A cap lets the processor and card rest between frames, and steadies the pacing.",
+                &["30", "60", "Game's own"],
+                &mut cap,
+            ) {
                 cfg.fps_cap = [30, 60, 0][usize::from(cap)];
                 c.settings = true;
             }
@@ -242,16 +289,28 @@ impl App {
                 &["Controller", "Keyboard & mouse", "Auto"],
                 &mut cfg.controls,
             );
-            c.settings |= style::toggle_row(ui, "NVIDIA DLSS", "Upscaling through NVIDIA Streamline, from the folder set under Folders (Series X presets).", &mut cfg.dlss);
+            c.settings |= style::toggle_row(
+                ui,
+                "NVIDIA DLSS",
+                "Upscaling through NVIDIA Streamline, from the folder set under Folders (Series X presets).",
+                &mut cfg.dlss,
+            );
             c.settings |= style::toggle_row(
                 ui,
                 "Draw every character effect",
                 "Characters with blood decals, spatter or fire use programs too big for Direct3D 12 as they are; they are fitted to the pixel program they draw with. On: they draw. Takes effect after Prepare.",
                 &mut cfg.mesh_link,
             );
-            c.settings |= style::toggle_row(ui, "Estimated light", "Lights rooms and shaded sides where the game's ray tracing is off.", &mut cfg.ambient);
-            c.settings |= style::toggle_row(ui, "In-place memory (Classic)", "Opens the game's memory to the card directly.", &mut cfg.inplace);
-            c.settings |= style::toggle_row(ui, "Wide hashing (Classic)", "Hashes copies on the card 64 threads a piece.", &mut cfg.hash_wide);
+            c.settings |= style::toggle_row(
+                ui,
+                "Estimated light",
+                "Lights rooms and shaded sides where the game's ray tracing is off.",
+                &mut cfg.ambient,
+            );
+            c.settings |=
+                style::toggle_row(ui, "In-place memory (Classic)", "Opens the game's memory to the card directly.", &mut cfg.inplace);
+            c.settings |=
+                style::toggle_row(ui, "Wide hashing (Classic)", "Hashes copies on the card 64 threads a piece.", &mut cfg.hash_wide);
             row_with(ui, "Sound delay", "Holds speech back to meet the mouths at low frame rates (0: off).", 300.0, |ui| {
                 c.settings |= ui.add(egui::Slider::new(&mut cfg.audio_delay_ms, 0..=600).suffix(" ms")).changed();
             });
@@ -262,7 +321,10 @@ impl App {
         let mut get = None;
         style::card(ui, |ui| {
             style::heading(ui, "Downloads and dependencies");
-            note(ui, "Nothing is fetched until you press a button. Each component comes from its makers' own server and is checked before use.");
+            note(
+                ui,
+                "Nothing is fetched until you press a button. Each component comes from its makers' own server and is checked before use.",
+            );
             ui.add_space(6.0);
             for (id, label) in [(Id::Dlss, "Get NVIDIA DLSS"), (Id::Fsr, "Get AMD FSR 3"), (Id::Mfg, "Get MFG Unlocker (mod)")] {
                 let comp = installer::component(id);
@@ -314,7 +376,9 @@ impl App {
                     self.update = crate::update::check();
                     self.update_hidden = false;
                 }
-                if !self.config.skipped_version.is_empty() && style::pill(ui, &format!("Stop skipping {}", self.config.skipped_version), false).clicked() {
+                if !self.config.skipped_version.is_empty()
+                    && style::pill(ui, &format!("Stop skipping {}", self.config.skipped_version), false).clicked()
+                {
                     self.config.skipped_version.clear();
                     c.settings = true;
                 }
@@ -323,7 +387,8 @@ impl App {
                     .map(|d| d.flatten().map(|e| e.path()).filter(|p| p.to_string_lossy().ends_with("-backup.exe")).collect())
                     .unwrap_or_default();
                 for b in backups.iter().take(2) {
-                    let name = b.file_name().map(|n| n.to_string_lossy().replace("-backup.exe", "").replace("NonbigR-", "")).unwrap_or_default();
+                    let name =
+                        b.file_name().map(|n| n.to_string_lossy().replace("-backup.exe", "").replace("NonbigR-", "")).unwrap_or_default();
                     if style::pill(ui, &format!("Roll back to {name}"), false).clicked() {
                         self.message = match std::env::current_exe().map_err(|e| e.to_string()).and_then(|cur| {
                             let keep = crate::update::updates_dir().join(format!("NonbigR-{}-replaced.exe", env!("CARGO_PKG_VERSION")));

@@ -138,7 +138,8 @@ const CLASSIC: &[(&str, &str)] = &[
 ];
 
 impl Preset {
-    pub const ALL: [Preset; 7] = [Preset::Fast, Preset::Steady, Preset::Performance, Preset::AllInOne, Preset::SeriesSFsr, Preset::RayTracing, Preset::Classic];
+    pub const ALL: [Preset; 7] =
+        [Preset::Fast, Preset::Steady, Preset::Performance, Preset::AllInOne, Preset::SeriesSFsr, Preset::RayTracing, Preset::Classic];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -360,7 +361,15 @@ const MENU_OWNED: &[&str] = &[
 ];
 
 /// Folders `victory play` keeps from the environment (its `KEPT`).
-const KEPT: &[&str] = &["VICTORY_GAME_DIR", "VICTORY_CACHE_DIR", "VICTORY_DATA_DIR", "VICTORY_STREAMLINE_DIR", "VICTORY_FIDELITYFX_DIR", "VICTORY_LOG", "VICTORY_HOME"];
+const KEPT: &[&str] = &[
+    "VICTORY_GAME_DIR",
+    "VICTORY_CACHE_DIR",
+    "VICTORY_DATA_DIR",
+    "VICTORY_STREAMLINE_DIR",
+    "VICTORY_FIDELITYFX_DIR",
+    "VICTORY_LOG",
+    "VICTORY_HOME",
+];
 
 /// A start of the current runtime through `victory play`, as its own launcher starts it, so the
 /// F1 menu saves its settings (in NonbigR's own home, `%LOCALAPPDATA%\NonbigR\home`) and
@@ -425,7 +434,10 @@ mod tests {
         let sets: Vec<&str> = args.iter().enumerate().filter(|(_, a)| *a == "--set").map(|(i, _)| args[i + 1].as_str()).collect();
         assert!(sets.contains(&"VICTORY_AUDIO_DELAY_MS=150") && sets.contains(&"VICTORY_PLACED_ORDER=1"));
         assert!(sets.contains(&"VICTORY_TEXTURE_BUDGET_MB=6144"));
-        assert!(sets.iter().all(|s| !s.starts_with("VICTORY_DLSS") && !s.starts_with("VICTORY_FRAME") && !s.starts_with("VICTORY_AMBIENT")), "{sets:?}");
+        assert!(
+            sets.iter().all(|s| !s.starts_with("VICTORY_DLSS") && !s.starts_with("VICTORY_FRAME") && !s.starts_with("VICTORY_AMBIENT")),
+            "{sets:?}"
+        );
         let e = |k: &str| env.iter().find(|(key, _)| key == k).map(|(_, v)| v.as_str());
         assert_eq!(e("VICTORY_GAME_DIR"), Some("G"));
         assert!(e("VICTORY_HOME").is_some_and(|h| h.ends_with("home")));
@@ -452,7 +464,10 @@ mod tests {
         }
         assert!(!args.iter().any(|a| a.starts_with("VICTORY_PORT_CONSTANTS") || a.starts_with("VICTORY_PORT_L0")));
         let (fast, _) = play_command(&Config::default(), Preset::Fast, "G/game_scarlett_master.exe");
-        assert!(!fast.iter().any(|a| a.starts_with("VICTORY_SUBMIT_SPLIT") || a.starts_with("VICTORY_FORCE_PRESSURE")), "Fast is as before");
+        assert!(
+            !fast.iter().any(|a| a.starts_with("VICTORY_SUBMIT_SPLIT") || a.starts_with("VICTORY_FORCE_PRESSURE")),
+            "Fast is as before"
+        );
     }
 
     #[test]

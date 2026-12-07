@@ -44,7 +44,8 @@ impl Area {
             let f = |v: f64| if v.fract() == 0.0 { thousands(v as u64) } else { format!("{v}") };
             format!("{} of {}", f(self.done), f(self.total))
         } else {
-            ["", "found", "cause known", "fixed and waiting for a game test", "seen in game", "done"][usize::from(self.step.min(5))].to_string()
+            ["", "found", "cause known", "fixed and waiting for a game test", "seen in game", "done"][usize::from(self.step.min(5))]
+                .to_string()
         }
     }
 }
@@ -103,7 +104,15 @@ mod tests {
 
     #[test]
     fn percentages_follow_the_rule() {
-        let a = |kind: &str, done: f64, total: f64, step: u8| Area { name: String::new(), weight: 1.0, kind: kind.into(), done, total, step, evidence: "x".into() };
+        let a = |kind: &str, done: f64, total: f64, step: u8| Area {
+            name: String::new(),
+            weight: 1.0,
+            kind: kind.into(),
+            done,
+            total,
+            step,
+            evidence: "x".into(),
+        };
         assert_eq!(a("measured", 15.0, 30.0, 0).percent(), 50.0);
         assert_eq!(a("step", 0.0, 0.0, 3).percent(), 60.0);
         assert_eq!(a("measured", 25693.0, 25694.0, 0).note(), "25,693 of 25,694");

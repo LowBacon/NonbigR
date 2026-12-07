@@ -10,14 +10,27 @@ use crate::{App, style, system};
 /// Whether a card does DirectX Raytracing in hardware, from its name.
 pub fn hw_ray_tracing(name: &str) -> bool {
     let n = name.to_ascii_uppercase();
-    let digits = |after: &str| n.find(after).map(|i| n[i + after.len()..].chars().take_while(char::is_ascii_digit).collect::<String>()).unwrap_or_default();
+    let digits = |after: &str| {
+        n.find(after).map(|i| n[i + after.len()..].chars().take_while(char::is_ascii_digit).collect::<String>()).unwrap_or_default()
+    };
     (n.contains("RTX"))
-        || (n.contains("RADEON") && { let d = digits("RX "); d.len() == 4 && matches!(&d[..1], "6" | "7" | "9") })
+        || (n.contains("RADEON") && {
+            let d = digits("RX ");
+            d.len() == 4 && matches!(&d[..1], "6" | "7" | "9")
+        })
         || n.contains("ARC")
 }
 
 impl App {
-    fn graph_card(ui: &mut egui::Ui, title: &str, now: String, sub: String, values: &std::collections::VecDeque<f32>, max: f32, color: Color32) {
+    fn graph_card(
+        ui: &mut egui::Ui,
+        title: &str,
+        now: String,
+        sub: String,
+        values: &std::collections::VecDeque<f32>,
+        max: f32,
+        color: Color32,
+    ) {
         style::card_tinted(ui, color, |ui| {
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
@@ -39,16 +52,34 @@ impl App {
         let card_vram = self.sys.gpus.iter().filter_map(|g| g.vram).max().unwrap_or(0);
         let pct = |v: Option<f32>| v.map_or("—".to_string(), |v| format!("{v:.0} %"));
         ui.columns(2, |cols| {
-            Self::graph_card(&mut cols[0], "Processor", pct(now.cpu), format!("{} · {} threads", self.sys.cpu.trim(), self.sys.threads), &cpu, 100.0, style::accent2());
+            Self::graph_card(
+                &mut cols[0],
+                "Processor",
+                pct(now.cpu),
+                format!("{} · {} threads", self.sys.cpu.trim(), self.sys.threads),
+                &cpu,
+                100.0,
+                style::accent2(),
+            );
             cols[0].add_space(12.0);
             let vram_now = now.vram.map_or("—".to_string(), mb);
-            let vram_sub = if card_vram > 0 { format!("in use of {} on the card", system::gb(card_vram)) } else { "dedicated memory in use".into() };
+            let vram_sub =
+                if card_vram > 0 { format!("in use of {} on the card", system::gb(card_vram)) } else { "dedicated memory in use".into() };
             let vram_values: std::collections::VecDeque<f32> = vram.iter().map(|b| *b / (1u64 << 20) as f32).collect();
-            Self::graph_card(&mut cols[0], "Graphics memory", vram_now, vram_sub, &vram_values, (card_vram.max(1) >> 20) as f32, style::accent3());
+            Self::graph_card(
+                &mut cols[0],
+                "Graphics memory",
+                vram_now,
+                vram_sub,
+                &vram_values,
+                (card_vram.max(1) >> 20) as f32,
+                style::accent3(),
+            );
             let gpu_name = self.sys.gpus.iter().max_by_key(|g| g.vram.unwrap_or(0)).map_or("no card found".to_string(), |g| g.name.clone());
             Self::graph_card(&mut cols[1], "Graphics card (3D)", pct(now.gpu), gpu_name, &gpu, 100.0, style::accent());
             cols[1].add_space(12.0);
-            let ram_now = if now.ram_total > 0 { format!("{} / {}", system::gb(now.ram_used), system::gb(now.ram_total)) } else { "—".into() };
+            let ram_now =
+                if now.ram_total > 0 { format!("{} / {}", system::gb(now.ram_used), system::gb(now.ram_total)) } else { "—".into() };
             Self::graph_card(&mut cols[1], "System memory", ram_now, "in use by everything on this PC".into(), &ram, 100.0, style::warm());
         });
         if samples == 0 {
@@ -67,12 +98,35 @@ impl App {
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing = Vec2::new(12.0, 12.0);
                         let live = self.live.unwrap_or_default();
-                        style::tile(ui, w, "Frames a second", &if live.fps > 0.0 { format!("{:.1}", live.fps) } else { "—".into() }, "from the runtime's log", if live.fps >= 30.0 { style::GOOD } else { style::WARN });
-                        style::tile(ui, w, "Frame time", &if live.ms > 0.0 { format!("{:.1} ms", live.ms) } else { "—".into() }, "33.3 ms is 30 fps", style::accent2());
+                        style::tile(
+                            ui,
+                            w,
+                            "Frames a second",
+                            &if live.fps > 0.0 { format!("{:.1}", live.fps) } else { "—".into() },
+                            "from the runtime's log",
+                            if live.fps >= 30.0 { style::GOOD } else { style::WARN },
+                        );
+                        style::tile(
+                            ui,
+                            w,
+                            "Frame time",
+                            &if live.ms > 0.0 { format!("{:.1} ms", live.ms) } else { "—".into() },
+                            "33.3 ms is 30 fps",
+                            style::accent2(),
+                        );
                         style::tile(ui, w, "Runtime memory", &now.proc_ram.map_or("—".into(), mb), "its working set", style::warm());
-                        style::tile(ui, w, "Runtime VRAM", &now.proc_vram.map_or("—".into(), mb), "its dedicated graphics memory", style::accent3());
+                        style::tile(
+                            ui,
+                            w,
+                            "Runtime VRAM",
+                            &now.proc_vram.map_or("—".into(), mb),
+                            "its dedicated graphics memory",
+                            style::accent3(),
+                        );
                     });
-                    ui.label(RichText::new(format!("Running for {}.", super::clock(job.started.elapsed()))).size(12.0).color(style::muted()));
+                    ui.label(
+                        RichText::new(format!("Running for {}.", super::clock(job.started.elapsed()))).size(12.0).color(style::muted()),
+                    );
                 }
             }
         });
@@ -84,7 +138,11 @@ impl App {
                     label_value(ui, "Processor", self.sys.cpu.trim());
                     label_value(ui, "Threads", &self.sys.threads.to_string());
                     for g in &self.sys.gpus {
-                        label_value(ui, "Graphics", &format!("{}{}", g.name, g.vram.map_or(String::new(), |v| format!(" · {}", system::gb(v)))));
+                        label_value(
+                            ui,
+                            "Graphics",
+                            &format!("{}{}", g.name, g.vram.map_or(String::new(), |v| format!(" · {}", system::gb(v)))),
+                        );
                     }
                     label_value(ui, "Memory", &system::gb(self.sys.ram_total));
                     label_value(ui, "Windows", &self.sys.windows);
@@ -121,7 +179,11 @@ impl App {
                         },
                     );
                     label_value(ui, "Memory", ["Auto", "Balanced", "Low"][usize::from(self.config.memory.min(2))]);
-                    label_value(ui, "Frame cap", &if self.config.fps_cap > 0 { format!("{} a second", self.config.fps_cap) } else { "the game's own pacing".into() });
+                    label_value(
+                        ui,
+                        "Frame cap",
+                        &if self.config.fps_cap > 0 { format!("{} a second", self.config.fps_cap) } else { "the game's own pacing".into() },
+                    );
                 });
             });
         });

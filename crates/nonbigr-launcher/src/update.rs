@@ -91,7 +91,12 @@ pub enum State {
     Checking(Receiver<Result<Release, String>>),
     UpToDate(Version),
     Available(Release),
-    Downloading { release: Release, progress: Arc<Progress>, rate: net::Rate, done: Receiver<Result<PathBuf, String>> },
+    Downloading {
+        release: Release,
+        progress: Arc<Progress>,
+        rate: net::Rate,
+        done: Receiver<Result<PathBuf, String>>,
+    },
     /// Swapped in: the new launcher starts on the next start (or the Restart button).
     Installed(Version),
     Failed(String),
@@ -111,7 +116,8 @@ pub fn latest_url() -> String {
 pub fn check() -> State {
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
-        let r = net::get_text(&latest_url()).and_then(|t| serde_json::from_str::<Release>(&t).map_err(|e| format!("GitHub's answer did not read: {e}")));
+        let r = net::get_text(&latest_url())
+            .and_then(|t| serde_json::from_str::<Release>(&t).map_err(|e| format!("GitHub's answer did not read: {e}")));
         let _ = tx.send(r);
     });
     State::Checking(rx)
@@ -141,7 +147,9 @@ pub fn download(release: Release) -> State {
             let sha = match r.digest() {
                 Some(d) => Some(d),
                 None => match r.checksum_asset() {
-                    Some(a) => Some(parse_sha_file(&net::get_text(&a.browser_download_url)?).ok_or("the published .sha256 file does not read")?),
+                    Some(a) => {
+                        Some(parse_sha_file(&net::get_text(&a.browser_download_url)?).ok_or("the published .sha256 file does not read")?)
+                    }
                     None => None,
                 },
             };
@@ -237,7 +245,12 @@ mod tests {
     fn release(tag: &str, digest: Option<&str>) -> Release {
         Release {
             tag_name: tag.into(),
-            assets: vec![Asset { name: "NonbigR.exe".into(), size: 10, browser_download_url: "https://github.com/x".into(), digest: digest.map(Into::into) }],
+            assets: vec![Asset {
+                name: "NonbigR.exe".into(),
+                size: 10,
+                browser_download_url: "https://github.com/x".into(),
+                digest: digest.map(Into::into),
+            }],
             ..Release::default()
         }
     }

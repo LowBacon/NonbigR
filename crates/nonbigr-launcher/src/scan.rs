@@ -115,8 +115,8 @@ pub fn scan(progress: impl Fn(usize)) -> Found {
     // other than the earlier `victory-gta6` one); that earlier one is Classic's.
     let named = |part: &str| runtimes.iter().find(|r| r.to_string_lossy().to_lowercase().contains(part)).cloned();
     found.classic_exe = named("victory-gta6");
-    found.runtime_exe = named("victory-nvidia")
-        .or_else(|| runtimes.iter().find(|r| !r.to_string_lossy().to_lowercase().contains("victory-gta6")).cloned());
+    found.runtime_exe =
+        named("victory-nvidia").or_else(|| runtimes.iter().find(|r| !r.to_string_lossy().to_lowercase().contains("victory-gta6")).cloned());
     let checkout = |rt: &Path| rt.ancestors().nth(3).map(Path::to_path_buf);
     if let Some(c) = found.runtime_exe.as_deref().and_then(checkout) {
         if c.join("Cargo.toml").is_file() {
@@ -161,11 +161,16 @@ pub fn vendor_now<'a>(runtimes: impl Iterator<Item = &'a Path>) -> (Option<Strin
 /// download scripts lay them out.
 fn vendor_dirs(places: &[PathBuf]) -> (Option<String>, Option<String>) {
     let first = |sub: &[&str], file: &str| {
-        places.iter().map(|p| sub.iter().fold(p.clone(), |d, s| d.join(s))).find(|d| d.join(file).is_file()).map(|d| d.display().to_string())
+        places
+            .iter()
+            .map(|p| sub.iter().fold(p.clone(), |d, s| d.join(s)))
+            .find(|d| d.join(file).is_file())
+            .map(|d| d.display().to_string())
     };
     (
         first(&["nvidia-sdk", "Streamline", "bin", "x64"], "sl.interposer.dll"),
-        first(&["amd-fidelityfx"], "amd_fidelityfx_loader_dx12.dll").or_else(|| first(&["amd-sdk", "FidelityFX", "bin"], "amd_fidelityfx_loader_dx12.dll")),
+        first(&["amd-fidelityfx"], "amd_fidelityfx_loader_dx12.dll")
+            .or_else(|| first(&["amd-sdk", "FidelityFX", "bin"], "amd_fidelityfx_loader_dx12.dll")),
     )
 }
 
@@ -197,7 +202,11 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("nonbigr-scan-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("cache")).unwrap();
         let cmd = dir.join("play-fast.cmd");
-        std::fs::write(&cmd, format!("@echo off\r\nset VICTORY_CACHE_DIR={}\r\nset VICTORY_DATA_DIR=Z:\\nowhere\r\n", dir.join("cache").display())).unwrap();
+        std::fs::write(
+            &cmd,
+            format!("@echo off\r\nset VICTORY_CACHE_DIR={}\r\nset VICTORY_DATA_DIR=Z:\\nowhere\r\n", dir.join("cache").display()),
+        )
+        .unwrap();
         let (mut cache, mut data, mut ffx) = (None, None, None);
         read_launcher(&cmd, &mut cache, &mut data, &mut ffx);
         assert_eq!(cache.as_deref(), Some(dir.join("cache").to_string_lossy().as_ref()));

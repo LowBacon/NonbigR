@@ -48,11 +48,7 @@ fn main() {
     println!("INFO GPU_UPLOAD heap supported: {}", gpu_upload_heap_supported(&gpu));
     for p in [Placement::SystemL0, Placement::Video, Placement::GpuUpload] {
         match bench_buffer_read(&gpu, p, 256) {
-            Ok(d) => println!(
-                "INFO read 256 MiB from {p:?}: {:.2} ms ({:.1} GB/s)",
-                d.as_secs_f64() * 1e3,
-                0.268435456 / d.as_secs_f64()
-            ),
+            Ok(d) => println!("INFO read 256 MiB from {p:?}: {:.2} ms ({:.1} GB/s)", d.as_secs_f64() * 1e3, 0.268435456 / d.as_secs_f64()),
             Err(e) => println!("INFO read 256 MiB from {p:?}: {e}"),
         }
     }
@@ -74,9 +70,8 @@ fn main() {
     ];
     for (name, source, max, guard, want) in cases {
         report(name, &|| {
-            indirect_draws(&gpu, source, max, guard).and_then(|(n, t)| {
-                if n == want { Ok(t) } else { Err(Error::Fail(format!("{n} draws ran, expected {want}"))) }
-            })
+            indirect_draws(&gpu, source, max, guard)
+                .and_then(|(n, t)| if n == want { Ok(t) } else { Err(Error::Fail(format!("{n} draws ran, expected {want}"))) })
         });
     }
     match check_wave64(&gpu) {

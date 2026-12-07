@@ -49,7 +49,19 @@ pub fn check(config: &Config, sys: &System) -> Vec<Check> {
     let file = |n: &str| s32.join(n).is_file();
     let mut out = Vec::new();
     let mut add = |name, need, ok: bool, low: bool, detail: String, fix| {
-        out.push(Check { name, need, state: if ok { State::Ok } else if low { State::Low } else { State::Missing }, detail, fix });
+        out.push(Check {
+            name,
+            need,
+            state: if ok {
+                State::Ok
+            } else if low {
+                State::Low
+            } else {
+                State::Missing
+            },
+            detail,
+            fix,
+        });
     };
     add(
         "Windows 10 or 11, 64-bit",
@@ -82,7 +94,9 @@ pub fn check(config: &Config, sys: &System) -> Vec<Check> {
         Need::Required,
         best.is_some() && vram >= 8 * GB,
         best.is_some(),
-        best.map_or("none found".into(), |g| format!("{} ({}, {})", g.name, g.vendor(), if vram > 0 { system::gb(vram) } else { "memory not said".into() })),
+        best.map_or("none found".into(), |g| {
+            format!("{} ({}, {})", g.name, g.vendor(), if vram > 0 { system::gb(vram) } else { "memory not said".into() })
+        }),
         "A Direct3D 12 card with 8 GB or more (tested: RTX 4070 Ti 12 GB).",
     );
     add(
@@ -143,7 +157,8 @@ pub fn check(config: &Config, sys: &System) -> Vec<Check> {
         if config.streamline_dir.is_empty() { "not set".into() } else { config.streamline_dir.clone() },
         "For DLSS: NVIDIA's Streamline files, in a folder you set.",
     );
-    let cargo = which("cargo").is_some() || std::env::var_os("USERPROFILE").is_some_and(|h| Path::new(&h).join(".cargo").join("bin").join("cargo.exe").is_file());
+    let cargo = which("cargo").is_some()
+        || std::env::var_os("USERPROFILE").is_some_and(|h| Path::new(&h).join(".cargo").join("bin").join("cargo.exe").is_file());
     add(
         "Rust (to build from source)",
         Need::Optional,

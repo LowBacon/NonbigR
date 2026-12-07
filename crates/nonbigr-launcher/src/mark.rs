@@ -10,7 +10,11 @@ pub fn mark_pixels(n: u32) -> (Vec<u8>, u32) {
             let (fx, fy) = (x as f32 + 0.5 - c, y as f32 + 0.5 - c);
             let r = (fx * fx + fy * fy).sqrt();
             let t = y as f32 / n as f32;
-            let col = if t < 0.5 { lerp([255.0, 170.0, 72.0], [255.0, 79.0, 139.0], t * 2.0) } else { lerp([255.0, 79.0, 139.0], [124.0, 58.0, 237.0], (t - 0.5) * 2.0) };
+            let col = if t < 0.5 {
+                lerp([255.0, 170.0, 72.0], [255.0, 79.0, 139.0], t * 2.0)
+            } else {
+                lerp([255.0, 79.0, 139.0], [124.0, 58.0, 237.0], (t - 0.5) * 2.0)
+            };
             let band = t > 0.55 && ((t - 0.55) * n as f32 / 4.0) as u32 % 2 == 1;
             let alpha = if band { 0.0 } else { (c - 0.5 - r).clamp(0.0, 1.0) };
             rgba.extend([col[0] as u8, col[1] as u8, col[2] as u8, (alpha * 255.0) as u8]);
