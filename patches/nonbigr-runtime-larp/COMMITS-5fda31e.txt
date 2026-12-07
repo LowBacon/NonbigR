@@ -1,3 +1,4 @@
+c415aa5 pipelines: a pace line each minute while pipelines wait (finished, per second, translator vs driver thread-seconds)
 d4eb3f5 pipelines: NONBIGR_PIPELINE_HOLD=0 lets the title past its menu while listed pipelines are made
 8e8517a F1 menu: 13 more settings (smoothness, memory, HDR, mouse camera)
 de6ab41 NonbigR: larp renamed, NonbigR's keys and folders, credits

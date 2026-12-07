@@ -7,6 +7,37 @@ what limits the frame rate. Every run, including the ones that didn't help, is i
 [PERFORMANCE_OPTIMIZATION.md](PERFORMANCE_OPTIMIZATION.md).
 
 
+## 2026-12-07: where the first start's shader compile goes (larp-based runtime)
+
+Runtime `c415aa5` (larp `5fda31e` + NonbigR commits), RTX 4070 Ti, driver 621.40, Ryzen 7
+5800X3D, 32 GB. Measured, not estimated:
+
+| What | Measured |
+|---|---|
+| Translating every shader program of `shaders.rpf` to DXIL, offline (`translate --jobs 12`) | 26,084 programs in 2 min 48 s (about 155 a second) |
+| One pipeline per shader through the driver, offline (`translate --pipelines --jobs 12`) | not done after 18 min 34 s (stopped): under 25 a second |
+| In game, CPU by thread priority over 40 s | the 12 compile workers (below normal) 11.1 cores; everything else under 2.6 |
+| In game, one minute of the new pace line | 1,690 pipelines finished (28 a second); workers 726 thread-s, of which the driver 701 (97 %), the translator 18 (2.5 %) |
+| In game, a start with compiled pipelines on disk | 60,775 finished in the first minute (loaded from the cache) |
+
+So the first start is bound by NVIDIA's compiler, not by NonbigR's translator, and not by the
+game's threads starving the workers. It is paid once per runtime build and driver: compiled
+pipelines are kept on disk (`cache/pipelines/blobs-windows-v1-<build>-<driver>-plain`) and
+later starts load them. Earlier in the same queue the pace was about 1.4 a second (the heaviest
+pipelines came first).
+
+What was changed for it:
+- `wait_at_menu = no` in the play folder's `options.ini` (runtime `d4eb3f5`): the game no
+  longer holds its input until every pipeline is made; the compile goes on beside it and a draw
+  whose pipeline is not made yet makes it on its own thread.
+- The pace line (runtime `c415aa5`), once a minute in `logs/play.log.err` while pipelines
+  wait: `pipelines: pace over the last minute finished=… per_s=… translating_thread_s=…
+  driver_compiling_thread_s=… workers_thread_s=…`.
+
+Not done, and why: the driver's own compile time can only shrink with less work handed to it
+(smaller DXIL from the translator, or fewer pipelines compiled ahead of need); neither is
+measured yet, so neither is claimed.
+
 ## 2026-12-01: hands-free A/B of the memory and residency switches
 
 Ten runs of `tools/bench.sh`, nobody at the PC. Each run:

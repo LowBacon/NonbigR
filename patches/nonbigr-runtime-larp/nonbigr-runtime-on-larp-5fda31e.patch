@@ -13071,10 +13071,10 @@ index b29fb4e..7dc81c0 100644
  #[cfg(feature = "diagnostics")]
  static LANE_READS: [std::sync::atomic::AtomicU64; 6] = [const { std::sync::atomic::AtomicU64::new(0) }; 6];
 diff --git a/crates/larp-gpu/src/pipeline/blobs.rs b/crates/nonbigr-gpu/src/pipeline/blobs.rs
-similarity index 97%
+similarity index 96%
 rename from crates/larp-gpu/src/pipeline/blobs.rs
 rename to crates/nonbigr-gpu/src/pipeline/blobs.rs
-index a1854c1..02229e2 100644
+index a1854c1..b7f35ab 100644
 --- a/crates/larp-gpu/src/pipeline/blobs.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/blobs.rs
 @@ -104,7 +104,7 @@ struct Store {
@@ -13165,7 +13165,22 @@ index a1854c1..02229e2 100644
      let began = Instant::now();
      let bytes = std::fs::read(path_of(dir, name));
      let found = match bytes {
-@@ -769,7 +769,7 @@ fn pipeline_in<T>(
+@@ -667,6 +667,14 @@ pub(crate) fn in_play_counts() -> (InPlay, InPlay) {
+     (one(&COUNTS.in_play_from_blob), one(&COUNTS.in_play_compiled))
+ }
+ 
++/// Pipelines the driver compiled without a blob, and its milliseconds on them
++/// summed over every thread.
++pub(crate) fn compiled_without_blob() -> (u64, f64) {
++    let n = COUNTS.without.iter().map(Timed::n).sum();
++    let ms = COUNTS.without.iter().map(|t| t.0[1].load(Relaxed) as f64 / 1e3).sum();
++    (n, ms)
++}
++
+ /// Blobs the host refused at creation, by result code.
+ static REFUSED: Mutex<BTreeMap<i32, u64>> = Mutex::new(BTreeMap::new());
+ 
+@@ -769,7 +777,7 @@ fn pipeline_in<T>(
      });
      let Some(store) = store else { return Ok(pso) };
      let asked = Instant::now();
@@ -13174,7 +13189,7 @@ index a1854c1..02229e2 100644
      let blob = cached_blob(&pso);
      drop(getting);
      COUNTS.get_blob.add(asked.elapsed());
-@@ -856,7 +856,7 @@ fn send(job: Job) -> bool {
+@@ -856,7 +864,7 @@ fn send(job: Job) -> bool {
      static WRITER: OnceLock<Option<Mutex<Sender<Job>>>> = OnceLock::new();
      let writer = WRITER.get_or_init(|| {
          let (sender, jobs) = channel::<Job>();
@@ -13183,7 +13198,7 @@ index a1854c1..02229e2 100644
              // Below the title's threads and ours that it waits for.
              // SAFETY: a plain call on our own thread.
              unsafe {
-@@ -892,7 +892,7 @@ fn send(job: Job) -> bool {
+@@ -892,7 +900,7 @@ fn send(job: Job) -> bool {
  /// Writes the entry named `name` (the writer's thread): to a temporary
  /// name beside it, renamed over it when whole.
  fn write(dir: &Path, name: &str, blob: &[u8], replace: bool) {
@@ -13478,10 +13493,10 @@ similarity index 100%
 rename from crates/larp-gpu/src/pipeline/host/tests.rs
 rename to crates/nonbigr-gpu/src/pipeline/host/tests.rs
 diff --git a/crates/larp-gpu/src/pipeline/make.rs b/crates/nonbigr-gpu/src/pipeline/make.rs
-similarity index 95%
+similarity index 94%
 rename from crates/larp-gpu/src/pipeline/make.rs
 rename to crates/nonbigr-gpu/src/pipeline/make.rs
-index af5a584..0b6bbfe 100644
+index af5a584..13a0c90 100644
 --- a/crates/larp-gpu/src/pipeline/make.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/make.rs
 @@ -22,7 +22,7 @@
@@ -13752,7 +13767,7 @@ index af5a584..0b6bbfe 100644
  /// mask variant of every pipeline that can take the mask
  /// (`GraphicsState::takes_quad_mask`), not only those a draw asked for in an
  /// earlier run. Opt-in: upstream's #109 narrowed the startup prewarm to
-@@ -1524,21 +1531,21 @@ fn listed() {
+@@ -1524,23 +1531,75 @@ fn listed() {
  fn quad_prewarm() -> bool {
      static ON: OnceLock<bool> = OnceLock::new();
      *ON.get_or_init(|| {
@@ -13777,8 +13792,62 @@ index af5a584..0b6bbfe 100644
 +/// render phases (`NONBIGR_QUAD_PREWARM`).
  static QUAD_AT_CREATION: AtomicU64 = AtomicU64::new(0);
  
++/// The workers' pace, said once a minute while pipelines wait: how many were
++/// finished, and the thread-seconds spent translating shaders, in the driver
++/// compiling them without a blob, and in the workers all told. What tells a
++/// slow first start's cause (the translator or the driver) apart.
++struct RateLog {
++    at: Instant,
++    finished: u64,
++    translating_ns: u64,
++    driver_ms: f64,
++    making_ns: u64,
++}
++
++const RATE_EVERY: Duration = Duration::from_secs(60);
++
++impl RateLog {
++    fn new() -> RateLog {
++        RateLog {
++            at: Instant::now(),
++            finished: FINISHED.load(Ordering::Relaxed),
++            translating_ns: super::TRANSLATION_NS[0].load(Ordering::Relaxed),
++            driver_ms: super::blobs::compiled_without_blob().1,
++            making_ns: WORKER_NS[1].load(Ordering::Relaxed),
++        }
++    }
++
++    fn tick(&mut self, waiting: u64, finished: u64) {
++        let wall = self.at.elapsed();
++        if wall < RATE_EVERY {
++            return;
++        }
++        let now = RateLog::new();
++        if waiting > 0 || finished > self.finished {
++            let done = finished.saturating_sub(self.finished);
++            let tr = now.translating_ns.saturating_sub(self.translating_ns) as f64 / 1e9;
++            let (compiled, _) = super::blobs::compiled_without_blob();
++            let dr = (now.driver_ms - self.driver_ms) / 1e3;
++            let mk = now.making_ns.saturating_sub(self.making_ns) as f64 / 1e9;
++            tracing::info!(
++                finished = done,
++                per_s = format_args!("{:.1}", done as f64 / wall.as_secs_f64()),
++                waiting,
++                translating_thread_s = format_args!("{tr:.1}"),
++                driver_compiling_thread_s = format_args!("{dr:.1}"),
++                workers_thread_s = format_args!("{mk:.1}"),
++                compiled_without_blob_total = compiled,
++                "pipelines: pace over the last minute"
++            );
++        }
++        *self = now;
++    }
++}
++
  /// Whether [`listed`] has queued all it had.
-@@ -1601,7 +1608,7 @@ pub fn wait_until_all_made() {
+ static LISTED_QUEUED: AtomicBool = AtomicBool::new(false);
+ 
+@@ -1601,7 +1660,7 @@ pub fn wait_until_all_made() {
          tracing::info!(
              world_load_kept = WORLD_LOAD_KEPT.load(Ordering::Relaxed),
              world_load_marked = WORLD_LOAD_MARKED.load(Ordering::Relaxed),
@@ -13787,7 +13856,7 @@ index af5a584..0b6bbfe 100644
          );
      }
  }
-@@ -1625,7 +1632,7 @@ fn progress() {
+@@ -1625,7 +1684,7 @@ fn progress() {
      /// A batch smaller than this after the hold is not shown: a handful
      /// made in play would flash the bar.
      const SHOWN_FROM: u64 = 10;
@@ -13796,7 +13865,18 @@ index af5a584..0b6bbfe 100644
          // What was finished when the batch began, and since when the queue is empty.
          let mut batch_from = FINISHED.load(Ordering::Relaxed);
          let mut batch_made_from = super::blobs::MADE.load(Ordering::Relaxed);
-@@ -1691,10 +1698,10 @@ fn progress() {
+@@ -1634,8 +1693,10 @@ fn progress() {
+         let mut shown: Option<(u64, u64, bool)> = None;
+         let mut last_commit_sample = Instant::now();
+         let mut commit_warning_active = false;
++        let mut rate = RateLog::new();
+         loop {
+             std::thread::sleep(Duration::from_millis(250));
++            rate.tick(WAITING.load(Ordering::Relaxed), FINISHED.load(Ordering::Relaxed));
+             if (keep_graphics_pipelines() || keep_drawn_pipelines_enabled())
+                 && last_commit_sample.elapsed() >= COMMIT_SAMPLE_INTERVAL
+             {
+@@ -1691,10 +1752,10 @@ fn progress() {
                      if quad_prewarm() {
                          tracing::info!(
                              quad_variants_at_creation = QUAD_AT_CREATION.load(Ordering::Relaxed),
@@ -13809,7 +13889,7 @@ index af5a584..0b6bbfe 100644
                          preload_done(made);
                      }
                  }
-@@ -1729,9 +1736,9 @@ fn progress_panel(made: u64, of: u64, loading_cache: bool) -> crate::overlay::Pa
+@@ -1729,9 +1790,9 @@ fn progress_panel(made: u64, of: u64, loading_cache: bool) -> crate::overlay::Pa
      use crate::overlay::{Band, Panel, Row, Span, Tone};
      const COLUMNS: u16 = 40;
      let key = if loading_cache { "overlay.loading_pipelines" } else { "overlay.compiling_pipelines" };
@@ -13821,7 +13901,7 @@ index af5a584..0b6bbfe 100644
      let filled = if of == 0 { u16::MAX } else { (made * u64::from(u16::MAX) / of) as u16 };
      Panel {
          columns: COLUMNS,
-@@ -1796,7 +1803,7 @@ fn run_with_frame_budget(
+@@ -1796,7 +1857,7 @@ fn run_with_frame_budget(
  }
  
  fn wait(p: &Pending, frame: u64) {
@@ -13830,7 +13910,7 @@ index af5a584..0b6bbfe 100644
      // The frame the budget belongs to, and what was waited of it (or is
      // taken by a thread waiting now).
      static SPENT: Mutex<(u64, Duration)> = Mutex::new((u64::MAX, Duration::ZERO));
-@@ -1814,7 +1821,7 @@ fn wait(p: &Pending, frame: u64) {
+@@ -1814,7 +1875,7 @@ fn wait(p: &Pending, frame: u64) {
  /// Waits up to `budget` per title frame (shared across all threads) for a
  /// worker to finish `p`, never calling `make_here()` on the title thread.
  fn wait_budgeted(p: &Pending, frame: u64, budget: Duration) {
@@ -13839,7 +13919,7 @@ index af5a584..0b6bbfe 100644
      static SPENT: Mutex<(u64, Duration)> = Mutex::new((u64::MAX, Duration::ZERO));
      run_with_frame_budget(&SPENT, budget, frame, |left| {
          until_made(p, left);
-@@ -1941,14 +1948,14 @@ fn next(worker: usize) -> Arc<Pending> {
+@@ -1941,14 +2002,14 @@ fn next(worker: usize) -> Arc<Pending> {
  /// Fewer on a PC with less memory ([`default_workers_for`]), and more
  /// while the title is held at its menu ([`hold_workers_for`]): the second
  /// count, of which those past the first leave when the hold ends.
@@ -13857,7 +13937,7 @@ index af5a584..0b6bbfe 100644
          .ok();
      let asked = match env_val.as_deref().map(|s| s.trim().to_ascii_lowercase()).as_deref() {
          Some("low") => Some((logical / 4).max(1)),
-@@ -2026,11 +2033,11 @@ fn leaves(index: usize, steady: usize, holding: bool) -> bool {
+@@ -2026,11 +2087,11 @@ fn leaves(index: usize, steady: usize, holding: bool) -> bool {
  /// The host driver compiles on these threads: under Wine, vkd3d-proton's
  /// DXIL to SPIR-V translation recurses deep enough to pass 2 MiB on some of
  /// the title's programs (taken from the Darner fork, `0a7cc751e`).
@@ -13871,7 +13951,7 @@ index af5a584..0b6bbfe 100644
      match mb {
          Some(0) => None,
          Some(mb) => Some(mb.min(1024) << 20),
-@@ -2045,7 +2052,7 @@ fn workers() -> bool {
+@@ -2045,7 +2106,7 @@ fn workers() -> bool {
          let mut running = false;
          let (steady, while_held) = worker_count();
          for i in 0..while_held {
@@ -13880,7 +13960,7 @@ index af5a584..0b6bbfe 100644
              if let Some(stack) = worker_stack() {
                  builder = builder.stack_size(stack);
              }
-@@ -2114,10 +2121,27 @@ fn workers() -> bool {
+@@ -2114,10 +2175,27 @@ fn workers() -> bool {
  
  /// Whether the workers run at normal priority while the title is held at
  /// its menu ([`holding_input`]), and below normal only from then on.
@@ -13910,7 +13990,7 @@ index af5a584..0b6bbfe 100644
  }
  
  fn parse_raise_in_hold(value: Option<&str>) -> bool {
-@@ -2418,10 +2442,10 @@ fn say_drained() {
+@@ -2418,10 +2496,10 @@ fn say_drained() {
  
  /// Breakable-glass alpha prepass pixel shader that crashes AMD's `amdxc64`
  /// shader compiler on RX 9060 XT / 9070 XT (RDNA 3/4). Skipped automatically
@@ -13923,7 +14003,7 @@ index af5a584..0b6bbfe 100644
  fn parse_leave_out(value: Option<&str>) -> (Vec<String>, Vec<String>) {
      let mut hashes = Vec::new();
      let mut invalid = Vec::new();
-@@ -2446,17 +2470,17 @@ fn parse_leave_out(value: Option<&str>) -> (Vec<String>, Vec<String>) {
+@@ -2446,17 +2524,17 @@ fn parse_leave_out(value: Option<&str>) -> (Vec<String>, Vec<String>) {
      (hashes, invalid)
  }
  
@@ -13944,7 +14024,7 @@ index af5a584..0b6bbfe 100644
              );
          }
          hashes
-@@ -2465,7 +2489,7 @@ fn leave_out() -> &'static [String] {
+@@ -2465,7 +2543,7 @@ fn leave_out() -> &'static [String] {
  
  fn amd_glass_left_out(shaders: &[Arc<Shader>]) -> bool {
      static KEEP: OnceLock<bool> = OnceLock::new();
@@ -13953,7 +14033,7 @@ index af5a584..0b6bbfe 100644
          return false;
      }
      static IS_AMD: OnceLock<bool> = OnceLock::new();
-@@ -2475,23 +2499,23 @@ fn amd_glass_left_out(shaders: &[Arc<Shader>]) -> bool {
+@@ -2475,23 +2553,23 @@ fn amd_glass_left_out(shaders: &[Arc<Shader>]) -> bool {
  
  fn left_out(shaders: &[Arc<Shader>]) -> Option<&'static str> {
      if !leave_out().is_empty() && shaders.iter().any(|s| leave_out().contains(&s.hash)) {
@@ -13982,7 +14062,7 @@ index af5a584..0b6bbfe 100644
      let began = Instant::now();
      while !flushed(super::blobs::queued_writes(), began.elapsed(), limit) {
          std::thread::sleep(Duration::from_millis(100));
-@@ -2503,16 +2527,16 @@ fn preload_done(made: u64) {
+@@ -2503,16 +2581,16 @@ fn preload_done(made: u64) {
  
  const PRELOAD_FLUSH_S: u64 = 120;
  
@@ -14002,7 +14082,7 @@ index af5a584..0b6bbfe 100644
  fn flush_limit_s(value: Option<&str>) -> u64 {
      value.and_then(|s| s.trim().parse().ok()).unwrap_or(PRELOAD_FLUSH_S)
  }
-@@ -2604,7 +2628,7 @@ mod tests {
+@@ -2604,7 +2682,7 @@ mod tests {
      #[test]
      fn preload_runs_only_when_asked_for() {
          assert!(!preload_asked(None));
@@ -14011,7 +14091,7 @@ index af5a584..0b6bbfe 100644
          for off in ["0", "0 ", " 0", "", " ", "off", "OFF", "false", "no"] {
              assert!(!preload_asked(Some(off)), "{off:?}");
          }
-@@ -2778,7 +2802,7 @@ mod tests {
+@@ -2778,7 +2856,7 @@ mod tests {
      #[test]
      fn quad_mask_variants_skip_wait_budget_while_normal_pipelines_keep_dropped_once_guard() {
          let b = Some(Duration::from_millis(8));
@@ -14020,7 +14100,7 @@ index af5a584..0b6bbfe 100644
          for lasting in [false, true] {
              for is_quad in [false, true] {
                  for dropped_once in [false, true] {
-@@ -3281,7 +3305,7 @@ mod tests {
+@@ -3281,7 +3359,7 @@ mod tests {
          assert_eq!(warm_or_make(true, || panic!("undescribed"), || p.release_if_unasked(false), || Some(1)), Some(Some(1)));
      }
  
