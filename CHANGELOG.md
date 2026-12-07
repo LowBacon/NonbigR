@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **2026-12-07, game imports: 584 of 587 bound in full (was 579), 3 in part (was 8).** Five
+  labels in `docs/COMPATIBILITY.md` were behind the code, which was read again in 0.5.0's runtime
+  and NonbigR's own (the same in both): `XMemIsToolsMemAvailable` returns the retail console's
+  exact answer; `D3D12SerializeVersionedRootSignature` passes every version to Windows' own
+  function (the old note "E_NOTIMPL on unhandled versions" was wrong); `WinHttpOpen`,
+  `WinHttpConnect` and `WinHttpSetOption` keep the game offline exactly as the socket wrappers
+  always counted in full do. The game stays offline on purpose. Still in part, with what each
+  needs: `XMemGetWorkingSetStatistics` (a game run that logs the memory-class flags),
+  `XApuConnect` and `XGSuggestSwizzleMode` (inputs they refuse; none of 228 game logs shows a
+  refusal). Character effects (50 of 71) and the open problem steps move only with game runs.
+  Launcher tests on the map: 90 of 90.
+
 - **2026-12-07, NonbigR's runtime moved onto current Darner** (`8ac9e815`, 689 commits past
   `e6245bf5`, with larp's submission ports behind switches and `GPU_RO_SKIP` on by default).
   NonbigR's 12 commits were carried over, and 3 were added: clippy on NonbigR's own modules, the

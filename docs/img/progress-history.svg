@@ -12,18 +12,19 @@
 <text x="50" y="76.5" text-anchor="end" fill="#8b949e">75</text>
 <line x1="56" x2="710" y1="40.0" y2="40.0" stroke="#30363d"/>
 <text x="50" y="44.0" text-anchor="end" fill="#8b949e">100</text>
-<path d="M56.0 90.6H57.4V90.6H63.8V86.1H155.4V87.3H162.0V87.2H173.2V80.9H403.8V80.9H710.0V77.0" fill="none" stroke="#2ea043" stroke-width="2"/>
+<path d="M56.0 90.6H56.7V90.6H60.2V86.1H109.9V87.3H113.5V87.2H119.6V80.9H244.8V80.9H411.0V77.0H710.0V73.9" fill="none" stroke="#2ea043" stroke-width="2"/>
 <circle cx="56.0" cy="90.6" r="3" fill="#2ea043"><title>2026-11-30 21:59 3514f76: 61.08%</title></circle>
-<circle cx="57.4" cy="90.6" r="3" fill="#2ea043"><title>2026-11-30 22:10 09eb9aa: 61.08%</title></circle>
-<circle cx="63.8" cy="86.1" r="3" fill="#2ea043"><title>2026-11-30 23:02 ee62971: 64.51%</title></circle>
-<circle cx="155.4" cy="87.3" r="3" fill="#2ea043"><title>2026-12-01 11:21 0879949: 63.61%</title></circle>
-<circle cx="162.0" cy="87.2" r="3" fill="#2ea043"><title>2026-12-01 12:14 4f8ba45: 63.71%</title></circle>
-<circle cx="173.2" cy="80.9" r="3" fill="#2ea043"><title>2026-12-01 13:45 e6ce4ac: 68.51%</title></circle>
-<circle cx="403.8" cy="80.9" r="3" fill="#2ea043"><title>2026-12-02 20:46 4fe9849: 68.51%</title></circle>
-<circle cx="710.0" cy="77.0" r="3" fill="#2ea043"><title>2026-12-04 13:57 4a1a7eb: 71.51%</title></circle>
-<text x="726" y="60" font-size="13" font-weight="bold" fill="#2ea043">71.51%</text>
-<text x="726" y="82">Last 7 days +10.44 points</text>
-<text x="726" y="100">Last day +0 points</text>
+<circle cx="56.7" cy="90.6" r="3" fill="#2ea043"><title>2026-11-30 22:10 09eb9aa: 61.08%</title></circle>
+<circle cx="60.2" cy="86.1" r="3" fill="#2ea043"><title>2026-11-30 23:02 ee62971: 64.51%</title></circle>
+<circle cx="109.9" cy="87.3" r="3" fill="#2ea043"><title>2026-12-01 11:21 0879949: 63.61%</title></circle>
+<circle cx="113.5" cy="87.2" r="3" fill="#2ea043"><title>2026-12-01 12:14 4f8ba45: 63.71%</title></circle>
+<circle cx="119.6" cy="80.9" r="3" fill="#2ea043"><title>2026-12-01 13:45 e6ce4ac: 68.51%</title></circle>
+<circle cx="244.8" cy="80.9" r="3" fill="#2ea043"><title>2026-12-02 20:46 4fe9849: 68.51%</title></circle>
+<circle cx="411.0" cy="77.0" r="3" fill="#2ea043"><title>2026-12-04 13:57 4a1a7eb: 71.51%</title></circle>
+<circle cx="710.0" cy="73.9" r="3" fill="#2ea043"><title>2026-12-07 16:02 a484699: 73.91%</title></circle>
+<text x="726" y="60" font-size="13" font-weight="bold" fill="#2ea043">73.91%</text>
+<text x="726" y="82">Last 7 days +12.84 points</text>
+<text x="726" y="100">Last day +2.4 points</text>
 <text x="56" y="216" font-size="13" font-weight="bold">World frame rate counted (fps, goal 30)</text>
 <line x1="56" x2="710" y1="360.0" y2="360.0" stroke="#30363d"/>
 <text x="50" y="364.0" text-anchor="end" fill="#8b949e">0</text>
@@ -33,15 +34,16 @@
 <text x="50" y="277.3" text-anchor="end" fill="#8b949e">20</text>
 <line x1="56" x2="710" y1="230.0" y2="230.0" stroke="#30363d"/>
 <text x="50" y="234.0" text-anchor="end" fill="#8b949e">30</text>
-<path d="M56.0 298.5H57.4V298.5H63.8V298.5H155.4V291.1H162.0V290.7H173.2V290.7H403.8V290.7H710.0V290.7" fill="none" stroke="#2f81f7" stroke-width="2"/>
+<path d="M56.0 298.5H56.7V298.5H60.2V298.5H109.9V291.1H113.5V290.7H119.6V290.7H244.8V290.7H411.0V290.7H710.0V290.7" fill="none" stroke="#2f81f7" stroke-width="2"/>
 <circle cx="56.0" cy="298.5" r="3" fill="#2f81f7"><title>2026-11-30 21:59 3514f76: 14.2 fps</title></circle>
-<circle cx="57.4" cy="298.5" r="3" fill="#2f81f7"><title>2026-11-30 22:10 09eb9aa: 14.2 fps</title></circle>
-<circle cx="63.8" cy="298.5" r="3" fill="#2f81f7"><title>2026-11-30 23:02 ee62971: 14.2 fps</title></circle>
-<circle cx="155.4" cy="291.1" r="3" fill="#2f81f7"><title>2026-12-01 11:21 0879949: 15.9 fps</title></circle>
-<circle cx="162.0" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-01 12:14 4f8ba45: 16.0 fps</title></circle>
-<circle cx="173.2" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-01 13:45 e6ce4ac: 16.0 fps</title></circle>
-<circle cx="403.8" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-02 20:46 4fe9849: 16.0 fps</title></circle>
-<circle cx="710.0" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-04 13:57 4a1a7eb: 16.0 fps</title></circle>
+<circle cx="56.7" cy="298.5" r="3" fill="#2f81f7"><title>2026-11-30 22:10 09eb9aa: 14.2 fps</title></circle>
+<circle cx="60.2" cy="298.5" r="3" fill="#2f81f7"><title>2026-11-30 23:02 ee62971: 14.2 fps</title></circle>
+<circle cx="109.9" cy="291.1" r="3" fill="#2f81f7"><title>2026-12-01 11:21 0879949: 15.9 fps</title></circle>
+<circle cx="113.5" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-01 12:14 4f8ba45: 16.0 fps</title></circle>
+<circle cx="119.6" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-01 13:45 e6ce4ac: 16.0 fps</title></circle>
+<circle cx="244.8" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-02 20:46 4fe9849: 16.0 fps</title></circle>
+<circle cx="411.0" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-04 13:57 4a1a7eb: 16.0 fps</title></circle>
+<circle cx="710.0" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-07 16:02 a484699: 16.0 fps</title></circle>
 <text x="726" y="250" font-size="13" font-weight="bold" fill="#2f81f7">16.0 fps</text>
 <text x="726" y="272">Last 7 days +1.8 fps</text>
 <text x="726" y="290">Last day +0 fps</text>
@@ -52,25 +54,32 @@
 <text x="50" y="489.0" text-anchor="end" fill="#8b949e">25</text>
 <line x1="56" x2="710" y1="420.0" y2="420.0" stroke="#30363d"/>
 <text x="50" y="424.0" text-anchor="end" fill="#8b949e">50</text>
-<path d="M56.0 482.4H57.4V482.4H63.8V482.4H155.4V477.2H162.0V477.2H173.2V469.4H403.8V469.4H710.0V461.6" fill="none" stroke="#d29922" stroke-width="2"/>
+<path d="M56.0 482.4H56.7V482.4H60.2V482.4H109.9V477.2H113.5V477.2H119.6V469.4H244.8V469.4H411.0V461.6H710.0V456.4" fill="none" stroke="#d29922" stroke-width="2"/>
 <circle cx="56.0" cy="482.4" r="3" fill="#d29922"><title>2026-11-30 21:59 3514f76: 26</title></circle>
-<circle cx="57.4" cy="482.4" r="3" fill="#d29922"><title>2026-11-30 22:10 09eb9aa: 26</title></circle>
-<circle cx="63.8" cy="482.4" r="3" fill="#d29922"><title>2026-11-30 23:02 ee62971: 26</title></circle>
-<circle cx="155.4" cy="477.2" r="3" fill="#d29922"><title>2026-12-01 11:21 0879949: 28</title></circle>
-<circle cx="162.0" cy="477.2" r="3" fill="#d29922"><title>2026-12-01 12:14 4f8ba45: 28</title></circle>
-<circle cx="173.2" cy="469.4" r="3" fill="#d29922"><title>2026-12-01 13:45 e6ce4ac: 31</title></circle>
-<circle cx="403.8" cy="469.4" r="3" fill="#d29922"><title>2026-12-02 20:46 4fe9849: 31</title></circle>
-<circle cx="710.0" cy="461.6" r="3" fill="#d29922"><title>2026-12-04 13:57 4a1a7eb: 34</title></circle>
-<text x="726" y="440" font-size="13" font-weight="bold" fill="#d29922">34 of 50</text>
-<text x="726" y="462">Last 7 days +8 steps</text>
-<text x="726" y="480">Last day +0 steps</text>
-<line x1="70.9" x2="70.9" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="70.9" y="574" text-anchor="middle" fill="#8b949e">2026-12-01</text>
-<line x1="249.4" x2="249.4" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="249.4" y="574" text-anchor="middle" fill="#8b949e">2026-12-02</text>
-<line x1="427.8" x2="427.8" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="427.8" y="574" text-anchor="middle" fill="#8b949e">2026-12-03</text>
-<line x1="606.3" x2="606.3" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="606.3" y="574" text-anchor="middle" fill="#8b949e">2026-12-04</text>
+<circle cx="56.7" cy="482.4" r="3" fill="#d29922"><title>2026-11-30 22:10 09eb9aa: 26</title></circle>
+<circle cx="60.2" cy="482.4" r="3" fill="#d29922"><title>2026-11-30 23:02 ee62971: 26</title></circle>
+<circle cx="109.9" cy="477.2" r="3" fill="#d29922"><title>2026-12-01 11:21 0879949: 28</title></circle>
+<circle cx="113.5" cy="477.2" r="3" fill="#d29922"><title>2026-12-01 12:14 4f8ba45: 28</title></circle>
+<circle cx="119.6" cy="469.4" r="3" fill="#d29922"><title>2026-12-01 13:45 e6ce4ac: 31</title></circle>
+<circle cx="244.8" cy="469.4" r="3" fill="#d29922"><title>2026-12-02 20:46 4fe9849: 31</title></circle>
+<circle cx="411.0" cy="461.6" r="3" fill="#d29922"><title>2026-12-04 13:57 4a1a7eb: 34</title></circle>
+<circle cx="710.0" cy="456.4" r="3" fill="#d29922"><title>2026-12-07 16:02 a484699: 36</title></circle>
+<text x="726" y="440" font-size="13" font-weight="bold" fill="#d29922">36 of 50</text>
+<text x="726" y="462">Last 7 days +10 steps</text>
+<text x="726" y="480">Last day +2 steps</text>
+<line x1="64.1" x2="64.1" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="64.1" y="574" text-anchor="middle" fill="#8b949e">2026-12-01</text>
+<line x1="161.0" x2="161.0" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="161.0" y="574" text-anchor="middle" fill="#8b949e">2026-12-02</text>
+<line x1="257.8" x2="257.8" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="257.8" y="574" text-anchor="middle" fill="#8b949e">2026-12-03</text>
+<line x1="354.7" x2="354.7" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="354.7" y="574" text-anchor="middle" fill="#8b949e">2026-12-04</text>
+<line x1="451.5" x2="451.5" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="451.5" y="574" text-anchor="middle" fill="#8b949e">2026-12-05</text>
+<line x1="548.4" x2="548.4" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="548.4" y="574" text-anchor="middle" fill="#8b949e">2026-12-06</text>
+<line x1="645.2" x2="645.2" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="645.2" y="574" text-anchor="middle" fill="#8b949e">2026-12-07</text>
 </g>
 </svg>

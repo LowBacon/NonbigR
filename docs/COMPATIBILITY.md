@@ -60,10 +60,10 @@ No game code or assets are reproduced here. The page holds only module and funct
 
 | status | count | meaning |
 |---|---:|---|
-| HLE | 55 | our own implementation in `victory-hle` / `victory-gpu` |
-| HLE wrapper | 35 | our logic (path mapping to the console drives, pseudo modules, network guard, logging), then the host function |
-| HLE (partial) | 7 | implemented, but the source refuses or simplifies some inputs (see the notes) |
-| stub (constant) | 1 | `XMemIsToolsMemAvailable` returns 0, which is the retail-console answer |
+| HLE | 56 | our own implementation in `victory-hle` / `victory-gpu` |
+| HLE wrapper | 39 | our logic (path mapping to the console drives, pseudo modules, network guard, console-only root signature flags, logging), then the host function |
+| HLE (partial) | 3 | implemented, but the source refuses or simplifies some inputs (see the notes) |
+| stub (constant) | 0 | (`XMemIsToolsMemAvailable` was counted here until 2026-12-07: its 0 is the retail console's exact answer, so it is HLE) |
 | host | 417 | bound straight to the Windows System32 export (CRT, C++ library, synchronisation, COM, sockets, WinHTTP ...) |
 | title DLL | 68 | bound to the DLL the title ships: `libHttpClient.GDK.dll` 38, `Bink2Scarlett.dll` 23, `XboxBvhBuilder.dll` 7 |
 | title -> HLE (DLSS) | 4 | `amd_fidelityfx_loader_xbox.dll` calls sent to our FidelityFX/DLSS path |
@@ -85,7 +85,7 @@ No game code or assets are reproduced here. The page holds only module and funct
 | `api-ms-win-core-errorhandling-l1-1-0.dll` | 3 | - | 1 | - | - | 2 | - | - | - |
 | `api-ms-win-core-handle-l1-1-0.dll` | 1 | - | - | - | - | 1 | - | - | - |
 | `api-ms-win-core-processenvironment-l1-1-0.dll` | 1 | 1 | - | - | - | - | - | - | - |
-| `xmem.dll` | 12 | 10 | - | 1 | 1 | - | - | - | - |
+| `xmem.dll` | 12 | 11 | - | 1 | - | - | - | - | - |
 | `api-ms-win-core-memory-l1-1-0.dll` | 3 | 1 | - | - | - | 2 | - | - | - |
 | `api-ms-win-core-localization-l1-2-0.dll` | 3 | - | - | - | - | 3 | - | - | - |
 | `api-ms-win-core-synch-l1-1-0.dll` | 17 | - | - | - | - | 17 | - | - | - |
@@ -97,7 +97,7 @@ No game code or assets are reproduced here. The page holds only module and funct
 | `api-ms-win-core-sysinfo-l1-1-0.dll` | 6 | 1 | - | - | - | 5 | - | - | - |
 | `api-ms-win-core-debug-l1-1-0.dll` | 2 | - | 1 | - | - | 1 | - | - | - |
 | `api-ms-win-core-windowserrorreporting-l1-1-0.dll` | 1 | - | 1 | - | - | - | - | - | - |
-| `d3d12_xs.dll` | 3 | 2 | - | 1 | - | - | - | - | - |
+| `d3d12_xs.dll` | 3 | 2 | 1 | - | - | - | - | - | - |
 | `ADVAPI32.dll` | 3 | 1 | 2 | - | - | - | - | - | - |
 | `ext-ms-win-rtcore-ntuser-window-ansi-l1-1-0.dll` | 3 | 1 | - | - | - | 2 | - | - | - |
 | `ext-ms-win-rtcore-ntuser-window-l1-1-0.dll` | 1 | - | - | - | - | 1 | - | - | - |
@@ -111,7 +111,7 @@ No game code or assets are reproduced here. The page holds only module and funct
 | `api-ms-win-core-com-l1-1-0.dll` | 7 | - | - | - | - | 7 | - | - | - |
 | `MFPlat.DLL` | 6 | 1 | - | - | - | 5 | - | - | - |
 | `MFReadWrite.dll` | 1 | - | - | - | - | 1 | - | - | - |
-| `WINHTTP.dll` | 15 | - | - | 3 | - | 12 | - | - | - |
+| `WINHTTP.dll` | 15 | - | 3 | - | - | 12 | - | - | - |
 | `api-ms-win-core-rtlsupport-l1-1-0.dll` | 3 | - | - | - | - | 3 | - | - | - |
 | `api-ms-win-core-synch-l1-2-1.dll` | 2 | - | - | - | - | 2 | - | - | - |
 | `api-ms-win-core-libraryloader-l1-2-1.dll` | 1 | 1 | - | - | - | - | - | - | - |
@@ -143,19 +143,31 @@ No game code or assets are reproduced here. The page holds only module and funct
 | `api-ms-win-crt-string-l1-1-0.dll` | 31 | - | - | - | - | 31 | - | - | - |
 | `api-ms-win-crt-utility-l1-1-0.dll` | 4 | - | - | - | - | 4 | - | - | - |
 | `api-ms-win-crt-heap-l1-1-0.dll` | 5 | - | - | - | - | 5 | - | - | - |
-| **total** | **587** | **55** | **35** | **7** | **1** | **417** | **68** | **4** | **0** |
+| **total** | **587** | **56** | **39** | **3** | **0** | **417** | **68** | **4** | **0** |
 
 ### Imports that could matter for gameplay
 
 None is unresolved, so the risk lies in what an import is bound to.
 
 - **`XboxBvhBuilder.dll` (7, title DLL).** The bind itself succeeds. In these runs, though, `VICTORY_BVH_BUILDER=0` was set, and every log reports indirect ray-tracing passes "left out on purpose: ray-tracing passes without the structure builder" (about 900 per 5 s interval at the last sample). 8 lines also say "reflections' miss program left out". Observed. These are the most likely contributors to reflections and lighting looking weaker than on Xbox (inferred, not proven).
-- **The 7 partial HLE functions.**
+- **The 3 partial HLE functions** (7 until 2026-12-07; see below for the 4 relabelled, and
+  `XMemIsToolsMemAvailable`, no longer counted as a stub).
   - `XGSuggestSwizzleMode` (texture layouts): E_INVALIDARG/E_NOTIMPL on descriptions it does not model. Other refusals in `xg.rs` (E_NOTIMPL at lines 123, 421, 539, 651, 908, 1078) sit behind `XGCreateTextureComputer`'s object;
   - `XApuConnect`: E_NOTIMPL on unknown processing kinds. No such warning appears in the logs (observed);
-  - `D3D12SerializeVersionedRootSignature`: E_NOTIMPL on unhandled versions;
-  - `XMemGetWorkingSetStatistics`: no split by bandwidth class;
-  - `WinHttpOpen`/`WinHttpConnect`/`WinHttpSetOption`: proxy ignored, off-machine guard.
+  - `XMemGetWorkingSetStatistics`: no split by bandwidth class (GPU-optimal use reads 0). The
+    console's memory class is in flag bits of the title's allocations whose meaning is not
+    documented here; a game run that logs them is needed before a split is more than a guess.
+
+  Relabelled on 2026-12-07 after reading the code of 0.5.0's runtime and of NonbigR's own (the
+  same in both): `D3D12SerializeVersionedRootSignature` passes every version to Windows' own
+  function after taking off the console-only flags (the note "E_NOTIMPL on unhandled versions"
+  was wrong: that happens only without a host `d3d12.dll`), so it is an HLE wrapper.
+  `WinHttpOpen`, `WinHttpConnect` and `WinHttpSetOption` keep the game offline exactly as the
+  socket wrappers do (`connect`, `sendto`, `getaddrinfo`, counted as HLE wrappers all along):
+  only loopback is reachable, so the proxy they leave unused has nothing to reach. The game
+  stays offline on purpose. `XApuConnect` and `XGSuggestSwizzleMode` stay partial: none of the
+  228 game logs in NonbigR-work (searched 2026-12-07) holds their refusals ("unknown processing kind", "no 64
+  KiB tiled mode"), but their code still refuses inputs it does not model.
   None of these logged a refusal in the 10 runs (observed). That only covers the code paths those runs reached.
 - **Networking is guarded on purpose.** `getaddrinfo`, `gethostbyname` (#52), `connect` (#4), `sendto` (#20) and `bind` (#2) are HLE wrappers that block off-machine traffic. The logs show `network name lookup blocked` once per run (observed). Online features are therefore not expected to work (inferred).
 - **`XMemVirtualAlloc`** is the most-logged HLE function (60 mentions). All 10 runs logged `XMemVirtualAlloc: no room at first in the title's window` once at start (observed). Each run then went on, so it was recovered from (inferred from the runs continuing).
@@ -384,7 +396,7 @@ All 587 imports, in import-directory order. "where" gives the implementation for
 | `xmem.dll` | `XMemFreeDefault` | HLE | `victory-hle/src/modules/xmem.rs:886` | no |  |
 | `xmem.dll` | `XMemFreePhysicalPages` | HLE | `victory-hle/src/modules/xmem.rs:1515` | no |  |
 | `xmem.dll` | `XMemGetWorkingSetStatistics` | HLE (partial) | `victory-hle/src/modules/xmem.rs:3930` | no | fills every field whatever the flags; no split by bandwidth class (source comment "shortcut") |
-| `xmem.dll` | `XMemIsToolsMemAvailable` | stub (constant) | `victory-hle/src/modules/xmem.rs:911` | no | returns 0 (no tools memory; matches a retail console) |
+| `xmem.dll` | `XMemIsToolsMemAvailable` | HLE | `victory-hle/src/modules/xmem.rs:911` | no | returns 0: a retail console has no tools memory, so this is its whole answer |
 | `xmem.dll` | `XMemMapPhysicalPages` | HLE | `victory-hle/src/modules/xmem.rs:2101` | no |  |
 | `xmem.dll` | `XMemMapPhysicalPagesScatter` | HLE | `victory-hle/src/modules/xmem.rs:2192` | no |  |
 | `xmem.dll` | `XMemTransferMemory` | HLE | `victory-hle/src/modules/xmem.rs:4016` | no |  |
@@ -431,7 +443,7 @@ All 587 imports, in import-directory order. "where" gives the implementation for
 | `api-ms-win-core-debug-l1-1-0.dll` | `OutputDebugStringA` | HLE wrapper | `victory-hle/src/modules/kernel.rs:350` | no | our logic first (path mapping, pseudo modules, network guard, logging), then the host call |
 | `api-ms-win-core-windowserrorreporting-l1-1-0.dll` | `WerRegisterFile` | HLE wrapper | `victory-hle/src/modules/files.rs:622` | no | our logic first (path mapping, pseudo modules, network guard, logging), then the host call |
 | `d3d12_xs.dll` | `D3D12ConfigureVirtualMemoryX` | HLE | `victory-gpu/src/device.rs:270` | no |  |
-| `d3d12_xs.dll` | `D3D12SerializeVersionedRootSignature` | HLE (partial) | `victory-gpu/src/root.rs:127` | no | E_NOTIMPL on unhandled root signature versions |
+| `d3d12_xs.dll` | `D3D12SerializeVersionedRootSignature` | HLE wrapper | `victory-gpu/src/root.rs:127` | no | console-only flags taken off, then the host function with every version (1.0, 1.1, 1.2) as given; E_NOTIMPL only without a host `d3d12.dll`, which Windows 10 and 11 always have |
 | `d3d12_xs.dll` | `D3D12XboxCreateDevice` | HLE | `victory-hle/src/modules/d3d12x.rs:25` | no |  |
 | `ADVAPI32.dll` | `RegCloseKey` | HLE wrapper | `victory-hle/src/modules/xsystem.rs:284` | no | our logic first (path mapping, pseudo modules, network guard, logging), then the host call |
 | `ADVAPI32.dll` | `RegOpenKeyW` | HLE wrapper | `victory-hle/src/modules/xsystem.rs:220` | no | our logic first (path mapping, pseudo modules, network guard, logging), then the host call |
@@ -490,16 +502,16 @@ All 587 imports, in import-directory order. "where" gives the implementation for
 | `MFReadWrite.dll` | `MFCreateSourceReaderFromMediaSource` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
 | `WINHTTP.dll` | `WinHttpAddRequestHeaders` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
 | `WINHTTP.dll` | `WinHttpCloseHandle` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
-| `WINHTTP.dll` | `WinHttpConnect` | HLE (partial) | `victory-hle/src/modules/net.rs:760` | no | off-machine guard, then host |
+| `WINHTTP.dll` | `WinHttpConnect` | HLE wrapper | `victory-hle/src/modules/net.rs:760` | no | network guard (loopback only, as `connect`), then host |
 | `WINHTTP.dll` | `WinHttpCrackUrl` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
-| `WINHTTP.dll` | `WinHttpOpen` | HLE (partial) | `victory-hle/src/modules/net.rs:781` | no | proxy settings ignored by design, then host |
+| `WINHTTP.dll` | `WinHttpOpen` | HLE wrapper | `victory-hle/src/modules/net.rs:781` | no | network guard: no proxy (only loopback is reachable, which needs none), then host |
 | `WINHTTP.dll` | `WinHttpOpenRequest` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
 | `WINHTTP.dll` | `WinHttpQueryDataAvailable` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
 | `WINHTTP.dll` | `WinHttpQueryHeaders` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
 | `WINHTTP.dll` | `WinHttpReadData` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
 | `WINHTTP.dll` | `WinHttpReceiveResponse` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
 | `WINHTTP.dll` | `WinHttpSendRequest` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
-| `WINHTTP.dll` | `WinHttpSetOption` | HLE (partial) | `victory-hle/src/modules/net.rs:801` | no | WINHTTP_OPTION_PROXY ignored, else host |
+| `WINHTTP.dll` | `WinHttpSetOption` | HLE wrapper | `victory-hle/src/modules/net.rs:801` | no | network guard: WINHTTP_OPTION_PROXY accepted and unused, every other option to host |
 | `WINHTTP.dll` | `WinHttpSetStatusCallback` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
 | `WINHTTP.dll` | `WinHttpSetTimeouts` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |
 | `WINHTTP.dll` | `WinHttpWriteData` | host | `victory-hle/src/host.rs:18 (allow-list) -> System32` | no |  |

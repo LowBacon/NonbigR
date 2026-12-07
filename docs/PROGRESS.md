@@ -27,12 +27,12 @@ Counted from [progress.json](progress.json) (updated 2026-12-07) and the import 
 | Runtime tests | 3 | 2330 of 2330 | 100% | 100% | `████████████████████` |
 | Mouth animation | 3 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | F1 settings kept across restarts | 2 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
-| Launcher and tool tests | 2 | 81 of 81 | 100% | 100% | `████████████████████` |
+| Launcher and tool tests | 2 | 90 of 90 | 100% | 100% | `████████████████████` |
 | **Weighted** | **100** | | **73.91%** | 100% | `███████████████░░░░░` |
 
 ## Game imports
 
-587 imports of `game_scarlett_master.exe` in 68 modules, from the per-function table of [COMPATIBILITY.md](COMPATIBILITY.md): **579 bound in full** (HLE, HLE wrapper, host, title DLL, title -> HLE), **8 in part** (partial HLE or a constant stub), **0 unresolved**. Calls the title finds at run time (GDK through `xgameruntime.dll`), D3D12.X methods and the title DLLs' own imports are not in this count; see COMPATIBILITY.md.
+587 imports of `game_scarlett_master.exe` in 68 modules, from the per-function table of [COMPATIBILITY.md](COMPATIBILITY.md): **584 bound in full** (HLE, HLE wrapper, host, title DLL, title -> HLE), **3 in part** (partial HLE or a constant stub), **0 unresolved**. Calls the title finds at run time (GDK through `xgameruntime.dll`), D3D12.X methods and the title DLLs' own imports are not in this count; see COMPATIBILITY.md.
 
 | Module | Imported | In full | In part | Unresolved | % | |
 |---|---:|---:|---:|---:|---:|---|
@@ -47,10 +47,10 @@ Counted from [progress.json](progress.json) (updated 2026-12-07) and the import 
 | `VCRUNTIME140.dll` | 23 | 23 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-file-l1-1-0.dll` | 22 | 22 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-synch-l1-1-0.dll` | 17 | 17 | - | - | 100% | `████████████████████` |
-| `WINHTTP.dll` | 15 | 12 | 3 | - | 80% | `████████████████▒▒▒▒` |
+| `WINHTTP.dll` | 15 | 15 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-processthreads-l1-1-0.dll` | 12 | 12 | - | - | 100% | `████████████████████` |
 | `api-ms-win-crt-convert-l1-1-0.dll` | 12 | 12 | - | - | 100% | `████████████████████` |
-| `xmem.dll` | 12 | 10 | 2 | - | 83.33% | `█████████████████▒▒▒` |
+| `xmem.dll` | 12 | 11 | 1 | - | 91.67% | `██████████████████▒▒` |
 | `AcpHal.dll` | 9 | 9 | - | - | 100% | `████████████████████` |
 | `api-ms-win-crt-time-l1-1-0.dll` | 9 | 9 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-libraryloader-l1-2-0.dll` | 8 | 8 | - | - | 100% | `████████████████████` |
@@ -70,7 +70,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-07) and the import 
 | `api-ms-win-core-memory-l1-1-0.dll` | 3 | 3 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-rtlsupport-l1-1-0.dll` | 3 | 3 | - | - | 100% | `████████████████████` |
 | `bcrypt.dll` | 3 | 3 | - | - | 100% | `████████████████████` |
-| `d3d12_xs.dll` | 3 | 2 | 1 | - | 66.67% | `█████████████▒▒▒▒▒▒▒` |
+| `d3d12_xs.dll` | 3 | 3 | - | - | 100% | `████████████████████` |
 | `ext-ms-win-rtcore-ntuser-window-ansi-l1-1-0.dll` | 3 | 3 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-datetime-l1-1-1.dll` | 2 | 2 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-debug-l1-1-0.dll` | 2 | 2 | - | - | 100% | `████████████████████` |
@@ -104,19 +104,14 @@ Counted from [progress.json](progress.json) (updated 2026-12-07) and the import 
 | `MFReadWrite.dll` | 1 | 1 | - | - | 100% | `████████████████████` |
 | `VCRUNTIME140_1.dll` | 1 | 1 | - | - | 100% | `████████████████████` |
 | `XCRDAPI.dll` | 1 | 1 | - | - | 100% | `████████████████████` |
-| **total** | **587** | **579** | **8** | **0** | **98.64%** | `████████████████████` |
+| **total** | **587** | **584** | **3** | **0** | **99.49%** | `████████████████████` |
 
 Bound in part:
 
 | Module | Function | Status | Note |
 |---|---|---|---|
-| `WINHTTP.dll` | `WinHttpConnect` | HLE (partial) | off-machine guard, then host |
-| `WINHTTP.dll` | `WinHttpOpen` | HLE (partial) | proxy settings ignored by design, then host |
-| `WINHTTP.dll` | `WinHttpSetOption` | HLE (partial) | WINHTTP_OPTION_PROXY ignored, else host |
 | `xmem.dll` | `XMemGetWorkingSetStatistics` | HLE (partial) | fills every field whatever the flags; no split by bandwidth class (source comment "shortcut") |
-| `xmem.dll` | `XMemIsToolsMemAvailable` | stub (constant) | returns 0 (no tools memory; matches a retail console) |
 | `xapu.dll` | `XApuConnect` | HLE (partial) | E_NOTIMPL on unknown processing kinds |
-| `d3d12_xs.dll` | `D3D12SerializeVersionedRootSignature` | HLE (partial) | E_NOTIMPL on unhandled root signature versions |
 | `xg_xs.dll` | `XGSuggestSwizzleMode` | HLE (partial) | E_NOTIMPL / E_INVALIDARG on layouts it does not model |
 
 ## Shader programs validated
@@ -145,7 +140,7 @@ Bound in part:
 
 ## Tests passed
 
-**100%** (2411 of 2411 tests).
+**100%** (2420 of 2420 tests).
 
 | Part | Done | Of | % | |
 |---|---:|---:|---:|---|
@@ -154,11 +149,11 @@ Bound in part:
 | victory-hle | 473 | 473 | 100% | `████████████████████` |
 | victory | 96 | 96 | 100% | `████████████████████` |
 | victory-loader | 80 | 80 | 100% | `████████████████████` |
-| Launcher and tool tests | 81 | 81 | 100% | `████████████████████` |
+| Launcher and tool tests | 90 | 90 | 100% | `████████████████████` |
 
 *Runtime tests:* cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 44 commits (2026-12-03, the runtime inside 0.5.0): victory-gpu 1,140 (lib), victory-shader 541 (lib), victory-hle 473 (lib), victory 96, victory-loader 80 passed, 0 failed. Ignored by design: 68 GPU benchmarks and machine-specific checks, 11 shader, 2 app. One write-watch test can fail in a full parallel run (shared global state) and passes alone.
 
-*Launcher and tool tests:* cargo test -p nonbigr-launcher (2026-12-04): 81 passed, 0 failed.
+*Launcher and tool tests:* cargo test -p nonbigr-launcher (2026-12-07): 90 passed, 0 failed.
 
 ## Pipelines made ahead
 
