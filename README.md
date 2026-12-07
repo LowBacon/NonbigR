@@ -156,8 +156,9 @@ keeps the evidence):
   NVIDIA). Off by default; [the plan and its tests](docs/research/PORT_L0_PLAN.md).
 
 **Next runtime: NonbigR's own** (built and unit-tested, not yet run in the game). It is
-**Darner** `e6245bf5` (VIctory-NVIDIA under a new name, by the same author, on codefloe.com since
-2026-12-02) with NonbigR's work on top in 12 commits of one subject each, renamed NonbigR:
+**Darner** `8ac9e815` (VIctory-NVIDIA under a new name, by the same author, since 2026-12-02;
+its `main` of 2026-12-06 with larp's submission ports) with NonbigR's work on top in 15 commits of
+one subject each, renamed NonbigR:
 program `nonbigr-runtime.exe`, switches `NONBIGR_*`, home `%LOCALAPPDATA%\NonbigR\home`
 ([patches/nonbigr-runtime](patches/nonbigr-runtime/README.md)). Earlier `VICTORY_` and `DARNER_`
 switches and settings files still work. Your `%LOCALAPPDATA%\victory` folder (your earlier saves)
@@ -215,7 +216,7 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 |---|---|---|
 | ✅ | **Launcher 0.5.0** (Rust, egui): 7 pages, themes and layouts of your own, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running (2026-12-03) |
 | ✅ | **Runtime on VIctory-NVIDIA `5fabb46e`** with 44 commits, inside 0.5.0 | Commits 1-37 ran the bench in game (2026-12-01), 38-41 one warm-up run (2026-12-02); 42-44 built and unit-tested only |
-| 🟡 | **NonbigR's own runtime** (`nonbigr-runtime.exe`): Darner `e6245bf5` (VIctory-NVIDIA's successor) with 12 NonbigR commits, [patches/nonbigr-runtime](patches/nonbigr-runtime/README.md) | Built and unit-tested (2026-12-03); not run in the game, not in a release |
+| 🟡 | **NonbigR's own runtime** (`nonbigr-runtime.exe`): Darner `8ac9e815` (VIctory-NVIDIA's successor, with larp's submission ports) with 15 NonbigR commits, [patches/nonbigr-runtime](patches/nonbigr-runtime/README.md) | Built; 3,608 tests pass, 0 fail; clippy clean on NonbigR's lines (2026-12-07); not run in the game, not in a release |
 | ✅ | **Shader and pipeline preload**: 76,595 pipelines made before the game starts (26.3 min, once) | Done, seen in game |
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
 | ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
@@ -462,11 +463,11 @@ cargo build --release -p victory        # about 6 minutes on 16 threads
 NonbigR's own runtime (the next one, not in a release yet):
 
 ```powershell
-git clone https://codefloe.com/TrustNo1/Darner
+git clone https://github.com/tyr0nsur/Darner
 cd Darner
-git checkout e6245bf5
-git apply ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-e6245bf5.patch
-cargo build --release -p nonbigr-runtime
+git checkout 8ac9e815
+git apply ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-8ac9e815.patch
+cargo build --release --locked -p nonbigr-runtime
 # -> target\release\nonbigr-runtime.exe (VICTORY_ and DARNER_ settings still work)
 ```
 

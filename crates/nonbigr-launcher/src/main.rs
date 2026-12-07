@@ -166,6 +166,8 @@ pub struct App {
     /// Every area of the road to a playable build, not only the heaviest.
     pub show_all_progress: bool,
     pub confirm_clear: bool,
+    /// The first click on Settings' "Delete old logs": the second one deletes.
+    pub confirm_logs: bool,
     pub report: Option<PathBuf>,
     /// The look last put in force, and whether things moved then.
     applied: Option<(Look, bool)>,
@@ -226,6 +228,7 @@ impl App {
             show_build_log: false,
             show_all_progress: false,
             confirm_clear: false,
+            confirm_logs: false,
             report: None,
             applied: None,
             shown: (String::new(), Instant::now()),

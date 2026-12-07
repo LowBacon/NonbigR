@@ -12,13 +12,13 @@ measures them and can clear one.
 |---|---|---|---|---|
 | Launcher settings | `nonbigr-launcher.json` beside the exe, else `%LOCALAPPDATA%\NonbigR\` | launcher | small | atomic since step 3 (`store::write_atomic`); errors shown; a file that does not parse is kept as `.broken` |
 | Activity, playtime, build history | `%LOCALAPPDATA%\NonbigR\{activity,playtime,builds}.json` | launcher | activity kept to 40 entries, builds to 20 | atomic since step 3 |
-| Downloads (updates, rustup, Build Tools) | `%LOCALAPPDATA%\NonbigR\updates\` and the installer's folder | launcher | none | `<file>.part`, resumed, checked (size, SHA-256), then renamed: **atomic** |
-| Launcher backup on update | `updates\NonbigR-<version>-backup.exe` | launcher | one per version | rename, put back if the swap fails: **atomic** |
+| Downloads (updates, rustup, Build Tools) | `%LOCALAPPDATA%\NonbigR\updates\` and the installer's folder | launcher | newest download kept (step 4); Settings deletes them | `<file>.part`, resumed, checked (size, SHA-256), then renamed: **atomic** |
+| Launcher backup on update | `updates\NonbigR-<version>-backup.exe` | launcher | 2 newest kept (step 4) | rename, put back if the swap fails: **atomic** |
 | Embedded runtime, unpacked | the runtime folder, with a fingerprint stamp written after it | launcher | one copy | written, then the stamp; a cut-short copy has no matching stamp and is written again |
 | Runtime home: settings, logs, NVIDIA/AMD files | `%LOCALAPPDATA%\NonbigR\home\` | runtime | none | runtime's own |
 | Shader cache | `<cache_dir>\shaders\` | runtime | none; cleared by hand | runtime's own; keyed by the translator's switches |
 | Pipeline cache | `<cache_dir>\pipelines\` | runtime | none | runtime's own |
-| Job logs | the logs folder | launcher (creates), runtime (writes) | none | appended |
+| Job logs | the logs folder | launcher (creates), runtime (writes) | 20 newest per kind (step 4); Settings deletes them | appended |
 | Saves | `<data_dir>` | runtime | — | **the launcher never writes here** (checked: no write, copy or delete of `data_dir` in its code) |
 
 ## What the launcher can do with them
@@ -38,12 +38,19 @@ measures them and can clear one.
    Plan step 3: one write helper for all launcher files (temporary file, flush, rename over the
    old one, report errors), and a broken settings file kept beside as `.broken` with a message
    instead of being overwritten.
-2. **No size limits** on logs and downloads. Old launcher backups and job logs accumulate. Plan
-   step 4: bounded keeping (newest N logs per kind, the last backups).
-3. **Only one cache can be cleared.** Logs and old downloads could be cleared the same safe way.
+2. **No size limits** on logs and downloads (**fixed in step 4**, 2026-12-07). Old launcher backups
+   and job logs accumulated. Now each job kind keeps its 20 newest logs (`jobs::LOGS_KEPT`), and the
+   updates folder its 2 newest backups, newest replaced launcher and newest download
+   (`update::trim_updates`, at every start).
+3. **Only one cache could be cleared** (**fixed in step 4**). Settings → Reset and repair now also
+   deletes the launcher's old logs (two clicks; a running job keeps its log) and downloaded updates
+   (the backups stay, for a roll back).
    The pipeline cache is left alone: rebuilding it takes 26 minutes (76,595 pipelines,
    `docs/progress.json`).
-4. **Folder choice is not validated** (exists, writable, free space). Plan step 4.
+4. **Folder choice was not validated** (**fixed in step 4** for writing). The cache and logs
+   folders are made if missing and written to once (a small file, deleted) in the checks Home
+   shows; one that cannot be written blocks Play with the reason. Free space was already checked
+   where the shader cache lives. The saves folder is not probed: the launcher writes nothing there.
 
 ## What is not proposed
 

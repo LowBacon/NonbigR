@@ -212,11 +212,36 @@ pub fn aside_path(current: &Path) -> PathBuf {
     current.with_extension("exe.old")
 }
 
-/// What a previous swap left beside the executable.
+/// What a previous swap left beside the executable, and the updates folder kept small: the
+/// [`BACKUPS_KEPT`] newest backups (Settings offers those to roll back to), the newest launcher
+/// a roll back replaced, and the newest download.
 pub fn clean_up() {
     if let Ok(exe) = std::env::current_exe() {
         let _ = std::fs::remove_file(aside_path(&exe));
     }
+    trim_updates(&updates_dir());
+}
+
+/// How many backups of replaced launchers the updates folder keeps.
+pub const BACKUPS_KEPT: usize = 2;
+
+/// The kinds of file in the updates folder ([`backup_path`], a roll back's `-replaced.exe`, a
+/// download `NonbigR-<version>.exe`), each kept to its newest few. Other files stay.
+pub fn trim_updates(dir: &Path) {
+    let program = |n: &str| n.starts_with("NonbigR-") && n.ends_with(".exe");
+    crate::store::keep_newest(dir, |n| program(n) && n.ends_with("-backup.exe"), BACKUPS_KEPT);
+    crate::store::keep_newest(dir, |n| program(n) && n.ends_with("-replaced.exe"), 1);
+    crate::store::keep_newest(dir, |n| program(n) && !n.ends_with("-backup.exe") && !n.ends_with("-replaced.exe"), 1);
+}
+
+/// Deletes the downloaded launchers and unfinished downloads of the updates folder; the backups
+/// stay (they are what a roll back needs). Returns how many files went.
+pub fn clear_downloads(dir: &Path) -> usize {
+    let download = |n: &str| {
+        (n.starts_with("NonbigR-") && n.ends_with(".exe") && !n.ends_with("-backup.exe") && !n.ends_with("-replaced.exe"))
+            || n.ends_with(".part")
+    };
+    crate::store::keep_newest(dir, download, 0)
 }
 
 /// The release notes, without Markdown's heaviest marks, at most `lines` lines.
@@ -294,6 +319,50 @@ mod tests {
         assert_eq!(std::fs::read(&cur).unwrap(), b"new");
         assert_eq!(std::fs::read(&bak).unwrap(), b"old");
         assert_eq!(std::fs::read(aside_path(&cur)).unwrap(), b"old");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_updates_folder_keeps_its_newest_files_of_each_kind() {
+        let dir = std::env::temp_dir().join(format!("nonbigr-trim-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let names = [
+            "NonbigR-0.3.0-backup.exe",
+            "NonbigR-0.4.0-backup.exe",
+            "NonbigR-0.5.0-backup.exe",
+            "NonbigR-0.4.0-replaced.exe",
+            "NonbigR-0.5.0-replaced.exe",
+            "NonbigR-0.5.0.exe",
+            "NonbigR-0.6.0.exe",
+            "NonbigR-0.7.0.exe.part",
+            "notes.txt",
+        ];
+        for (i, n) in names.iter().enumerate() {
+            let f = dir.join(n);
+            std::fs::write(&f, b"x").unwrap();
+            let t = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000 + i as u64);
+            std::fs::File::options().write(true).open(&f).unwrap().set_modified(t).unwrap();
+        }
+        let left = |dir: &Path| {
+            let mut v: Vec<String> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.file_name().into_string().unwrap()).collect();
+            v.sort();
+            v
+        };
+        trim_updates(&dir);
+        assert_eq!(
+            left(&dir),
+            [
+                "NonbigR-0.4.0-backup.exe",
+                "NonbigR-0.5.0-backup.exe",
+                "NonbigR-0.5.0-replaced.exe",
+                "NonbigR-0.6.0.exe",
+                "NonbigR-0.7.0.exe.part",
+                "notes.txt"
+            ]
+        );
+        assert_eq!(clear_downloads(&dir), 2);
+        assert_eq!(left(&dir), ["NonbigR-0.4.0-backup.exe", "NonbigR-0.5.0-backup.exe", "NonbigR-0.5.0-replaced.exe", "notes.txt"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

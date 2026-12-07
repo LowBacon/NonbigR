@@ -2,6 +2,48 @@
 
 ## Unreleased
 
+- **2026-12-07, NonbigR's runtime moved onto current Darner** (`8ac9e815`, 689 commits past
+  `e6245bf5`, with larp's submission ports behind switches and `GPU_RO_SKIP` on by default).
+  NonbigR's 12 commits were carried over, and 3 were added: clippy on NonbigR's own modules, the
+  test suite passing on the renamed tree (three tests expected names from before the rename;
+  Darner's policy test failed on D3D12 Memory Allocator's C++ files), and `play` finding the game
+  through the configuration's `game_dir`, which V1's ZIP needs. Release tests on the test PC:
+  3,608 passed, 0 failed; the two shader tests that failed on `e6245bf5` pass. New patch:
+  `patches/nonbigr-runtime/nonbigr-runtime-on-darner-8ac9e815.patch` (15 commits). Not run in
+  the game: that, and its frame rate against 0.5.0's runtime, wait for the owner's go
+  (`docs/engineering/MEASUREMENT_PLAN.md`).
+
+- **2026-12-07, V1 becomes one ZIP, without the graphical launcher** (the owner's V1 brief;
+  `docs/engineering/V1_ZIP_PLAN.md`). `packaging/zip/` holds what the ZIP carries besides the
+  runtime: `Start.bat`, which finds its own folder, checks its files, gives the runtime
+  `config
+onbigr.toml` and passes on the runtime's exit code (2 when a file is missing, nothing
+  started); `Diagnose.bat` (configuration, PC report, log zip); a player's README.txt; the
+  configuration. `tools/package_zip.py` builds the ZIP with the GPL, THIRD_PARTY.md, every
+  crate's license files and SHA256SUMS.txt. It refuses a program that is not NonbigR's runtime
+  or that names a user folder. Its `verify` checks a ZIP as a player gets it: safe names,
+  checksums, licenses, and both scripts in a moved folder whose path has spaces, `&`,
+  parentheses and non-ASCII letters. 12 tests, run in CI (`Package`). No ZIP is published:
+  starting it, and the runtime in it, waits for the owner's go.
+
+- **2026-12-07, V1 step 4: storage kept bounded; folders checked.** The logs folder keeps the 20
+  newest logs of each job kind (game, build, preparation, ...); the updates folder keeps the 2
+  newest launcher backups, the newest launcher a roll back replaced, and the newest download
+  (trimmed at every start). Home's checks now make sure the shader cache and logs folders can be
+  written (a small file written and deleted; a folder not made yet is judged by the nearest one
+  that exists, and is not made by the check); one that cannot be written blocks
+  Play with the reason. Settings → Reset and repair can delete the old logs (two clicks; a running
+  job keeps its log) and the downloaded updates (the backups stay for a roll back). The saves
+  folder is never probed. The dependency checks' tests no longer make folders in the player's
+  `%LOCALAPPDATA%\NonbigR`. Step 5 (PNG through `png` instead of `image`) is dropped: eframe
+  0.29.1 needs `image` itself, so nothing would be saved. Launcher tests: 90 passed, 0 failed;
+  clippy clean with `-D warnings`.
+
+- **2026-12-07, the in-game measurement plan** (`docs/engineering/MEASUREMENT_PLAN.md`): the runs
+  toward 30 fps in order, for when the owner says go: the rebased runtime against 0.5.0's, then
+  Darner's larp switches one at a time (A B B A, two rounds, three minutes each), with what would
+  count as 30 fps. Nothing was run.
+
 - **2026-12-07, V1 step 3: settings can no longer be lost to a torn file.** Before, the launcher
   wrote its settings with a plain write and read a file that did not parse as the defaults, which
   the next save then wrote over: a crash during a save lost every folder, preset and look without

@@ -487,6 +487,33 @@ impl App {
                         self.confirm_clear = true;
                     }
                 }
+                // The launcher's job logs (each kind already kept to its newest few); a job that is
+                // running keeps its log.
+                let logs = if self.confirm_logs { "Click again: delete the launcher's logs" } else { "Delete old logs" };
+                if style::pill_colored(ui, logs, self.confirm_logs, style::STOP).clicked() {
+                    if self.confirm_logs {
+                        let running = self.job.as_ref().and_then(|j| j.log.file_name()).map(|n| n.to_string_lossy().into_owned());
+                        let kinds: Vec<String> = crate::jobs::Kind::ALL.iter().map(|k| k.label().replace(' ', "-")).collect();
+                        let gone = crate::store::keep_newest(
+                            Path::new(&self.config.logs_dir),
+                            |n| running.as_deref() != Some(n) && kinds.iter().any(|k| crate::store::is_job_log(n, k)),
+                            0,
+                        );
+                        self.message = format!("{gone} old log{} deleted.", if gone == 1 { "" } else { "s" });
+                        self.cache_stats.measured = false;
+                        self.confirm_logs = false;
+                    } else {
+                        self.confirm_logs = true;
+                    }
+                }
+                if style::pill(ui, "Delete downloaded updates", false).clicked() {
+                    let gone = crate::update::clear_downloads(&crate::update::updates_dir());
+                    self.message = format!(
+                        "{gone} downloaded file{} deleted; the backups of earlier launchers are kept.",
+                        if gone == 1 { "" } else { "s" }
+                    );
+                    self.cache_stats.measured = false;
+                }
             });
         });
     }

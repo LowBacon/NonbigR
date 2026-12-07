@@ -1,0 +1,15 @@
+9a4df9fd audio: hold the title's sound back to meet late frames (DARNER_AUDIO_DELAY_MS)
+03ab9810 fidelityfx: the title's FSR calls answered by AMD's PC upscaler (DARNER_FFX_DIR)
+d208daff shader: the last of the title's 25,694 programs translates and validates
+3e4f9118 gpu: in-place copies move their destination back to COMMON (DARNER_PLACE_SETTLE)
+88d7a361 residency, port: Arbor-mix's FORCE_PRESSURE and PORT_L0 (both off by default)
+92a3400d shadow: a benchmark of how submissions wake their helper threads
+aaa031ad safety: the player's old saves folder is never moved; no update check by default
+7dbcbb27 play: preload once per set of translator switches; keep the start's folders
+d4816561 NonbigR's name in what players see; credit to Darner kept
+d6d22841 rename: Darner's tree becomes NonbigR's runtime (mechanical)
+6c97e03c runtime: its own home, the earlier names read, no update check of its own
+a625e65a rename: four spots where Darner's name had a length or a place
+b68d7cd3 clippy: NonbigR's own modules pass on Darner's toolchain
+57ed7b3d tests: the suite passes on the renamed tree
+a0766615 play: the game from the configuration's game_dir

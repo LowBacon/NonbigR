@@ -9,8 +9,9 @@ The biggest lever toward 30 fps is not in the launcher. It is the runtime's base
 **689 commits** ahead of `e6245bf5`, the base of NonbigR's runtime
 ([patches/nonbigr-runtime](../../patches/nonbigr-runtime/README.md)). Those commits include
 measured gains on the CPU-side submission work, which NonbigR's own bench names as the limit (45-61
-ms of preparation a frame, [docs/progress.json](../progress.json)). The next runtime step is
-therefore to move NonbigR's 12 commits onto current Darner, then measure in game.
+ms of preparation a frame, [docs/progress.json](../progress.json)). The runtime step that followed
+was to move NonbigR's commits onto current Darner (done 2026-12-07, base `8ac9e815`); measuring it
+in game waits for the owner's go.
 
 ## Darner (`github.com/tyr0nsur/Darner`, GPL-3.0)
 
@@ -55,8 +56,8 @@ skill ships with references and checked scripts. No adoption.
 
 | Finding | Decision |
 |---|---|
-| Darner `main` with larp ports and measured submission gains | **adopt**: move the 12 NonbigR runtime commits onto it; review its build scripts and new dependencies first, as was done for `e6245bf5` |
-| `DARNER_GPU_RO_SKIP`, `HEAP_FEED`, `RECORD_THREADS`, `COMPUTE_QUEUE`, `TEXHEAP`, `TABLEFILL` | **measure** on the test PC, one switch at a time against the rebased runtime's defaults, with the bench's alternating runs. Not turned on in NonbigR's presets until measured there |
+| Darner `main` with larp ports and measured submission gains | **adopted** 2026-12-07: NonbigR's commits moved onto `8ac9e815` (15 now), after reading its build scripts and new dependencies ([patches/nonbigr-runtime](../../patches/nonbigr-runtime/README.md)). `GPU_RO_SKIP` turned out to be on by default there already |
+| `HEAP_FEED`, `RECORD_THREADS`, `COMPUTE_QUEUE`, `TEXHEAP`, `TABLEFILL` and the other larp ports | **measure** on the test PC, one switch at a time against the rebased runtime's defaults, with the bench's alternating runs ([MEASUREMENT_PLAN.md](MEASUREMENT_PLAN.md)). Not turned on in NonbigR's presets until measured there |
 | larp's own code | reference only |
 | universal-modder | not adopted |
 

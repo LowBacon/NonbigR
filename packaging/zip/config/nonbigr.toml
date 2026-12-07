@@ -1,0 +1,11 @@
+# NonbigR's runtime reads this file when it is started by Start.bat or Diagnose.bat.
+# Only [paths] is read here: every other choice (DLSS, frame rate cap, ray tracing...) is made in
+# the game's F1 menu and kept in nonbigr-settings.txt in the runtime's home folder.
+# A line this file does not know stops the runtime with the line named, so a typo cannot be
+# missed. Environment variables (NONBIGR_GAME_DIR, NONBIGR_CACHE_DIR, NONBIGR_DATA_DIR) win over
+# this file. nonbigr.example.toml beside it explains every line.
+
+[paths]
+# The folder of your own copy of the game (the one with game_scarlett_master.exe). Set it, and
+# Start.bat starts that game. Single quotes: backslashes stay as they are.
+# game_dir = 'D:\My games\GTA VI'

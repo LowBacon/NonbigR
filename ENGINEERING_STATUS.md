@@ -87,8 +87,9 @@ card read the title's memory over the PCIe bus, 2.6-3.3 fps against 18.5-18.9 (r
 trustno1-coder/VIctory-NVIDIA and Marvisak/VIctory answer HTTP 451 (blocked for legal reasons) since
 2026-12-01. VIctory-NVIDIA's author goes on as **Darner** (codefloe.com/TrustNo1/Darner, from
 2026-12-02). NonbigR 0.5.0 stays on `5fabb46e`; the next runtime is NonbigR's own: Darner
-`e6245bf5` with 12 NonbigR commits, renamed (`nonbigr-runtime.exe`, `NONBIGR_` switches;
-`patches/nonbigr-runtime/`; tests: core 32, loader 94, app 126 pass; hle and GPU suites: the rename's 15 failures fixed, re-check pending; shader 559 pass on the same code before the rename (2 fail, Darner's own)). It goes into a release only after
+`8ac9e815` (2026-12-06, moved from `e6245bf5` on 2026-12-07) with 15 NonbigR commits, renamed
+(`nonbigr-runtime.exe`, `NONBIGR_` switches; `patches/nonbigr-runtime/`; release tests
+2026-12-07: 3,608 passed, 0 failed, among them shader 573, GPU 1,869, HLE 543, runtime 208). It goes into a release only after
 the `nonbigr` measurement below. Darner's own figures (RTX 5070, 1440p DLAA):
 16.3-16.7 fps against 14.1 from `HEAP_TWIN`, `CBV_ALIGN`, `WRITE_SITES`, `ASK_JOIN_COST` and page
 buffers mode 3 (2.7-2.9 GB less committed).

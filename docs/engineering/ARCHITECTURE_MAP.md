@@ -18,8 +18,8 @@ three crates:
 | `nonbigr-texture` | library | ~550 | `victory-formats` (git) | BCn reference decoding (`bc.rs`); BCPack unpacking adapters (`bcpack.rs`) |
 
 The runtime is **not** in this workspace. It is kept as patches on upstream trees
-(`patches/victory-nvidia`: 44 commits on VIctory-NVIDIA `5fabb46e`; `patches/nonbigr-runtime`: 12
-commits on Darner `e6245bf5`). It reaches the launcher in one of two ways: built into
+(`patches/victory-nvidia`: 44 commits on VIctory-NVIDIA `5fabb46e`; `patches/nonbigr-runtime`: 15
+commits on Darner `8ac9e815`). It reaches the launcher in one of two ways: built into
 `NonbigR.exe` at compile time (`NONBIGR_RUNTIME_EXE`, see `build.rs`), or found on disk.
 
 ## The launcher's modules

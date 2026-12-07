@@ -1,0 +1,35 @@
+# Checks the V1 ZIP's packaging on every push that touches it: the scripts the ZIP carries
+# (Start.bat, Diagnose.bat) and tools/package_zip.py, with a stand-in runtime that is never run.
+# The ZIP itself is built from a runtime built outside CI (docs/engineering/V1_ZIP_PLAN.md).
+name: Package
+
+on:
+  push:
+    paths:
+      - "packaging/**"
+      - "tools/package_zip.py"
+      - "tools/test_package_zip.py"
+      - "CHANGELOG.md"
+      - "THIRD_PARTY.md"
+      - ".github/workflows/package.yml"
+  pull_request:
+    paths:
+      - "packaging/**"
+      - "tools/package_zip.py"
+      - "tools/test_package_zip.py"
+      - ".github/workflows/package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zip:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Packaging tests (build, verify, Start.bat and Diagnose.bat in moved folders)
+        run: python -m unittest tools/test_package_zip.py -v

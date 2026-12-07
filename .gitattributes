@@ -4,3 +4,4 @@
 *.cmd text eol=crlf
 # Patches are applied byte for byte: some carry files with CRLF lines, which eol=lf would break.
 *.patch -text
+*.bat text eol=crlf

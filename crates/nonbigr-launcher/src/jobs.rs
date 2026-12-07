@@ -19,6 +19,8 @@ pub enum Kind {
 }
 
 impl Kind {
+    pub const ALL: [Kind; 6] = [Kind::Game, Kind::Shaders, Kind::Pipelines, Kind::Build, Kind::Download, Kind::Install];
+
     pub fn label(self) -> &'static str {
         match self {
             Kind::Game => "game",
@@ -38,17 +40,23 @@ pub struct Job {
     pub started: Instant,
 }
 
-/// Starts `exe` with `args` and `env` (every inherited `VICTORY_` switch cleared first), its
-/// output to a new log in `logs`, no console window.
+/// How many logs of one kind (game, build, ...) the logs folder keeps.
+pub const LOGS_KEPT: usize = 20;
+
 /// The launcher's own environment word asking for a High-priority process.
 pub const PRIORITY: &str = "NONBIGR_PRIORITY";
 
+/// Starts `exe` with `args` and `env` (every inherited `VICTORY_` switch cleared first), its
+/// output to a new log in `logs`, no console window.
 pub fn start(kind: Kind, exe: &str, args: &[String], env: &[(String, String)], cwd: Option<&Path>, logs: &Path) -> Result<Job, String> {
     if !Path::new(exe).is_file() {
         return Err(format!("no program at {exe}"));
     }
     std::fs::create_dir_all(logs).map_err(|e| format!("cannot make the log folder: {e}"))?;
-    let log = logs.join(format!("{}-{}.log", kind.label().replace(' ', "-"), crate::library::now()));
+    let name = kind.label().replace(' ', "-");
+    // The newest logs of each kind are kept, with this one [`LOGS_KEPT`]: older ones are deleted.
+    crate::store::keep_newest(logs, |n| crate::store::is_job_log(n, &name), LOGS_KEPT - 1);
+    let log = logs.join(format!("{name}-{}.log", crate::library::now()));
     let file = std::fs::File::create(&log).map_err(|e| format!("cannot write the log: {e}"))?;
     let err = file.try_clone().map_err(|e| e.to_string())?;
     let mut cmd = Command::new(exe);

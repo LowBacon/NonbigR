@@ -8,7 +8,7 @@ NonbigR lives in two places:
 |---|---|
 | **NonbigR** (this repository) | The launcher, `NonbigR.exe`; the diagnostic harness `nonbigr-gfxdiag`; the texture crate `nonbigr-texture`; the runtime patches |
 | **VIctory-NVIDIA** at `5fabb46e` plus `patches/victory-nvidia` | The runtime, `victory.exe` (inside 0.5.0) |
-| **Darner** at `e6245bf5` plus `patches/nonbigr-runtime` | NonbigR's own runtime, `nonbigr-runtime.exe` (the next one, not in a release yet) |
+| **Darner** at `8ac9e815` plus `patches/nonbigr-runtime` | NonbigR's own runtime, `nonbigr-runtime.exe` (the next one, not in a release yet) |
 
 ## Toolchain
 
@@ -55,12 +55,12 @@ LTO (`CARGO_PROFILE_RELEASE_LTO=thin`): the workspace's fat LTO has crashed rust
 ### NonbigR's own runtime (on Darner, the next one)
 
 ```powershell
-git clone https://codefloe.com/TrustNo1/Darner
+git clone https://github.com/tyr0nsur/Darner
 cd Darner
-git checkout e6245bf5
+git checkout 8ac9e815
 git switch -c nonbigr
-git apply ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-e6245bf5.patch
-cargo build --release -p nonbigr-runtime
+git apply ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-8ac9e815.patch
+cargo build --release --locked -p nonbigr-runtime
 ```
 
 Crates `nonbigr-*`, program `nonbigr-runtime.exe`, switches `NONBIGR_*`; `VICTORY_X` and
@@ -68,7 +68,7 @@ Crates `nonbigr-*`, program `nonbigr-runtime.exe`, switches `NONBIGR_*`; `VICTOR
 `cargo test --release -p nonbigr-gpu --lib` (and `nonbigr-shader --lib`, `nonbigr-hle --lib`,
 `nonbigr-runtime`, `nonbigr-loader`, `nonbigr-core`). What each commit does and what was left
 out: [patches/nonbigr-runtime/README.md](../../patches/nonbigr-runtime/README.md). Update the
-patch with `git diff -M e6245bf5 HEAD > ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-e6245bf5.patch`.
+patch with `git diff -M --binary 8ac9e815 HEAD > ..\NonbigR\patches\nonbigr-runtime\nonbigr-runtime-on-darner-8ac9e815.patch`.
 A new Darner base: rename it with `python tools/to_nonbigr.py` in a Darner checkout, then bring
 the commits over.
 

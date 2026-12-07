@@ -5,7 +5,8 @@
 - the app's package and program: darner -> nonbigr-runtime (nonbigr-runtime.exe);
 - DARNER -> NONBIGR, darner -> nonbigr everywhere; Darner -> NonbigR outside the Markdown files
   (there Darner stays the upstream project's name);
-- kept as they are: "BUILT ON DARNER" (the credit in the F1 menu), darner-logo.png, TrustNo1/Darner.
+- kept as they are: "BUILT ON DARNER" (the credit in the F1 menu), darner-logo.png, TrustNo1/Darner,
+  and everything under reference/ (other projects' sources).
 Run from the worktree root with git available.
 """
 import re
@@ -49,7 +50,8 @@ def text(s, markdown):
 
 
 def main():
-    files = [f for f in git('ls-files', '-z').split('\0') if f]
+    # reference/: other projects' sources kept for comparison (larp's), left as their authors wrote them.
+    files = [f for f in git('ls-files', '-z').split('\0') if f and not f.startswith('reference/')]
     # Contents first (by the old paths), then the moves.
     for f in files:
         try:

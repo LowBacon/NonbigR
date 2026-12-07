@@ -16,3 +16,5 @@ Start with [INITIAL_AUDIT.md](INITIAL_AUDIT.md).
 | [HARDWARE_COMPATIBILITY.md](HARDWARE_COMPATIBILITY.md) | what is detected, what has been tested |
 | [REDESIGN_PLAN.md](REDESIGN_PLAN.md) | the ordered steps, what blocks each, release status |
 | [EXTERNAL_RESEARCH.md](EXTERNAL_RESEARCH.md) | Darner, larp and universal-modder: what they measured, what NonbigR takes |
+| [MEASUREMENT_PLAN.md](MEASUREMENT_PLAN.md) | the in-game runs toward 30 fps, in order, for when the owner says go |
+| [V1_ZIP_PLAN.md](V1_ZIP_PLAN.md) | V1 as one ZIP with `Start.bat` (no launcher): its contents, building, checks and release gate |

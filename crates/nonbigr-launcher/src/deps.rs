@@ -139,6 +139,23 @@ pub fn check(config: &Config, sys: &System) -> Vec<Check> {
         format!("{} free where the shader cache lives", system::gb(free)),
         "The shader and pipeline caches take several GB.",
     );
+    // The folders the runtime and the launcher write to (a missing one is not made here). Not the
+    // saves folder: the launcher writes nothing there.
+    for (name, dir) in [("Shader cache folder can be written", cache), ("Logs folder can be written", config.logs_dir.as_str())] {
+        let checked = crate::store::check_writable(Path::new(dir));
+        add(
+            name,
+            Need::Required,
+            checked.is_ok(),
+            false,
+            match checked {
+                Ok(()) => dir.to_string(),
+                Err(why) if dir.is_empty() => why,
+                Err(why) => format!("{dir}: {why}"),
+            },
+            "Choose a folder you can write to under Settings > Runtimes and folders.",
+        );
+    }
     let ffx = Path::new(&config.ffx_dir);
     add(
         "AMD FidelityFX (FSR 3.1)",
@@ -212,17 +229,46 @@ mod tests {
         assert!(!is_ours(Path::new("no such file.exe")));
     }
 
+    /// The default settings with their writable folders in a scratch folder, so a test makes
+    /// nothing in the player's own `%LOCALAPPDATA%\NonbigR`.
+    fn scratch_config(tag: &str) -> (Config, std::path::PathBuf) {
+        let dir = std::env::temp_dir().join(format!("nonbigr-deps-{tag}-{}", std::process::id()));
+        let c = Config {
+            cache_dir: dir.join("cache").display().to_string(),
+            logs_dir: dir.join("logs").display().to_string(),
+            ..Config::default()
+        };
+        (c, dir)
+    }
+
     #[test]
     fn a_blank_config_is_blocked_by_the_game_folder_and_runtime() {
-        let checks = check(&Config::default(), &system::read());
+        let (config, dir) = scratch_config("blank");
+        let checks = check(&config, &system::read());
+        let _ = std::fs::remove_dir_all(&dir);
         let blocked: Vec<_> = checks.iter().filter(|c| c.blocks()).map(|c| c.name).collect();
         assert!(blocked.contains(&"Game folder") && blocked.contains(&"Runtime (NonbigR-Runtime.exe)"), "{blocked:?}");
+        assert!(!blocked.contains(&"Logs folder can be written"), "{blocked:?}");
         assert!(checks.iter().filter(|c| c.need == Need::Optional).all(|c| !c.blocks()));
     }
 
     #[test]
+    fn a_folder_that_cannot_be_written_blocks() {
+        let (mut config, dir) = scratch_config("unwritable");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("a-file"), b"x").unwrap();
+        config.logs_dir = dir.join("a-file").join("logs").display().to_string();
+        let checks = check(&config, &system::read());
+        let _ = std::fs::remove_dir_all(&dir);
+        let logs = checks.iter().find(|c| c.name == "Logs folder can be written").unwrap();
+        assert!(logs.blocks(), "{logs:?}");
+    }
+
+    #[test]
     fn this_pc_has_direct3d_12() {
-        let checks = check(&Config::default(), &system::read());
+        let (config, dir) = scratch_config("d3d12");
+        let checks = check(&config, &system::read());
+        let _ = std::fs::remove_dir_all(&dir);
         assert!(checks.iter().any(|c| c.name == "Direct3D 12 and DXGI" && c.state == State::Ok));
     }
 }
