@@ -167,7 +167,13 @@ None is unresolved, so the risk lies in what an import is bound to.
   only loopback is reachable, so the proxy they leave unused has nothing to reach. The game
   stays offline on purpose. `XApuConnect` and `XGSuggestSwizzleMode` stay partial: none of the
   228 game logs in NonbigR-work (searched 2026-12-07) holds their refusals ("unknown processing kind", "no 64
-  KiB tiled mode"), but their code still refuses inputs it does not model.
+  KiB tiled mode"), but their code still refuses inputs it does not model. `XGSuggestSwizzleMode`
+  refuses two cases only: a 64 KiB tiled 1D texture (D3D12 has no tiled 1D textures) and a 64 KiB
+  tiled depth or stencil texture, whose mode the console's driver picks in a way not known here.
+  The same rule places textures on the GPU side, so a guessed mode could corrupt them; it waits
+  for a log line showing the title ask. `XMemGetWorkingSetStatistics`: the recorded logs hold the
+  flags of the title's address reservations (0x3, 0x7, 0x21, 0x23), not the memory class of the
+  pages mapped into them, so they do not settle the split either.
   None of these logged a refusal in the 10 runs (observed). That only covers the code paths those runs reached.
 - **Networking is guarded on purpose.** `getaddrinfo`, `gethostbyname` (#52), `connect` (#4), `sendto` (#20) and `bind` (#2) are HLE wrappers that block off-machine traffic. The logs show `network name lookup blocked` once per run (observed). Online features are therefore not expected to work (inferred).
 - **`XMemVirtualAlloc`** is the most-logged HLE function (60 mentions). All 10 runs logged `XMemVirtualAlloc: no room at first in the title's window` once at start (observed). Each run then went on, so it was recovered from (inferred from the runs continuing).

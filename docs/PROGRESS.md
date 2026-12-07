@@ -136,7 +136,7 @@ Bound in part:
 
 **70.42%** (50 of 71 programs).
 
-*Character effects (decals, spatter, fire):* Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions.
+*Character effects (decals, spatter, fire):* Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them.
 
 ## Tests passed
 
