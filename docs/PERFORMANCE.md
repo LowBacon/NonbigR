@@ -7,6 +7,24 @@ what limits the frame rate. Every run, including the ones that didn't help, is i
 [PERFORMANCE_OPTIMIZATION.md](PERFORMANCE_OPTIMIZATION.md).
 
 
+## 2026-12-07: ray tracing at its lowest, the owner's play
+
+Same runtime, PC and DLSS as below; the title's ray-tracing settings at the lowest they go
+(`rt_directional_shadows = low`, `rt_local_shadows = low`, `rt_lod_light_shadows = off`,
+`rt_dynamic_shadows = off`, `bvh_quality = low`; sun and local RT shadows have no off). 40
+five-second samples with the world drawn. Not the same route as the run below: the closest
+like-for-like is samples of the same draw count.
+
+| What | RT at the title's default (below) | RT at its lowest |
+|---|---|---|
+| fps, median of all world samples | 21.9 (37 samples) | 30.0 (40 samples) |
+| fps, mean of samples with 4,000 to 5,500 draws a frame | 23.4 (10 samples) | 29.3 (13 samples) |
+| Card busy, mean | 84 to 94 % in most samples | 75 % |
+| Lowest sample | 8.3 | 10.2 (while the world loaded) |
+
+At the same draw count the frame rate went up by about a quarter. 30 fps is the median of this
+play, not a floor: samples at 4,000 to 5,300 draws were 26.5 to 31.8.
+
 ## 2026-12-07: first measured play on the larp-based runtime
 
 Runtime `c415aa5`, the owner's own play (no fixed route), right after the first compile
