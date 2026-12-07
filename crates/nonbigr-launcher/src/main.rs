@@ -896,7 +896,7 @@ impl App {
         if dismissed {
             self.message.clear();
         }
-        let soon = if style::motion() && (age < 0.3 || age > TOAST_SECS - 0.6) { 33 } else { 250 };
+        let soon = if style::motion() && !(0.3..=TOAST_SECS - 0.6).contains(&age) { 33 } else { 250 };
         ctx.request_repaint_after(Duration::from_millis(soon));
     }
 

@@ -76,6 +76,12 @@ pub struct Setup {
     pub report: Option<PathBuf>,
 }
 
+impl Default for Setup {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Setup {
     pub fn new() -> Self {
         Setup { steps: Step::ALL.iter().map(|&s| (s, Status::Pending)).collect(), job: None, report: None }
