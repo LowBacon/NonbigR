@@ -21,7 +21,8 @@ F1 (or F10)  settings menu: tabs for display, upscaling, frames, quality, shadow
              water, memory, controls, HUD. Frames has even pacing (on), the pipeline wait,
              compile threads and pipeline keeping; Memory the streaming threads and texture
              cache; Display HDR10; Controls the mouse camera. Kept in data\.
-F3 (or F9)   performance panel: small, medium, off. Shows fps, frame time, 1 % and 0.1 % lows,
+F3 (or F9)   performance panel: small, medium, off. Shows fps (coloured against 30), frame time,
+             the share of the last minute held at 30, 1 % and 0.1 % lows,
              the graph of the last frames, CPU, GPU, RAM, VRAM, ray tracing, upscaler.
 F7           first person.
 
@@ -31,7 +32,7 @@ bin\         the runtime (nonbigr-runtime.exe), its replacement shaders, DLSS, F
 cache\       translated shaders and pipelines (may be deleted; it is made again)
 data\        the game's saves and settings: back it up
 logs\        play.log of the last start
-options.ini  frame-rate cap (60), stream budget, wait_at_menu
+options.ini  frame-rate cap (30), stream budget, wait_at_menu
 
 NVIDIA cards: once, from an Administrator PowerShell, raise the driver's shader heap:
   & "<this folder>\bin\nonbigr-runtime.exe" nv-profile --mb 2048

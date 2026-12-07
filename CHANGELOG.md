@@ -18,6 +18,14 @@
 
 ## Unreleased
 
+- **Hold 30** (runtime `a6080f5`): a new Upscaler mode that lowers the DLSS / FSR render size
+  (down to 0.42 of the output) when the frame rate stays under 29 with the graphics card the limit,
+  and raises it again when the card has room. Opt-in: F1 > Upscaling > Upscaler mode > hold 30.
+  Built and unit-tested; not yet measured in game.
+- **NonbigR's own look**: the window is titled NonbigR with the repo link; the F3 panel and the F1
+  menu are repainted (graphite and mint, NonbigR's name, github.com/LowBacon/NonbigR, fps coloured
+  against 30, the share of the last minute held at 30).
+
 - **2026-12-07, F1 menu: 13 more settings** (the owner: "make the F1 menu even better with more
   settings"). larp's switches that only an environment variable reached are now F1 rows, taken
   at the next start: even frame pacing (on by default), pipeline wait per frame, the HUD kept out

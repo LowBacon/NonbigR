@@ -2,7 +2,7 @@
 
 NonbigR's runtime, from 2026-12-07 on, is **larp renamed**:
 [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp) `5fda31e` (main, 2026-12-07;
-GPL-3.0-or-later) plus 6 commits ([COMMITS-5fda31e.txt](COMMITS-5fda31e.txt)):
+GPL-3.0-or-later) plus 7 commits ([COMMITS-5fda31e.txt](COMMITS-5fda31e.txt)):
 
 | Commit | From | What |
 |---|---|---|
@@ -12,6 +12,7 @@ GPL-3.0-or-later) plus 6 commits ([COMMITS-5fda31e.txt](COMMITS-5fda31e.txt)):
 | `8e8517a` | NonbigR | 13 more F1 settings, taken at the next start: even frame pacing (on by default in NonbigR), pipeline wait per frame, HUD kept out of generated frames, compile threads, first-compile priority, keep drawn / world-load / every pipeline, prepare fade-in variants (Frames tab); streaming threads, kept texture levels (Memory); HDR10 (Display); mouse camera direct or as a stick (Controls). Labels and descriptions in all ten languages. |
 | `d4eb3f5` | NonbigR | `NONBIGR_PIPELINE_HOLD=0`: the game is not held at its first screen while the listed pipelines are made; they are made beside it, and a draw whose pipeline is not made yet makes it on its own thread. The play folder's `options.ini` sets it with `wait_at_menu = no` (its default). Unset, larp's hold is kept. |
 | `c415aa5` | NonbigR | A pace line once a minute while pipelines wait: how many were finished, and the thread-seconds in the translator and in the driver ([measured](../../docs/PERFORMANCE.md): the driver takes 97 %). |
+| `a6080f5` | NonbigR | NonbigR's own look and **hold 30**. Upscaler mode `hold 30` (F1 > Upscaling > Upscaler mode, or `NONBIGR_UPSCALER_SCALE=hold 30`): the render size steps between 0.67 and 0.42 of the output by the 5 s frame report, down after two windows under 29 fps with the card 85 % busy or more, up after 40 s at the cap with the card under 65 % (each step is one of the game's frame resets; opt-in, not measured in game yet). Window title `NonbigR \| fps ms draws \| github.com/LowBacon/NonbigR`. F3 panel and F1 menu repainted: graphite and mint, NonbigR's name and the repo link, fps coloured against 30, the share of the last minute held at 30. |
 
 Apply: `git apply nonbigr-runtime-on-larp-5fda31e.patch` in a checkout of larp `5fda31e`
 (`git diff --binary -M`, renames included).
@@ -34,7 +35,7 @@ The builds looked at, 2026-12-07:
 
 ## Tests
 
-On the test PC (RTX 4070 Ti, Rust 1.98.1), `cargo test --release --locked --workspace` (after the first 4 commits): 912
+On the test PC (RTX 4070 Ti, Rust 1.98.1), `cargo test --release --locked --workspace` (after the first 4 commits): 913
 passed, 0 failed, 46 ignored (larp's GPU benchmarks and machine-specific checks). `cargo clippy
 --workspace`: 84 warnings, all in larp's own code; none in a line these commits add. Built
 with the user folder remapped (`--remap-path-prefix`): the program names no user folder.

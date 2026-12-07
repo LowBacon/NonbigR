@@ -6524,7 +6524,7 @@ diff --git a/crates/larp-game/src/settings.rs b/crates/nonbigr-game/src/settings
 similarity index 95%
 rename from crates/larp-game/src/settings.rs
 rename to crates/nonbigr-game/src/settings.rs
-index bfaa95b..b688d3c 100644
+index bfaa95b..89c8176 100644
 --- a/crates/larp-game/src/settings.rs
 +++ b/crates/nonbigr-game/src/settings.rs
 @@ -1,5 +1,5 @@
@@ -6600,7 +6600,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "frame_rate",
-@@ -304,17 +304,17 @@ pub const SETTINGS: &[Setting] = &[
+@@ -304,23 +304,23 @@ pub const SETTINGS: &[Setting] = &[
          target: field(0x660, Kind::U32),
          choices: &[c("30", 30.0), c("40", 40.0), c("60", 60.0)],
          when: When::Now,
@@ -6621,8 +6621,18 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "upscaler_mode",
-@@ -331,7 +331,7 @@ pub const SETTINGS: &[Setting] = &[
+         page: Page::Picture,
+         label: "Upscaler mode",
+-        about: "Render size while DLSS, FSR or DittoSR upscales, each side as a part of the output's: native 1 (anti-aliasing alone), ultra quality 0.77, quality 0.667, balanced 0.58, performance 0.5, ultra performance 0.333, to the nearest multiple of 16 pixels.",
++        about: "Render size while DLSS, FSR or DittoSR upscales, each side as a part of the output's: native 1 (anti-aliasing alone), ultra quality 0.77, quality 0.667, balanced 0.58, performance 0.5, ultra performance 0.333, to the nearest multiple of 16 pixels. hold 30 (NonbigR) moves between quality and below performance by the frame rate: down when the card is the limit and the frame rate under 29, back up after 40 s at the cap with the card a third idle; each move is one of the title's frame resets.",
+         target: Target::UpscalerScale,
+         choices: &[
+             c("native", 1.0),
+@@ -329,9 +329,10 @@ pub const SETTINGS: &[Setting] = &[
+             c("balanced", 0.58),
+             c("performance", 0.5),
              c("ultra performance", 1.0 / 3.0),
++            c("hold 30", 0.0),
          ],
          when: When::Reset,
 -        env: Some("LARP_UPSCALER_SCALE"),
@@ -6630,7 +6640,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "upscaler_sharpening",
-@@ -353,7 +353,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -353,7 +354,7 @@ pub const SETTINGS: &[Setting] = &[
              c("1", 1.0),
          ],
          when: When::Now,
@@ -6639,7 +6649,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "hud_placement",
-@@ -363,7 +363,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -363,7 +364,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::HudPlacement,
          choices: &[c("centered", 0.0), c("screen edges", 1.0)],
          when: When::Now,
@@ -6648,7 +6658,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "hud_scale",
-@@ -373,7 +373,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -373,7 +374,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::HudScale,
          choices: &[c("50%", 0.5), c("75%", 0.75), c("100%", 1.0), c("125%", 1.25), c("150%", 1.5)],
          when: When::Now,
@@ -6657,7 +6667,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "exposure",
-@@ -397,7 +397,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -397,7 +398,7 @@ pub const SETTINGS: &[Setting] = &[
              c("+2.0", 2.0),
          ],
          when: When::Now,
@@ -6666,7 +6676,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "frame_generation",
-@@ -407,7 +407,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -407,7 +408,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::FrameGeneration,
          choices: &[c("off", 0.0), c("2x", 1.0), c("3x", 2.0), c("4x", 3.0), c("5x", 4.0), c("6x", 5.0)],
          when: When::Now,
@@ -6675,7 +6685,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "frame_generator",
-@@ -417,7 +417,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -417,7 +418,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::FrameGenerator,
          choices: &[c("dlss", 1.0), c("fsr", 2.0), c("mvfg", 3.0), c("ditto", 4.0)],
          when: When::Now,
@@ -6684,7 +6694,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "reflex",
-@@ -427,7 +427,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -427,7 +428,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::Reflex,
          choices: &[c("off", 0.0), c("on", 1.0), c("boost", 2.0)],
          when: When::Now,
@@ -6693,7 +6703,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "texture_detail",
-@@ -437,7 +437,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -437,7 +438,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::TextureDetail,
          choices: &[c("full", 0.0), c("1 level down", 1.0), c("2 levels down", 2.0)],
          when: When::Now,
@@ -6702,7 +6712,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "nvapi_cvv",
-@@ -447,7 +447,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -447,7 +448,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::NvapiCvv,
          choices: &[c("off", 0.0), c("on", 1.0)],
          when: When::Start("host GPU upload buffers are chosen once at device startup"),
@@ -6711,7 +6721,7 @@ index bfaa95b..b688d3c 100644
      },
      Setting {
          key: "first_person",
-@@ -457,7 +457,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -457,7 +458,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::FirstPerson,
          choices: SWITCH,
          when: When::Now,
@@ -8186,10 +8196,10 @@ similarity index 100%
 rename from crates/larp-gpu/src/device.rs
 rename to crates/nonbigr-gpu/src/device.rs
 diff --git a/crates/larp-gpu/src/dlss.rs b/crates/nonbigr-gpu/src/dlss.rs
-similarity index 94%
+similarity index 88%
 rename from crates/larp-gpu/src/dlss.rs
 rename to crates/nonbigr-gpu/src/dlss.rs
-index 0ddf48b..48fe952 100644
+index 0ddf48b..67fa82f 100644
 --- a/crates/larp-gpu/src/dlss.rs
 +++ b/crates/nonbigr-gpu/src/dlss.rs
 @@ -1,8 +1,8 @@
@@ -8230,7 +8240,110 @@ index 0ddf48b..48fe952 100644
  fn wanted_for(value: Option<&str>) -> bool {
      value.is_none_or(|v| {
          let v = v.trim();
-@@ -215,7 +215,7 @@ pub fn live() -> bool {
+@@ -185,9 +185,102 @@ pub fn missing(upscaler: u32, why: &str) {
+ /// grid: [`render_size`]); from any thread, taken at the title's frame
+ /// reset.
+ pub fn ask_scale(scale: f64) {
++    if scale <= 0.0 {
++        // "hold 30": the scale follows the frame rate ([`hold_window`]),
++        // from where it stands now.
++        let mut hold = HOLD.lock().unwrap_or_else(|e| e.into_inner());
++        if !hold.on {
++            *hold = Hold::new();
++        }
++        ASKED_SCALE.store(HOLD_STEPS[hold.step].to_bits(), Relaxed);
++        return;
++    }
++    HOLD.lock().unwrap_or_else(|e| e.into_inner()).on = false;
+     ASKED_SCALE.store((scale as f32).to_bits(), Relaxed);
+ }
+ 
++/// The render sizes "hold 30" moves between: quality, balanced,
++/// performance and one below it, as parts of the output's.
++const HOLD_STEPS: [f32; 4] = [2.0 / 3.0, 0.58, 0.5, 0.42];
++/// Frames a second "hold 30" keeps above.
++const HOLD_LOW_FPS: f64 = 29.0;
++/// The card's busy share at which a slow window is the card's (lowering
++/// the render size helps), not the processor's (it does not).
++const HOLD_CARD_BOUND: f64 = 85.0;
++/// Below it, with the frame rate at its cap, the card has room for more.
++const HOLD_ROOM: f64 = 65.0;
++/// Slow windows in a row before a step down, roomy ones before a step up
++/// (the frame report's windows, five seconds each).
++const HOLD_SLOW_WINDOWS: u32 = 2;
++const HOLD_ROOMY_WINDOWS: u32 = 8;
++/// Windows after a change before the next (each change is one of the
++/// title's frame resets).
++const HOLD_SETTLE_WINDOWS: u32 = 4;
++
++/// "hold 30": its place in [`HOLD_STEPS`] and its counts of windows.
++struct Hold {
++    on: bool,
++    step: usize,
++    slow: u32,
++    roomy: u32,
++    settle: u32,
++}
++
++impl Hold {
++    const fn new() -> Self {
++        Hold { on: true, step: 1, slow: 0, roomy: 0, settle: 0 }
++    }
++
++    /// One window of `fps` with the card `busy` percent busy (if counted)
++    /// and the frame-rate cap `cap`: the step to move to, if any.
++    fn window(&mut self, fps: f64, busy: Option<f64>, cap: f64) -> Option<usize> {
++        if self.settle > 0 {
++            self.settle -= 1;
++            return None;
++        }
++        let card_bound = busy.is_none_or(|b| b >= HOLD_CARD_BOUND);
++        let slow = fps < HOLD_LOW_FPS.min(cap - 1.0) && card_bound;
++        let roomy = fps >= cap - 0.5 && busy.is_some_and(|b| b < HOLD_ROOM);
++        self.slow = if slow { self.slow + 1 } else { 0 };
++        self.roomy = if roomy { self.roomy + 1 } else { 0 };
++        let next = if self.slow >= HOLD_SLOW_WINDOWS && self.step + 1 < HOLD_STEPS.len() {
++            self.step + 1
++        } else if self.roomy >= HOLD_ROOMY_WINDOWS && self.step > 0 {
++            self.step - 1
++        } else {
++            return None;
++        };
++        self.step = next;
++        self.slow = 0;
++        self.roomy = 0;
++        self.settle = HOLD_SETTLE_WINDOWS;
++        Some(next)
++    }
++}
++
++static HOLD: Mutex<Hold> = Mutex::new(Hold { on: false, step: 1, slow: 0, roomy: 0, settle: 0 });
++
++/// The frame report's window (every five seconds): with "hold 30" asked,
++/// the render size steps down after two slow windows the card was busy
++/// for, and back up after forty seconds at the cap with the card at
++/// least a third idle; each step is taken at the next frame reset.
++pub fn hold_window(fps: f64, busy: Option<f64>, cap: f64) {
++    let mut hold = HOLD.lock().unwrap_or_else(|e| e.into_inner());
++    if !hold.on || !live() {
++        return;
++    }
++    if let Some(step) = hold.window(fps, busy, cap) {
++        let scale = HOLD_STEPS[step];
++        ASKED_SCALE.store(scale.to_bits(), Relaxed);
++        tracing::info!(fps, busy, scale, "upscaler: hold 30 moves the render size");
++    }
++}
++
++/// "hold 30" is asked for (for the performance panel).
++pub fn holding() -> bool {
++    HOLD.lock().map(|h| h.on).unwrap_or(false)
++}
++
+ /// The title's frame reset is hooked ([`resetting`] is called from it) and
+ /// its request is the byte at `request`.
+ pub fn reset_hooked(request: usize) {
+@@ -215,7 +308,7 @@ pub fn live() -> bool {
  /// when what is asked is taken; empty with nothing to say.
  pub fn status() -> String {
      if let Some(why) = NOT_USED.get() {
@@ -8239,7 +8352,7 @@ index 0ddf48b..48fe952 100644
      }
      let mut said = Vec::new();
      let asked = ASKED_UPSCALER.load(Relaxed);
-@@ -223,23 +223,23 @@ pub fn status() -> String {
+@@ -223,23 +316,23 @@ pub fn status() -> String {
          let why = MISSING[asked as usize - 1]
              .get()
              .map(String::as_str)
@@ -8271,7 +8384,7 @@ index 0ddf48b..48fe952 100644
              }),
              _ => {}
          },
-@@ -283,6 +283,12 @@ pub(crate) fn upscaler() -> u32 {
+@@ -283,6 +376,12 @@ pub(crate) fn upscaler() -> u32 {
      })
  }
  
@@ -8284,7 +8397,7 @@ index 0ddf48b..48fe952 100644
  /// DLSS or FSR answers as the title was last told, or as asked before it
  /// was told anything (for the settings menu).
  pub(crate) fn on() -> bool {
-@@ -823,10 +829,10 @@ fn export(module: usize, name: &std::ffi::CStr) -> Result<usize, String> {
+@@ -823,10 +922,10 @@ fn export(module: usize, name: &std::ffi::CStr) -> Result<usize, String> {
      }
  }
  
@@ -8297,7 +8410,7 @@ index 0ddf48b..48fe952 100644
          std::env::current_exe()
              .ok()
              .and_then(|e| e.parent().map(|d| d.join("dlss")))
-@@ -847,18 +853,18 @@ fn a_variable_that_is_unset_empty_or_blank_names_no_folder() {
+@@ -847,18 +946,18 @@ fn a_variable_that_is_unset_empty_or_blank_names_no_folder() {
      for value in [None, Some(""), Some("  "), Some("\t")] {
          assert_eq!(folder_of(value.map(str::to_owned)), None, "{value:?}");
      }
@@ -8319,7 +8432,7 @@ index 0ddf48b..48fe952 100644
      // so an opt-in NGX capture is available in ordinary release builds too;
      // the release logging cap intentionally filters DEBUG events.
      tracing::info!(
-@@ -877,10 +883,10 @@ fn probe(allocate: GetParams, destroy: DestroyParams) -> Option<Layout> {
+@@ -877,10 +976,10 @@ fn probe(allocate: GetParams, destroy: DestroyParams) -> Option<Layout> {
              return None;
          }
          let map = Map { params, layout };
@@ -8334,7 +8447,7 @@ index 0ddf48b..48fe952 100644
          // SAFETY: a map from `allocate`.
          unsafe { destroy(params) };
          if whole {
-@@ -890,9 +896,9 @@ fn probe(allocate: GetParams, destroy: DestroyParams) -> Option<Layout> {
+@@ -890,9 +989,9 @@ fn probe(allocate: GetParams, destroy: DestroyParams) -> Option<Layout> {
      None
  }
  
@@ -8346,7 +8459,7 @@ index 0ddf48b..48fe952 100644
          Ok(v) => {
              let v = v.trim();
              match v.parse::<u32>() {
-@@ -919,7 +925,7 @@ fn preset_name(preset: u32) -> String {
+@@ -919,7 +1018,7 @@ fn preset_name(preset: u32) -> String {
  /// there and checks the parameter maps' layout. Ok: the line to print;
  /// Err: why DLSS is not used.
  pub fn prepare() -> Result<String, String> {
@@ -8355,7 +8468,7 @@ index 0ddf48b..48fe952 100644
      let host = crate::host::host().ok_or("no host D3D12 device")?;
      let (module, core) = load_core()?;
      let init = export(module, c"NVSDK_NGX_D3D12_Init_ProjectID")?;
-@@ -949,13 +955,13 @@ pub fn prepare() -> Result<String, String> {
+@@ -949,13 +1048,13 @@ pub fn prepare() -> Result<String, String> {
              std::mem::transmute::<usize, ReleaseFeature>(release),
          )
      };
@@ -8371,7 +8484,7 @@ index 0ddf48b..48fe952 100644
      let info: &'static CommonInfo = Box::leak(Box::new(CommonInfo {
          paths: if paths.is_empty() { std::ptr::null() } else { paths.as_ptr() },
          path_count: paths.len() as u32,
-@@ -1011,11 +1017,11 @@ pub fn prepare() -> Result<String, String> {
+@@ -1011,11 +1110,11 @@ pub fn prepare() -> Result<String, String> {
              "DLSS is not available (SuperSampling.Available {available:?}, FeatureInitResult {}; \
               model folder {})",
              init_result_text(init_result),
@@ -8385,7 +8498,7 @@ index 0ddf48b..48fe952 100644
      let _ = NGX.set(Ngx {
          capability: get_capability,
          allocate,
-@@ -1032,14 +1038,14 @@ pub fn prepare() -> Result<String, String> {
+@@ -1032,14 +1131,14 @@ pub fn prepare() -> Result<String, String> {
          model.as_deref().unwrap_or("none (the program's own)"),
          preset_name(preset),
          layout.name,
@@ -8403,7 +8516,7 @@ index 0ddf48b..48fe952 100644
  }
  
  /// The title's mode pick went through the detour: `picked` is what the
-@@ -1143,6 +1149,17 @@ static NO_EXPOSURE: AtomicU64 = AtomicU64::new(0);
+@@ -1143,6 +1242,17 @@ static NO_EXPOSURE: AtomicU64 = AtomicU64::new(0);
  static QUERIES: [AtomicU64; 4] = [const { AtomicU64::new(0) }; 4];
  /// The last dispatch's render and output size.
  static SIZES: [AtomicU32; 4] = [const { AtomicU32::new(0) }; 4];
@@ -8421,7 +8534,7 @@ index 0ddf48b..48fe952 100644
  /// The jitter passed since the last report: x and y, least and most.
  static JITTER: Mutex<Option<[f32; 4]>> = Mutex::new(None);
  /// Diagnostics: the pre-exposure passed since the last report, least and
-@@ -1225,7 +1242,7 @@ fn read<T: Copy>(desc: *const u8, offset: usize) -> T {
+@@ -1225,7 +1335,7 @@ fn read<T: Copy>(desc: *const u8, offset: usize) -> T {
  /// A context is written whatever the runtime answered: the title does not
  /// test the result (`gctx_ffx_fsr_create_context_q`).
  pub extern "system" fn create_context(context: *mut *mut c_void, desc: *const u8, _alloc: *const c_void) -> u32 {
@@ -8430,7 +8543,7 @@ index 0ddf48b..48fe952 100644
      if context.is_null() || desc.is_null() {
          return FFX_PARAMETER;
      }
-@@ -1418,7 +1435,7 @@ fn make_feature(
+@@ -1418,7 +1528,7 @@ fn make_feature(
      output: [u32; 2],
      auto_exposure: bool,
  ) -> Option<Feature> {
@@ -8439,7 +8552,7 @@ index 0ddf48b..48fe952 100644
      let mut params = std::ptr::null_mut();
      // SAFETY: the export; it writes the map's pointer.
      let result = unsafe { (ngx.allocate)(&mut params) };
-@@ -1552,7 +1569,7 @@ pub(crate) const CARD_UPSCALING: &str = "layer: DLSS upscaling";
+@@ -1552,7 +1662,7 @@ pub(crate) const CARD_UPSCALING: &str = "layer: DLSS upscaling";
  /// dispatch ([`crate::fsr::dispatch`]), else DLSS evaluated where the
  /// title's list stands.
  pub extern "system" fn dispatch(context: *mut *mut c_void, desc: *const u8) -> u32 {
@@ -8448,7 +8561,7 @@ index 0ddf48b..48fe952 100644
      if context.is_null() || desc.is_null() {
          return FFX_PARAMETER;
      }
-@@ -1592,6 +1609,8 @@ pub extern "system" fn dispatch(context: *mut *mut c_void, desc: *const u8) -> u
+@@ -1592,6 +1702,8 @@ pub extern "system" fn dispatch(context: *mut *mut c_void, desc: *const u8) -> u
      for (i, v) in render.iter().chain(&upscale).enumerate() {
          SIZES[i].store(*v, Relaxed);
      }
@@ -8457,7 +8570,58 @@ index 0ddf48b..48fe952 100644
      {
          let mut j = JITTER.lock().unwrap_or_else(|e| e.into_inner());
          let j = j.get_or_insert([f32::MAX, f32::MIN, f32::MAX, f32::MIN]);
-@@ -1862,7 +1881,7 @@ pub(crate) fn report(frames: f64) {
+@@ -1788,7 +1900,49 @@ pub extern "system" fn dispatch(context: *mut *mut c_void, desc: *const u8) -> u
+ 
+ #[cfg(test)]
+ mod tests {
+-    use super::{History, parse_negate_jitter};
++    use super::{HOLD_STEPS, History, Hold, parse_negate_jitter};
++
++    #[test]
++    fn hold_steps_down_only_when_the_card_is_the_limit() {
++        let mut hold = Hold::new();
++        // Slow, but the card has room: the processor's, no step.
++        for _ in 0..6 {
++            assert_eq!(hold.window(26.0, Some(60.0), 30.0), None);
++        }
++        // Slow with the card busy: down after two windows.
++        assert_eq!(hold.window(26.0, Some(95.0), 30.0), None);
++        assert_eq!(hold.window(26.0, Some(95.0), 30.0), Some(2));
++        assert_eq!(HOLD_STEPS[2], 0.5);
++        // Settling: nothing for four windows, however slow.
++        for _ in 0..4 {
++            assert_eq!(hold.window(20.0, Some(99.0), 30.0), None);
++        }
++        assert_eq!(hold.window(26.0, Some(95.0), 30.0), None);
++        assert_eq!(hold.window(26.0, Some(95.0), 30.0), Some(3));
++        // Never below the last step.
++        for _ in 0..20 {
++            assert_eq!(hold.window(20.0, Some(99.0), 30.0), None);
++        }
++    }
++
++    #[test]
++    fn hold_steps_up_after_a_long_roomy_stretch() {
++        let mut hold = Hold::new();
++        for _ in 0..7 {
++            assert_eq!(hold.window(30.0, Some(50.0), 30.0), None);
++        }
++        assert_eq!(hold.window(30.0, Some(50.0), 30.0), Some(0));
++        for _ in 0..20 {
++            assert_eq!(hold.window(30.0, Some(50.0), 30.0), None, "already at the top");
++        }
++        // A busy window in between starts the count again.
++        let mut hold = Hold::new();
++        for _ in 0..7 {
++            hold.window(30.0, Some(50.0), 30.0);
++        }
++        assert_eq!(hold.window(30.0, Some(80.0), 30.0), None);
++        assert_eq!(hold.window(30.0, Some(50.0), 30.0), None);
++    }
+ 
+     const NGX_SUCCESS: u32 = 1;
+     const NGX_FAIL: u32 = 0xBAD0_0000;
+@@ -1862,7 +2016,7 @@ pub(crate) fn report(frames: f64) {
      let pre = pre.map_or("none".to_owned(), |(p, bad)| format!("{}..{}, {bad} not finite", p[0], p[1]));
      let fsr = crate::fsr::report(frames);
      tracing::debug!(
@@ -9630,7 +9794,7 @@ diff --git a/crates/larp-gpu/src/host.rs b/crates/nonbigr-gpu/src/host.rs
 similarity index 98%
 rename from crates/larp-gpu/src/host.rs
 rename to crates/nonbigr-gpu/src/host.rs
-index 1cf2e93..3c28149 100644
+index 1cf2e93..3ab2fc4 100644
 --- a/crates/larp-gpu/src/host.rs
 +++ b/crates/nonbigr-gpu/src/host.rs
 @@ -113,7 +113,7 @@ pub(crate) struct Host {
@@ -10481,16 +10645,44 @@ index 1cf2e93..3c28149 100644
          #[cfg(feature = "diagnostics")]
          crate::copystat::presented();
          self.frames += 1;
-@@ -14471,7 +14471,7 @@ impl Meter {
+@@ -14430,6 +14430,17 @@ impl Meter {
+             // Of every second since the last line, not the last one alone.
+             let (fps, ms, [cpu, gpu, copy_ms, copy_mb, back_ms, back_mb, draws, dropped, indirect], busy) =
+                 std::mem::take(&mut self.headline).figures();
++            {
++                static CAP: OnceLock<f64> = OnceLock::new();
++                let cap = *CAP.get_or_init(|| {
++                    std::env::var("NONBIGR_FRAME_RATE")
++                        .ok()
++                        .and_then(|v| v.trim().parse::<f64>().ok())
++                        .filter(|v| (10.0..=1000.0).contains(v))
++                        .unwrap_or(30.0)
++                });
++                crate::dlss::hold_window(fps, busy, cap);
++            }
+             tracing::info!(
+                 "{fps:.1} fps, {ms:.1} ms/frame ({cpu:.1} ms preparing: copies {copy_ms:.1} ms {copy_mb:.1} MB; {gpu:.1} ms \
+                  on the GPU; {back_ms:.1} ms copying back {back_mb:.1} MB), {draws:.0} draws/frame; dropped per frame: \
+@@ -14470,9 +14481,15 @@ impl Meter {
+             buffer.truncate(n.max(0) as usize);
              self.caption = Some(buffer);
          }
-         let Some(caption) = &self.caption else { return };
+-        let Some(caption) = &self.caption else { return };
 -        let text = format!(" | larp {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame");
-+        let text = format!(" | nonbigr {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame");
-         let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
+-        let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
++        if self.caption.is_none() {
++            return;
++        }
++        // NonbigR's own name in the window's title, with where it comes from.
++        let hold = if crate::dlss::holding() { " | hold 30" } else { "" };
++        let text = format!(
++            "NonbigR | {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame{hold} | github.com/LowBacon/NonbigR"
++        );
++        let mut text: Vec<u16> = text.encode_utf16().collect();
          text.push(0);
          // Setting the text waits for the window's thread (a title thread,
-@@ -14482,7 +14482,7 @@ impl Meter {
+         // which may not pump for a while), so a thread of ours does it and
+@@ -14482,7 +14499,7 @@ impl Meter {
          *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some((hwnd.0 as usize, text));
          SETTER.call_once(|| {
              let _ = std::thread::Builder::new()
@@ -10499,7 +10691,7 @@ index 1cf2e93..3c28149 100644
                  .spawn(|| {
                      loop {
                          let next = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take();
-@@ -14650,7 +14650,7 @@ mod meter_tests {
+@@ -14650,7 +14667,7 @@ mod meter_tests {
              CreateWindowExW(
                  WINDOW_EX_STYLE(0),
                  windows::core::w!("STATIC"),
@@ -10508,7 +10700,7 @@ index 1cf2e93..3c28149 100644
                  WINDOW_STYLE(0),
                  0,
                  0,
-@@ -14683,7 +14683,7 @@ mod meter_tests {
+@@ -14683,7 +14700,7 @@ mod meter_tests {
      }
  
      /// Set, to the test's name, in the process [`alone`] starts.
@@ -10517,7 +10709,7 @@ index 1cf2e93..3c28149 100644
  
      /// Runs `body` as the only test of a process of its own: the test
      /// binary started again for the test `name` of this module, so that no
-@@ -14892,7 +14892,7 @@ mod meter_tests {
+@@ -14892,7 +14909,7 @@ mod meter_tests {
  
      /// Set in the process [`a_debug_second_leaves_the_host_uncreated`]
      /// starts again for itself.
@@ -10526,7 +10718,7 @@ index 1cf2e93..3c28149 100644
  
      /// A logged second at debug level, with the card's times asked for,
      /// creates no host device: its lines read the card's figures only from
-@@ -14914,7 +14914,7 @@ mod meter_tests {
+@@ -14914,7 +14931,7 @@ mod meter_tests {
              // The second was logged at debug level, with the card's times.
              let lines = texts(&lines.lock().unwrap());
              line(&lines, "indirect mesh dispatches: ");
@@ -10535,7 +10727,7 @@ index 1cf2e93..3c28149 100644
              assert!(budget.starts_with("; the card's budget: "), "{budget}");
              assert!(
                  HOST.get().is_none(),
-@@ -14929,7 +14929,7 @@ mod meter_tests {
+@@ -14929,7 +14946,7 @@ mod meter_tests {
                  "--test-threads=1",
              ])
              .env(UNCREATED_CHILD, "1")
@@ -10544,7 +10736,7 @@ index 1cf2e93..3c28149 100644
              .output()
              .expect("the test binary started again");
          let said = format!(
-@@ -16307,7 +16307,7 @@ impl Host {
+@@ -16307,7 +16324,7 @@ impl Host {
          over: &[std::sync::Arc<crate::resource::HostTexture>],
          frame: u64,
      ) -> Option<bool> {
@@ -10553,7 +10745,7 @@ index 1cf2e93..3c28149 100644
          let texture = &shown.texture;
          // SAFETY: a live resource.
          let desc = unsafe { texture.GetDesc() };
-@@ -16334,7 +16334,7 @@ impl Host {
+@@ -16334,7 +16351,7 @@ impl Host {
              .collect();
          let own = (desc.Width as u32, desc.Height);
          let (width, height) = crate::output_mode::for_planes(own, over.iter().map(|p| (p.2, p.3)));
@@ -10562,7 +10754,7 @@ index 1cf2e93..3c28149 100644
              static FIRST: std::sync::Once = std::sync::Once::new();
              FIRST.call_once(|| println!("resolution     title presented a {}x{} primary plane", own.0, own.1));
          }
-@@ -16421,7 +16421,7 @@ impl Host {
+@@ -16421,7 +16438,7 @@ impl Host {
          let read_now = crate::capture::wanted(frame) || crate::capture::listed(frame);
          let laid: Vec<crate::dlssfg::Over> = over.iter().map(|plane| (plane.0, plane.1)).collect();
          // Streamline's frame generation (`crate::slfg`): the swap chain is
@@ -10571,7 +10763,7 @@ index 1cf2e93..3c28149 100644
          let streamline = crate::slfg::live();
          if !streamline
              && crate::dlssfg::present(self, &p.swap_chain, shown, &laid, [own.0, own.1], [width, height], format, read_now)
-@@ -16542,7 +16542,7 @@ impl Host {
+@@ -16542,7 +16559,7 @@ impl Host {
                  crate::capture::save_read_back(frame, &buffer, &footprint);
              }
              {
@@ -10580,7 +10772,7 @@ index 1cf2e93..3c28149 100644
                  let called = std::time::Instant::now();
                  if streamline {
                      crate::slfg::before_present(crate::reflex::presenting(), [width, height]);
-@@ -16587,7 +16587,7 @@ impl Host {
+@@ -16587,7 +16604,7 @@ impl Host {
                      std::mem::size_of::<windows::core::BOOL>() as u32,
                  )
              });
@@ -10589,7 +10781,7 @@ index 1cf2e93..3c28149 100644
                  .ok()
                  .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"));
              // Also disable ALLOW_TEARING automatically if swap chain exceeds monitor resolution
-@@ -16667,10 +16667,10 @@ impl Host {
+@@ -16667,10 +16684,10 @@ impl Host {
                  tracing::warn!(error = %e, "window: DXGI still handles Alt+Enter (its full-screen state shows nothing)");
              }
              SHOWN_IN.store(hwnd.0 as usize, Ordering::Release);
@@ -10602,7 +10794,7 @@ index 1cf2e93..3c28149 100644
                  .or_else(|_| std::env::var("DARNER_DISPLAY_MODE"))
                  .unwrap_or_default()
                  .trim()
-@@ -16973,6 +16973,19 @@ impl Host {
+@@ -16973,6 +16990,19 @@ impl Host {
          })
      }
  
@@ -10622,7 +10814,7 @@ index 1cf2e93..3c28149 100644
      /// Both of the system's memory groups for this process, in bytes: for
      /// the card's own memory and then for the PC's memory shared with the
      /// card, the budget, the use, what could still be reserved and what
-@@ -17114,7 +17127,7 @@ impl Host {
+@@ -17114,7 +17144,7 @@ impl Host {
  
      /// [`Host::card_mapped_buffer`], with `uav` one shaders may also write
      /// (unordered access). Uses `D3D12_HEAP_TYPE_GPU_UPLOAD` when advertised,
@@ -10631,7 +10823,7 @@ index 1cf2e93..3c28149 100644
      /// discrete NVIDIA cards whose BAR1 exceeds 256 MiB (e.g. RTX 20 Turing
      /// with expanded BAR1 or Windows 10 / pre-24H2 RTX 30/40/50 with ReBAR).
      pub(crate) fn card_mapped_buffer_as(
-@@ -17432,7 +17445,7 @@ impl Host {
+@@ -17432,7 +17462,7 @@ impl Host {
  
  /// For adapters without device-removed data (the software one): the last
  /// commands each list of the failed submission noted (with
@@ -10640,7 +10832,7 @@ index 1cf2e93..3c28149 100644
  fn last_notes(runs: &[&HostList]) -> String {
      let mut text = String::new();
      for (i, r) in runs.iter().enumerate() {
-@@ -17514,7 +17527,7 @@ pub(crate) fn transition(
+@@ -17514,7 +17544,7 @@ pub(crate) fn transition(
  fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
      let (sender, receiver) = std::sync::mpsc::channel();
      std::thread::Builder::new()
@@ -10649,7 +10841,7 @@ index 1cf2e93..3c28149 100644
          .spawn(move || {
              let made = make_window(width, height);
              let ok = made.is_ok();
-@@ -17543,7 +17556,7 @@ extern "system" fn window_proc(
+@@ -17543,7 +17573,7 @@ extern "system" fn window_proc(
      unsafe { DefWindowProcW(hwnd, message, wparam, lparam) }
  }
  
@@ -10658,7 +10850,7 @@ index 1cf2e93..3c28149 100644
  /// ours), before anything else sees `message`: true if it is Alt+Enter in
  /// the window the picture is shown in, which then goes no further. The key
  /// switches that window between how it was and a borderless window over
-@@ -17556,7 +17569,7 @@ extern "system" fn window_proc(
+@@ -17556,7 +17586,7 @@ extern "system" fn window_proc(
  const WM_APP_BORDERLESS: u32 = 0x8000 + 0x4C;
  
  /// What the layer does after Alt+Enter switched the shown window, given
@@ -10667,7 +10859,7 @@ index 1cf2e93..3c28149 100644
  /// menu's row shows it and the next start opens in it). Only the key calls
  /// it: the menu's own switch ([`set_borderless`]) and the start's do not.
  static ON_ALT_ENTER: OnceLock<fn(bool)> = OnceLock::new();
-@@ -17680,10 +17693,10 @@ static WINDOWED: Mutex<Option<Windowed>> = Mutex::new(None);
+@@ -17680,10 +17710,10 @@ static WINDOWED: Mutex<Option<Windowed>> = Mutex::new(None);
  /// monitor ([`Borderless::stays_short`]).
  #[derive(Clone, Copy)]
  struct Borderless {
@@ -10681,7 +10873,7 @@ index 1cf2e93..3c28149 100644
      composed: bool,
      /// Running under Wine ([`on_wine`]).
      wine: bool,
-@@ -17739,9 +17752,9 @@ fn switch_borderless(hwnd: HWND) {
+@@ -17739,9 +17769,9 @@ fn switch_borderless(hwnd: HWND) {
          SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style & !edges);
          let m = monitor.rcMonitor;
          // Only trim 1px off borderless height when the swap chain exceeds the monitor's
@@ -10693,7 +10885,7 @@ index 1cf2e93..3c28149 100644
          // Never under Wine, where the trim stops the window counting as full-screen
          // ([`Borderless::stays_short`]); the three switches are then ignored.
          let env_on = |name: &str| {
-@@ -17750,10 +17763,10 @@ fn switch_borderless(hwnd: HWND) {
+@@ -17750,10 +17780,10 @@ fn switch_borderless(hwnd: HWND) {
                  .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"))
          };
          let composed = OVERSIZED_SWAPCHAIN.load(Ordering::Relaxed)
@@ -10707,7 +10899,7 @@ index 1cf2e93..3c28149 100644
              composed,
              wine: on_wine(),
          }
-@@ -17845,7 +17858,7 @@ mod alt_enter_tests {
+@@ -17845,7 +17875,7 @@ mod alt_enter_tests {
  }
  
  fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
@@ -10716,7 +10908,7 @@ index 1cf2e93..3c28149 100644
      // SAFETY: registers our class once and creates a window of it.
      unsafe {
          let instance = GetModuleHandleW(None)?;
-@@ -17868,7 +17881,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
+@@ -17868,7 +17898,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
          CreateWindowExW(
              WINDOW_EX_STYLE(0),
              CLASS,
@@ -10725,7 +10917,7 @@ index 1cf2e93..3c28149 100644
              WS_OVERLAPPEDWINDOW | WS_VISIBLE,
              CW_USEDEFAULT,
              CW_USEDEFAULT,
-@@ -18046,11 +18059,11 @@ pub(crate) mod wait_test_support;
+@@ -18046,11 +18076,11 @@ pub(crate) mod wait_test_support;
  mod switch_tests {
      /// Set in the process [`child`] starts, to what that process expects
      /// the switches to read as: `on` or `off`.
@@ -10739,7 +10931,7 @@ index 1cf2e93..3c28149 100644
  
      /// Starts this test binary again for this test, with every switch set to
      /// `value`, and returns what it printed if it passed.
-@@ -18088,12 +18101,12 @@ mod switch_tests {
+@@ -18088,12 +18118,12 @@ mod switch_tests {
      fn set_switches_read_by_their_words() {
          match std::env::var(EXPECT).as_deref() {
              Ok("on") => {
@@ -10756,7 +10948,7 @@ index 1cf2e93..3c28149 100644
              }
              Ok(other) => panic!("{EXPECT} is {other:?}"),
              Err(_) => {
-@@ -18113,10 +18126,10 @@ mod switch_tests {
+@@ -18113,10 +18143,10 @@ mod switch_tests {
  #[cfg(test)]
  mod timing_switch_tests {
      /// Set in the process [`child`] starts, to what that process expects
@@ -10770,7 +10962,7 @@ index 1cf2e93..3c28149 100644
      /// set to `value` (the switch is read once per process, so each value is
      /// tried in a process of its own), and returns what it printed if it
      /// did not pass.
-@@ -18128,7 +18141,7 @@ mod timing_switch_tests {
+@@ -18128,7 +18158,7 @@ mod timing_switch_tests {
                  "--test-threads=1",
              ])
              .env(EXPECT, expect)
@@ -10779,7 +10971,7 @@ index 1cf2e93..3c28149 100644
              .output()
              .expect("the test binary started again");
          let said = format!(
-@@ -18144,7 +18157,7 @@ mod timing_switch_tests {
+@@ -18144,7 +18174,7 @@ mod timing_switch_tests {
          }
      }
  
@@ -11777,10 +11969,10 @@ similarity index 100%
 rename from crates/larp-gpu/src/output_mode.rs
 rename to crates/nonbigr-gpu/src/output_mode.rs
 diff --git a/crates/larp-gpu/src/overlay.rs b/crates/nonbigr-gpu/src/overlay.rs
-similarity index 99%
+similarity index 97%
 rename from crates/larp-gpu/src/overlay.rs
 rename to crates/nonbigr-gpu/src/overlay.rs
-index 98a15af..720edde 100644
+index 98a15af..166337f 100644
 --- a/crates/larp-gpu/src/overlay.rs
 +++ b/crates/nonbigr-gpu/src/overlay.rs
 @@ -1,5 +1,5 @@
@@ -11799,11 +11991,54 @@ index 98a15af..720edde 100644
          };
          let mut wanted = edge.max(least);
          for row in &self.rows {
-@@ -446,11 +446,11 @@ fn raster(panel: &Panel, look: Look) -> Picture {
+@@ -290,22 +290,26 @@ impl Look {
+     }
+ }
+ 
+-const BACKGROUND: [u8; 3] = [16, 18, 24];
+-const BORDER: [u8; 3] = [58, 74, 102];
+-const TITLE_BAND: [u8; 3] = [26, 32, 46];
+-const SELECTED_BAND: [u8; 3] = [36, 54, 86];
+-const RULE: [u8; 3] = [46, 54, 70];
+-const MARK: [u8; 3] = [238, 241, 246];
++// NonbigR's own look: near-black graphite, a mint accent down the left
++// edge and in the bands, warm amber for what needs a look.
++const BACKGROUND: [u8; 3] = [11, 13, 17];
++const BORDER: [u8; 3] = [38, 112, 98];
++const TITLE_BAND: [u8; 3] = [18, 34, 33];
++const SELECTED_BAND: [u8; 3] = [24, 66, 60];
++const RULE: [u8; 3] = [34, 44, 48];
++const MARK: [u8; 3] = [244, 246, 250];
++/// The accent: a stripe down every panel's left edge.
++pub(crate) const ACCENT: [u8; 3] = [72, 228, 188];
+ 
+ fn tone(tone: Tone) -> [u8; 3] {
+     match tone {
+-        Tone::Heading => [238, 241, 246],
+-        Tone::Text => [214, 220, 230],
+-        Tone::Dim => [128, 138, 152],
+-        Tone::Value => [146, 210, 255],
+-        Tone::Fixed => [228, 182, 100],
+-        Tone::Now => [132, 204, 148],
+-        Tone::Later => [212, 170, 112],
++        Tone::Heading => [244, 246, 250],
++        Tone::Text => [210, 218, 222],
++        Tone::Dim => [116, 130, 136],
++        Tone::Value => [156, 236, 214],
++        Tone::Fixed => [240, 178, 84],
++        Tone::Now => [72, 228, 188],
++        Tone::Later => [226, 160, 96],
+         Tone::Rgb(colour) => colour,
+     }
+ }
+@@ -446,11 +450,14 @@ fn raster(panel: &Panel, look: Look) -> Picture {
          }
          y += rh;
      }
 -    let is_zh_tw = larp_core::i18n::language() == "zh-TW";
++    // The accent stripe over the bands: three pixels before scaling, the
++    // panel's height.
++    fill(0, 0, px(3).max(one), height, ACCENT);
 +    let is_zh_tw = nonbigr_core::i18n::language() == "zh-TW";
      for (column, top, big, text, colour) in texts {
          let mut col = column;
@@ -11894,10 +12129,10 @@ index 4c2573c..c2a6eb6 100644
  
  fn corner_of(value: &str) -> u8 {
 diff --git a/crates/larp-gpu/src/overlay/perf.rs b/crates/nonbigr-gpu/src/overlay/perf.rs
-similarity index 53%
+similarity index 50%
 rename from crates/larp-gpu/src/overlay/perf.rs
 rename to crates/nonbigr-gpu/src/overlay/perf.rs
-index fbecd2c..bb48937 100644
+index fbecd2c..bd638d4 100644
 --- a/crates/larp-gpu/src/overlay/perf.rs
 +++ b/crates/nonbigr-gpu/src/overlay/perf.rs
 @@ -1,14 +1,23 @@
@@ -12037,7 +12272,7 @@ index fbecd2c..bb48937 100644
          s.columns = panel.columns;
          super::super::show_in_corner(panel);
      }
-@@ -335,15 +378,178 @@ mod sampler {
+@@ -335,17 +378,180 @@ mod sampler {
      /// A span that ends at the panel's right edge.
      fn right(text: impl Into<String>, tone: Tone) -> Span {
          let text = text.into();
@@ -12135,7 +12370,7 @@ index fbecd2c..bb48937 100644
 +        static NAME: OnceLock<String> = OnceLock::new();
 +        if let Some(name) = NAME.get() {
 +            return Some(name);
-         }
++        }
 +        let name = bare(&crate::host::host()?.adapter_name());
 +        let name = name.strip_prefix("AMD ").or_else(|| name.strip_prefix("NVIDIA ")).unwrap_or(&name);
 +        Some(NAME.get_or_init(|| if name.is_empty() { "GPU".to_owned() } else { name.to_owned() }))
@@ -12193,9 +12428,9 @@ index fbecd2c..bb48937 100644
 +        match v.split('.').next().filter(|m| !m.is_empty() && m.bytes().all(|b| b.is_ascii_digit())) {
 +            Some(major) => format!("FSR {major} ({v})"),
 +            None => format!("FSR ({v})"),
-+        }
-+    }
-+
+         }
+     }
+ 
 +    /// The settings' upscaler modes (`nonbigr_game`'s `upscaler_mode`): the
 +    /// part of the output's side the title renders, and the key of each's
 +    /// name.
@@ -12217,9 +12452,11 @@ index fbecd2c..bb48937 100644
 +        let part = f64::from(render) / f64::from(output.max(1));
 +        let near = MODE_NEAR_PIXELS / f64::from(output.max(1));
 +        MODES.iter().find(|m| (m.0 - part).abs() <= near).map(|m| m.1)
-     }
- 
++    }
++
      /// A frame time as the rate it makes and itself, in the columns every
+     /// such row shares: "<rate> fps  <time> ms", the time with a decimal
+     /// under 100 ms.
 @@ -384,7 +590,8 @@ mod sampler {
          }
      }
@@ -12263,7 +12500,20 @@ index fbecd2c..bb48937 100644
              // The title's frames: the last second's rate, large, and its
              // frame time; after the rate, in brackets, what the swap chain
              // was given while frame generation runs.
-@@ -483,7 +690,31 @@ mod sampler {
+@@ -468,9 +675,10 @@ mod sampler {
+             let longest = self.times.iter().copied().fold(0.0f32, f32::max);
+             let mut head = Vec::new();
+             if n > 0 {
+-                let rate = format!("{:.0}", n as f32 * 1000.0 / sum);
++                let fps = n as f32 * 1000.0 / sum;
++                let rate = format!("{fps:.0}");
+                 let mut after = rate.chars().count() as u16 * 2 + 1;
+-                head.push(span(0, rate, Tone::Heading));
++                head.push(span(0, rate, Tone::Rgb(target_colour(fps))));
+                 if let Some(shown) = shown {
+                     let shown = format!("({shown:.0})");
+                     let width = shown.chars().count() as u16;
+@@ -483,7 +691,34 @@ mod sampler {
                  head.push(span(0, "-", Tone::Dim));
                  head.push(span(3, "fps", Tone::Dim));
              }
@@ -12273,7 +12523,10 @@ index fbecd2c..bb48937 100644
 +            // memory installed with the share of it in use and its use; the
 +            // card with how busy it was in the frame line's last second and
 +            // its own memory in use; and the time since the start.
-+            let mut rows = Vec::new();
++            let mut rows = vec![Row {
++                band: Band::Title,
++                spans: vec![span(0, "NonbigR", Tone::Now), right("F3 / F9", Tone::Dim)],
++            }];
 +            let groups = crate::host::host().and_then(|h| h.video_memory_groups());
 +            let [busy, copied] = [&BUSY, &COPIED].map(|v| f32::from_bits(v.load(Ordering::Relaxed)));
 +            let frame_time = if n > 0 { format!("{:.1} ms", sum / n as f32) } else { "-".to_owned() };
@@ -12296,7 +12549,16 @@ index fbecd2c..bb48937 100644
              // The frames' times, a bar each, the top of the graph the
              // longest (at least 33.3 ms, a frame at 30 fps); one more than
              // half again as long as the median is a hitch.
-@@ -507,17 +738,15 @@ mod sampler {
+@@ -495,7 +730,7 @@ mod sampler {
+                 .times
+                 .iter()
+                 .map(|&ms| {
+-                    let tone = if ms > 1.5 * median { Tone::Fixed } else { Tone::Value };
++                    let tone = if ms > 1.5 * median { Tone::Fixed } else if ms > 34.5 { Tone::Rgb(SLOW) } else { Tone::Value };
+                     ((ms / top * 255.0).clamp(0.0, 255.0) as u8, tone)
+                 })
+                 .collect();
+@@ -507,17 +742,18 @@ mod sampler {
              // slowest thousandth of them, each as the mean of those
              // frames' times (at least one frame), and the longest.
              if let Some([one, tenth, longest]) = super::frame_lows(self.minute.iter().copied()) {
@@ -12306,6 +12568,9 @@ index fbecd2c..bb48937 100644
 +                rows.push(line(nonbigr_core::i18n::text("perf.1pct_low"), rate_and_time(one), Tone::Value));
 +                rows.push(line(nonbigr_core::i18n::text("perf.01pct_low"), rate_and_time(tenth), Tone::Value));
 +                rows.push(line(nonbigr_core::i18n::text("perf.longest"), rate_and_time(longest), Tone::Dim));
++                let share = on_target(self.minute.iter().copied());
++                let tone = if share >= 0.98 { Tone::Now } else if share >= 0.9 { Tone::Fixed } else { Tone::Rgb(SLOW) };
++                rows.push(line("30 fps held", format!("{:.0}% of the last minute", share * 100.0), tone));
              } else {
                  for key in ["perf.1pct_low", "perf.01pct_low", "perf.longest"] {
 -                    rows.push(line(larp_core::i18n::text(key), "-", Tone::Dim));
@@ -12318,7 +12583,7 @@ index fbecd2c..bb48937 100644
              if !copied.is_nan() {
                  let busy = if busy.is_nan() {
                      "-".to_owned()
-@@ -540,33 +769,129 @@ mod sampler {
+@@ -540,33 +776,168 @@ mod sampler {
              // layer's pools ([`memory`]); and the PC's memory shared with
              // the card once it is used.
              rows.push(line("Commit", format!("{:.1} GB", gb(crate::host::private_bytes())), Tone::Value));
@@ -12376,6 +12641,9 @@ index fbecd2c..bb48937 100644
 +                rows.push(line(nonbigr_core::i18n::text("perf.mode"), mode, Tone::Value));
 +                rows.push(line(nonbigr_core::i18n::text("perf.resolution"), format!("{rw}x{rh} > {ow}x{oh}"), Tone::Value));
 +            }
++            if crate::dlss::holding() {
++                rows.push(line("Hold 30", "render size follows fps", Tone::Now));
++            }
 +            // Frame generation: the generator that generates now, its
 +            // version (FSR's as AMD's runtime named it for the context it
 +            // made) and the frames shown for each of the title's.
@@ -12403,9 +12671,45 @@ index fbecd2c..bb48937 100644
                      Tone::Fixed,
                  ));
              }
++            rows.push(Row { band: Band::Rule, spans: Vec::new() });
++            rows.push(Row { band: Band::Plain, spans: vec![span(0, "github.com/LowBacon/NonbigR", Tone::Dim)] });
              Panel { columns: COLUMNS, rows }
          }
      }
++
++    /// Frames a second against the 30 they are held to: mint at it, amber
++    /// a little under, red well under.
++    fn target_colour(fps: f32) -> [u8; 3] {
++        if fps >= 29.5 {
++            super::super::ACCENT
++        } else if fps >= 25.0 {
++            [240, 178, 84]
++        } else {
++            SLOW
++        }
++    }
++
++    /// Red for frames well under 30 a second.
++    const SLOW: [u8; 3] = [238, 96, 96];
++
++    /// The share of `times` (ms) that kept to 30 frames a second: a frame
++    /// of at most 34.5 ms (a 33.3 ms frame and the present's jitter).
++    fn on_target(times: impl Iterator<Item = f32>) -> f64 {
++        let (mut kept, mut all) = (0u32, 0u32);
++        for ms in times {
++            all += 1;
++            kept += u32::from(ms <= 34.5);
++        }
++        if all == 0 { 1.0 } else { f64::from(kept) / f64::from(all) }
++    }
++
++    #[test]
++    fn on_target_counts_frames_within_a_30_fps_frame() {
++        assert_eq!(on_target([33.3f32, 34.0, 40.0, 33.4].into_iter()), 0.75);
++        assert_eq!(on_target(std::iter::empty()), 1.0);
++        assert_eq!(target_colour(30.0), super::super::ACCENT);
++        assert_eq!(target_colour(20.0), SLOW);
++    }
 +
 +    #[cfg(test)]
 +    mod tests {
@@ -21233,22 +21537,31 @@ index 37280f0..e920ebd 100644
      );
      out
 diff --git a/crates/larp-hle/src/settings/look.rs b/crates/nonbigr-hle/src/settings/look.rs
-similarity index 96%
+similarity index 93%
 rename from crates/larp-hle/src/settings/look.rs
 rename to crates/nonbigr-hle/src/settings/look.rs
-index 4fba224..1fd3268 100644
+index 4fba224..556d1c6 100644
 --- a/crates/larp-hle/src/settings/look.rs
 +++ b/crates/nonbigr-hle/src/settings/look.rs
-@@ -6,7 +6,7 @@
+@@ -1,12 +1,13 @@
+-//! The settings menu's new look, as Darner's F1 menu draws it: the whole
+-//! picture in a plum gradient, the tabs along the top, the rows of the tab
++//! The settings menu in NonbigR's own look (laid out after Darner's F1
++//! menu): the whole picture in a graphite-to-teal gradient with a mint
++//! stripe and accent, NonbigR's name and source at the top, the tabs along the top, the rows of the tab
+ //! on the left and what the row picked does on the right. The rows, their
+ //! values and what changing them does are the menu's (`super::menu`); this
+ //! file says which tab and section a row is in and how it all looks.
  //!
- //! Painted on the processor with GDI (Bahnschrift and Verdana) into a
+-//! Painted on the processor with GDI (Bahnschrift and Verdana) into a
++//! Painted on the processor with GDI (Segoe UI) into a
  //! picture the size of the output only when something changes, and blended
 -//! over the game by each pixel's alpha (`larp_gpu::overlay`): the
 +//! over the game by each pixel's alpha (`nonbigr_gpu::overlay`): the
  //! background 20% see-through, the text and the controls solid. The layout
  //! is that of a 1920 x 1080 reference, scaled and kept in a 16:9 area in
  //! the middle. M switches to the classic panel; if the picture cannot be
-@@ -16,7 +16,7 @@ use std::collections::HashMap;
+@@ -16,7 +17,7 @@ use std::collections::HashMap;
  use std::ffi::c_void;
  use std::sync::Arc;
  
@@ -21257,7 +21570,7 @@ index 4fba224..1fd3268 100644
  
  use crate::modules::gameinput::mouse;
  
-@@ -77,7 +77,7 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
+@@ -77,7 +78,7 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
      (
          "look.tab.display",
          &[
@@ -21266,7 +21579,7 @@ index 4fba224..1fd3268 100644
              ("look.section.image", &["gamma", "exposure"]),
              ("look.section.language", &["language"]),
              ("look.section.output", &["+stretch"]),
-@@ -88,7 +88,7 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
+@@ -88,7 +89,7 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
          "look.tab.controls",
          &[
              ("look.section.mouse", &["+sensitivity", "+invert_y", "+wheel_invert"]),
@@ -21275,7 +21588,7 @@ index 4fba224..1fd3268 100644
              ("look.section.vehicle", &["*keyboard_driving"]),
              ("look.section.pad", &["+controls", "+prompts", "+ds_triggers", "+ds_trigger_strength", "+ds_lightbar", "+ds_haptics", "+haptics_gain"]),
          ],
-@@ -106,7 +106,10 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
+@@ -106,7 +107,10 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
      ),
      (
          "look.tab.memory",
@@ -21287,7 +21600,7 @@ index 4fba224..1fd3268 100644
      ),
      (
          "look.tab.upscaling",
-@@ -118,10 +121,22 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
+@@ -118,10 +122,22 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
      (
          "look.tab.frames",
          &[
@@ -21311,7 +21624,7 @@ index 4fba224..1fd3268 100644
          ],
      ),
  ];
-@@ -229,7 +244,7 @@ fn rows(tab: &Tab) -> Vec<Item> {
+@@ -229,7 +245,7 @@ fn rows(tab: &Tab) -> Vec<Item> {
  }
  
  fn t(key: &str) -> &str {
@@ -21320,7 +21633,7 @@ index 4fba224..1fd3268 100644
  }
  
  /// The new look's share of a press: `act`, the actions pressed or repeating.
-@@ -440,7 +455,7 @@ pub(super) fn act_on(s: &mut State, act: u32) {
+@@ -440,7 +456,7 @@ pub(super) fn act_on(s: &mut State, act: u32) {
                  }
              }
              Some(&Item::Opt(o)) => match s.opts[o].def.env.filter(|_| s.opts[o].env.is_some()) {
@@ -21329,7 +21642,7 @@ index 4fba224..1fd3268 100644
                  None if act & RESET != 0 => menu::change(s, o, None),
                  None => {
                      let count = s.opts[o].def.choices.len() + 1;
-@@ -543,7 +558,7 @@ fn console_name(series_s: bool) -> &'static str {
+@@ -543,7 +559,7 @@ fn console_name(series_s: bool) -> &'static str {
  }
  
  fn view(s: &State) -> View {
@@ -21338,7 +21651,7 @@ index 4fba224..1fd3268 100644
      let tabs = tabs(s);
      let tab = s.menu.look.tab.min(tabs.len() - 1);
      let list = rows(&tabs[tab]);
-@@ -707,7 +722,7 @@ fn view(s: &State) -> View {
+@@ -707,7 +723,7 @@ fn view(s: &State) -> View {
          ),
          Some(Item::Export) => (
              t("look.share.export.label").to_owned(),
@@ -21347,7 +21660,7 @@ index 4fba224..1fd3268 100644
              Vec::new(),
              vec![t("look.share.effect").to_owned()],
          ),
-@@ -745,7 +760,7 @@ fn view(s: &State) -> View {
+@@ -745,7 +761,7 @@ fn view(s: &State) -> View {
                  notes.push(t("look.heap.unknown").to_owned());
              }
              if let Some(a) = super::extra::asked() {
@@ -21356,7 +21669,7 @@ index 4fba224..1fd3268 100644
              }
              (
                  t("look.heap.label").to_owned(),
-@@ -772,7 +787,7 @@ fn view(s: &State) -> View {
+@@ -772,7 +788,7 @@ fn view(s: &State) -> View {
                  vec![t("look.console.next").to_owned()]
              };
              if super::extra::fixed(i) {
@@ -21365,7 +21678,7 @@ index 4fba224..1fd3268 100644
              }
              (
                  t(&format!("look.start.{}.label", o.key)).to_owned(),
-@@ -794,7 +809,7 @@ fn view(s: &State) -> View {
+@@ -794,7 +810,7 @@ fn view(s: &State) -> View {
              if menu::console_fixed() {
                  notes.push(t("look.console.cli").to_owned());
              }
@@ -21374,7 +21687,7 @@ index 4fba224..1fd3268 100644
              (
                  t("look.console.label").to_owned(),
                  t("look.console.about").to_owned(),
-@@ -806,10 +821,10 @@ fn view(s: &State) -> View {
+@@ -806,10 +822,10 @@ fn view(s: &State) -> View {
              let opt = &s.opts[o];
              // The default named for whose it is: the game's or the layer's.
              let layer = opt.def.target.layer_default().is_some();
@@ -21387,7 +21700,7 @@ index 4fba224..1fd3268 100644
              let detail = shown.strip_prefix(short).map(str::trim).and_then(|d| d.strip_prefix('(')).and_then(|d| d.strip_suffix(')'));
              let default_text = match detail {
                  Some(d) if !d.is_empty() => format!("{whose}: {d}"),
-@@ -820,18 +835,18 @@ fn view(s: &State) -> View {
+@@ -820,18 +836,18 @@ fn view(s: &State) -> View {
              let mut notes = Vec::new();
              if matches!(opt.def.key, "scaling_mode" | "upscaler_mode") {
                  let (w, h) = output_size(s);
@@ -21409,7 +21722,7 @@ index 4fba224..1fd3268 100644
                      } else {
                          super::ours_status(opt.def.target)
                      };
-@@ -908,7 +923,7 @@ fn value_of(opt: &super::Opt) -> Option<f64> {
+@@ -908,7 +924,7 @@ fn value_of(opt: &super::Opt) -> Option<f64> {
  /// The output size chosen (at the next start), else the console's default.
  fn output_size(s: &State) -> (u32, u32) {
      match opt_of(s, "resolution").and_then(value_of) {
@@ -21418,7 +21731,17 @@ index 4fba224..1fd3268 100644
          None if crate::console::current() == crate::console::Console::SeriesS => (1920, 1080),
          None => (3840, 2160),
      }
-@@ -971,7 +986,7 @@ pub(super) fn show(s: &State) -> bool {
+@@ -949,6 +965,9 @@ fn with_size(s: &State, opt: &super::Opt, pick: Option<usize>, text: String) ->
+                 Some((_, v)) => *v,
+                 None => pick.map_or(0.5, |i| opt.def.choices[i].value),
+             };
++            if r <= 0.0 {
++                return format!("{text} · 0.42–0.67 by the frame rate");
++            }
+             let side = |x: u32| (((x as f64 * r) / 16.0).round() as u32 * 16).max(16);
+             Some((side(w), side(h)))
+         }
+@@ -971,7 +990,7 @@ pub(super) fn show(s: &State) -> bool {
      if paint(&v, 320, 180).is_none() {
          return false;
      }
@@ -21427,7 +21750,48 @@ index 4fba224..1fd3268 100644
      true
  }
  
-@@ -1183,7 +1198,7 @@ impl Canvas {
+@@ -979,20 +998,26 @@ pub(super) fn show(s: &State) -> bool {
+ 
+ type Rgb = (u8, u8, u8);
+ 
+-const PLUM_TL: Rgb = (0x5A, 0x2E, 0x63);
+-const PLUM_BL: Rgb = (0x45, 0x24, 0x56);
+-const PLUM_TR: Rgb = (0x92, 0x4D, 0x8A);
+-const PLUM_BR: Rgb = (0x5B, 0x25, 0x65);
+-const WHITE: Rgb = (0xFF, 0xFF, 0xFF);
+-const IVORY: Rgb = (0xFB, 0xF3, 0xED);
+-const LILAC: Rgb = (0xD5, 0xA2, 0xD4);
+-const INK: Rgb = (0x24, 0x00, 0x38);
+-const PINK: Rgb = (0xFD, 0x74, 0xAF);
+-const DIM: Rgb = (0xB8, 0x9C, 0xC0);
+-
+-const TITLE_FACE: &str = "Bahnschrift SemiBold Condensed";
+-const HEAD_FACE: &str = "Bahnschrift SemiBold Condensed";
+-const BODY_FACE: &str = "Verdana";
++// NonbigR's own look: graphite going to deep teal at the top right, one
++// mint accent (the performance panel's), the picked row a mint-to-sea band
++// with dark ink.
++const PLUM_TL: Rgb = (0x12, 0x17, 0x1C);
++const PLUM_BL: Rgb = (0x0A, 0x0D, 0x11);
++const PLUM_TR: Rgb = (0x10, 0x3A, 0x3A);
++const PLUM_BR: Rgb = (0x0E, 0x1C, 0x22);
++const WHITE: Rgb = (0xF2, 0xF5, 0xF6);
++const IVORY: Rgb = (0x9C, 0xF5, 0xDA);
++const LILAC: Rgb = (0x3F, 0xC6, 0xB0);
++const INK: Rgb = (0x06, 0x1A, 0x17);
++const PINK: Rgb = (0x48, 0xE4, 0xBC);
++const DIM: Rgb = (0x82, 0x96, 0x9C);
++/// Warnings and the reset's ground: warm, apart from the mint.
++const AMBER: Rgb = (0xF0, 0xB2, 0x54);
++const RESET_GROUND: Rgb = (0x14, 0x24, 0x26);
++
++const TITLE_FACE: &str = "Segoe UI Semibold";
++const HEAD_FACE: &str = "Segoe UI Semibold";
++const BODY_FACE: &str = "Segoe UI";
+ const CHINESE_FACE: &str = "Microsoft YaHei UI";
+ 
+ #[repr(C)]
+@@ -1183,7 +1208,7 @@ impl Canvas {
      fn wrap(&mut self, text: &str, font: Font, room: f32) -> Vec<String> {
          let mut lines = Vec::new();
          let mut line = String::new();
@@ -21436,7 +21800,66 @@ index 4fba224..1fd3268 100644
          let pieces: Vec<String> =
              if cjk { text.chars().map(String::from).collect() } else { text.split_whitespace().map(|w| format!("{w} ")).collect() };
          for p in pieces {
-@@ -1775,7 +1790,7 @@ mod tests {
+@@ -1380,7 +1405,7 @@ fn draw_control(
+         Control::Switch(on) => {
+             // The word, then the switch at the right.
+             let (x, wd, ht) = (geo.x(875.0), geo.s(61.0), geo.s(28.0));
+-            let track = if on { PINK } else if picked { (0xB9, 0xA6, 0xBE) } else { (0x8F, 0x7B, 0x96) };
++            let track = if on { PINK } else if picked { (0x2A, 0x5E, 0x58) } else { (0x3A, 0x46, 0x4C) };
+             c.capsule(x, mid - ht / 2.0, wd, ht, track);
+             let r = ht / 2.0 - geo.s(3.0);
+             let cx = if on { x + wd - ht / 2.0 } else { x + ht / 2.0 };
+@@ -1481,7 +1506,15 @@ fn paint(v: &View, w: u32, h: u32) -> Option<(u32, u32, Vec<[u8; 4]>)> {
+     let help_strong = (BODY_FACE, geo.px(25.0), 600);
+ 
+     // The title and the tabs.
+-    c.text(geo.x(33.0), geo.y(45.0), &v.title, (TITLE_FACE, geo.px(37.0), 400), WHITE);
++    // NonbigR's name in mint, the menu's own title after it, the source at the right.
++    let name_font = (TITLE_FACE, geo.px(37.0), 700);
++    c.rect(0.0, 0.0, geo.s(6.0).max(2.0), h as f32, PINK, 1.0, true);
++    c.text(geo.x(33.0), geo.y(45.0), "NonbigR", name_font, PINK);
++    let after = geo.x(33.0) + c.width("NonbigR", name_font) + geo.s(18.0);
++    // The title without the name it may begin with (shown just before it).
++    let rest = v.title.get(..8).filter(|p| p.eq_ignore_ascii_case("nonbigr ")).map_or(v.title.as_str(), |_| &v.title[8..]);
++    c.text(after, geo.y(45.0), rest, (TITLE_FACE, geo.px(37.0), 400), WHITE);
++    c.text_right(geo.x(1884.0), geo.y(45.0), "github.com/LowBacon/NonbigR", (BODY_FACE, geo.px(22.0), 400), DIM);
+     // As Darner's tab bar: a narrow strip over the list's width, each tab a light see-through
+     // block as wide as its name, slanted at both sides, the tab shown white with dark letters.
+     // What does not fit is hidden, faded out where it begins; the strip slides so the tab shown
+@@ -1684,7 +1717,7 @@ fn paint(v: &View, w: u32, h: u32) -> Option<(u32, u32, Vec<[u8; 4]>)> {
+         for note in &v.notes {
+             // A line after a tab: plain help under the pink warning, in white.
+             let (warn, plain) = note.split_once('\t').unwrap_or((note.as_str(), ""));
+-            for (part, ink, f) in [(warn, PINK, (BODY_FACE, geo.px(23.0), 400)), (plain, WHITE, help_font)] {
++            for (part, ink, f) in [(warn, AMBER, (BODY_FACE, geo.px(23.0), 400)), (plain, WHITE, help_font)] {
+                 for l in c.wrap(part, f, geo.s(hx1 - hx0)) {
+                     if hy > 990.0 {
+                         break;
+@@ -1709,12 +1742,12 @@ fn paint(v: &View, w: u32, h: u32) -> Option<(u32, u32, Vec<[u8; 4]>)> {
+         let beside = right - geo.x(33.0);
+         let (mid, room) = if c.width(note, f) <= beside { (foot_mid, beside) } else { (geo.y(990.0), geo.s(1851.0)) };
+         let note = c.fitted(note, f, room);
+-        c.text(geo.x(33.0), mid, &note, f, PINK);
++        c.text(geo.x(33.0), mid, &note, f, AMBER);
+     }
+ 
+     // Reset the tab? Over all of it.
+     if v.ask_reset {
+-        c.rect(0.0, 0.0, w as f32, h as f32, (0x72, 0x3A, 0x60), 1.0, true);
++        c.rect(0.0, 0.0, w as f32, h as f32, RESET_GROUND, 1.0, true);
+         let big = (HEAD_FACE, geo.px(80.0), 400);
+         let mut yy = 448.0;
+         for l in c.wrap(&v.words.reset_title, big, geo.s(900.0)) {
+@@ -1722,7 +1755,7 @@ fn paint(v: &View, w: u32, h: u32) -> Option<(u32, u32, Vec<[u8; 4]>)> {
+             yy += 86.0;
+         }
+         let ly = yy - 86.0 + 53.0;
+-        c.gradient(geo.x(480.0), geo.y(ly), geo.x(1130.0), geo.y(ly) + geo.s(2.0).max(1.0), PINK, mix_rgb(PINK, (0x72, 0x3A, 0x60), 0.8));
++        c.gradient(geo.x(480.0), geo.y(ly), geo.x(1130.0), geo.y(ly) + geo.s(2.0).max(1.0), PINK, mix_rgb(PINK, RESET_GROUND, 0.8));
+         let mut ty = ly + 45.0;
+         for l in c.wrap(&v.words.reset_text, help_font, geo.s(620.0)) {
+             c.text(geo.x(480.0), geo.y(ty), &l, help_font, WHITE);
+@@ -1775,7 +1808,7 @@ mod tests {
          };
          View {
              chinese: false,
@@ -21445,12 +21868,12 @@ index 4fba224..1fd3268 100644
              tabs: (0..7).map(|i| format!("TAB NUMBER {i}")).collect(),
              tab: 5,
              lines: vec![Line::Heading("H".into()), row("one", Control::Choice), row("two", Control::Switch(true))],
-@@ -1813,11 +1828,11 @@ mod tests {
+@@ -1813,11 +1846,11 @@ mod tests {
          assert!(px.iter().any(|p| p[3] == 204));
      }
  
 -    /// A picture of the look in `LARP_MENU_SHOT` (a .ppm file), to compare with Darner's.
-+    /// A picture of the look in `NONBIGR_MENU_SHOT` (a .ppm file), to compare with Darner's.
++    /// A picture of the look in `NONBIGR_MENU_SHOT` (a .ppm file).
      #[test]
 -    #[ignore = "writes a picture; run with LARP_MENU_SHOT"]
 +    #[ignore = "writes a picture; run with NONBIGR_MENU_SHOT"]
