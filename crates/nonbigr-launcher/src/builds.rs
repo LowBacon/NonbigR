@@ -357,6 +357,7 @@ impl Build {
         crate::activity::note(if ok { "Runtime built and installed" } else { "Runtime build did not finish" });
     }
 
+    #[expect(clippy::too_many_arguments, reason = "the stage plus the process description `jobs::start` takes, each used once")]
     fn start_job(
         &mut self,
         stage: Stage,

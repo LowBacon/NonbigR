@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **2026-12-07, V1 steps 1-2: formatting, clippy, CI, notices.** `rustfmt.toml` records the
+  existing style (width 140) and the workspace is formatted once; clippy is clean with warnings as
+  errors (one `is_multiple_of`, one documented exception for an 8-argument function); CI now checks
+  formatting of every crate, runs clippy with `-D warnings`, runs on changes to any crate, and
+  publishes `NonbigR.exe.sha256` beside the artifact. THIRD_PARTY.md lists egui's embedded fonts
+  (Hack, Ubuntu Light, Noto Emoji, emoji-icon-font) and their licences.
+
 - **2026-12-07, V1 Phase 0: the engineering audit** (`docs/engineering/`). Measured on the test
   PC: 108 tests pass (launcher 81, gfxdiag 13 on WARP, texture 14); clippy 2 warnings; `cargo fmt
   --check` fails in all 30 files (no `rustfmt.toml`); a clean release build of the launcher 34 s,

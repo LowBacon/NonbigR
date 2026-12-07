@@ -1,16 +1,23 @@
-# Builds and tests the launcher on every push and pull request that touches it. Only the
-# launcher crate is built: the other crates need upstream VIctory, whose repository GitHub
-# no longer serves (HTTP 451), so the job drops them from the workspace before building.
+# Checks, tests and builds the launcher on every push and pull request that touches the Rust code.
+# Formatting is checked for every crate. Building and linting cover the launcher crate alone: the
+# other crates need upstream VIctory, whose repository GitHub no longer serves (HTTP 451), so the
+# job drops them from the workspace before building (docs/engineering/BUILD_PIPELINE_AUDIT.md).
 name: Launcher
 
 on:
   push:
     paths:
-      - "crates/nonbigr-launcher/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rustfmt.toml"
       - ".github/workflows/launcher.yml"
   pull_request:
     paths:
-      - "crates/nonbigr-launcher/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rustfmt.toml"
       - ".github/workflows/launcher.yml"
   workflow_dispatch:
 
@@ -25,8 +32,16 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           toolchain: "1.88"
-          components: clippy
+          components: clippy, rustfmt
           rustflags: ""
+      # rustfmt directly, file by file: `cargo fmt` would resolve the workspace's dependencies,
+      # and victory-formats cannot be fetched. rustfmt.toml is found beside the workspace.
+      - name: Formatting (every crate)
+        shell: pwsh
+        run: |
+          $files = (Get-ChildItem crates -Recurse -Filter *.rs).FullName
+          rustfmt --check --edition 2024 $files
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build the launcher alone
         shell: pwsh
         run: |
@@ -34,8 +49,8 @@ jobs:
           $m = $m -replace 'members = \["crates/\*"\]', 'members = ["crates/nonbigr-launcher"]'
           $m = ($m -split "`n" | Where-Object { $_ -notmatch '^victory-formats' }) -join "`n"
           Set-Content Cargo.toml $m -NoNewline
-      - name: Check
-        run: cargo check -p nonbigr-launcher --all-targets
+      - name: Clippy
+        run: cargo clippy -p nonbigr-launcher --all-targets -- -D warnings
       - name: Check with an embedded runtime
         shell: pwsh
         run: |
@@ -46,8 +61,16 @@ jobs:
         run: cargo test -p nonbigr-launcher
       - name: Build
         run: cargo build -p nonbigr-launcher --release
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash target/release/NonbigR.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  NonbigR.exe" | Set-Content -NoNewline target/release/NonbigR.exe.sha256
+          Get-Content target/release/NonbigR.exe.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: NonbigR-launcher
-          path: target/release/NonbigR.exe
+          path: |
+            target/release/NonbigR.exe
+            target/release/NonbigR.exe.sha256
           if-no-files-found: error
