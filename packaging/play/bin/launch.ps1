@@ -20,7 +20,7 @@ if (-not (Test-Path $title)) { throw "no game at ${title}: fix game-dir.txt" }
 
 # options.ini: `key = value` lines, `;` starts a comment. A key left out keeps the value below.
 $ini = Join-Path $here 'options.ini'
-$opt = @{ frame_rate = '60'; stream_budget = 'default' }
+$opt = @{ frame_rate = '60'; stream_budget = 'default'; wait_at_menu = 'no' }
 if (Test-Path $ini) {
     foreach ($line in Get-Content $ini) {
         $t = ($line -replace '[;#].*$', '').Trim()
@@ -33,6 +33,9 @@ if (Test-Path $ini) {
 if ($opt['frame_rate'] -notin '30', '40', '60') {
     throw "${ini}: frame_rate is 30, 40 or 60, not $($opt['frame_rate'])"
 }
+if ($opt['wait_at_menu'] -notin 'yes', 'no') {
+    throw "${ini}: wait_at_menu is yes or no, not $($opt['wait_at_menu'])"
+}
 if ($opt['stream_budget'] -notmatch '^(default|[1-9][0-9]{0,6})$') {
     throw "${ini}: stream_budget is default or a number of MB (as 2000), not $($opt['stream_budget'])"
 }
@@ -42,6 +45,7 @@ Get-ChildItem env:NONBIGR_*, env:LARP_* -ErrorAction SilentlyContinue | ForEach-
 $env:NONBIGR_CACHE_DIR = Join-Path $here 'cache'
 $env:NONBIGR_DATA_DIR = Join-Path $here 'data'
 $env:NONBIGR_FRAME_RATE = $opt['frame_rate']
+if ($opt['wait_at_menu'] -eq 'no') { $env:NONBIGR_PIPELINE_HOLD = '0' }
 $env:NONBIGR_DLSS_PATH = Join-Path $bin 'dlss'
 $env:NONBIGR_FSR_PATH = Join-Path $bin 'fsr'
 $env:NONBIGR_DS_TRIGGERS = '1'
@@ -58,7 +62,7 @@ $args_ += '--'
 if (-not $Intro) { $args_ += '-skipToIIS' }
 Write-Host "NonbigR runtime (built on larp, github.com/gamingwithhomie/larp)"
 Write-Host "game: $title, as an Xbox Series $(if ($SeriesS) { 'S' } else { 'X' })"
-Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget'])"
+Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu'])"
 Write-Host "in the game: F1 = settings (even pacing, compile threads, HDR... under Frames, Memory, Display), F3 = performance panel"
 Write-Host "log:  $log"
 $p = Start-Process -FilePath (Join-Path $bin 'nonbigr-runtime.exe') -ArgumentList $args_ -NoNewWindow -PassThru `

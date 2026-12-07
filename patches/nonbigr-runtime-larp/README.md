@@ -2,7 +2,7 @@
 
 NonbigR's runtime, from 2026-12-07 on, is **larp renamed**:
 [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp) `5fda31e` (main, 2026-12-07;
-GPL-3.0-or-later) plus 4 commits ([COMMITS-5fda31e.txt](COMMITS-5fda31e.txt)):
+GPL-3.0-or-later) plus 5 commits ([COMMITS-5fda31e.txt](COMMITS-5fda31e.txt)):
 
 | Commit | From | What |
 |---|---|---|
@@ -10,6 +10,7 @@ GPL-3.0-or-later) plus 4 commits ([COMMITS-5fda31e.txt](COMMITS-5fda31e.txt)):
 | `9518810` | larp-amd `bcacee9` (from MrEikka's jaxe) | The performance panel (F3 / F9) gets CPU, RAM, GPU and session rows, ray tracing, the upscaler with its mode and resolution, and frame generation. Ported onto larp's panel, which keeps its own sizes and widening. |
 | `de6ab41` | NonbigR | Renamed by [tools/larp_to_nonbigr.py](../../tools/larp_to_nonbigr.py) (`nonbigr-runtime.exe`, `NONBIGR_*`, crates `nonbigr-*`; other projects' names and links kept). `LARP_*` switches still read. Default folders `%LOCALAPPDATA%\NonbigR\runtime-home\{cache,data}` (not the launcher's). F1 opens the settings menu and F3 the panel, as in NonbigR's earlier runtimes (F10 / F9 still work). Credits on top of the README. |
 | `8e8517a` | NonbigR | 13 more F1 settings, taken at the next start: even frame pacing (on by default in NonbigR), pipeline wait per frame, HUD kept out of generated frames, compile threads, first-compile priority, keep drawn / world-load / every pipeline, prepare fade-in variants (Frames tab); streaming threads, kept texture levels (Memory); HDR10 (Display); mouse camera direct or as a stick (Controls). Labels and descriptions in all ten languages. |
+| `d4eb3f5` | NonbigR | `NONBIGR_PIPELINE_HOLD=0`: the game is not held at its first screen while the listed pipelines are made; they are made beside it, and a draw whose pipeline is not made yet makes it on its own thread. The play folder's `options.ini` sets it with `wait_at_menu = no` (its default). Unset, larp's hold is kept. |
 
 Apply: `git apply nonbigr-runtime-on-larp-5fda31e.patch` in a checkout of larp `5fda31e`
 (`git diff --binary -M`, renames included).
@@ -32,7 +33,7 @@ The builds looked at, 2026-12-07:
 
 ## Tests
 
-On the test PC (RTX 4070 Ti, Rust 1.98.1), `cargo test --release --locked --workspace` (after all 4 commits): 912
+On the test PC (RTX 4070 Ti, Rust 1.98.1), `cargo test --release --locked --workspace` (after the first 4 commits): 912
 passed, 0 failed, 46 ignored (larp's GPU benchmarks and machine-specific checks). `cargo clippy
 --workspace`: 84 warnings, all in larp's own code; none in a line these commits add. Built
 with the user folder remapped (`--remap-path-prefix`): the program names no user folder.

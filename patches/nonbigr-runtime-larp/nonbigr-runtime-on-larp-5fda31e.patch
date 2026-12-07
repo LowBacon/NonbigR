@@ -13478,10 +13478,10 @@ similarity index 100%
 rename from crates/larp-gpu/src/pipeline/host/tests.rs
 rename to crates/nonbigr-gpu/src/pipeline/host/tests.rs
 diff --git a/crates/larp-gpu/src/pipeline/make.rs b/crates/nonbigr-gpu/src/pipeline/make.rs
-similarity index 96%
+similarity index 95%
 rename from crates/larp-gpu/src/pipeline/make.rs
 rename to crates/nonbigr-gpu/src/pipeline/make.rs
-index af5a584..390bdc6 100644
+index af5a584..0b6bbfe 100644
 --- a/crates/larp-gpu/src/pipeline/make.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/make.rs
 @@ -22,7 +22,7 @@
@@ -13704,7 +13704,7 @@ index af5a584..390bdc6 100644
  fn note_hold_ended() {
      if keep_world_load() {
          HOLD_ENDED_MS.store(crate::host::now_ms().max(1), Ordering::Relaxed);
-@@ -1445,11 +1445,11 @@ fn in_world_load(hooked: bool, hold: bool, phases_done: bool, hold_ended_ms: u64
+@@ -1445,11 +1445,18 @@ fn in_world_load(hooked: bool, hold: bool, phases_done: bool, hold_ended_ms: u64
  /// keys a previous draw requested. Many pipelines share render targets
  /// with fading draws but never use the mask. A first request for a new
  /// variant is handled by [`ready`], including its usual cache lookup.
@@ -13712,13 +13712,21 @@ index af5a584..390bdc6 100644
 +/// `NONBIGR_QUAD_PREWARM=1` ([`quad_prewarm`]) adds the variant of every
  /// pipeline that can take the mask.
  fn listed() {
-     HOLD.store(true, Ordering::Relaxed);
+-    HOLD.store(true, Ordering::Relaxed);
 -    let spawned = std::thread::Builder::new().name("larp-pipelines-listed".into()).spawn(|| {
++    if hold_wanted(std::env::var("NONBIGR_PIPELINE_HOLD").ok().as_deref()) {
++        HOLD.store(true, Ordering::Relaxed);
++    } else {
++        tracing::info!(
++            "pipelines: the title is not held at its menu (NONBIGR_PIPELINE_HOLD=0); listed pipelines are made beside it, and a draw whose pipeline is not made yet makes it on its own thread"
++        );
++        note_hold_ended();
++    }
 +    let spawned = std::thread::Builder::new().name("nonbigr-pipelines-listed".into()).spawn(|| {
          let began = Instant::now();
          // Before any listed pipeline is queued: those it names are then
          // passed over undescribed (`Pending::make`).
-@@ -1463,14 +1463,14 @@ fn listed() {
+@@ -1463,14 +1470,14 @@ fn listed() {
              let p = shared(pending);
              queue(&p);
              queued += 1;
@@ -13735,7 +13743,7 @@ index af5a584..390bdc6 100644
              // kept (`keeps_quad_variant`), so it is ready. Guessing is why it
              // is opt-in: #109 narrowed the startup prewarm to the variants
              // used before, as guessed ones caused real creations on warm
-@@ -1513,7 +1513,7 @@ fn listed() {
+@@ -1513,7 +1520,7 @@ fn listed() {
      progress();
  }
  
@@ -13744,7 +13752,7 @@ index af5a584..390bdc6 100644
  /// mask variant of every pipeline that can take the mask
  /// (`GraphicsState::takes_quad_mask`), not only those a draw asked for in an
  /// earlier run. Opt-in: upstream's #109 narrowed the startup prewarm to
-@@ -1524,21 +1524,21 @@ fn listed() {
+@@ -1524,21 +1531,21 @@ fn listed() {
  fn quad_prewarm() -> bool {
      static ON: OnceLock<bool> = OnceLock::new();
      *ON.get_or_init(|| {
@@ -13770,7 +13778,7 @@ index af5a584..390bdc6 100644
  static QUAD_AT_CREATION: AtomicU64 = AtomicU64::new(0);
  
  /// Whether [`listed`] has queued all it had.
-@@ -1601,7 +1601,7 @@ pub fn wait_until_all_made() {
+@@ -1601,7 +1608,7 @@ pub fn wait_until_all_made() {
          tracing::info!(
              world_load_kept = WORLD_LOAD_KEPT.load(Ordering::Relaxed),
              world_load_marked = WORLD_LOAD_MARKED.load(Ordering::Relaxed),
@@ -13779,7 +13787,7 @@ index af5a584..390bdc6 100644
          );
      }
  }
-@@ -1625,7 +1625,7 @@ fn progress() {
+@@ -1625,7 +1632,7 @@ fn progress() {
      /// A batch smaller than this after the hold is not shown: a handful
      /// made in play would flash the bar.
      const SHOWN_FROM: u64 = 10;
@@ -13788,7 +13796,7 @@ index af5a584..390bdc6 100644
          // What was finished when the batch began, and since when the queue is empty.
          let mut batch_from = FINISHED.load(Ordering::Relaxed);
          let mut batch_made_from = super::blobs::MADE.load(Ordering::Relaxed);
-@@ -1691,10 +1691,10 @@ fn progress() {
+@@ -1691,10 +1698,10 @@ fn progress() {
                      if quad_prewarm() {
                          tracing::info!(
                              quad_variants_at_creation = QUAD_AT_CREATION.load(Ordering::Relaxed),
@@ -13801,7 +13809,7 @@ index af5a584..390bdc6 100644
                          preload_done(made);
                      }
                  }
-@@ -1729,9 +1729,9 @@ fn progress_panel(made: u64, of: u64, loading_cache: bool) -> crate::overlay::Pa
+@@ -1729,9 +1736,9 @@ fn progress_panel(made: u64, of: u64, loading_cache: bool) -> crate::overlay::Pa
      use crate::overlay::{Band, Panel, Row, Span, Tone};
      const COLUMNS: u16 = 40;
      let key = if loading_cache { "overlay.loading_pipelines" } else { "overlay.compiling_pipelines" };
@@ -13813,7 +13821,7 @@ index af5a584..390bdc6 100644
      let filled = if of == 0 { u16::MAX } else { (made * u64::from(u16::MAX) / of) as u16 };
      Panel {
          columns: COLUMNS,
-@@ -1796,7 +1796,7 @@ fn run_with_frame_budget(
+@@ -1796,7 +1803,7 @@ fn run_with_frame_budget(
  }
  
  fn wait(p: &Pending, frame: u64) {
@@ -13822,7 +13830,7 @@ index af5a584..390bdc6 100644
      // The frame the budget belongs to, and what was waited of it (or is
      // taken by a thread waiting now).
      static SPENT: Mutex<(u64, Duration)> = Mutex::new((u64::MAX, Duration::ZERO));
-@@ -1814,7 +1814,7 @@ fn wait(p: &Pending, frame: u64) {
+@@ -1814,7 +1821,7 @@ fn wait(p: &Pending, frame: u64) {
  /// Waits up to `budget` per title frame (shared across all threads) for a
  /// worker to finish `p`, never calling `make_here()` on the title thread.
  fn wait_budgeted(p: &Pending, frame: u64, budget: Duration) {
@@ -13831,7 +13839,7 @@ index af5a584..390bdc6 100644
      static SPENT: Mutex<(u64, Duration)> = Mutex::new((u64::MAX, Duration::ZERO));
      run_with_frame_budget(&SPENT, budget, frame, |left| {
          until_made(p, left);
-@@ -1941,14 +1941,14 @@ fn next(worker: usize) -> Arc<Pending> {
+@@ -1941,14 +1948,14 @@ fn next(worker: usize) -> Arc<Pending> {
  /// Fewer on a PC with less memory ([`default_workers_for`]), and more
  /// while the title is held at its menu ([`hold_workers_for`]): the second
  /// count, of which those past the first leave when the hold ends.
@@ -13849,7 +13857,7 @@ index af5a584..390bdc6 100644
          .ok();
      let asked = match env_val.as_deref().map(|s| s.trim().to_ascii_lowercase()).as_deref() {
          Some("low") => Some((logical / 4).max(1)),
-@@ -2026,11 +2026,11 @@ fn leaves(index: usize, steady: usize, holding: bool) -> bool {
+@@ -2026,11 +2033,11 @@ fn leaves(index: usize, steady: usize, holding: bool) -> bool {
  /// The host driver compiles on these threads: under Wine, vkd3d-proton's
  /// DXIL to SPIR-V translation recurses deep enough to pass 2 MiB on some of
  /// the title's programs (taken from the Darner fork, `0a7cc751e`).
@@ -13863,7 +13871,7 @@ index af5a584..390bdc6 100644
      match mb {
          Some(0) => None,
          Some(mb) => Some(mb.min(1024) << 20),
-@@ -2045,7 +2045,7 @@ fn workers() -> bool {
+@@ -2045,7 +2052,7 @@ fn workers() -> bool {
          let mut running = false;
          let (steady, while_held) = worker_count();
          for i in 0..while_held {
@@ -13872,7 +13880,7 @@ index af5a584..390bdc6 100644
              if let Some(stack) = worker_stack() {
                  builder = builder.stack_size(stack);
              }
-@@ -2114,10 +2114,10 @@ fn workers() -> bool {
+@@ -2114,10 +2121,27 @@ fn workers() -> bool {
  
  /// Whether the workers run at normal priority while the title is held at
  /// its menu ([`holding_input`]), and below normal only from then on.
@@ -13882,10 +13890,27 @@ index af5a584..390bdc6 100644
      static RAISE: OnceLock<bool> = OnceLock::new();
 -    *RAISE.get_or_init(|| parse_raise_in_hold(std::env::var("LARP_PIPELINE_HOLD_PRIORITY").ok().as_deref()))
 +    *RAISE.get_or_init(|| parse_raise_in_hold(std::env::var("NONBIGR_PIPELINE_HOLD_PRIORITY").ok().as_deref()))
++}
++
++/// Whether the title is held at its menu while its listed pipelines are
++/// made (`NONBIGR_PIPELINE_HOLD`, on unless `0`, `off` or `no`).
++fn hold_wanted(value: Option<&str>) -> bool {
++    !matches!(value.map(|v| v.trim().to_ascii_lowercase()).as_deref(), Some("0" | "off" | "no" | "false"))
++}
++
++#[cfg(test)]
++#[test]
++fn hold_is_on_unless_turned_off() {
++    assert!(hold_wanted(None));
++    assert!(hold_wanted(Some("1")));
++    assert!(hold_wanted(Some("")));
++    assert!(!hold_wanted(Some("0")));
++    assert!(!hold_wanted(Some(" Off ")));
++    assert!(!hold_wanted(Some("no")));
  }
  
  fn parse_raise_in_hold(value: Option<&str>) -> bool {
-@@ -2418,10 +2418,10 @@ fn say_drained() {
+@@ -2418,10 +2442,10 @@ fn say_drained() {
  
  /// Breakable-glass alpha prepass pixel shader that crashes AMD's `amdxc64`
  /// shader compiler on RX 9060 XT / 9070 XT (RDNA 3/4). Skipped automatically
@@ -13898,7 +13923,7 @@ index af5a584..390bdc6 100644
  fn parse_leave_out(value: Option<&str>) -> (Vec<String>, Vec<String>) {
      let mut hashes = Vec::new();
      let mut invalid = Vec::new();
-@@ -2446,17 +2446,17 @@ fn parse_leave_out(value: Option<&str>) -> (Vec<String>, Vec<String>) {
+@@ -2446,17 +2470,17 @@ fn parse_leave_out(value: Option<&str>) -> (Vec<String>, Vec<String>) {
      (hashes, invalid)
  }
  
@@ -13919,7 +13944,7 @@ index af5a584..390bdc6 100644
              );
          }
          hashes
-@@ -2465,7 +2465,7 @@ fn leave_out() -> &'static [String] {
+@@ -2465,7 +2489,7 @@ fn leave_out() -> &'static [String] {
  
  fn amd_glass_left_out(shaders: &[Arc<Shader>]) -> bool {
      static KEEP: OnceLock<bool> = OnceLock::new();
@@ -13928,7 +13953,7 @@ index af5a584..390bdc6 100644
          return false;
      }
      static IS_AMD: OnceLock<bool> = OnceLock::new();
-@@ -2475,23 +2475,23 @@ fn amd_glass_left_out(shaders: &[Arc<Shader>]) -> bool {
+@@ -2475,23 +2499,23 @@ fn amd_glass_left_out(shaders: &[Arc<Shader>]) -> bool {
  
  fn left_out(shaders: &[Arc<Shader>]) -> Option<&'static str> {
      if !leave_out().is_empty() && shaders.iter().any(|s| leave_out().contains(&s.hash)) {
@@ -13957,7 +13982,7 @@ index af5a584..390bdc6 100644
      let began = Instant::now();
      while !flushed(super::blobs::queued_writes(), began.elapsed(), limit) {
          std::thread::sleep(Duration::from_millis(100));
-@@ -2503,16 +2503,16 @@ fn preload_done(made: u64) {
+@@ -2503,16 +2527,16 @@ fn preload_done(made: u64) {
  
  const PRELOAD_FLUSH_S: u64 = 120;
  
@@ -13977,7 +14002,7 @@ index af5a584..390bdc6 100644
  fn flush_limit_s(value: Option<&str>) -> u64 {
      value.and_then(|s| s.trim().parse().ok()).unwrap_or(PRELOAD_FLUSH_S)
  }
-@@ -2604,7 +2604,7 @@ mod tests {
+@@ -2604,7 +2628,7 @@ mod tests {
      #[test]
      fn preload_runs_only_when_asked_for() {
          assert!(!preload_asked(None));
@@ -13986,7 +14011,7 @@ index af5a584..390bdc6 100644
          for off in ["0", "0 ", " 0", "", " ", "off", "OFF", "false", "no"] {
              assert!(!preload_asked(Some(off)), "{off:?}");
          }
-@@ -2778,7 +2778,7 @@ mod tests {
+@@ -2778,7 +2802,7 @@ mod tests {
      #[test]
      fn quad_mask_variants_skip_wait_budget_while_normal_pipelines_keep_dropped_once_guard() {
          let b = Some(Duration::from_millis(8));
@@ -13995,7 +14020,7 @@ index af5a584..390bdc6 100644
          for lasting in [false, true] {
              for is_quad in [false, true] {
                  for dropped_once in [false, true] {
-@@ -3281,7 +3281,7 @@ mod tests {
+@@ -3281,7 +3305,7 @@ mod tests {
          assert_eq!(warm_or_make(true, || panic!("undescribed"), || p.release_if_unasked(false), || Some(1)), Some(Some(1)));
      }
  

@@ -10,8 +10,10 @@ Start
 1. game-dir.txt: one line, your game's folder (the one holding game_scarlett_master.exe).
 2. Play-NonbigR.cmd (as an Xbox Series X) or Play-NonbigR-SeriesS.cmd (as a Series S, for cards
    with 8-12 GB of video memory).
-3. The first start translates and compiles the game's shaders: the game waits at its first
-   screen until the counter at the top reaches 100 %. Later starts are much quicker.
+3. The first start translates and compiles the game's shaders (the counter at the top). With
+   wait_at_menu = no (options.ini, the default) you can play at once: the compiling goes on
+   beside the game and a pipeline it has not made yet is made when first drawn (short stutters).
+   wait_at_menu = yes holds the game at its first screen until 100 %. Later starts are quicker.
 
 In the game
 -----------
@@ -29,7 +31,7 @@ bin\         the runtime (nonbigr-runtime.exe), its replacement shaders, DLSS, F
 cache\       translated shaders and pipelines (may be deleted; it is made again)
 data\        the game's saves and settings: back it up
 logs\        play.log of the last start
-options.ini  frame-rate cap (60), stream budget
+options.ini  frame-rate cap (60), stream budget, wait_at_menu
 
 NVIDIA cards: once, from an Administrator PowerShell, raise the driver's shader heap:
   & "<this folder>\bin\nonbigr-runtime.exe" nv-profile --mb 2048
