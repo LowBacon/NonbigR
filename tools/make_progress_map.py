@@ -50,7 +50,7 @@ FULL = ('HLE', 'HLE wrapper', 'host', 'title DLL', 'title -> HLE (DLSS)')
 PART = ('HLE (partial)', 'stub (constant)')
 MISSING = ('unresolved',)
 
-STEP_NAMES = ['found', 'cause known', 'fix in a build', 'seen in game', 'done']
+STEP_NAMES = ['found', 'cause known', 'fixed and waiting for a game test', 'seen in game', 'done']
 
 # Splits progress.json has no field for (its schema is fixed: the launcher reads it). Each must add
 # up to its area's total and appear in its evidence, or the area is drawn as one block.
@@ -662,14 +662,14 @@ def progress_page(progress, modules, secs):
            '', '[![progress map](img/progress-map.svg)](img/progress-map.svg)', '',
            '## Playable build', '',
            f'**{total:.2f}%**, the weighted average of the areas below. {cell(progress.get("rule", ""))}',
-           '', '| Area | Weight | Measured or step | % | |', '|---|---:|---|---:|---|']
+           '', '| Area | Weight | Measured or step | % | Goal | |', '|---|---:|---|---:|---:|---|']
     for a in progress['areas']:
         p = percent(a)
         got = (f'{num(a["done"])} of {num(a["total"])}' if a['kind'] == 'measured'
                else f'{a["step"]} of 5: {names[a["step"] - 1]}')
-        out.append(f'| {cell(a["name"])} | {a["weight"]} | {got} | {pct(p)} | {bar(p, 0, 100)} |')
+        out.append(f'| {cell(a["name"])} | {a["weight"]} | {got} | {pct(p)} | 100% | {bar(p, 0, 100)} |')
     out += [f'| **Weighted** | **{sum(a["weight"] for a in progress["areas"])}** | | '
-            f'**{total:.2f}%** | {bar(total, 0, 100)} |', '']
+            f'**{total:.2f}%** | 100% | {bar(total, 0, 100)} |', '']
 
     n_imp = sum(count(x) for x in modules)
     full_imp = sum(len(x['full']) for x in modules)

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **2026-12-07, a Goal column and the player's texture test:** the README board and
+  docs/PROGRESS.md show each area's goal (100 %) next to its progress, and the step at 60 % reads
+  "fixed and waiting for a game test" (also on the launcher's Home page). Black or late textures:
+  done (100 %), from the player's own play test (no black textures seen, reported 2026-12-04). The
+  same test saw stutter and frame drops while moving the character; recorded, not measured, cause
+  not known. Overall: 74 % (73.9 %). The README's merge-conflict lines from 2026-12-04 are gone:
+  the board is generated again from docs/progress.json, and the "What is done" marks follow its
+  legend (the runtime and the F1 menu yellow, reflections and the white screen red).
+
 - **2026-12-04, progress from the logs:** mouth movement, the crash after loading a save and the
   GPU failure (0x80070057) are done (100 %). Mouth movement: seen right in game on 0.4.4 and
   confirmed by the player. The crash after loading: 32 complete bench runs loaded the save and ran

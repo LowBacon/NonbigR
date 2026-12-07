@@ -40,7 +40,7 @@ def note(area):
         d, t = area['done'], area['total']
         fmt = (lambda v: f'{v:,}') if float(d).is_integer() and float(t).is_integer() else (lambda v: f'{v}')
         return f'{fmt(d)} of {fmt(t)}'
-    return ['', 'found', 'cause known', 'fix in a build', 'seen in game', 'done'][area['step']]
+    return ['', 'found', 'cause known', 'fixed and waiting for a game test', 'seen in game', 'done'][area['step']]
 
 
 def bar(p, width):
@@ -57,13 +57,14 @@ def board(progress):
     whole = overall(progress)
     rows = [f'### Overall: **{whole:.0f} %** of the way to a playable build', '',
             f'`{bar(whole, 40)}` **{whole:.1f} %** (updated {progress["updated"]})', '',
-            '| Area | Progress | Weight | Evidence |', '|---|---|---|---|']
+            '| Area | Progress | Goal | Weight | Evidence |', '|---|---|---|---|---|']
     for a in progress['areas']:
         p = percent(a)
         shown = f'{p:.1f}'.rstrip('0').rstrip('.') if p < 99 else '100'
         if 99 <= p < 100:
             shown = f'{int(p * 1000) / 1000:.3f}'  # cut, never rounded up to 100
-        rows.append(f"| {mark(p)} {a['name']} | `{bar(p, 20)}` **{shown} %** | {a['weight']} | {a['evidence']} |")
+        rows.append(f"| {mark(p)} {a['name']} | `{bar(p, 20)}` **{shown} %** ({note(a)}) | 100 % | "
+                    f"{a['weight']} | {a['evidence']} |")
     return '\n'.join(rows)
 
 

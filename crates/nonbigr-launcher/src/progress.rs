@@ -44,7 +44,7 @@ impl Area {
             let f = |v: f64| if v.fract() == 0.0 { thousands(v as u64) } else { format!("{v}") };
             format!("{} of {}", f(self.done), f(self.total))
         } else {
-            ["", "found", "cause known", "fix in a build", "seen in game", "done"][usize::from(self.step.min(5))].to_string()
+            ["", "found", "cause known", "fixed and waiting for a game test", "seen in game", "done"][usize::from(self.step.min(5))].to_string()
         }
     }
 }
