@@ -7,6 +7,28 @@ what limits the frame rate. Every run, including the ones that didn't help, is i
 [PERFORMANCE_OPTIMIZATION.md](PERFORMANCE_OPTIMIZATION.md).
 
 
+## 2026-12-07: first measured play on the larp-based runtime
+
+Runtime `c415aa5`, the owner's own play (no fixed route), right after the first compile
+finished. 2560x1440 output, DLSS at 1488x832 (preset M) with NIS sharpening, hardware ray
+tracing on, 60 fps cap, Series X profile. RTX 4070 Ti, driver 621.40, Ryzen 7 5800X3D, 32 GB.
+37 five-second samples with the world drawn (over 100 draws a frame), from `logs/play.log.err`:
+
+| What | Measured |
+|---|---|
+| fps, median of the samples | 21.9 (mean 20.8; lowest sample 8.3, highest 39.2) |
+| fps in the steadier stretches (about 5,000 draws a frame) | 24 to 27 |
+| fps in the heaviest scenes (10,000 to 12,000 draws a frame) | 17.5 to 20.7 |
+| Card busy | 84 to 94 % in most samples: the frame rate is bound by the GPU |
+| CPU preparing per frame | 4 to 9 ms (46 ms in one sample while the world loaded) |
+| Times between presents, one 100-frame stretch | median 49.3 ms, 99th percentile 72.3 ms |
+| Longest single stall | 2,424.7 ms once (another stretch: 99th percentile 295 ms) |
+| Process memory | 11.2 GB private and resident |
+
+Not a same-route comparison with 0.5.0's runtime (about 17 fps in the owner's play), so no gain
+is claimed. 30 fps is not reached in this play. With the card this busy, the next measurements
+are A/B runs of ray tracing off and a lower DLSS input, each on the same stretch.
+
 ## 2026-12-07: where the first start's shader compile goes (larp-based runtime)
 
 Runtime `c415aa5` (larp `5fda31e` + NonbigR commits), RTX 4070 Ti, driver 621.40, Ryzen 7
