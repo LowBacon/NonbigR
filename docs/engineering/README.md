@@ -15,3 +15,4 @@ Start with [INITIAL_AUDIT.md](INITIAL_AUDIT.md).
 | [DEPENDENCY_AUDIT.md](DEPENDENCY_AUDIT.md) | direct dependencies, licences, network and process use |
 | [HARDWARE_COMPATIBILITY.md](HARDWARE_COMPATIBILITY.md) | what is detected, what has been tested |
 | [REDESIGN_PLAN.md](REDESIGN_PLAN.md) | the ordered steps, what blocks each, release status |
+| [EXTERNAL_RESEARCH.md](EXTERNAL_RESEARCH.md) | Darner, larp and universal-modder: what they measured, what NonbigR takes |

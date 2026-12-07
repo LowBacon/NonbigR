@@ -17,6 +17,7 @@ for something only the project owner can give.
 | 7 | Hardware: physical cores and D3D12 feature level per adapter (through gfxdiag), shown on the Diagnostics page | [HARDWARE_COMPATIBILITY.md](HARDWARE_COMPATIBILITY.md) gaps | tests on parsing; values on the page |
 | 8 | Documentation: one source per fact; the many status pages folded into README + STATUS + PROGRESS, with the others pointing there | 30 overlapping documents | no contradicting status tables |
 | 9 | Launcher screenshots and a check that every control works | the brief asks for real screenshots | **blocked**: the launcher may not be started until the owner says so |
+| 9b | **Runtime on current Darner**: NonbigR's 12 commits moved from `e6245bf5` onto Darner `main` (689 commits later, with larp's submission ports and a measured +16 % at DLSS Performance, [EXTERNAL_RESEARCH.md](EXTERNAL_RESEARCH.md)); built and unit-tested | the bench names CPU submission work as the limit; Darner measured gains on exactly that | rebased branch builds, its tests match Darner's own; patch refreshed |
 | 10 | Performance and frame pacing in game, memory-refresh work in the runtime | the runtime is outside V1's scope; in-game runs need the game | **blocked**: the game may not be started until the owner says so |
 
 ## Not planned, and why
