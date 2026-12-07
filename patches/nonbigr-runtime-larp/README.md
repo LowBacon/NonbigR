@@ -2,7 +2,7 @@
 
 NonbigR's runtime, from 2026-12-07 on, is **larp renamed**:
 [gamingwithhomie/larp](https://github.com/gamingwithhomie/larp) `5fda31e` (main, 2026-12-07;
-GPL-3.0-or-later) plus 7 commits ([COMMITS-5fda31e.txt](COMMITS-5fda31e.txt)):
+GPL-3.0-or-later) plus 8 commits ([COMMITS-5fda31e.txt](COMMITS-5fda31e.txt)):
 
 | Commit | From | What |
 |---|---|---|
@@ -13,6 +13,7 @@ GPL-3.0-or-later) plus 7 commits ([COMMITS-5fda31e.txt](COMMITS-5fda31e.txt)):
 | `d4eb3f5` | NonbigR | `NONBIGR_PIPELINE_HOLD=0`: the game is not held at its first screen while the listed pipelines are made; they are made beside it, and a draw whose pipeline is not made yet makes it on its own thread. The play folder's `options.ini` sets it with `wait_at_menu = no` (its default). Unset, larp's hold is kept. |
 | `c415aa5` | NonbigR | A pace line once a minute while pipelines wait: how many were finished, and the thread-seconds in the translator and in the driver ([measured](../../docs/PERFORMANCE.md): the driver takes 97 %). |
 | `a6080f5` | NonbigR | NonbigR's own look and **hold 30**. Upscaler mode `hold 30` (F1 > Upscaling > Upscaler mode, or `NONBIGR_UPSCALER_SCALE=hold 30`): the render size steps between 0.67 and 0.42 of the output by the 5 s frame report, down after two windows under 29 fps with the card 85 % busy or more, up after 40 s at the cap with the card under 65 % (each step is one of the game's frame resets; opt-in, not measured in game yet). Window title `NonbigR \| fps ms draws \| github.com/LowBacon/NonbigR`. F3 panel and F1 menu repainted: graphite and mint, NonbigR's name and the repo link, fps coloured against 30, the share of the last minute held at 30. |
+| `390679f` | NonbigR | Hold 30 taken out of the menu after its measurement (2026-12-08, RTX 4070 Ti): each render-size step froze the picture 2.3-2.6 s and the smaller sizes did not raise the frame rate (29.2 fps median at 0.50, 26.2 at 0.42, against 30.0 at 0.58). The controller stays in `dlss.rs`, unreachable. |
 
 Apply: `git apply nonbigr-runtime-on-larp-5fda31e.patch` in a checkout of larp `5fda31e`
 (`git diff --binary -M`, renames included).

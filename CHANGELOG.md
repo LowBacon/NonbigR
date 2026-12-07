@@ -18,6 +18,11 @@
 
 ## Unreleased
 
+- **Hold 30 taken out** (runtime `390679f`): measured 2026-12-08, each of its render-size steps
+  froze the picture 2.3-2.6 s and the smaller sizes did not raise the frame rate.
+- **First session with the shader heap at 2048 MiB** (2026-12-08): 7 minutes, no crash, median
+  30.0 fps with ray-traced shadows at their lowest and DLSS balanced.
+
 - **Crash fix offered at start**: both play sessions of 2026-12-07 on the test PC ended with
   `0x887A0005` (GPU device removed) after 5-7 minutes, with the NVIDIA shader heap still at its
   512 MiB default. `Play-NonbigR.cmd` now checks the heap at every start and offers the one-time

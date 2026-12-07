@@ -1,3 +1,4 @@
+390679f Upscaler mode: hold 30 taken out of the menu
 a6080f5 NonbigR's own look and hold 30
 c415aa5 pipelines: a pace line each minute while pipelines wait (finished, per second, translator vs driver thread-seconds)
 d4eb3f5 pipelines: NONBIGR_PIPELINE_HOLD=0 lets the title past its menu while listed pipelines are made

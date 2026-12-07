@@ -52,7 +52,7 @@
 
 1. [What NonbigR is](#what-nonbigr-is)
 2. [New in 0.6](#new-in-06)
-3. [Where things stand (2026-12-07)](#where-things-stand-2026-12-07)
+3. [Where things stand (2026-12-08)](#where-things-stand-2026-12-08)
 4. [Current status](#current-status)
 5. [System requirements](#system-requirements)
 6. [Quick start](#quick-start)
@@ -82,7 +82,7 @@ NonbigR is that runtime, shipped as **one portable ZIP**:
 
 | Part | What it is |
 |---|---|
-| **`nonbigr-runtime.exe`** | NonbigR's runtime: [larp](https://github.com/gamingwithhomie/larp) `5fda31e` renamed, plus NonbigR's [7 commits](patches/nonbigr-runtime-larp/README.md): even frame pacing and the bigger performance panel (from larp-amd), 13 more F1 settings, play during the first compile, a compile pace line, the **hold 30** upscaler mode, and NonbigR's own look for the F1 menu, the F3 panel and the window title. Source and the exact changes: [patches/nonbigr-runtime-larp](patches/nonbigr-runtime-larp/README.md). |
+| **`nonbigr-runtime.exe`** | NonbigR's runtime: [larp](https://github.com/gamingwithhomie/larp) `5fda31e` renamed, plus NonbigR's [8 commits](patches/nonbigr-runtime-larp/README.md): even frame pacing and the bigger performance panel (from larp-amd), 13 more F1 settings, play during the first compile, a compile pace line, and NonbigR's own look for the F1 menu, the F3 panel and the window title. Source and the exact changes: [patches/nonbigr-runtime-larp](patches/nonbigr-runtime-larp/README.md). |
 | **`Play-NonbigR.cmd`** | Starts the game as a Series X (`Play-NonbigR-SeriesS.cmd`: as a Series S, for cards with 8 GB or less), with what `options.ini` says: 30 fps cap, streaming budget, whether to wait at the menu while shaders compile. |
 | **In the ZIP too** | The runtime's replacement shaders, NVIDIA DLSS, AMD FSR, the Direct3D 12 Agility SDK and the Visual C++ runtime files (as larp's Windows package ships them), [HOW-TO-PLAY.txt](packaging/play/HOW-TO-PLAY.txt), licences and notices. |
 
@@ -98,14 +98,14 @@ No installer, nothing to download at start, nothing written outside the folder y
 | ⚙️ **Runtime on larp** | NonbigR's runtime is now larp renamed, with credit, plus NonbigR's own commits. |
 | ▶️ **Play during the first compile** | The game no longer waits at its first screen until every pipeline is made (`wait_at_menu = no`). |
 | 🎯 **30 fps cap with even pacing** | Every frame is shown 33.3 ms after the last; steadier than the 60 cap, under which the rate swung between 26 and 44. |
-| 🧭 **Hold 30** *(new, not measured yet)* | F1 → Upscaling → Upscaler mode → **hold 30**: when a heavy scene stays under 29 fps with the graphics card as the limit, the DLSS / FSR render size steps down (to 0.42 of the screen at most); after 40 s with room to spare it steps back up. |
+| 🛡️ **Crash check at start** | `Play-NonbigR.cmd` checks the NVIDIA shader heap at every start and offers the one-time fix. Both sessions of 2026-12-07 crashed with `0x887A0005` after 5-7 minutes at the default heap; the first session after the fix ran 7 minutes and closed normally. |
 | 🎨 **NonbigR's own look** | The F1 menu and the F3 panel are repainted in graphite and mint, with NonbigR's name and the repo link; F3 colours the fps against 30 and shows how much of the last minute held 30. The window is titled **NonbigR**. |
 
 Full list: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## Where things stand (2026-12-07)
+## Where things stand (2026-12-08)
 
 Measured on the test PC (RTX 4070 Ti 12 GB, Ryzen 7 5800X3D, 32 GB, 2560x1440, DLSS Balanced
 rendering 1488x832), the owner's own play, five-second samples from the runtime's log:
@@ -116,8 +116,15 @@ rendering 1488x832), the owner's own play, five-second samples from the runtime'
 | The game's ray-traced shadows at their lowest | **30.0** | **29.3** |
 
 - **The graphics card is the limit** (75-94 % busy). Lowering the ray-traced shadows is worth
-  about 6 fps; heavy scenes still drop to 26-29, and areas that load dip lower. Hold 30 is aimed
-  at those drops and waits for its first measurement.
+  about 6 fps; heavy scenes still drop to 26-29, and areas that load dip lower.
+- **Session of 2026-12-08** (RT on with its shadows at their lowest, DLSS balanced, shader heap
+  2048 MiB): 7 minutes of play, no crash, closed normally. World samples at the balanced render
+  size: median 30.0 fps, mean 29.1, 30 of 39 five-second samples at 29.5 or more; frame times
+  median 33.3 ms, 99th percentile 44.6 ms. Four stalls of 1.1-1.7 s: one as the world loaded
+  (DLSS set up), the others with no log line (one right before the recording started).
+- **Hold 30 measured and taken out**: each of its render-size steps froze the picture for
+  2.3-2.6 s, and the smaller sizes did not help (median 29.2 fps at 0.50, 26.2 at 0.42, the card
+  78-83 % busy throughout). Taken out of the menu in runtime `390679f`.
 - **First start:** the game's ~88,500 pipelines are compiled once, about 30 minutes; 97 % of that
   time is in NVIDIA's driver, 2.5 % in NonbigR's translator. Later starts load 60,775 in their
   first minute. A pipeline the game has never used can still stall a frame once.
@@ -131,9 +138,9 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 ## Current status
 
 <!-- board:start -->
-### Overall: **90 %** of the way to a playable build
+### Overall: **91 %** of the way to a playable build
 
-`███████████████████████████████████░░░░░` **89.6 %** (updated 2026-12-07)
+`████████████████████████████████████░░░░` **90.8 %** (updated 2026-12-08)
 
 | Area | Progress | Goal | Weight | Evidence |
 |---|---|---|---|---|
@@ -141,7 +148,7 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | ✅ Shader programs pass Microsoft's validator | `████████████████████` **100 %** (25,694 of 25,694) | 100 % | 12 | Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game. |
 | ✅ Black or late textures | `████████████████████` **100 %** (done) | 100 % | 6 | Done. Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Seen in game by the player (reported 2026-12-04): no black textures in their own play test. |
 | ✅ GPU failure: host command list did not close (0x80070057) | `████████████████████` **100 %** (done) | 100 % | 8 | Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none. |
-| 🟡 GPU device removed mid-game (0x887A0005) | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 6 | Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. |
+| 🟢 GPU device removed mid-game (0x887A0005) | `████████████████░░░░` **80 %** (seen in game) | 100 % | 6 | Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. Seen in game 2026-12-08: with the heap raised to 2048 MiB (nv-profile, the owner's Administrator approval), the next session ran 7 minutes (past the 5-7 minutes where both earlier ones crashed) and was closed normally, no crash logged. A longer session will confirm it. |
 | ✅ Crash after loading a save | `████████████████████` **100 %** (done) | 100 % | 4 | Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH). |
 | 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** (found) | 100 % | 4 | Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. |
 | ✅ Pipelines made ahead (no stutter) | `████████████████████` **100 %** (88,516 of 88,516) | 100 % | 5 | 2026-12-07: all 88,516 listed pipelines made on the first start (larp's lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed). |
@@ -168,8 +175,8 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | ✅ | **No game files shipped**, the game reaches only this PC (loopback) | Done |
 | ✅ | **Crash after loading a save**, **black or late textures**, **mouth animation**, **characters' heads**, **GPU failure 0x80070057** | Done, seen in game |
 | ✅ | **F1 settings kept across restarts** | Done: written by F1 in one run, read and put in at the next start (2026-12-07) |
-| 🟡 | **GPU device removed mid-game (`0x887A0005`)**: both sessions of 2026-12-07 ended this way after 5-7 minutes; the NVIDIA shader heap was still at its 512 MiB default | The play script now checks it at every start and offers the fix; waiting for a game test with the heap raised |
-| 🟡 | **Hold 30** (render size follows the frame rate) | Built and unit-tested, not measured in game |
+| 🟢 | **GPU device removed mid-game (`0x887A0005`)**: both sessions of 2026-12-07 ended this way after 5-7 minutes with the NVIDIA shader heap at its 512 MiB default | Heap raised to 2048 MiB: the next session (2026-12-08) ran 7 minutes and closed normally. The play script checks it at every start. A longer session will confirm it |
+| ⚪ | **Hold 30** (render size following the frame rate) | Measured 2026-12-08: each step froze 2.3-2.6 s and did not raise the frame rate; taken out of the menu |
 | 🟡 | **F1 menu and F3 panel in NonbigR's look**, window titled NonbigR | Built; the menu rendered offline, not yet seen in game |
 | 🟢 | **Reflections on water** | Seen in game; mirrors, car paint and glass not checked |
 | 🟢 | **Hardware ray tracing** (DXR) | Seen in game at the game's default and its lowest |
@@ -219,8 +226,8 @@ stutters); a counter shows at the top. Later starts load them from the cache in 
 new NonbigR version or a new graphics driver compiles again.
 
 **For 30 fps** on a card like the RTX 4070 Ti: F1 → Shadows → the ray-traced shadows at their
-lowest, and "Ray-tracing structure quality" at low. To let NonbigR lower the render size in heavy
-scenes, F1 → Upscaling → Upscaler mode → **hold 30**.
+lowest, and "Ray-tracing structure quality" at low. `frame_rate` in `options.ini` sets the cap
+(30, 40 or 60).
 
 Back up the `data\` folder (your saves and settings) before trying a new version.
 
@@ -230,7 +237,7 @@ Back up the `data\` folder (your saves and settings) before trying a new version
 
 | Key | What it does |
 |---|---|
-| **F1** (or F10) | Settings: display, controls, upscaling (DLSS / FSR, hold 30), frames, quality, shadows, textures, water, memory, HUD. Kept in `data\`. |
+| **F1** (or F10) | Settings: display, controls, upscaling (DLSS / FSR), frames, quality, shadows, textures, water, memory, HUD. Kept in `data\`. |
 | **F3** (or F9) | Performance panel (small, medium, off): fps coloured against 30, frame time, the share of the last minute held at 30, 1 % and 0.1 % lows, a graph of the last frames, CPU, GPU, RAM, VRAM, ray tracing, upscaler, pipelines. |
 | **F7** | First person. |
 
@@ -283,8 +290,8 @@ Back up the `data\` folder (your saves and settings) before trying a new version
   runs is the game's own setting, in F1 → Shadows: the ray-traced shadows (lowest: `low`, or
   `off` for some) and the ray-tracing structure quality. They decide most of the frame rate.
 - **Upscaling.** NVIDIA DLSS (or AMD FSR) in place of the game's own upscaler, at native, ultra
-  quality, quality, balanced, performance, ultra performance, or **hold 30**, which moves between
-  quality and below performance by the frame rate. Sharpening by NVIDIA Image Scaling under DLSS.
+  quality, quality, balanced, performance or ultra performance. Sharpening by NVIDIA Image
+  Scaling under DLSS.
 - **Frame pacing.** Even pacing (on by default): a frame begins at least one interval after the
   last and is never begun early to catch up.
 
@@ -349,7 +356,7 @@ Everything here runs without the game.
 | "no game at ..." | `game-dir.txt` does not point at the folder with `game_scarlett_master.exe`. |
 | The game stops with `0x887A0005` (GPU device removed) | The NVIDIA shader heap is at its default: answer **Y** when `Play-NonbigR.cmd` offers the fix, or run the `nv-profile` command of the [Quick start](#quick-start) once, as Administrator. |
 | Very slow first start, stutters | The pipelines are being compiled (the counter at the top); once only. Set Shader Cache Size to Unlimited in the NVIDIA Control Panel so they are kept. |
-| Under 30 fps | F1 → Shadows: the ray-traced shadows at their lowest; F1 → Upscaling: performance or hold 30. |
+| Under 30 fps | F1 → Shadows: the ray-traced shadows at their lowest; F1 → Upscaling: performance. |
 | Black or late textures | Video memory is full: lower `stream_budget` in `options.ini`, or Play-NonbigR-SeriesS.cmd. |
 | Anything else | Send `logs\play.log` on [Discord](https://discord.gg/g6FZ9XwW8j). |
 
@@ -360,8 +367,10 @@ Full guide: [docs/user/TROUBLESHOOTING.md](docs/user/TROUBLESHOOTING.md).
 ## Known limitations
 
 - Without the NVIDIA shader heap fix the game can stop with `0x887A0005` after a few minutes.
-- A steady 30 fps is not reached in heavy scenes (26-29) or while areas load; hold 30 is not
-  measured yet.
+- A steady 30 fps is not reached in heavy scenes (26-29) or while areas load, and not at all with
+  the game's default ray tracing (median 21.9): the graphics card is the limit.
+- The picture is not yet 1:1 with the console at 30 fps: holding 30 needs the ray-traced shadows
+  lowered below the console's own setting.
 - A pipeline the game has never used before can stall a frame once while it compiles.
 - Reflections on mirrors, car paint and glass are not checked yet.
 - Only NVIDIA cards are tested.
@@ -373,7 +382,7 @@ More: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 
 ## Roadmap
 
-1. Measure hold 30 in heavy scenes, and how long each of its render-size changes takes.
+1. Find the 1-2 s stalls that have no log line, and the cost of the ray-traced shadows on the card.
 2. A steady 30 where the graphics card is the limit: the ray-traced shadows' cost, render size.
 3. Fewer first-use pipeline stalls in play.
 4. Check reflections on mirrors, car paint and glass.

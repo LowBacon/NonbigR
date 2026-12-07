@@ -41,8 +41,6 @@ Measured on an RTX 4070 Ti at 2560x1440 with DLSS: ray tracing at the game's def
 median of 21.9 fps; ray tracing at its lowest gave a median of 30.0. To set it: F1 > Shadows >
 the four "RT ... shadows" rows to their lowest, and "Ray-tracing structure quality" to low.
 options.ini caps the game at 30 fps (frame_rate = 30) with even frame pacing.
-New, not measured yet: F1 > Upscaling > Upscaler mode > "hold 30" lowers the render size by itself
-when heavy scenes drop under 29 fps, and raises it again when the card has room.
 
 Not reached yet: a steady 30 everywhere. Heavy scenes still drop to the mid 20s, and a pipeline
 the game has never used before can stall a frame once while it compiles.

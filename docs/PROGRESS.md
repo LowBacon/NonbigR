@@ -2,13 +2,13 @@
 
 # Progress
 
-Counted from [progress.json](progress.json) (updated 2026-12-07) and the import tables of [COMPATIBILITY.md](COMPATIBILITY.md). Raw numbers: [progress.json](progress.json). How it changed: [PROGRESS_HISTORY.md](PROGRESS_HISTORY.md).
+Counted from [progress.json](progress.json) (updated 2026-12-08) and the import tables of [COMPATIBILITY.md](COMPATIBILITY.md). Raw numbers: [progress.json](progress.json). How it changed: [PROGRESS_HISTORY.md](PROGRESS_HISTORY.md).
 
 [![progress map](img/progress-map.svg)](img/progress-map.svg)
 
 ## Playable build
 
-**89.63%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
+**90.77%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
 
 | Area | Weight | Measured or step | % | Goal | |
 |---|---:|---|---:|---:|---|
@@ -16,7 +16,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-07) and the import 
 | Shader programs pass Microsoft's validator | 12 | 25694 of 25694 | 100% | 100% | `████████████████████` |
 | Black or late textures | 6 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | GPU failure: host command list did not close (0x80070057) | 8 | 5 of 5: done | 100% | 100% | `████████████████████` |
-| GPU device removed mid-game (0x887A0005) | 6 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
+| GPU device removed mid-game (0x887A0005) | 6 | 4 of 5: seen in game | 80% | 100% | `████████████████░░░░` |
 | Crash after loading a save | 4 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | White screen while driving | 4 | 1 of 5: found | 20% | 100% | `████░░░░░░░░░░░░░░░░` |
 | Pipelines made ahead (no stutter) | 5 | 88516 of 88516 | 100% | 100% | `████████████████████` |
@@ -29,7 +29,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-07) and the import 
 | Mouth animation | 3 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | F1 settings kept across restarts | 2 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Tool tests | 2 | 129 of 129 | 100% | 100% | `████████████████████` |
-| **Weighted** | **106** | | **89.63%** | 100% | `██████████████████░░` |
+| **Weighted** | **106** | | **90.77%** | 100% | `██████████████████░░` |
 
 ## Game imports
 
@@ -160,13 +160,13 @@ Bound in part:
 
 ## Problems and features
 
-**45 of 55 steps** on the five-step scale of [STATUS.md](STATUS.md): 1 found, 2 cause known, 3 fixed and waiting for a game test, 4 seen in game, 5 done.
+**46 of 55 steps** on the five-step scale of [STATUS.md](STATUS.md): 1 found, 2 cause known, 3 fixed and waiting for a game test, 4 seen in game, 5 done.
 
 | Area | Step | | Evidence |
 |---|---|---|---|
 | White screen while driving | 1 of 5: found | `●○○○○` | Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. |
-| GPU device removed mid-game (0x887A0005) | 3 of 5: fixed and waiting for a game test | `●●●○○` | Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. |
 | Portable ZIP release (no launcher) | 3 of 5: fixed and waiting for a game test | `●●●○○` | 2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from larp's package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept). |
+| GPU device removed mid-game (0x887A0005) | 4 of 5: seen in game | `●●●●○` | Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. Seen in game 2026-12-08: with the heap raised to 2048 MiB (nv-profile, the owner's Administrator approval), the next session ran 7 minutes (past the 5-7 minutes where both earlier ones crashed) and was closed normally, no crash logged. A longer session will confirm it. |
 | Reflections | 4 of 5: seen in game | `●●●●○` | Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked. |
 | Hardware ray tracing (DXR 1.1) | 4 of 5: seen in game | `●●●●○` | Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count). |
 | GPU failure: host command list did not close (0x80070057) | 5 of 5: done | `●●●●●` | Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none. |

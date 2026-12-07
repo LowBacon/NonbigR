@@ -6524,7 +6524,7 @@ diff --git a/crates/larp-game/src/settings.rs b/crates/nonbigr-game/src/settings
 similarity index 95%
 rename from crates/larp-game/src/settings.rs
 rename to crates/nonbigr-game/src/settings.rs
-index bfaa95b..89c8176 100644
+index bfaa95b..b688d3c 100644
 --- a/crates/larp-game/src/settings.rs
 +++ b/crates/nonbigr-game/src/settings.rs
 @@ -1,5 +1,5 @@
@@ -6600,7 +6600,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "frame_rate",
-@@ -304,23 +304,23 @@ pub const SETTINGS: &[Setting] = &[
+@@ -304,17 +304,17 @@ pub const SETTINGS: &[Setting] = &[
          target: field(0x660, Kind::U32),
          choices: &[c("30", 30.0), c("40", 40.0), c("60", 60.0)],
          when: When::Now,
@@ -6621,18 +6621,8 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "upscaler_mode",
-         page: Page::Picture,
-         label: "Upscaler mode",
--        about: "Render size while DLSS, FSR or DittoSR upscales, each side as a part of the output's: native 1 (anti-aliasing alone), ultra quality 0.77, quality 0.667, balanced 0.58, performance 0.5, ultra performance 0.333, to the nearest multiple of 16 pixels.",
-+        about: "Render size while DLSS, FSR or DittoSR upscales, each side as a part of the output's: native 1 (anti-aliasing alone), ultra quality 0.77, quality 0.667, balanced 0.58, performance 0.5, ultra performance 0.333, to the nearest multiple of 16 pixels. hold 30 (NonbigR) moves between quality and below performance by the frame rate: down when the card is the limit and the frame rate under 29, back up after 40 s at the cap with the card a third idle; each move is one of the title's frame resets.",
-         target: Target::UpscalerScale,
-         choices: &[
-             c("native", 1.0),
-@@ -329,9 +329,10 @@ pub const SETTINGS: &[Setting] = &[
-             c("balanced", 0.58),
-             c("performance", 0.5),
+@@ -331,7 +331,7 @@ pub const SETTINGS: &[Setting] = &[
              c("ultra performance", 1.0 / 3.0),
-+            c("hold 30", 0.0),
          ],
          when: When::Reset,
 -        env: Some("LARP_UPSCALER_SCALE"),
@@ -6640,7 +6630,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "upscaler_sharpening",
-@@ -353,7 +354,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -353,7 +353,7 @@ pub const SETTINGS: &[Setting] = &[
              c("1", 1.0),
          ],
          when: When::Now,
@@ -6649,7 +6639,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "hud_placement",
-@@ -363,7 +364,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -363,7 +363,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::HudPlacement,
          choices: &[c("centered", 0.0), c("screen edges", 1.0)],
          when: When::Now,
@@ -6658,7 +6648,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "hud_scale",
-@@ -373,7 +374,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -373,7 +373,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::HudScale,
          choices: &[c("50%", 0.5), c("75%", 0.75), c("100%", 1.0), c("125%", 1.25), c("150%", 1.5)],
          when: When::Now,
@@ -6667,7 +6657,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "exposure",
-@@ -397,7 +398,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -397,7 +397,7 @@ pub const SETTINGS: &[Setting] = &[
              c("+2.0", 2.0),
          ],
          when: When::Now,
@@ -6676,7 +6666,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "frame_generation",
-@@ -407,7 +408,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -407,7 +407,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::FrameGeneration,
          choices: &[c("off", 0.0), c("2x", 1.0), c("3x", 2.0), c("4x", 3.0), c("5x", 4.0), c("6x", 5.0)],
          when: When::Now,
@@ -6685,7 +6675,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "frame_generator",
-@@ -417,7 +418,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -417,7 +417,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::FrameGenerator,
          choices: &[c("dlss", 1.0), c("fsr", 2.0), c("mvfg", 3.0), c("ditto", 4.0)],
          when: When::Now,
@@ -6694,7 +6684,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "reflex",
-@@ -427,7 +428,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -427,7 +427,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::Reflex,
          choices: &[c("off", 0.0), c("on", 1.0), c("boost", 2.0)],
          when: When::Now,
@@ -6703,7 +6693,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "texture_detail",
-@@ -437,7 +438,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -437,7 +437,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::TextureDetail,
          choices: &[c("full", 0.0), c("1 level down", 1.0), c("2 levels down", 2.0)],
          when: When::Now,
@@ -6712,7 +6702,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "nvapi_cvv",
-@@ -447,7 +448,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -447,7 +447,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::NvapiCvv,
          choices: &[c("off", 0.0), c("on", 1.0)],
          when: When::Start("host GPU upload buffers are chosen once at device startup"),
@@ -6721,7 +6711,7 @@ index bfaa95b..89c8176 100644
      },
      Setting {
          key: "first_person",
-@@ -457,7 +458,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -457,7 +457,7 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::FirstPerson,
          choices: SWITCH,
          when: When::Now,
