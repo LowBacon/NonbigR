@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **2026-12-07, V1 Phase 0: the engineering audit** (`docs/engineering/`). Measured on the test
+  PC: 108 tests pass (launcher 81, gfxdiag 13 on WARP, texture 14); clippy 2 warnings; `cargo fmt
+  --check` fails in all 30 files (no `rustfmt.toml`); a clean release build of the launcher 34 s,
+  6 s after one changed file. Found: settings written without a temporary file, so a torn file is
+  read as defaults and overwritten (settings lost without a message); CI runs neither fmt nor
+  clippy and skips two crates; egui's embedded fonts missing from THIRD_PARTY.md; `image` pulls in
+  about 20 s of colour-management compile time for PNG-only use. The plan orders the fixes;
+  launcher screenshots and in-game measurements wait for the owner's go.
+
 - **2026-12-07, a Goal column and the player's texture test:** the README board and
   docs/PROGRESS.md show each area's goal (100 %) next to its progress, and the step at 60 % reads
   "fixed and waiting for a game test" (also on the launcher's Home page). Black or late textures:

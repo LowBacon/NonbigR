@@ -370,7 +370,8 @@ on a page.
 ```
 
 Deeper reading: [architecture](docs/dev/ARCHITECTURE.md),
-[shader translation](docs/dev/SHADER_TRANSLATION.md), [graphics memory](docs/GPU_MEMORY.md).
+[shader translation](docs/dev/SHADER_TRANSLATION.md), [graphics memory](docs/GPU_MEMORY.md),
+[the V1 engineering audit and plan](docs/engineering/README.md).
 
 ---
 

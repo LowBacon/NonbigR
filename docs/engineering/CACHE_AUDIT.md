@@ -1,0 +1,53 @@
+# Cache and storage audit
+
+[Engineering index](README.md) · as of `a484699` (2026-12-07)
+
+Every folder and file NonbigR's launcher reads or writes, who owns it, and how safely it is
+written. The large caches (shaders, pipelines) are written by the runtime. The launcher only
+measures them and can clear one.
+
+## What exists
+
+| Data | Location | Owner | Size control | How it is written |
+|---|---|---|---|---|
+| Launcher settings | `nonbigr-launcher.json` beside the exe, else `%LOCALAPPDATA%\NonbigR\` | launcher | small | **plain `fs::write`, error ignored** |
+| Activity, playtime, build history | `%LOCALAPPDATA%\NonbigR\{activity,playtime,builds}.json` | launcher | activity kept to 40 entries | **plain `fs::write`, error ignored** |
+| Downloads (updates, rustup, Build Tools) | `%LOCALAPPDATA%\NonbigR\updates\` and the installer's folder | launcher | none | `<file>.part`, resumed, checked (size, SHA-256), then renamed: **atomic** |
+| Launcher backup on update | `updates\NonbigR-<version>-backup.exe` | launcher | one per version | rename, put back if the swap fails: **atomic** |
+| Embedded runtime, unpacked | the runtime folder, with a fingerprint stamp written after it | launcher | one copy | written, then the stamp; a cut-short copy has no matching stamp and is written again |
+| Runtime home: settings, logs, NVIDIA/AMD files | `%LOCALAPPDATA%\NonbigR\home\` | runtime | none | runtime's own |
+| Shader cache | `<cache_dir>\shaders\` | runtime | none; cleared by hand | runtime's own; keyed by the translator's switches |
+| Pipeline cache | `<cache_dir>\pipelines\` | runtime | none | runtime's own |
+| Job logs | the logs folder | launcher (creates), runtime (writes) | none | appended |
+| Saves | `<data_dir>` | runtime | — | **the launcher never writes here** (checked: no write, copy or delete of `data_dir` in its code) |
+
+## What the launcher can do with them
+
+- **Measure:** the shaders, pipelines, logs, runtimes and downloads folders, walked on a
+  background thread when a page that shows them opens (`App::measure_caches`). Nothing is walked
+  every frame.
+- **Clear:** only the shader cache (Settings → Reset and repair, two clicks).
+- **Move:** cache, saves and logs folders are settings, chosen by the player or found by the scan.
+  There is no check of free space or write access when a folder is chosen.
+
+## Problems
+
+1. **Settings can be lost** (correctness). A torn `nonbigr-launcher.json` is read as defaults,
+   because `serde_json::from_str(..).unwrap_or_default()` swallows the parse error. The next save
+   then overwrites it. The other records behave the same way, but losing them costs only history.
+   Plan step 3: one write helper for all launcher files (temporary file, flush, rename over the
+   old one, report errors), and a broken settings file kept beside as `.broken` with a message
+   instead of being overwritten.
+2. **No size limits** on logs and downloads. Old launcher backups and job logs accumulate. Plan
+   step 4: bounded keeping (newest N logs per kind, the last backups).
+3. **Only one cache can be cleared.** Logs and old downloads could be cleared the same safe way.
+   The pipeline cache is left alone: rebuilding it takes 26 minutes (76,595 pipelines,
+   `docs/progress.json`).
+4. **Folder choice is not validated** (exists, writable, free space). Plan step 4.
+
+## What is not proposed
+
+A unified content-addressed cache with its own index. The two large caches belong to the runtime,
+which is outside V1's scope, and their format is the runtime's. Wrapping them in a launcher-side
+cache manager would duplicate the runtime's own keys. The launcher's own data is a few small JSON
+files, and the atomic-write helper is the measurable fix for those.
