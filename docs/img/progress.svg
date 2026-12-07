@@ -99,7 +99,7 @@
 <rect x="300" y="540" width="198.0" height="16" rx="5" fill="#7cb342"/>
 <text x="640" y="553" class="p">60 %</text>
 <text x="690" y="553" class="n">fixed and waiting for a game test</text>
-<text x="18" y="582">Launcher and tool tests</text>
+<text x="18" y="582">Tool tests</text>
 <text x="290" y="582" class="w" text-anchor="end">2</text>
 <rect class="bg" x="300" y="570" width="330" height="16" rx="5" fill="#eaeef2"/>
 <rect x="300" y="570" width="330.0" height="16" rx="5" fill="#2e9e4f"/>

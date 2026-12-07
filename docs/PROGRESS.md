@@ -27,7 +27,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-07) and the import 
 | Runtime tests | 3 | 913 of 913 | 100% | 100% | `████████████████████` |
 | Mouth animation | 3 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | F1 settings kept across restarts | 2 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
-| Launcher and tool tests | 2 | 129 of 129 | 100% | 100% | `████████████████████` |
+| Tool tests | 2 | 129 of 129 | 100% | 100% | `████████████████████` |
 | **Weighted** | **100** | | **89.01%** | 100% | `██████████████████░░` |
 
 ## Game imports
@@ -145,11 +145,11 @@ Bound in part:
 | Part | Done | Of | % | |
 |---|---:|---:|---:|---|
 | Runtime tests | 913 | 913 | 100% | `████████████████████` |
-| Launcher and tool tests | 129 | 129 | 100% | `████████████████████` |
+| Tool tests | 129 | 129 | 100% | `████████████████████` |
 
 *Runtime tests:* cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime c415aa5: larp 5fda31e + NonbigR's 6 commits (even pacing, the bigger panel, the rename, 13 more F1 settings, play without waiting at the menu, the compile pace line): 913 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks).
 
-*Launcher and tool tests:* 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed.
+*Tool tests:* 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed.
 
 ## Pipelines made ahead
 

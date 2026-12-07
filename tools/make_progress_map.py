@@ -65,7 +65,7 @@ SECTIONS = [
     ('Shader programs validated', ['Shader programs'], 'programs'),
     ('World frame rate*', ['World frame rate'], 'fps'),
     ('Character effects', ['Character effects'], 'programs'),
-    ('Tests passed*', ['Runtime tests', 'Launcher and tool tests'], 'tests'),
+    ('Tests passed*', ['Runtime tests', 'Tool tests'], 'tests'),
     ('Pipelines made ahead', ['Pipelines made ahead'], 'pipelines'),
 ]
 # Rows of the map: left section, right section, height of their blocks.

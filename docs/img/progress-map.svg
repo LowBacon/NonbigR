@@ -297,10 +297,10 @@
 <rect x="5" y="810.09" width="113.95" height="9.91" fill="url(#p79)"/>
 <text x="9" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">Runtime tests</text>
 </g>
-<g><title>Launcher and tool tests: 129/129 (100%)</title>
+<g><title>Tool tests: 129/129 (100%)</title>
 <rect x="431.71" y="592" width="58.29" height="217.64" fill="url(#p80)"/>
 <rect x="431.71" y="809.64" width="29.15" height="10.36" fill="url(#p80)"/>
-<text x="435.71" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">Launch…</text>
+<text x="435.71" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">Tool te…</text>
 </g>
 <text x="509" y="581" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Pipelines made ahead: 100% (88516/88516)</text>
 <text x="996" y="581" font-size="11" fill="#8b949e" text-anchor="end">1 square = 25</text>
