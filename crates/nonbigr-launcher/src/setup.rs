@@ -130,8 +130,10 @@ impl Setup {
                         None => self.set(step, Status::Running(p.done, config.shader_total)),
                         Some(st) if st.success() && p.finished => {
                             config.shader_total = Some(p.done + p.failed);
-                            config.save();
                             let mut msg = format!("{} shaders translated and cached", p.done);
+                            if let Err(e) = config.save() {
+                                msg.push_str(&format!(" (the count was not saved: {e})"));
+                            }
                             if p.failed > 0 {
                                 msg.push_str(&format!("; {} the translator does not support yet (listed in the report)", p.failed));
                             }
@@ -209,8 +211,10 @@ impl Setup {
                         made.push(dir.display().to_string());
                     }
                 }
-                config.save();
-                if made.is_empty() {
+                let saved = config.save();
+                if let Err(e) = saved {
+                    self.set(step, Status::Blocked(format!("cannot save the settings to {}: {e}", short(&crate::config::config_path()))));
+                } else if made.is_empty() {
                     self.set(step, Status::Done(format!("folders ready; settings saved to {}", short(&crate::config::config_path()))));
                 } else {
                     self.set(step, Status::Blocked(format!("cannot make {}", made.join(", "))));

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **2026-12-07, V1 step 3: settings can no longer be lost to a torn file.** Before, the launcher
+  wrote its settings with a plain write and read a file that did not parse as the defaults, which
+  the next save then wrote over: a crash during a save lost every folder, preset and look without
+  a word. Now every launcher file (settings, activity, playtime, build history) is written to a
+  temporary file, flushed and renamed into place (`store.rs`). A settings file that does not parse
+  is kept as `nonbigr-launcher.json.broken` and the player is told. A save that fails is shown in
+  the message line or the step's status: setup's Configuration step reports Blocked instead of
+  claiming the settings were saved. 4 new regression tests; workspace 112 passed, 0 failed; clippy
+  clean with `-D warnings`.
+
 - **2026-12-07, V1 steps 1-2: formatting, clippy, CI, notices.** `rustfmt.toml` records the
   existing style (width 140) and the workspace is formatted once; clippy is clean with warnings as
   errors (one `is_multiple_of`, one documented exception for an 8-argument function); CI now checks

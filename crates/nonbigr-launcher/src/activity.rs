@@ -22,7 +22,6 @@ pub fn note(text: &str) {
     all.insert(0, Entry { when: crate::library::now(), text: text.to_string() });
     all.truncate(40);
     if let Ok(t) = serde_json::to_string(&all) {
-        let _ = std::fs::create_dir_all(crate::config::app_dir());
-        let _ = std::fs::write(path(), t);
+        let _ = crate::store::write_atomic(&path(), t.as_bytes());
     }
 }

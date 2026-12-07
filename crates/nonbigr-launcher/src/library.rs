@@ -108,12 +108,8 @@ impl Playtime {
     }
 
     pub fn save(&self) {
-        let p = Self::path();
-        if let Some(d) = p.parent() {
-            let _ = std::fs::create_dir_all(d);
-        }
         if let Ok(t) = serde_json::to_string_pretty(self) {
-            let _ = std::fs::write(p, t);
+            let _ = crate::store::write_atomic(&Self::path(), t.as_bytes());
         }
     }
 

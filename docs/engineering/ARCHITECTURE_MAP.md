@@ -32,7 +32,7 @@ commits on Darner `e6245bf5`). It reaches the launcher in one of two ways: built
 | This PC | `system.rs`, `monitor.rs`, `deps.rs`, `scan.rs` | registry and Windows counters (CPU, GPUs, RAM, Windows, disk); PDH counters once a second; what the runtime needs; a bounded drive scan for the game and runtimes |
 | Work | `jobs.rs`, `setup.rs`, `builds.rs`, `installer.rs` | child processes and their logs; the 8-step setup; the 13-stage Build Manager; "Get everything" |
 | Network | `net.rs`, `update.rs`, `offline.rs` | the only network code (HTTPS to a fixed host list, resumable `.part` downloads, SHA-256); GitHub Releases updates with backup and roll back; the network policy, held by tests |
-| Records | `activity.rs`, `library.rs`, `progress.rs`, `diagnostics.rs` | recent activity, games and playtime, the progress board (`docs/progress.json` compiled in), log summaries |
+| Records | `activity.rs`, `library.rs`, `progress.rs`, `diagnostics.rs`, `store.rs` | recent activity, games and playtime, the progress board (`docs/progress.json` compiled in), log summaries; `store::write_atomic` writes every launcher file (temporary file, flush, rename) |
 
 ## How the launcher talks to the runtime
 

@@ -524,7 +524,7 @@ impl App {
                 let chosen = Preset::ALL.iter().position(|p| *p == self.config.preset).unwrap_or(0);
                 if let Some(i) = style::segmented(ui, &labels, chosen) {
                     self.config.preset = Preset::ALL[i];
-                    self.config.save();
+                    self.save_config();
                     self.deps = crate::deps::check(&self.config, &self.sys);
                     self.cache_stats.measured = false;
                     self.caches = None;
@@ -768,7 +768,7 @@ impl App {
             }
             if let Some(c) = choose {
                 self.config.runtime_exe = c;
-                self.config.save();
+                self.save_config();
                 self.deps = crate::deps::check(&self.config, &self.sys);
             }
         });

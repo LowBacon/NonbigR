@@ -43,7 +43,7 @@ impl App {
                         ui.label(RichText::new("Run tests").size(12.5).color(style::soft()));
                         changed |= style::toggle(ui, &mut self.config.build_tests).changed();
                         if changed {
-                            self.config.save();
+                            self.save_config();
                         }
                     });
                 });

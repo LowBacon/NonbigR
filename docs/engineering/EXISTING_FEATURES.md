@@ -16,7 +16,7 @@ was opened. Nothing was started for this audit.
 | Feature | Where | Tests | State | Notes |
 |---|---|---|---|---|
 | Seven pages: Home, Library, Performance, Builds, Diagnostics, Settings, About | `main.rs` `PAGES`, `pages/` | 2 | Verified | seen running in 0.5.0 |
-| Settings, saved as JSON, old layouts migrated | `config.rs` | 6 | **Broken in one case** | written with a plain `fs::write`, errors ignored; a file cut short is read as defaults and then overwritten, so the settings are lost without a message. Fix: [REDESIGN_PLAN.md](REDESIGN_PLAN.md) step 3 |
+| Settings, saved as JSON, old layouts migrated | `config.rs`, `store.rs` | 8 + 2 | Tested | until step 3 (2026-12-07) a file cut short was read as defaults and overwritten; now writes are atomic, failures are shown, and a file that does not parse is kept as `.broken` and reported |
 | Moving an install from the old "HybridGt" name | `config.rs` `migrate_old_install` | yes | Tested | |
 | Presets (Fast, Steady, Classic …) turned into runtime switches | `presets.rs` | 12 | Verified | in-game effect measured in [PERFORMANCE_OPTIMIZATION.md](../PERFORMANCE_OPTIMIZATION.md) |
 | This PC: CPU, GPUs, RAM, Windows, free space | `system.rs` | 3 | Verified | registry and counters only; nothing runs on the GPU |
@@ -36,7 +36,7 @@ was opened. Nothing was started for this audit.
 | Progress board from `docs/progress.json` | `progress.rs` | 2 | Verified | |
 | Themes, layouts, motion, backdrops | `theme.rs`, `style.rs` | 5 + 5 | Verified | |
 | Embedded runtime: unpacked on first start, fingerprint stamp | `build.rs`, `main.rs` | — | Verified | in 0.5.0 |
-| Recent activity (last 40) | `activity.rs` | — | Tested | same plain-write issue as the settings (a lost record, not lost settings) |
+| Recent activity (last 40) | `activity.rs` | — | Tested | atomic writes since step 3 |
 
 ## Other crates
 

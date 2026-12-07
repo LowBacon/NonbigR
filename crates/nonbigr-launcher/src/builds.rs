@@ -127,8 +127,7 @@ fn remember(r: Record) {
     all.insert(0, r);
     all.truncate(20);
     if let Ok(t) = serde_json::to_string_pretty(&all) {
-        let _ = std::fs::create_dir_all(crate::config::app_dir());
-        let _ = std::fs::write(history_path(), t);
+        let _ = crate::store::write_atomic(&history_path(), t.as_bytes());
     }
 }
 
@@ -339,7 +338,9 @@ impl Build {
             && ok
         {
             c.last_build_units = Some(self.cargo.units);
-            c.save();
+            if let Err(e) = c.save() {
+                crate::activity::note(&format!("The build's unit count was not saved: {e}"));
+            }
         }
         let failed = self.rows.iter().find(|r| matches!(r.status, Status::Failed(_) | Status::Blocked(_)));
         remember(Record {
@@ -467,8 +468,11 @@ impl Build {
                             self.job = None;
                             if s.success() && p.finished {
                                 config.shader_total = Some(p.done + p.failed);
-                                config.save();
-                                self.set(stage, Status::Done(format!("{} shaders translated and cached", p.done)));
+                                let mut msg = format!("{} shaders translated and cached", p.done);
+                                if let Err(e) = config.save() {
+                                    msg.push_str(&format!(" (the count was not saved: {e})"));
+                                }
+                                self.set(stage, Status::Done(msg));
                             } else {
                                 self.set(stage, Status::Failed(format!("the runtime ended with {s}")));
                             }
@@ -673,8 +677,14 @@ impl Build {
                 match std::fs::create_dir_all(&dir).and_then(|_| std::fs::copy(&exe, &dest)) {
                     Ok(_) => {
                         config.runtime_exe = dest.display().to_string();
-                        config.save();
-                        self.set(stage, Status::Done(format!("installed as {}", dest.display())));
+                        let msg = match config.save() {
+                            Ok(()) => format!("installed as {}", dest.display()),
+                            Err(e) => format!(
+                                "installed as {}, but the settings could not be saved ({e}): after a restart, choose it again under Settings",
+                                dest.display()
+                            ),
+                        };
+                        self.set(stage, Status::Done(msg));
                     }
                     Err(e) => self.set(stage, Status::Failed(format!("cannot copy it to {}: {e}", dir.display()))),
                 }

@@ -8,9 +8,9 @@ for something only the project owner can give.
 
 | # | Step | Why (evidence) | Done when |
 |---|---|---|---|
-| 1 | `rustfmt.toml` (width 140, `use_small_heuristics = "Max"`, the closest to the existing style: 296 changes instead of 609), format once in a commit of its own | `cargo fmt --check` fails in all 30 files | `cargo fmt --check` passes; tests unchanged |
-| 2 | Clippy's 2 warnings fixed; CI runs `fmt --check` and `clippy -D warnings`, writes a SHA-256 beside the artifact; the egui font notices in THIRD_PARTY.md | [BUILD_PIPELINE_AUDIT.md](BUILD_PIPELINE_AUDIT.md), [DEPENDENCY_AUDIT.md](DEPENDENCY_AUDIT.md) | clippy clean; CI file updated |
-| 3 | **Atomic writes for every launcher file** (temporary file, flush, rename, error returned); a settings file that does not parse is kept as `.broken` and reported, never overwritten | torn settings are lost without a message ([CACHE_AUDIT.md](CACHE_AUDIT.md) problem 1) | regression tests: a torn file is kept and reported; a write never leaves a partial file |
+| 1 ✅ | `rustfmt.toml` (width 140, `use_small_heuristics = "Max"`, the closest to the existing style: 296 changes instead of 609), format once in a commit of its own | `cargo fmt --check` fails in all 30 files | `cargo fmt --check` passes; tests unchanged |
+| 2 ✅ | Clippy's 2 warnings fixed; CI runs `fmt --check` and `clippy -D warnings`, writes a SHA-256 beside the artifact; the egui font notices in THIRD_PARTY.md | [BUILD_PIPELINE_AUDIT.md](BUILD_PIPELINE_AUDIT.md), [DEPENDENCY_AUDIT.md](DEPENDENCY_AUDIT.md) | clippy clean; CI file updated |
+| 3 ✅ | **Atomic writes for every launcher file** (temporary file, flush, rename, error returned); a settings file that does not parse is kept as `.broken` and reported, never overwritten | torn settings are lost without a message ([CACHE_AUDIT.md](CACHE_AUDIT.md) problem 1) | regression tests: a torn file is kept and reported; a write never leaves a partial file |
 | 4 | Storage: bounded keeping of logs and old launcher backups; checks on a chosen folder (exists, writable, free space); clearing logs and old downloads like the shader cache | CACHE_AUDIT problems 2-4 | unit tests on temp folders; Settings shows real sizes |
 | 5 | PNG decoding through `png` instead of `image` | about 20 s of clean-build compile time in `moxcms` and `pxfm` | clean build re-measured; art still decodes (tests) |
 | 6 | `victory-formats` out of the default build (an optional feature of `nonbigr-texture`) so CI can test `nonbigr-gfxdiag` and `bc.rs` | CI drops two crates today | CI runs the gfxdiag WARP checks |

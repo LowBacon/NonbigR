@@ -117,7 +117,7 @@ impl App {
             Some(3) => {
                 if let State::Available(r) = &self.update {
                     self.config.skipped_version = r.tag_name.clone();
-                    self.config.save();
+                    self.save_config();
                 }
                 self.update_hidden = true;
             }

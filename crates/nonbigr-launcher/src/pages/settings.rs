@@ -72,7 +72,7 @@ impl App {
         if c.settings && holding {
             UNSAVED.store(true, Ordering::Relaxed);
         } else if c.settings || (!holding && UNSAVED.swap(false, Ordering::Relaxed)) {
-            self.config.save();
+            self.save_config();
             self.deps = crate::deps::check(&self.config, &self.sys);
         }
         if c.folders {

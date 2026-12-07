@@ -387,9 +387,12 @@ impl Install {
                             if let Some(d) = ffx {
                                 config.ffx_dir = d;
                             }
-                            config.save();
+                            let saved = config.save();
                             if let Found::Present(at) = detect(id, config, sys) {
-                                t.step = Step::Done(format!("in place: {at}"));
+                                t.step = Step::Done(match saved {
+                                    Ok(()) => format!("in place: {at}"),
+                                    Err(e) => format!("in place: {at} (the settings could not be saved: {e})"),
+                                });
                             }
                         }
                     }

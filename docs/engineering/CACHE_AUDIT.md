@@ -10,8 +10,8 @@ measures them and can clear one.
 
 | Data | Location | Owner | Size control | How it is written |
 |---|---|---|---|---|
-| Launcher settings | `nonbigr-launcher.json` beside the exe, else `%LOCALAPPDATA%\NonbigR\` | launcher | small | **plain `fs::write`, error ignored** |
-| Activity, playtime, build history | `%LOCALAPPDATA%\NonbigR\{activity,playtime,builds}.json` | launcher | activity kept to 40 entries | **plain `fs::write`, error ignored** |
+| Launcher settings | `nonbigr-launcher.json` beside the exe, else `%LOCALAPPDATA%\NonbigR\` | launcher | small | atomic since step 3 (`store::write_atomic`); errors shown; a file that does not parse is kept as `.broken` |
+| Activity, playtime, build history | `%LOCALAPPDATA%\NonbigR\{activity,playtime,builds}.json` | launcher | activity kept to 40 entries, builds to 20 | atomic since step 3 |
 | Downloads (updates, rustup, Build Tools) | `%LOCALAPPDATA%\NonbigR\updates\` and the installer's folder | launcher | none | `<file>.part`, resumed, checked (size, SHA-256), then renamed: **atomic** |
 | Launcher backup on update | `updates\NonbigR-<version>-backup.exe` | launcher | one per version | rename, put back if the swap fails: **atomic** |
 | Embedded runtime, unpacked | the runtime folder, with a fingerprint stamp written after it | launcher | one copy | written, then the stamp; a cut-short copy has no matching stamp and is written again |
@@ -32,7 +32,7 @@ measures them and can clear one.
 
 ## Problems
 
-1. **Settings can be lost** (correctness). A torn `nonbigr-launcher.json` is read as defaults,
+1. **Settings could be lost** (correctness; **fixed in step 3**, 2026-12-07). A torn `nonbigr-launcher.json` is read as defaults,
    because `serde_json::from_str(..).unwrap_or_default()` swallows the parse error. The next save
    then overwrites it. The other records behave the same way, but losing them costs only history.
    Plan step 3: one write helper for all launcher files (temporary file, flush, rename over the

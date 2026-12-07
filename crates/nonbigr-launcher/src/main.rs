@@ -27,6 +27,7 @@ mod presets;
 mod progress;
 mod scan;
 mod setup;
+mod store;
 mod style;
 mod system;
 mod theme;
@@ -183,11 +184,14 @@ impl App {
         cc.egui_ctx.set_theme(egui::Theme::Dark);
         // The size is Settings → Appearance's; Ctrl and +/- would fight it.
         cc.egui_ctx.options_mut(|o| o.zoom_with_keyboard = false);
-        let mut config = Config::load();
+        let (mut config, settings_note) = Config::load();
         unpack_runtime(&mut config);
         let sys = system::read();
         if let Some(m) = &migrated {
             activity::note(m);
+        }
+        if let Some(n) = &settings_note {
+            activity::note(n);
         }
         let update = if config.check_updates { update::check() } else { update::State::Idle };
         let mut app = App {
@@ -210,7 +214,7 @@ impl App {
             update,
             update_hidden: false,
             live: None,
-            message: migrated.unwrap_or_default(),
+            message: settings_note.or(migrated).unwrap_or_default(),
             activity: activity::load(),
             scanning: None,
             scan_seen: Arc::default(),
@@ -375,13 +379,21 @@ impl App {
             }
         }
         took.dedup();
-        c.save();
         self.message = if took.is_empty() {
             format!("Scan done ({} folders): nothing new to take.", found.folders_seen)
         } else {
             format!("Found and set: {}.", took.join(", "))
         };
+        self.save_config();
         self.refresh(ctx);
+    }
+
+    /// Saves the settings. A failure is said in the message line, never dropped: the player
+    /// would otherwise believe a change was kept.
+    pub fn save_config(&mut self) {
+        if let Err(e) = self.config.save() {
+            self.message = format!("Could not save the settings: {e}");
+        }
     }
 
     fn busy(&self) -> bool {
@@ -451,7 +463,7 @@ impl App {
         } else {
             presets::play_command(&self.config, preset, &game_exe)
         };
-        self.config.save();
+        self.save_config();
         match jobs::start(Kind::Game, &exe, &args, &env, None, Path::new(&self.config.logs_dir)) {
             Ok(job) => {
                 self.playtime.begin(&self.game_key());

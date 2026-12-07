@@ -151,8 +151,10 @@ pub fn migrate_old_install() -> Option<String> {
         let candidates = [beside, Some(new.join(OLD_CONFIG))];
         if let Some(text) = candidates.iter().flatten().find_map(|p| std::fs::read_to_string(p).ok()) {
             let c = Config::from_text(&moved_paths(&text, &old, &new));
-            c.save();
-            said = Some("Settings carried over from the 0.3.x install".into());
+            said = Some(match c.save() {
+                Ok(()) => "Settings carried over from the 0.3.x install".into(),
+                Err(e) => format!("Settings of the 0.3.x install read, but not saved: {e}"),
+            });
         }
     }
     said
@@ -181,9 +183,50 @@ fn writable(dir: &std::path::Path) -> bool {
     ok
 }
 
+/// Where a settings file that could not be read is kept: `<name>.broken` beside it.
+pub fn broken_path(path: &std::path::Path) -> PathBuf {
+    let mut name = path.file_name().map(|n| n.to_os_string()).unwrap_or_default();
+    name.push(".broken");
+    path.with_file_name(name)
+}
+
 impl Config {
-    pub fn load() -> Self {
-        Self::from_text(&std::fs::read_to_string(config_path()).unwrap_or_default())
+    /// The settings, and what the player should hear about them (None: nothing to say).
+    pub fn load() -> (Self, Option<String>) {
+        Self::load_from(&config_path())
+    }
+
+    /// No file: the defaults, silently (a first start). A file that cannot be read as settings
+    /// (cut short by a crash under the plain writes of 0.5.0 and earlier, or edited by hand) is moved aside to
+    /// [`broken_path`] and reported, and the defaults are used: it is never overwritten by
+    /// them. An empty file has nothing to keep and is only reported.
+    pub fn load_from(path: &std::path::Path) -> (Self, Option<String>) {
+        let text = match std::fs::read_to_string(path) {
+            Ok(text) => text,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return (Self::from_text(""), None),
+            Err(e) => {
+                return (
+                    Self::from_text(""),
+                    Some(format!("Could not read the settings in {}: {e}. The defaults are in use.", path.display())),
+                );
+            }
+        };
+        if text.trim().is_empty() {
+            return (Self::from_text(""), Some(format!("The settings file {} was empty: the defaults are in use.", path.display())));
+        }
+        match serde_json::from_str::<Config>(&text) {
+            Ok(_) => (Self::from_text(&text), None),
+            Err(why) => {
+                let kept = broken_path(path);
+                let note = match std::fs::rename(path, &kept) {
+                    Ok(()) => {
+                        format!("The settings could not be read ({why}). They are kept as {}; the defaults are in use.", kept.display())
+                    }
+                    Err(e) => format!("The settings could not be read ({why}) nor kept aside ({e}); the defaults are in use."),
+                };
+                (Self::from_text(""), Some(note))
+            }
+        }
     }
 
     /// Parses a config, moving one of a launcher before 0.2.0 to the two-runtime layout:
@@ -208,14 +251,15 @@ impl Config {
         c
     }
 
-    pub fn save(&self) {
-        let path = config_path();
-        if let Some(dir) = path.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        if let Ok(t) = serde_json::to_string_pretty(self) {
-            let _ = std::fs::write(path, t);
-        }
+    /// Saves the settings through [`crate::store::write_atomic`]: the old file stays whole until
+    /// the new one replaces it.
+    pub fn save(&self) -> std::io::Result<()> {
+        self.save_to(&config_path())
+    }
+
+    pub fn save_to(&self, path: &std::path::Path) -> std::io::Result<()> {
+        let text = serde_json::to_string_pretty(self).map_err(std::io::Error::other)?;
+        crate::store::write_atomic(path, text.as_bytes())
     }
 
     /// The shader cache, saves folder and runtime a preset uses.
@@ -294,6 +338,47 @@ mod tests {
         let c = Config::from_text(r#"{"version":2,"game_dir":"G","look":{"cards":"glassy"},"after_play":2}"#);
         assert_eq!((c.game_dir.as_str(), c.after_play), ("G", 2), "a look it cannot read loses nothing else");
         assert_eq!(c.look, crate::theme::Look::default());
+    }
+
+    #[test]
+    fn a_torn_settings_file_is_kept_aside_and_reported_never_overwritten() {
+        let dir = std::env::temp_dir().join(format!("nonbigr-config-torn-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("nonbigr-launcher.json");
+        let good = Config { game_dir: r"E:\Games\G".into(), dlss: true, ..Config::default() };
+        good.save_to(&path).unwrap();
+        let whole = std::fs::read_to_string(&path).unwrap();
+        // A save cut short by a crash, as the plain writes of 0.5.0 and earlier could leave it.
+        let torn = &whole[..whole.len() / 2];
+        std::fs::write(&path, torn).unwrap();
+
+        let (c, note) = Config::load_from(&path);
+        let note = note.expect("the player is told");
+        assert!(note.contains("could not be read") && note.contains(".broken"), "{note}");
+        assert_eq!(c.game_dir, Config::default().game_dir, "the defaults are in use");
+        assert_eq!(std::fs::read_to_string(broken_path(&path)).unwrap(), torn, "the torn file is kept as it was");
+        // Saving the defaults now cannot destroy what was kept.
+        c.save_to(&path).unwrap();
+        assert_eq!(std::fs::read_to_string(broken_path(&path)).unwrap(), torn);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_saved_file_loads_back_and_a_missing_one_is_silent() {
+        let dir = std::env::temp_dir().join(format!("nonbigr-config-round-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let path = dir.join("nonbigr-launcher.json");
+        let (_, note) = Config::load_from(&path);
+        assert!(note.is_none(), "a first start says nothing");
+        let c = Config { game_dir: "G".into(), audio_delay_ms: 120, ..Config::default() };
+        c.save_to(&path).unwrap();
+        let (back, note) = Config::load_from(&path);
+        assert!(note.is_none());
+        assert_eq!((back.game_dir.as_str(), back.audio_delay_ms), ("G", 120));
+        std::fs::write(&path, "  \n").unwrap();
+        assert!(Config::load_from(&path).1.unwrap().contains("empty"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
