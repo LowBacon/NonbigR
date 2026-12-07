@@ -8,7 +8,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-07) and the import 
 
 ## Playable build
 
-**89.01%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
+**89.63%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
 
 | Area | Weight | Measured or step | % | Goal | |
 |---|---:|---|---:|---:|---|
@@ -16,19 +16,20 @@ Counted from [progress.json](progress.json) (updated 2026-12-07) and the import 
 | Shader programs pass Microsoft's validator | 12 | 25694 of 25694 | 100% | 100% | `████████████████████` |
 | Black or late textures | 6 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | GPU failure: host command list did not close (0x80070057) | 8 | 5 of 5: done | 100% | 100% | `████████████████████` |
+| GPU device removed mid-game (0x887A0005) | 6 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
 | Crash after loading a save | 4 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | White screen while driving | 4 | 1 of 5: found | 20% | 100% | `████░░░░░░░░░░░░░░░░` |
 | Pipelines made ahead (no stutter) | 5 | 88516 of 88516 | 100% | 100% | `████████████████████` |
 | Reflections | 5 | 4 of 5: seen in game | 80% | 100% | `████████████████░░░░` |
 | Portable ZIP release (no launcher) | 5 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
-| Characters' heads (0.4.0 base) | 4 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
+| Characters' heads | 4 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Hardware ray tracing (DXR 1.1) | 4 | 4 of 5: seen in game | 80% | 100% | `████████████████░░░░` |
 | Character effects (decals, spatter, fire) | 3 | 50 of 71 | 70.42% | 100% | `██████████████░░░░░░` |
-| Runtime tests | 3 | 913 of 913 | 100% | 100% | `████████████████████` |
+| Runtime tests | 3 | 916 of 916 | 100% | 100% | `████████████████████` |
 | Mouth animation | 3 | 5 of 5: done | 100% | 100% | `████████████████████` |
-| F1 settings kept across restarts | 2 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
+| F1 settings kept across restarts | 2 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Tool tests | 2 | 129 of 129 | 100% | 100% | `████████████████████` |
-| **Weighted** | **100** | | **89.01%** | 100% | `██████████████████░░` |
+| **Weighted** | **106** | | **89.63%** | 100% | `██████████████████░░` |
 
 ## Game imports
 
@@ -140,14 +141,14 @@ Bound in part:
 
 ## Tests passed
 
-**100%** (1042 of 1042 tests).
+**100%** (1045 of 1045 tests).
 
 | Part | Done | Of | % | |
 |---|---:|---:|---:|---|
-| Runtime tests | 913 | 913 | 100% | `████████████████████` |
+| Runtime tests | 916 | 916 | 100% | `████████████████████` |
 | Tool tests | 129 | 129 | 100% | `████████████████████` |
 
-*Runtime tests:* cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime c415aa5: larp 5fda31e + NonbigR's 6 commits (even pacing, the bigger panel, the rename, 13 more F1 settings, play without waiting at the menu, the compile pace line): 913 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks).
+*Runtime tests:* cargo test --release --workspace (2026-12-07) on NonbigR's runtime a6080f5: larp 5fda31e + NonbigR's 7 commits (even pacing, the bigger panel, the rename, 13 more F1 settings, play without waiting at the menu, the compile pace line, hold 30 and NonbigR's own look): 916 passed, 0 failed (gpu 386, hle 260, game 63, shader 57, app 55, formats 49, core 28, loader 14, pipeline 3, sources 1). Ignored by design: 46 (GPU benchmarks and machine-specific checks).
 
 *Tool tests:* 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed.
 
@@ -159,19 +160,20 @@ Bound in part:
 
 ## Problems and features
 
-**38 of 50 steps** on the five-step scale of [STATUS.md](STATUS.md): 1 found, 2 cause known, 3 fixed and waiting for a game test, 4 seen in game, 5 done.
+**45 of 55 steps** on the five-step scale of [STATUS.md](STATUS.md): 1 found, 2 cause known, 3 fixed and waiting for a game test, 4 seen in game, 5 done.
 
 | Area | Step | | Evidence |
 |---|---|---|---|
 | White screen while driving | 1 of 5: found | `●○○○○` | Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. |
+| GPU device removed mid-game (0x887A0005) | 3 of 5: fixed and waiting for a game test | `●●●○○` | Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. |
 | Portable ZIP release (no launcher) | 3 of 5: fixed and waiting for a game test | `●●●○○` | 2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from larp's package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept). |
-| Characters' heads (0.4.0 base) | 3 of 5: fixed and waiting for a game test | `●●●○○` | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
-| F1 settings kept across restarts | 3 of 5: fixed and waiting for a game test | `●●●○○` | VICTORY_HOME kept by play's restart. Not yet seen in game. |
 | Reflections | 4 of 5: seen in game | `●●●●○` | Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked. |
 | Hardware ray tracing (DXR 1.1) | 4 of 5: seen in game | `●●●●○` | Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count). |
 | GPU failure: host command list did not close (0x80070057) | 5 of 5: done | `●●●●●` | Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none. |
 | Black or late textures | 5 of 5: done | `●●●●●` | Done. Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Seen in game by the player (reported 2026-12-04): no black textures in their own play test. |
+| Characters' heads | 5 of 5: done | `●●●●●` | Done. Seen in game 2026-12-07 on the larp-based runtime (the owner's recorded play, 25 frames looked at): faces in the intro cutscene's close-ups and the characters in the truck and on the boat drawn whole, no broken or stretched heads. Earlier fix: upstream 78978f86 in 0.4.1. |
 | Crash after loading a save | 5 of 5: done | `●●●●●` | Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH). |
 | Mouth animation | 5 of 5: done | `●●●●●` | Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04. |
+| F1 settings kept across restarts | 5 of 5: done | `●●●●●` | Done. Seen in game 2026-12-07: the play folder's data\7952987A\settings.ini, written by the F1 menu in an earlier run (DLSS, balanced, sharpening 1), was read at the next start and put in at the title's first settings apply (logs\play.log: '11 of 103 options set ... ours put in'). |
 
 Map and badges: `python -I tools/make_progress_map.py`. The layout follows [AnyPS5](https://github.com/boykopovar/AnyPS5)'s progress map.

@@ -131,9 +131,9 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 ## Current status
 
 <!-- board:start -->
-### Overall: **89 %** of the way to a playable build
+### Overall: **90 %** of the way to a playable build
 
-`███████████████████████████████████░░░░░` **89.0 %** (updated 2026-12-07)
+`███████████████████████████████████░░░░░` **89.6 %** (updated 2026-12-07)
 
 | Area | Progress | Goal | Weight | Evidence |
 |---|---|---|---|---|
@@ -141,17 +141,18 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | ✅ Shader programs pass Microsoft's validator | `████████████████████` **100 %** (25,694 of 25,694) | 100 % | 12 | Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game. |
 | ✅ Black or late textures | `████████████████████` **100 %** (done) | 100 % | 6 | Done. Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Seen in game by the player (reported 2026-12-04): no black textures in their own play test. |
 | ✅ GPU failure: host command list did not close (0x80070057) | `████████████████████` **100 %** (done) | 100 % | 8 | Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none. |
+| 🟡 GPU device removed mid-game (0x887A0005) | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 6 | Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. |
 | ✅ Crash after loading a save | `████████████████████` **100 %** (done) | 100 % | 4 | Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH). |
 | 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** (found) | 100 % | 4 | Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. |
 | ✅ Pipelines made ahead (no stutter) | `████████████████████` **100 %** (88,516 of 88,516) | 100 % | 5 | 2026-12-07: all 88,516 listed pipelines made on the first start (larp's lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed). |
 | 🟢 Reflections | `████████████████░░░░` **80 %** (seen in game) | 100 % | 5 | Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked. |
 | 🟡 Portable ZIP release (no launcher) | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 5 | 2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from larp's package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept). |
-| 🟡 Characters' heads (0.4.0 base) | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 4 | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
+| ✅ Characters' heads | `████████████████████` **100 %** (done) | 100 % | 4 | Done. Seen in game 2026-12-07 on the larp-based runtime (the owner's recorded play, 25 frames looked at): faces in the intro cutscene's close-ups and the characters in the truck and on the boat drawn whole, no broken or stretched heads. Earlier fix: upstream 78978f86 in 0.4.1. |
 | 🟢 Hardware ray tracing (DXR 1.1) | `████████████████░░░░` **80 %** (seen in game) | 100 % | 4 | Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count). |
 | 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70.4 %** (50 of 71) | 100 % | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them. |
-| ✅ Runtime tests | `████████████████████` **100 %** (913 of 913) | 100 % | 3 | cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime c415aa5: larp 5fda31e + NonbigR's 6 commits (even pacing, the bigger panel, the rename, 13 more F1 settings, play without waiting at the menu, the compile pace line): 913 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks). |
+| ✅ Runtime tests | `████████████████████` **100 %** (916 of 916) | 100 % | 3 | cargo test --release --workspace (2026-12-07) on NonbigR's runtime a6080f5: larp 5fda31e + NonbigR's 7 commits (even pacing, the bigger panel, the rename, 13 more F1 settings, play without waiting at the menu, the compile pace line, hold 30 and NonbigR's own look): 916 passed, 0 failed (gpu 386, hle 260, game 63, shader 57, app 55, formats 49, core 28, loader 14, pipeline 3, sources 1). Ignored by design: 46 (GPU benchmarks and machine-specific checks). |
 | ✅ Mouth animation | `████████████████████` **100 %** (done) | 100 % | 3 | Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04. |
-| 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
+| ✅ F1 settings kept across restarts | `████████████████████` **100 %** (done) | 100 % | 2 | Done. Seen in game 2026-12-07: the play folder's data\7952987A\settings.ini, written by the F1 menu in an earlier run (DLSS, balanced, sharpening 1), was read at the next start and put in at the title's first settings apply (logs\play.log: '11 of 103 options set ... ours put in'). |
 | ✅ Tool tests | `████████████████████` **100 %** (129 of 129) | 100 % | 2 | 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed. |
 <!-- board:end -->
 
@@ -163,9 +164,11 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | 🟡 | **Portable ZIP** (`NonbigR-0.6.0-windows.zip`) | Played from the same files on the test PC; not yet tried on a clean PC |
 | ✅ | **Pipelines made ahead**: 88,516 of 88,516 on the first start | Done, seen in game |
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
-| ✅ | **Tests**: runtime 913 of 913 (full run at `c415aa5`); the three crates changed since, 709 of 709 at `a6080f5`; ZIP tool 12 of 12 | All passing, 0 failed (2026-12-07) |
+| ✅ | **Tests**: runtime 916 of 916 at `a6080f5`; ZIP tool 12 of 12 | All passing, 0 failed (2026-12-07) |
 | ✅ | **No game files shipped**, the game reaches only this PC (loopback) | Done |
-| ✅ | **Crash after loading a save**, **black or late textures**, **mouth animation**, **GPU failure 0x80070057** | Done, seen in game |
+| ✅ | **Crash after loading a save**, **black or late textures**, **mouth animation**, **characters' heads**, **GPU failure 0x80070057** | Done, seen in game |
+| ✅ | **F1 settings kept across restarts** | Done: written by F1 in one run, read and put in at the next start (2026-12-07) |
+| 🟡 | **GPU device removed mid-game (`0x887A0005`)**: both sessions of 2026-12-07 ended this way after 5-7 minutes; the NVIDIA shader heap was still at its 512 MiB default | The play script now checks it at every start and offers the fix; waiting for a game test with the heap raised |
 | 🟡 | **Hold 30** (render size follows the frame rate) | Built and unit-tested, not measured in game |
 | 🟡 | **F1 menu and F3 panel in NonbigR's look**, window titled NonbigR | Built; the menu rendered offline, not yet seen in game |
 | 🟢 | **Reflections on water** | Seen in game; mirrors, car paint and glass not checked |
@@ -204,7 +207,9 @@ NVIDIA cards are the tested ones. Other cards may run, but are not tested by thi
    `game_scarlett_master.exe`), for example `D:\Games\GTA6.Xbox`.
 4. **NVIDIA, once, in an Administrator PowerShell in that folder:**
    `& ".\bin\nonbigr-runtime.exe" nv-profile --mb 2048` (`--mb 1024` on 8 GB cards). It raises the
-   driver's shader memory; without it the card can stop with `0x887A0005`. Recommended too: NVIDIA
+   driver's shader memory; without it the game can stop with `0x887A0005` after a few minutes.
+   `Play-NonbigR.cmd` checks this at every start and, while it is not done, offers to do it for
+   you (Windows asks for Administrator rights once). Recommended too: NVIDIA
    Control Panel → Manage 3D settings → Shader Cache Size → Unlimited (fewer stutters).
 5. **Double-click `Play-NonbigR.cmd`** (`Play-NonbigR-SeriesS.cmd` on cards with 8 GB or less).
 
@@ -329,8 +334,7 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| **NonbigR's runtime**, whole workspace | `cargo test --release --locked --workspace` in its checkout | ✅ 913 of 913 passed, 0 failed, 46 ignored by design (GPU benchmarks, machine-specific checks) at `c415aa5` (2026-12-07) |
-| The runtime's crates changed by `a6080f5` | `cargo test -p nonbigr-gpu -p nonbigr-hle -p nonbigr-game` | ✅ 709 of 709 passed, 0 failed (gpu 386, hle 260, game 63) (2026-12-07) |
+| **NonbigR's runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 916 of 916 passed, 0 failed, 46 ignored by design (GPU benchmarks, machine-specific checks) at `a6080f5` (2026-12-07): gpu 386, hle 260, game 63, shader 57, app 55, formats 49, core 28, loader 14, pipeline 3, sources 1 |
 | ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12 passed, 0 failed (2026-12-07) |
 | Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13 passed, 0 failed (2026-12-07) |
 | Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14 passed, 0 failed (2026-12-07) |
@@ -343,7 +347,7 @@ Everything here runs without the game.
 | Symptom | What to do |
 |---|---|
 | "no game at ..." | `game-dir.txt` does not point at the folder with `game_scarlett_master.exe`. |
-| The card stops with `0x887A0005` | Run the `nv-profile` command of the [Quick start](#quick-start) once, as Administrator. |
+| The game stops with `0x887A0005` (GPU device removed) | The NVIDIA shader heap is at its default: answer **Y** when `Play-NonbigR.cmd` offers the fix, or run the `nv-profile` command of the [Quick start](#quick-start) once, as Administrator. |
 | Very slow first start, stutters | The pipelines are being compiled (the counter at the top); once only. Set Shader Cache Size to Unlimited in the NVIDIA Control Panel so they are kept. |
 | Under 30 fps | F1 → Shadows: the ray-traced shadows at their lowest; F1 → Upscaling: performance or hold 30. |
 | Black or late textures | Video memory is full: lower `stream_budget` in `options.ini`, or Play-NonbigR-SeriesS.cmd. |
@@ -355,6 +359,7 @@ Full guide: [docs/user/TROUBLESHOOTING.md](docs/user/TROUBLESHOOTING.md).
 
 ## Known limitations
 
+- Without the NVIDIA shader heap fix the game can stop with `0x887A0005` after a few minutes.
 - A steady 30 fps is not reached in heavy scenes (26-29) or while areas load; hold 30 is not
   measured yet.
 - A pipeline the game has never used before can stall a frame once while it compiles.

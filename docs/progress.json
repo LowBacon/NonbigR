@@ -34,6 +34,13 @@
       "evidence": "Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none."
     },
     {
+      "name": "GPU device removed mid-game (0x887A0005)",
+      "weight": 6,
+      "step": 3,
+      "kind": "step",
+      "evidence": "Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\\7952987A\\crashes.log, logs\\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised."
+    },
+    {
       "name": "Crash after loading a save",
       "weight": 4,
       "step": 5,
@@ -70,11 +77,11 @@
       "evidence": "2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from larp's package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept)."
     },
     {
-      "name": "Characters' heads (0.4.0 base)",
+      "name": "Characters' heads",
       "weight": 4,
-      "step": 3,
+      "step": 5,
       "kind": "step",
-      "evidence": "Upstream 78978f86 in 0.4.1. Not yet seen in game."
+      "evidence": "Done. Seen in game 2026-12-07 on the larp-based runtime (the owner's recorded play, 25 frames looked at): faces in the intro cutscene's close-ups and the characters in the truck and on the boat drawn whole, no broken or stretched heads. Earlier fix: upstream 78978f86 in 0.4.1."
     },
     {
       "name": "Hardware ray tracing (DXR 1.1)",
@@ -94,10 +101,10 @@
     {
       "name": "Runtime tests",
       "weight": 3,
-      "done": 913,
-      "total": 913,
+      "done": 916,
+      "total": 916,
       "kind": "measured",
-      "evidence": "cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime c415aa5: larp 5fda31e + NonbigR's 6 commits (even pacing, the bigger panel, the rename, 13 more F1 settings, play without waiting at the menu, the compile pace line): 913 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks)."
+      "evidence": "cargo test --release --workspace (2026-12-07) on NonbigR's runtime a6080f5: larp 5fda31e + NonbigR's 7 commits (even pacing, the bigger panel, the rename, 13 more F1 settings, play without waiting at the menu, the compile pace line, hold 30 and NonbigR's own look): 916 passed, 0 failed (gpu 386, hle 260, game 63, shader 57, app 55, formats 49, core 28, loader 14, pipeline 3, sources 1). Ignored by design: 46 (GPU benchmarks and machine-specific checks)."
     },
     {
       "name": "Mouth animation",
@@ -109,9 +116,9 @@
     {
       "name": "F1 settings kept across restarts",
       "weight": 2,
-      "step": 3,
+      "step": 5,
       "kind": "step",
-      "evidence": "VICTORY_HOME kept by play's restart. Not yet seen in game."
+      "evidence": "Done. Seen in game 2026-12-07: the play folder's data\\7952987A\\settings.ini, written by the F1 menu in an earlier run (DLSS, balanced, sharpening 1), was read at the next start and put in at the title's first settings apply (logs\\play.log: '11 of 103 options set ... ours put in')."
     },
     {
       "name": "Tool tests",

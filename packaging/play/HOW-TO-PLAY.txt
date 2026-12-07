@@ -16,7 +16,9 @@ zip, and NonbigR downloads nothing.
 3. NVIDIA cards, once: open PowerShell as Administrator in this folder and run
        & ".\bin\nonbigr-runtime.exe" nv-profile --mb 2048
    (--mb 1024 on an 8 GB card). It raises the driver's shader memory; without it the game can
-   stop with error 0x887A0005. Optional but recommended: NVIDIA Control Panel > Manage 3D
+   stop with error 0x887A0005 after a few minutes (seen on the test PC). Play-NonbigR.cmd checks
+   this at every start and, while it is not done, offers to do it for you (Windows asks for
+   Administrator rights once). Optional but recommended: NVIDIA Control Panel > Manage 3D
    settings > Shader Cache Size > Unlimited (keeps the compiled shaders, fewer stutters).
 
 4. Double-click Play-NonbigR.cmd (Play-NonbigR-SeriesS.cmd for cards with 8 GB or less).

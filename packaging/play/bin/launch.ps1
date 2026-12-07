@@ -51,6 +51,36 @@ $env:NONBIGR_FSR_PATH = Join-Path $bin 'fsr'
 $env:NONBIGR_DS_TRIGGERS = '1'
 $env:NONBIGR_PROMPTS = 'auto'
 
+# NVIDIA's shader heap: at the driver's default 512 MiB the card can stop with 0x887A0005
+# (device removed) mid-game. Read-only check each start; the fix is asked for, never made
+# silently: it changes a driver setting, so Windows asks for Administrator rights.
+$exe = Join-Path $bin 'nonbigr-runtime.exe'
+$heap = (& $exe nv-profile 2>$null | Out-String)
+if ($heap -match '512 MiB') {
+    $mb = if ($SeriesS) { 1024 } else { 2048 }
+    Write-Host ''
+    Write-Host 'NVIDIA shader heap is at the driver default (512 MiB).' -ForegroundColor Yellow
+    Write-Host 'With it the game can crash with 0x887A0005 (GPU device removed).' -ForegroundColor Yellow
+    Write-Host "Fix, once for this PC: raise it to $mb MiB (a driver profile for nonbigr-runtime.exe only)."
+    $answer = Read-Host 'Fix it now? Windows will ask for Administrator rights [Y/n]'
+    if ($answer -notmatch '^\s*[nN]') {
+        try {
+            $fix = Start-Process -FilePath $exe -ArgumentList 'nv-profile', '--mb', $mb -Verb RunAs -Wait -PassThru
+            $heap = (& $exe nv-profile 2>$null | Out-String)
+            if ($fix.ExitCode -eq 0 -and $heap -notmatch '512 MiB') {
+                Write-Host "Done: $($heap.Trim())" -ForegroundColor Green
+            } else {
+                Write-Host "Not changed (exit $($fix.ExitCode)): $($heap.Trim())" -ForegroundColor Yellow
+            }
+        } catch {
+            Write-Host 'Not changed: the Administrator prompt was declined.' -ForegroundColor Yellow
+        }
+    } else {
+        Write-Host 'Starting without the fix.' -ForegroundColor Yellow
+    }
+    Write-Host ''
+}
+
 $logs = Join-Path $here 'logs'
 New-Item -ItemType Directory -Force $env:NONBIGR_CACHE_DIR, $env:NONBIGR_DATA_DIR, $logs | Out-Null
 $log = Join-Path $logs 'play.log'
@@ -65,7 +95,7 @@ Write-Host "game: $title, as an Xbox Series $(if ($SeriesS) { 'S' } else { 'X' }
 Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu'])"
 Write-Host "in the game: F1 = settings (even pacing, compile threads, HDR... under Frames, Memory, Display), F3 = performance panel"
 Write-Host "log:  $log"
-$p = Start-Process -FilePath (Join-Path $bin 'nonbigr-runtime.exe') -ArgumentList $args_ -NoNewWindow -PassThru `
+$p = Start-Process -FilePath $exe -ArgumentList $args_ -NoNewWindow -PassThru `
     -RedirectStandardOutput $log -RedirectStandardError "$log.err"
 $null = $p.Handle
 $p.WaitForExit()

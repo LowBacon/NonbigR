@@ -18,6 +18,11 @@
 
 ## Unreleased
 
+- **Crash fix offered at start**: both play sessions of 2026-12-07 on the test PC ended with
+  `0x887A0005` (GPU device removed) after 5-7 minutes, with the NVIDIA shader heap still at its
+  512 MiB default. `Play-NonbigR.cmd` now checks the heap at every start and offers the one-time
+  fix (`nv-profile --mb 2048` through Windows' Administrator prompt). Waiting for a game test.
+
 - **Hold 30** (runtime `a6080f5`): a new Upscaler mode that lowers the DLSS / FSR render size
   (down to 0.42 of the output) when the frame rate stays under 29 with the graphics card the limit,
   and raises it again when the card has room. Opt-in: F1 > Upscaling > Upscaler mode > hold 30.
