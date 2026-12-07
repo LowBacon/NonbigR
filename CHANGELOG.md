@@ -18,6 +18,14 @@
 
 ## Unreleased
 
+- **Runtime moved to larp's newest main** (`f288cf6`): 180 larp commits newer than 0.6.0's base
+  (performance: empty command lists not submitted, repeated state skipped, the frame interval
+  reused; fixes: sparse unmaps, barrier scopes, wave32 lanes, DLSS frame generation reprojection
+  and history resets, settings.ini kept, the shader heap size in play.log, and many crash and
+  parse fixes). NonbigR's 11 commits on top. 1025 of 1025 tests pass. Not played yet.
+- **Italian** in the F1 menu: NonbigR's 44 new rows in English until translated.
+- **Frame generation** set on in the test PC's play folder (DLSS 2x, Reflex on); not measured yet.
+
 - **Hold 30 taken out** (runtime `390679f`): measured 2026-12-08, each of its render-size steps
   froze the picture 2.3-2.6 s and the smaller sizes did not raise the frame rate.
 - **First session with the shader heap at 2048 MiB** (2026-12-08): 7 minutes, no crash, median

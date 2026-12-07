@@ -101,10 +101,10 @@
     {
       "name": "Runtime tests",
       "weight": 3,
-      "done": 916,
-      "total": 916,
+      "done": 1025,
+      "total": 1025,
       "kind": "measured",
-      "evidence": "cargo test --release --workspace (2026-12-07) on NonbigR's runtime a6080f5: larp 5fda31e + NonbigR's 7 commits (even pacing, the bigger panel, the rename, 13 more F1 settings, play without waiting at the menu, the compile pace line, hold 30 and NonbigR's own look): 916 passed, 0 failed (gpu 386, hle 260, game 63, shader 57, app 55, formats 49, core 28, loader 14, pipeline 3, sources 1). Ignored by design: 46 (GPU benchmarks and machine-specific checks)."
+      "evidence": "cargo test --release --workspace (2026-12-08) on NonbigR's runtime b1eb4e9: larp main f288cf6 + NonbigR's 11 commits: 1025 passed, 0 failed. Ignored by design: 49 (GPU benchmarks and machine-specific checks)."
     },
     {
       "name": "Mouth animation",
