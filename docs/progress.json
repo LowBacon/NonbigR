@@ -94,10 +94,10 @@
     {
       "name": "Runtime tests",
       "weight": 3,
-      "done": 2330,
-      "total": 2330,
+      "done": 912,
+      "total": 912,
       "kind": "measured",
-      "evidence": "cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 44 commits (2026-12-03, the runtime inside 0.5.0): victory-gpu 1,140 (lib), victory-shader 541 (lib), victory-hle 473 (lib), victory 96, victory-loader 80 passed, 0 failed. Ignored by design: 68 GPU benchmarks and machine-specific checks, 11 shader, 2 app. One write-watch test can fail in a full parallel run (shared global state) and passes alone."
+      "evidence": "cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime: larp 5fda31e + NonbigR's 4 commits (even pacing, the bigger panel, the rename, 13 more F1 settings). nonbigr-gpu 382, nonbigr-hle 260, nonbigr-game 63, nonbigr-shader 57, nonbigr-runtime 55, nonbigr-formats 49, nonbigr-core 28, nonbigr-loader 14, nonbigr-pipeline 3, sources 1: 912 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks)."
     },
     {
       "name": "Mouth animation",
@@ -116,10 +116,10 @@
     {
       "name": "Launcher and tool tests",
       "weight": 2,
-      "done": 90,
-      "total": 90,
+      "done": 129,
+      "total": 129,
       "kind": "measured",
-      "evidence": "cargo test -p nonbigr-launcher (2026-12-07): 90 passed, 0 failed."
+      "evidence": "2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed."
     }
   ]
 }

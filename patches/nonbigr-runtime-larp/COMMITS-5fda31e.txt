@@ -1,3 +1,4 @@
 97ead4d larp-amd-fix: Frame pacing: LARP_EVEN_PACING=1, a frame begins at least one interval after the last, never sooner to catch up
 9518810 larp-amd-fix: Performance panel: PC, card and session rows, ray tracing, upscaler, frame generation (from MrEikka/jaxe)
 de6ab41 LowBacon: NonbigR: larp renamed, NonbigR's keys and folders, credits
+8e8517a LowBacon: F1 menu: 13 more settings (smoothness, memory, HDR, mouse camera)

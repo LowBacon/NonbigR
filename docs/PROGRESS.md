@@ -24,10 +24,10 @@ Counted from [progress.json](progress.json) (updated 2026-12-07) and the import 
 | Characters' heads (0.4.0 base) | 4 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
 | Hardware ray tracing (DXR 1.1) | 4 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
 | Character effects (decals, spatter, fire) | 3 | 50 of 71 | 70.42% | 100% | `██████████████░░░░░░` |
-| Runtime tests | 3 | 2330 of 2330 | 100% | 100% | `████████████████████` |
+| Runtime tests | 3 | 912 of 912 | 100% | 100% | `████████████████████` |
 | Mouth animation | 3 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | F1 settings kept across restarts | 2 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
-| Launcher and tool tests | 2 | 90 of 90 | 100% | 100% | `████████████████████` |
+| Launcher and tool tests | 2 | 129 of 129 | 100% | 100% | `████████████████████` |
 | **Weighted** | **100** | | **73.91%** | 100% | `███████████████░░░░░` |
 
 ## Game imports
@@ -140,20 +140,16 @@ Bound in part:
 
 ## Tests passed
 
-**100%** (2420 of 2420 tests).
+**100%** (1041 of 1041 tests).
 
 | Part | Done | Of | % | |
 |---|---:|---:|---:|---|
-| victory-gpu | 1140 | 1140 | 100% | `████████████████████` |
-| victory-shader | 541 | 541 | 100% | `████████████████████` |
-| victory-hle | 473 | 473 | 100% | `████████████████████` |
-| victory | 96 | 96 | 100% | `████████████████████` |
-| victory-loader | 80 | 80 | 100% | `████████████████████` |
-| Launcher and tool tests | 90 | 90 | 100% | `████████████████████` |
+| Runtime tests | 912 | 912 | 100% | `████████████████████` |
+| Launcher and tool tests | 129 | 129 | 100% | `████████████████████` |
 
-*Runtime tests:* cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 44 commits (2026-12-03, the runtime inside 0.5.0): victory-gpu 1,140 (lib), victory-shader 541 (lib), victory-hle 473 (lib), victory 96, victory-loader 80 passed, 0 failed. Ignored by design: 68 GPU benchmarks and machine-specific checks, 11 shader, 2 app. One write-watch test can fail in a full parallel run (shared global state) and passes alone.
+*Runtime tests:* cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime: larp 5fda31e + NonbigR's 4 commits (even pacing, the bigger panel, the rename, 13 more F1 settings). nonbigr-gpu 382, nonbigr-hle 260, nonbigr-game 63, nonbigr-shader 57, nonbigr-runtime 55, nonbigr-formats 49, nonbigr-core 28, nonbigr-loader 14, nonbigr-pipeline 3, sources 1: 912 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks).
 
-*Launcher and tool tests:* cargo test -p nonbigr-launcher (2026-12-07): 90 passed, 0 failed.
+*Launcher and tool tests:* 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed.
 
 ## Pipelines made ahead
 

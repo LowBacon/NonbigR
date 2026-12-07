@@ -20,7 +20,7 @@ if (-not (Test-Path $title)) { throw "no game at ${title}: fix game-dir.txt" }
 
 # options.ini: `key = value` lines, `;` starts a comment. A key left out keeps the value below.
 $ini = Join-Path $here 'options.ini'
-$opt = @{ frame_rate = '60'; stream_budget = 'default'; even_pacing = 'on' }
+$opt = @{ frame_rate = '60'; stream_budget = 'default' }
 if (Test-Path $ini) {
     foreach ($line in Get-Content $ini) {
         $t = ($line -replace '[;#].*$', '').Trim()
@@ -36,16 +36,12 @@ if ($opt['frame_rate'] -notin '30', '40', '60') {
 if ($opt['stream_budget'] -notmatch '^(default|[1-9][0-9]{0,6})$') {
     throw "${ini}: stream_budget is default or a number of MB (as 2000), not $($opt['stream_budget'])"
 }
-if ($opt['even_pacing'] -notin 'on', 'off') {
-    throw "${ini}: even_pacing is on or off, not $($opt['even_pacing'])"
-}
 
 # Only these switches: none taken over from the shell this is started in.
 Get-ChildItem env:NONBIGR_*, env:LARP_* -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item "env:$($_.Name)" }
 $env:NONBIGR_CACHE_DIR = Join-Path $here 'cache'
 $env:NONBIGR_DATA_DIR = Join-Path $here 'data'
 $env:NONBIGR_FRAME_RATE = $opt['frame_rate']
-$env:NONBIGR_EVEN_PACING = if ($opt['even_pacing'] -eq 'on') { '1' } else { '0' }
 $env:NONBIGR_DLSS_PATH = Join-Path $bin 'dlss'
 $env:NONBIGR_FSR_PATH = Join-Path $bin 'fsr'
 $env:NONBIGR_DS_TRIGGERS = '1'
@@ -62,8 +58,8 @@ $args_ += '--'
 if (-not $Intro) { $args_ += '-skipToIIS' }
 Write-Host "NonbigR runtime (built on larp, github.com/gamingwithhomie/larp)"
 Write-Host "game: $title, as an Xbox Series $(if ($SeriesS) { 'S' } else { 'X' })"
-Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), even pacing $($opt['even_pacing'])"
-Write-Host "in the game: F1 = settings, F3 = performance panel (F10 and F9 work too)"
+Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget'])"
+Write-Host "in the game: F1 = settings (even pacing, compile threads, HDR... under Frames, Memory, Display), F3 = performance panel"
 Write-Host "log:  $log"
 $p = Start-Process -FilePath (Join-Path $bin 'nonbigr-runtime.exe') -ArgumentList $args_ -NoNewWindow -PassThru `
     -RedirectStandardOutput $log -RedirectStandardError "$log.err"

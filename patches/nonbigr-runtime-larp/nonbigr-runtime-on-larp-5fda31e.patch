@@ -4011,10 +4011,10 @@ index bb23c92..ecc88f8 100644
      Ok(())
  }
 diff --git a/apps/larp/src/run.rs b/apps/nonbigr-runtime/src/run.rs
-similarity index 72%
+similarity index 69%
 rename from apps/larp/src/run.rs
 rename to apps/nonbigr-runtime/src/run.rs
-index b377e25..ad348db 100644
+index b377e25..b1df75b 100644
 --- a/apps/larp/src/run.rs
 +++ b/apps/nonbigr-runtime/src/run.rs
 @@ -15,16 +15,16 @@ pub fn run(
@@ -4613,7 +4613,7 @@ index b377e25..ad348db 100644
      use std::ffi::OsStr;
  
      #[test]
-@@ -767,44 +767,44 @@ mod prompt_style_tests {
+@@ -767,44 +767,48 @@ mod prompt_style_tests {
  }
  
  /// The start options chosen in the settings menu (its own file beside the
@@ -4635,9 +4635,14 @@ index b377e25..ad348db 100644
      let Ok(storage) = cfg.data_subdir(&format!("{:08X}/storage", title.id)) else { return (stream, card) };
      let settings = storage.with_file_name("settings.ini");
 -    let value = |key: &str| larp_hle::settings::menu_value(&settings, key);
-+    let value = |key: &str| nonbigr_hle::settings::menu_value(&settings, key);
-     let vars: [(&str, &'static str, fn(&str) -> Option<&'static str>); 18] = [
+-    let vars: [(&str, &'static str, fn(&str) -> Option<&'static str>); 18] = [
 -        ("controls", "LARP_CONTROLS", |v| match v {
++    // NonbigR's defaults for rows whose runtime default differs: even pacing is on unless the
++    // menu says off (the owner's camera-turn judder; not yet measured).
++    let value = |key: &str| {
++        nonbigr_hle::settings::menu_value(&settings, key).or_else(|| (key == "even_pacing").then(|| "1".to_owned()))
++    };
++    let vars: [(&str, &'static str, fn(&str) -> Option<&'static str>); 31] = [
 +        ("controls", "NONBIGR_CONTROLS", |v| match v {
              "mnk" => Some("mnk"),
              "pad" => Some("pad"),
@@ -4668,7 +4673,7 @@ index b377e25..ad348db 100644
              "off" => Some("off"),
              "blue" => Some("blue"),
              "red" => Some("red"),
-@@ -813,12 +813,12 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+@@ -813,12 +817,12 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
              "white" => Some("white"),
              _ => None,
          }),
@@ -4683,7 +4688,7 @@ index b377e25..ad348db 100644
              "0" => Some("0"),
              "4" => Some("4"),
              "6" => Some("6"),
-@@ -828,31 +828,31 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+@@ -828,31 +832,31 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
              "14" => Some("14"),
              _ => None,
          }),
@@ -4725,7 +4730,7 @@ index b377e25..ad348db 100644
              "50" => Some("50"),
              "60" => Some("60"),
              "70" => Some("70"),
-@@ -865,7 +865,7 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+@@ -865,7 +869,7 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
              "150" => Some("150"),
              _ => None,
          }),
@@ -4734,7 +4739,55 @@ index b377e25..ad348db 100644
              "plum" => Some("plum"),
              "graphite" => Some("graphite"),
              "navy" => Some("navy"),
-@@ -885,16 +885,16 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+@@ -877,6 +881,47 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+             "midnight" => Some("midnight"),
+             _ => None,
+         }),
++        // NonbigR's rows (larp's switches): smoothness, memory, picture, camera.
++        ("even_pacing", "NONBIGR_EVEN_PACING", |v| match v {
++            "0" => Some("0"),
++            "1" => Some("1"),
++            _ => None,
++        }),
++        ("pipeline_wait", "NONBIGR_PIPELINE_WAIT_MS", |v| match v {
++            "4" => Some("4"),
++            "8" => Some("8"),
++            "16" => Some("16"),
++            _ => None,
++        }),
++        ("preload_threads", "NONBIGR_PRELOAD_THREADS", |v| match v {
++            "low" => Some("low"),
++            "medium" => Some("medium"),
++            "high" => Some("high"),
++            "max" => Some("max"),
++            _ => None,
++        }),
++        ("pipeline_hold_priority", "NONBIGR_PIPELINE_HOLD_PRIORITY", |v| (v == "normal").then_some("normal")),
++        ("keep_drawn_pipelines", "NONBIGR_KEEP_DRAWN_PIPELINES", |v| (v == "0").then_some("0")),
++        ("keep_world_load", "NONBIGR_KEEP_WORLD_LOAD", |v| (v == "1").then_some("1")),
++        ("quad_prewarm", "NONBIGR_QUAD_PREWARM", |v| (v == "1").then_some("1")),
++        ("keep_all_pipelines", "NONBIGR_KEEP_GRAPHICS_PIPELINES", |v| (v == "1").then_some("1")),
++        ("dstorage_workers", "NONBIGR_DSTORAGE_WORKERS", |v| match v {
++            "4" => Some("4"),
++            "8" => Some("8"),
++            "12" => Some("12"),
++            "16" => Some("16"),
++            _ => None,
++        }),
++        ("kept_mips", "NONBIGR_KEPT_MIPS_MB", |v| match v {
++            "0" => Some("0"),
++            "256" => Some("256"),
++            "512" => Some("512"),
++            "1024" => Some("1024"),
++            _ => None,
++        }),
++        ("hdr", "NONBIGR_HDR", |v| (v == "1").then_some("1")),
++        ("mouse_camera", "NONBIGR_MOUSE_CAMERA", |v| (v == "stick").then_some("stick")),
++        ("fg_hudless", "NONBIGR_FG_HUDLESS", |v| (v == "0").then_some("0")),
+     ];
+     for (key, var, to) in vars {
+         if std::env::var_os(var).is_some() {
+@@ -885,16 +930,16 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
          if let Some(to) = value(key).as_deref().and_then(to) {
              // SAFETY: at the start, before any thread of ours reads the environment.
              unsafe { std::env::set_var(var, to) };
@@ -4754,7 +4807,7 @@ index b377e25..ad348db 100644
  /// feeds the heartbeat while a draw waits for its pipeline, but a stall
  /// elsewhere (stream-in, a long driver call) still trips it. In
  /// VIctory-NVIDIA every run on an RTX 5060 Laptop that ended at
-@@ -902,15 +902,15 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+@@ -902,15 +947,15 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
  /// set again every half second, as the title may clear it while it starts.
  /// Off by default: with it a real hang stays a hang instead of ending.
  fn quiet_title_watchdog(base: usize, hash: &blake3::Hash) {
@@ -4775,7 +4828,7 @@ index b377e25..ad348db 100644
          // SAFETY: a byte of the image's writable data (the flag the
          // watchdog reads), found by `watchdog_quit_flag`.
          let byte = unsafe { &*(flag as *const std::sync::atomic::AtomicU8) };
-@@ -918,6 +918,6 @@ fn quiet_title_watchdog(base: usize, hash: &blake3::Hash) {
+@@ -918,6 +963,6 @@ fn quiet_title_watchdog(base: usize, hash: &blake3::Hash) {
          std::thread::sleep(std::time::Duration::from_millis(500));
      });
      if let Err(error) = started {
@@ -20599,10 +20652,10 @@ index 02cf92a..6cd8e7a 100644
              .iter()
              .find(|s| s.target == Target::UpscalerScale)
 diff --git a/crates/larp-hle/src/settings/extra.rs b/crates/nonbigr-hle/src/settings/extra.rs
-similarity index 87%
+similarity index 80%
 rename from crates/larp-hle/src/settings/extra.rs
 rename to crates/nonbigr-hle/src/settings/extra.rs
-index ff50e21..1d43e2b 100644
+index ff50e21..32d9493 100644
 --- a/crates/larp-hle/src/settings/extra.rs
 +++ b/crates/nonbigr-hle/src/settings/extra.rs
 @@ -1,9 +1,9 @@
@@ -20756,7 +20809,58 @@ index ff50e21..1d43e2b 100644
      Start {
          key: "stream_budget",
          store: Store::Menu,
-@@ -200,14 +200,14 @@ pub(super) fn start(key: &str) -> Option<usize> {
+@@ -183,6 +183,50 @@ pub(super) const STARTS: &[Start] = &[
+         values: &[("", "menu.value.default"), ("4096", "4096 MB"), ("6144", "6144 MB"), ("8192", "8192 MB"), ("10240", "10240 MB"), ("12288", "12288 MB")],
+         first: Some("--card-budget"),
+     },
++    // NonbigR's: larp's switches for smoothness and memory, in the menu (taken at the next start).
++    Start { key: "even_pacing", store: Store::Menu, values: ON_OFF, first: Some("NONBIGR_EVEN_PACING") },
++    Start {
++        key: "pipeline_wait",
++        store: Store::Menu,
++        values: &[("0", "menu.choice.off"), ("4", "4 ms"), ("8", "8 ms"), ("16", "16 ms")],
++        first: Some("NONBIGR_PIPELINE_WAIT_MS"),
++    },
++    Start {
++        key: "preload_threads",
++        store: Store::Menu,
++        values: &[("auto", "menu.choice.auto"), ("low", "look.threads.low"), ("medium", "look.threads.medium"), ("high", "look.threads.high"), ("max", "look.threads.max")],
++        first: Some("NONBIGR_PRELOAD_THREADS"),
++    },
++    Start {
++        key: "pipeline_hold_priority",
++        store: Store::Menu,
++        values: &[("below", "look.priority.below"), ("normal", "look.priority.normal")],
++        first: Some("NONBIGR_PIPELINE_HOLD_PRIORITY"),
++    },
++    Start { key: "keep_drawn_pipelines", store: Store::Menu, values: ON_OFF, first: Some("NONBIGR_KEEP_DRAWN_PIPELINES") },
++    Start { key: "keep_world_load", store: Store::Menu, values: OFF_ON, first: Some("NONBIGR_KEEP_WORLD_LOAD") },
++    Start { key: "quad_prewarm", store: Store::Menu, values: OFF_ON, first: Some("NONBIGR_QUAD_PREWARM") },
++    Start { key: "keep_all_pipelines", store: Store::Menu, values: OFF_ON, first: Some("NONBIGR_KEEP_GRAPHICS_PIPELINES") },
++    Start {
++        key: "dstorage_workers",
++        store: Store::Menu,
++        values: &[("", "menu.value.default"), ("4", "4"), ("8", "8"), ("12", "12"), ("16", "16")],
++        first: Some("NONBIGR_DSTORAGE_WORKERS"),
++    },
++    Start {
++        key: "kept_mips",
++        store: Store::Menu,
++        values: &[("", "menu.value.default"), ("0", "menu.choice.off"), ("256", "256 MB"), ("512", "512 MB"), ("1024", "1024 MB")],
++        first: Some("NONBIGR_KEPT_MIPS_MB"),
++    },
++    Start { key: "hdr", store: Store::Menu, values: OFF_ON, first: Some("NONBIGR_HDR") },
++    Start {
++        key: "mouse_camera",
++        store: Store::Menu,
++        values: &[("direct", "look.camera.direct"), ("stick", "look.camera.stick")],
++        first: Some("NONBIGR_MOUSE_CAMERA"),
++    },
++    Start { key: "fg_hudless", store: Store::Menu, values: ON_OFF, first: Some("NONBIGR_FG_HUDLESS") },
+     Start {
+         key: "graphics_preset",
+         store: Store::Menu,
+@@ -200,14 +244,14 @@ pub(super) fn start(key: &str) -> Option<usize> {
  
  /// A value's name as shown.
  pub(super) fn name(text: &'static str) -> &'static str {
@@ -20774,7 +20878,7 @@ index ff50e21..1d43e2b 100644
          && !p.trim().is_empty()
      {
          places.push(PathBuf::from(p.trim()));
-@@ -278,7 +278,7 @@ pub(super) fn current(s: &State, i: usize) -> usize {
+@@ -278,7 +322,7 @@ pub(super) fn current(s: &State, i: usize) -> usize {
      let o = &STARTS[i];
      if o.key == "panel_shown" {
          // (What shows now: F9 changes it too.)
@@ -20783,7 +20887,7 @@ index ff50e21..1d43e2b 100644
      }
      let kept = match o.store {
          Store::Menu => menu::value(s, o.key),
-@@ -302,7 +302,7 @@ pub(super) fn fixed(i: usize) -> bool {
+@@ -302,7 +346,7 @@ pub(super) fn fixed(i: usize) -> bool {
      }
  }
  
@@ -20792,7 +20896,7 @@ index ff50e21..1d43e2b 100644
  static SET_BY_MENU: Mutex<Vec<&'static str>> = Mutex::new(Vec::new());
  
  /// Notes that `var` was set from the menu's file at the start.
-@@ -316,7 +316,7 @@ pub(super) fn set(s: &mut State, i: usize, to: usize) {
+@@ -316,7 +360,7 @@ pub(super) fn set(s: &mut State, i: usize, to: usize) {
      let value = o.values[to].0;
      if o.key == "panel_shown" {
          // At once and not kept: the panel at the start is `perf_overlay`'s.
@@ -20801,7 +20905,7 @@ index ff50e21..1d43e2b 100644
          println!("settings       menu: panel_shown -> {}", name(o.values[to].1));
          return;
      }
-@@ -330,13 +330,13 @@ pub(super) fn set(s: &mut State, i: usize, to: usize) {
+@@ -330,13 +374,13 @@ pub(super) fn set(s: &mut State, i: usize, to: usize) {
      }
      if o.key.starts_with("panel_") {
          // At once: the panels read it at their next painting.
@@ -20817,7 +20921,7 @@ index ff50e21..1d43e2b 100644
          println!("settings       menu: display_mode -> {}{}", name(o.values[to].1), if now { "" } else { " at the next start" });
          return;
      }
-@@ -369,7 +369,7 @@ pub(super) fn set(s: &mut State, i: usize, to: usize) {
+@@ -369,7 +413,7 @@ pub(super) fn set(s: &mut State, i: usize, to: usize) {
      println!("settings       menu: {} at the next start -> {}", o.key, name(o.values[to].1));
  }
  
@@ -20826,7 +20930,7 @@ index ff50e21..1d43e2b 100644
  /// mode is kept as the menu's row keeps it, so the row shows what is on the
  /// screen and the next start opens in it. Nothing is kept while the
  /// environment or the command line fixes the option, as it goes first at the
-@@ -422,7 +422,7 @@ pub(super) fn apply_performance_preset(s: &mut State) {
+@@ -422,7 +466,7 @@ pub(super) fn apply_performance_preset(s: &mut State) {
          .collect();
  
      if targets.is_empty() {
@@ -20835,7 +20939,7 @@ index ff50e21..1d43e2b 100644
          return;
      }
  
-@@ -441,13 +441,13 @@ pub(super) fn apply_performance_preset(s: &mut State) {
+@@ -441,13 +485,13 @@ pub(super) fn apply_performance_preset(s: &mut State) {
      for (index, _, value) in targets {
          menu::change(s, index, value);
      }
@@ -20851,7 +20955,7 @@ index ff50e21..1d43e2b 100644
          return;
      }
  
-@@ -467,7 +467,7 @@ pub(super) fn restore_performance_preset(s: &mut State) {
+@@ -467,7 +511,7 @@ pub(super) fn restore_performance_preset(s: &mut State) {
          menu::set_value(s, &performance_backup_key(key), None);
      }
      menu::set_value(s, PERFORMANCE_BACKUP_MARKER, None);
@@ -20860,7 +20964,7 @@ index ff50e21..1d43e2b 100644
  }
  
  pub(super) fn toggle_performance_preset(s: &mut State) {
-@@ -480,8 +480,8 @@ pub(super) fn toggle_performance_preset(s: &mut State) {
+@@ -480,8 +524,8 @@ pub(super) fn toggle_performance_preset(s: &mut State) {
  
  // ---------------------------------------------------------------- restart
  
@@ -20871,7 +20975,7 @@ index ff50e21..1d43e2b 100644
  /// run reads that file again. False if the new run could not be started.
  pub(super) fn restart() -> bool {
      let Ok(exe) = std::env::current_exe() else { return false };
-@@ -505,12 +505,12 @@ pub(super) fn restart() -> bool {
+@@ -505,12 +549,12 @@ pub(super) fn restart() -> bool {
  
  // ------------------------------------------------------------ shader heap
  
@@ -20886,7 +20990,7 @@ index ff50e21..1d43e2b 100644
  pub fn shader_heap_is(read: Option<Option<u32>>) {
      *HEAP.lock().unwrap_or_else(|e| e.into_inner()) = read;
  }
-@@ -519,10 +519,10 @@ pub(super) fn heap() -> Option<Option<u32>> {
+@@ -519,10 +563,10 @@ pub(super) fn heap() -> Option<Option<u32>> {
      *HEAP.lock().unwrap_or_else(|e| e.into_inner())
  }
  
@@ -20899,7 +21003,7 @@ index ff50e21..1d43e2b 100644
  static ASKED: Mutex<Option<u32>> = Mutex::new(None);
  
  pub(super) fn asked() -> Option<u32> {
-@@ -541,12 +541,12 @@ unsafe extern "system" {
+@@ -541,12 +585,12 @@ unsafe extern "system" {
      ) -> isize;
  }
  
@@ -20915,7 +21019,7 @@ index ff50e21..1d43e2b 100644
      if let Some(title) = std::env::args().nth(2).as_deref().and_then(|a| std::path::Path::new(a).file_name().map(|n| n.to_string_lossy().into_owned()))
          && title.to_ascii_lowercase().ends_with(".exe")
      {
-@@ -573,7 +573,7 @@ mod tests {
+@@ -573,7 +617,7 @@ mod tests {
      /// that one line.
      #[test]
      fn a_toggle_in_a_utf16_controls_ini_keeps_its_other_lines() {
@@ -20924,7 +21028,7 @@ index ff50e21..1d43e2b 100644
          std::fs::create_dir_all(&dir).expect("a scratch folder");
          let path = dir.join("controls.ini");
          let text = "jump = E\r\nkeyboard_driving = 0\r\nsensitivity = 2\r\n";
-@@ -593,7 +593,7 @@ mod tests {
+@@ -593,7 +637,7 @@ mod tests {
      /// but cannot be read (here a folder by that name) is not written over.
      #[test]
      fn a_controls_ini_that_cannot_be_read_is_not_written_over() {
@@ -20933,7 +21037,7 @@ index ff50e21..1d43e2b 100644
          std::fs::create_dir_all(dir.join("folder.ini")).expect("a scratch folder");
          let missing = dir.join("missing.ini");
          set_controls_value_at(&missing, "keyboard_driving", "1").expect("made");
-@@ -609,13 +609,13 @@ mod tests {
+@@ -609,13 +653,13 @@ mod tests {
      #[test]
      fn performance_preset_only_uses_known_picture_settings() {
          for &(key, value) in PERFORMANCE_SETTINGS {
@@ -20949,7 +21053,7 @@ index ff50e21..1d43e2b 100644
                  "{key} must remain a tested picture setting"
              );
              assert!(super::super::parse(setting, value).is_some(), "{key} must offer {value}");
-@@ -628,9 +628,9 @@ mod tests {
+@@ -628,9 +672,9 @@ mod tests {
      #[test]
      fn alt_enter_keeps_the_display_mode_for_the_next_start() {
          if fixed(STARTS.iter().position(|o| o.key == "display_mode").expect("display_mode")) {
@@ -21024,10 +21128,10 @@ index 37280f0..e920ebd 100644
      );
      out
 diff --git a/crates/larp-hle/src/settings/look.rs b/crates/nonbigr-hle/src/settings/look.rs
-similarity index 97%
+similarity index 96%
 rename from crates/larp-hle/src/settings/look.rs
 rename to crates/nonbigr-hle/src/settings/look.rs
-index 4fba224..2b23cb9 100644
+index 4fba224..1fd3268 100644
 --- a/crates/larp-hle/src/settings/look.rs
 +++ b/crates/nonbigr-hle/src/settings/look.rs
 @@ -6,7 +6,7 @@
@@ -21048,7 +21152,61 @@ index 4fba224..2b23cb9 100644
  
  use crate::modules::gameinput::mouse;
  
-@@ -229,7 +229,7 @@ fn rows(tab: &Tab) -> Vec<Item> {
+@@ -77,7 +77,7 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
+     (
+         "look.tab.display",
+         &[
+-            ("look.section.output", &["*console", "+display_mode", "resolution", "frame_rate", "sync_interval"]),
++            ("look.section.output", &["*console", "+display_mode", "resolution", "frame_rate", "sync_interval", "+hdr"]),
+             ("look.section.image", &["gamma", "exposure"]),
+             ("look.section.language", &["language"]),
+             ("look.section.output", &["+stretch"]),
+@@ -88,7 +88,7 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
+         "look.tab.controls",
+         &[
+             ("look.section.mouse", &["+sensitivity", "+invert_y", "+wheel_invert"]),
+-            ("look.section.camera", &["first_person", "+vehicle_auto_center"]),
++            ("look.section.camera", &["first_person", "+mouse_camera", "+vehicle_auto_center"]),
+             ("look.section.vehicle", &["*keyboard_driving"]),
+             ("look.section.pad", &["+controls", "+prompts", "+ds_triggers", "+ds_trigger_strength", "+ds_lightbar", "+ds_haptics", "+haptics_gain"]),
+         ],
+@@ -106,7 +106,10 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
+     ),
+     (
+         "look.tab.memory",
+-        &[("look.section.memory", &["+stream_budget", "+card_budget", "*heap", "nvapi_cvv"])],
++        &[
++            ("look.section.memory", &["+stream_budget", "+card_budget", "*heap", "nvapi_cvv"]),
++            ("look.section.streaming", &["+dstorage_workers", "+kept_mips"]),
++        ],
+     ),
+     (
+         "look.tab.upscaling",
+@@ -118,10 +121,22 @@ const LAYOUT: &[(&str, &[(&str, &[&str])])] = &[
+     (
+         "look.tab.frames",
+         &[
+-            ("look.section.generation", &["frame_generation", "frame_generator", "+fg_backend"]),
++            ("look.section.pacing", &["+even_pacing", "+pipeline_wait"]),
++            ("look.section.generation", &["frame_generation", "frame_generator", "+fg_backend", "+fg_hudless"]),
+             ("look.section.compat", &["+mfg_unlocker"]),
+             ("look.section.latency", &["reflex"]),
+             ("look.section.blur", &["motion_blur", "motion_blur_limit", "motion_blur_scale"]),
++            (
++                "look.section.compile",
++                &[
++                    "+preload_threads",
++                    "+pipeline_hold_priority",
++                    "+keep_drawn_pipelines",
++                    "+keep_world_load",
++                    "+quad_prewarm",
++                    "+keep_all_pipelines",
++                ],
++            ),
+         ],
+     ),
+ ];
+@@ -229,7 +244,7 @@ fn rows(tab: &Tab) -> Vec<Item> {
  }
  
  fn t(key: &str) -> &str {
@@ -21057,7 +21215,7 @@ index 4fba224..2b23cb9 100644
  }
  
  /// The new look's share of a press: `act`, the actions pressed or repeating.
-@@ -440,7 +440,7 @@ pub(super) fn act_on(s: &mut State, act: u32) {
+@@ -440,7 +455,7 @@ pub(super) fn act_on(s: &mut State, act: u32) {
                  }
              }
              Some(&Item::Opt(o)) => match s.opts[o].def.env.filter(|_| s.opts[o].env.is_some()) {
@@ -21066,7 +21224,7 @@ index 4fba224..2b23cb9 100644
                  None if act & RESET != 0 => menu::change(s, o, None),
                  None => {
                      let count = s.opts[o].def.choices.len() + 1;
-@@ -543,7 +543,7 @@ fn console_name(series_s: bool) -> &'static str {
+@@ -543,7 +558,7 @@ fn console_name(series_s: bool) -> &'static str {
  }
  
  fn view(s: &State) -> View {
@@ -21075,7 +21233,7 @@ index 4fba224..2b23cb9 100644
      let tabs = tabs(s);
      let tab = s.menu.look.tab.min(tabs.len() - 1);
      let list = rows(&tabs[tab]);
-@@ -707,7 +707,7 @@ fn view(s: &State) -> View {
+@@ -707,7 +722,7 @@ fn view(s: &State) -> View {
          ),
          Some(Item::Export) => (
              t("look.share.export.label").to_owned(),
@@ -21084,7 +21242,7 @@ index 4fba224..2b23cb9 100644
              Vec::new(),
              vec![t("look.share.effect").to_owned()],
          ),
-@@ -745,7 +745,7 @@ fn view(s: &State) -> View {
+@@ -745,7 +760,7 @@ fn view(s: &State) -> View {
                  notes.push(t("look.heap.unknown").to_owned());
              }
              if let Some(a) = super::extra::asked() {
@@ -21093,7 +21251,7 @@ index 4fba224..2b23cb9 100644
              }
              (
                  t("look.heap.label").to_owned(),
-@@ -772,7 +772,7 @@ fn view(s: &State) -> View {
+@@ -772,7 +787,7 @@ fn view(s: &State) -> View {
                  vec![t("look.console.next").to_owned()]
              };
              if super::extra::fixed(i) {
@@ -21102,7 +21260,7 @@ index 4fba224..2b23cb9 100644
              }
              (
                  t(&format!("look.start.{}.label", o.key)).to_owned(),
-@@ -794,7 +794,7 @@ fn view(s: &State) -> View {
+@@ -794,7 +809,7 @@ fn view(s: &State) -> View {
              if menu::console_fixed() {
                  notes.push(t("look.console.cli").to_owned());
              }
@@ -21111,7 +21269,7 @@ index 4fba224..2b23cb9 100644
              (
                  t("look.console.label").to_owned(),
                  t("look.console.about").to_owned(),
-@@ -806,10 +806,10 @@ fn view(s: &State) -> View {
+@@ -806,10 +821,10 @@ fn view(s: &State) -> View {
              let opt = &s.opts[o];
              // The default named for whose it is: the game's or the layer's.
              let layer = opt.def.target.layer_default().is_some();
@@ -21124,7 +21282,7 @@ index 4fba224..2b23cb9 100644
              let detail = shown.strip_prefix(short).map(str::trim).and_then(|d| d.strip_prefix('(')).and_then(|d| d.strip_suffix(')'));
              let default_text = match detail {
                  Some(d) if !d.is_empty() => format!("{whose}: {d}"),
-@@ -820,18 +820,18 @@ fn view(s: &State) -> View {
+@@ -820,18 +835,18 @@ fn view(s: &State) -> View {
              let mut notes = Vec::new();
              if matches!(opt.def.key, "scaling_mode" | "upscaler_mode") {
                  let (w, h) = output_size(s);
@@ -21146,7 +21304,7 @@ index 4fba224..2b23cb9 100644
                      } else {
                          super::ours_status(opt.def.target)
                      };
-@@ -908,7 +908,7 @@ fn value_of(opt: &super::Opt) -> Option<f64> {
+@@ -908,7 +923,7 @@ fn value_of(opt: &super::Opt) -> Option<f64> {
  /// The output size chosen (at the next start), else the console's default.
  fn output_size(s: &State) -> (u32, u32) {
      match opt_of(s, "resolution").and_then(value_of) {
@@ -21155,7 +21313,7 @@ index 4fba224..2b23cb9 100644
          None if crate::console::current() == crate::console::Console::SeriesS => (1920, 1080),
          None => (3840, 2160),
      }
-@@ -971,7 +971,7 @@ pub(super) fn show(s: &State) -> bool {
+@@ -971,7 +986,7 @@ pub(super) fn show(s: &State) -> bool {
      if paint(&v, 320, 180).is_none() {
          return false;
      }
@@ -21164,7 +21322,7 @@ index 4fba224..2b23cb9 100644
      true
  }
  
-@@ -1183,7 +1183,7 @@ impl Canvas {
+@@ -1183,7 +1198,7 @@ impl Canvas {
      fn wrap(&mut self, text: &str, font: Font, room: f32) -> Vec<String> {
          let mut lines = Vec::new();
          let mut line = String::new();
@@ -21173,7 +21331,7 @@ index 4fba224..2b23cb9 100644
          let pieces: Vec<String> =
              if cjk { text.chars().map(String::from).collect() } else { text.split_whitespace().map(|w| format!("{w} ")).collect() };
          for p in pieces {
-@@ -1775,7 +1775,7 @@ mod tests {
+@@ -1775,7 +1790,7 @@ mod tests {
          };
          View {
              chinese: false,
@@ -21182,7 +21340,7 @@ index 4fba224..2b23cb9 100644
              tabs: (0..7).map(|i| format!("TAB NUMBER {i}")).collect(),
              tab: 5,
              lines: vec![Line::Heading("H".into()), row("one", Control::Choice), row("two", Control::Switch(true))],
-@@ -1813,11 +1813,11 @@ mod tests {
+@@ -1813,11 +1828,11 @@ mod tests {
          assert!(px.iter().any(|p| p[3] == 204));
      }
  
@@ -25037,10 +25195,10 @@ index 11177e2..acd1fa7 100644
     - Your **GPU model + VRAM**, **driver version**, **CPU**, and **RAM**
     - Whether you launched **`series-s.cmd`** or **`series-x.cmd`**
 diff --git a/locales/de.json b/locales/de.json
-index 2a6f3a9..7ac9368 100644
+index 2a6f3a9..3afe28b 100644
 --- a/locales/de.json
 +++ b/locales/de.json
-@@ -9,7 +9,7 @@
+@@ -9,12 +9,14 @@
          "de-LU"
      ],
      "messages": {
@@ -25049,7 +25207,14 @@ index 2a6f3a9..7ac9368 100644
          "advisor.nv_heap_warn": "[advisor] Der NVIDIA-Shader-Heap steht auf Standard 512 MiB (kann 0x887A0005 Device-Lost-Abstürze auslösen).",
          "advisor.ram_below_rated": "[advisor] Desktop-RAM läuft mit {0} MT/s (Nennwert {1} MT/s — XMP/EXPO ist im BIOS offenbar aus).",
          "controls.about.keyboard_driving": "Wenn aktiviert, steuern W/S Gas und Bremse in Autos, Booten und Motorrädern. Ein Neustart des Spiels ist erforderlich.",
-@@ -36,12 +36,12 @@
+         "controls.keyboard_driving.label": "Tastatursteuerung",
+         "controls.saved.keyboard_driving": "Tastatursteuerung -> {0} (in {1} gespeichert; Neustart erforderlich).",
++        "look.camera.direct": "Direkt 1:1",
++        "look.camera.stick": "Wie ein Stick",
+         "look.color.black": "Schwarz",
+         "look.color.brown": "Braun",
+         "look.color.forest": "Waldgrün",
+@@ -36,12 +38,12 @@
          "look.corner.top_left": "Oben links",
          "look.corner.top_right": "Oben rechts",
          "look.default.layer": "Standard: der Wert, den die Schicht wählt (in Klammern).",
@@ -25064,7 +25229,35 @@ index 2a6f3a9..7ac9368 100644
          "look.foot.back": "Zurück",
          "look.foot.new": "Neues Menü",
          "look.foot.reset_all": "Alles zurücksetzen",
-@@ -113,7 +113,7 @@
+@@ -77,6 +79,8 @@
+         "look.preset.performance.no_backup": "Keine gespeicherten Grafikeinstellungen zum Wiederherstellen.",
+         "look.preset.performance.restore": "Vorherige Werte wiederherstellen",
+         "look.preset.performance.restored": "Vorherige Grafikeinstellungen wiederhergestellt.",
++        "look.priority.below": "Unter normal",
++        "look.priority.normal": "Normal",
+         "look.prompts.keys": "Tastatur",
+         "look.res.needs_upscaler": "Nur mit DLSS oder FSR aktiv; sonst bestimmt die Renderskalierung die Größe.",
+         "look.res.output": "Ausgabe: {0}. Jeder Wert zeigt die sich ergebende Rendergröße.",
+@@ -93,6 +97,7 @@
+         "look.section.blur": "Bewegungsunschärfe",
+         "look.section.camera": "Kamera",
+         "look.section.compat": "Kompatibilitätsmods",
++        "look.section.compile": "Shader-Kompilierung und Pipelines",
+         "look.section.detail": "Detail",
+         "look.section.generation": "Bildgenerierung",
+         "look.section.image": "Bild",
+@@ -104,16 +109,18 @@
+         "look.section.mouse": "Maus",
+         "look.section.other": "Sonstiges",
+         "look.section.output": "Ausgabe",
++        "look.section.pacing": "Frame-Pacing",
+         "look.section.pad": "Controller",
+         "look.section.panel_small": "Kleine Anzeige",
+         "look.section.panels": "Leistungsanzeigen",
++        "look.section.streaming": "Streaming",
+         "look.section.untested": "Ungetestet: vom Titel gelesen, Wirkung hier unbekannt",
+         "look.section.upscaler": "Hochskalierer",
+         "look.section.vehicle": "Fahrzeug",
          "look.see.about": "Wie viel vom Spiel durch den Menühintergrund zu sehen ist. Text und Bedienelemente bleiben deckend.",
          "look.see.label": "Transparenz des Menühintergrunds",
          "look.share.effect": "Die meisten Einstellungen gelten sofort; was auf den nächsten Start wartet, nennt die Meldung nach dem Import.",
@@ -25073,16 +25266,45 @@ index 2a6f3a9..7ac9368 100644
          "look.share.export.label": "Einstellungen exportieren",
          "look.share.export.value": "Jetzt exportieren",
          "look.share.import.about": "Liest eine exportierte .ini aus dem Windows-Dialog und wendet sie an. Unbekannte Schlüssel werden ignoriert; ungültige Werte, Ordner und Pfade werden übersprungen.",
-@@ -135,7 +135,7 @@
+@@ -135,18 +142,36 @@
          "look.start.ds_trigger_strength.label": "DualSense-Triggerstärke",
          "look.start.ds_triggers.about": "Sendet die Trigger-Effekte und -Vibration des Spiels an einen DualSense.",
          "look.start.ds_triggers.label": "Adaptive Trigger des DualSense",
 -        "look.start.fg_backend.about": "Wer die von DLSS erzeugten Bilder ausgibt und taktet: larps eigener Taktgeber oder NVIDIA Streamline (gleichmäßigere Bildzeiten). Streamline braucht seine DLLs (sl.interposer.dll und seine Plugins) in einem Ordner streamline neben larp.exe oder dort, wohin LARP_STREAMLINE_DIR zeigt. Gilt ab dem nächsten Start.",
++        "look.start.dstorage_workers.about": "Threads, die die gestreamten Daten des Spiels entpacken. Standard: nach Prozessoren und Speicher. Ab dem nächsten Start.",
++        "look.start.dstorage_workers.label": "Streaming-Threads",
++        "look.start.even_pacing.about": "Jedes Bild beginnt frühestens ein Bildintervall nach dem letzten und wird nach einem langsamen nie gehetzt: ruhigere Bewegung beim Drehen der Kamera. In NonbigR standardmäßig an. Ab dem nächsten Start.",
++        "look.start.even_pacing.label": "Gleichmäßiges Frame-Pacing",
 +        "look.start.fg_backend.about": "Wer die von DLSS erzeugten Bilder ausgibt und taktet: nonbigrs eigener Taktgeber oder NVIDIA Streamline (gleichmäßigere Bildzeiten). Streamline braucht seine DLLs (sl.interposer.dll und seine Plugins) in einem Ordner streamline neben nonbigr-runtime.exe oder dort, wohin NONBIGR_STREAMLINE_DIR zeigt. Gilt ab dem nächsten Start.",
          "look.start.fg_backend.label": "Takt der Bildgenerierung",
++        "look.start.fg_hudless.about": "Die Bildgenerierung erhält das Bild ohne HUD, damit das HUD nicht verschmiert. Nur ausschalten, wenn generierte Bilder falsch aussehen. Ab dem nächsten Start.",
++        "look.start.fg_hudless.label": "HUD aus generierten Bildern halten",
          "look.start.fixed": "Durch Umgebung oder Befehlszeile festgelegt: hier nicht geändert.",
          "look.start.fixed_by": "Durch {0} festgelegt: die Wahl im Menü wird nicht verwendet.",
-@@ -155,12 +155,12 @@
+         "look.start.graphics_preset.about": "Wendet ein umkehrbares Grafikprofil an: Upscaling-Modus Ultra Performance und Texturdetails zwei Stufen niedriger. Auflösung, Frame Generation, Speicherbudgets und andere Einstellungen bleiben unverändert. A wendet an oder stellt die vorherigen Werte wieder her.",
+         "look.start.graphics_preset.label": "Leistungsprofil",
+         "look.start.haptics_gain.about": "Sofortige Verstärkung (in dB) für USB-DualSense-PadHaptics. Standard ist +8 dB.",
+         "look.start.haptics_gain.label": "DualSense-Haptik-Pegel",
++        "look.start.hdr.about": "HDR10-Ausgabe, wenn Windows-HDR für den Bildschirm an ist. Ab dem nächsten Start.",
++        "look.start.hdr.label": "HDR10-Ausgabe",
+         "look.start.invert_y.about": "Maus nach vorn bewegen blickt nach unten.",
+         "look.start.invert_y.label": "Maus-Y-Achse umkehren",
++        "look.start.keep_all_pipelines.about": "Behält jede vorbereitete Grafik-Pipeline im Speicher. Nur für PCs mit 64 GB RAM oder mehr. Ab dem nächsten Start.",
++        "look.start.keep_all_pipelines.label": "Alle Pipelines behalten (64 GB RAM)",
++        "look.start.keep_drawn_pipelines.about": "Behält die Pipelines früherer Sitzungen im Speicher, damit sie beim nächsten Zeichnen nicht ruckeln. Pausiert bei knappem Windows-Commit. Ab dem nächsten Start.",
++        "look.start.keep_drawn_pipelines.label": "Gezeichnete Pipelines behalten",
++        "look.start.keep_world_load.about": "Behält die Pipelines, die das Spiel beim Laden der Welt erstellt (bis 256). Kostet Speicher. Ab dem nächsten Start.",
++        "look.start.keep_world_load.label": "Pipelines des Weltladens behalten",
++        "look.start.kept_mips.about": "Speicher für ungenutzte Texturstufen, damit ein erneut besuchter Ort sie nicht neu liest. Aus gibt den Speicher frei. Ab dem nächsten Start.",
++        "look.start.kept_mips.label": "Behaltene Texturstufen",
+         "look.start.mfg_unlocker.about": "Lädt den Multi-Frame-Generation-Unlocker (winmm.dll im Ordner mfg), für Karten ohne DLSS-Multi-Frame-Generierung. Benötigt die Dateien von NVIDIA Streamline (sl.interposer.dll und ihre Plugins) im Ordner streamline.",
+         "look.start.mfg_unlocker.label": "MFG Unlocker",
++        "look.start.mouse_camera.about": "Direkt: die Maus dreht die Kamera 1:1, ohne Totzone und Glättung des Sticks. Wie ein Stick: die Maus bewegt den rechten Stick. Ab dem nächsten Start.",
++        "look.start.mouse_camera.label": "Mauskamera",
+         "look.start.panel_color.about": "Die Farbe des Hintergrunds hinter den Anzeigen. Wird sofort angewendet.",
+         "look.start.panel_color.label": "Anzeigefarbe",
+         "look.start.panel_corner.about": "Die Ecke, in der die kleine und die mittlere Anzeige sitzen. Wird sofort angewendet.",
+@@ -155,14 +180,22 @@
          "look.start.panel_opacity.label": "Anzeigehintergrund",
          "look.start.panel_scale.about": "Wie groß die Anzeigen und ihre Schrift sind. Die mittlere Anzeige ist bei 100 % so hoch, wie der Bildschirm erlaubt; weniger macht sie kleiner. Wird sofort angewendet.",
          "look.start.panel_scale.label": "Größe der Anzeigen",
@@ -25095,19 +25317,33 @@ index 2a6f3a9..7ac9368 100644
 -        "look.start.perf_overlay.label": "Leistungsanzeige beim Start (F9)",
 +        "look.start.perf_overlay.about": "Die Größe der Leistungsanzeige ab dem Start. F3/F9 wechselt im Spiel zwischen klein, mittel, groß und aus.",
 +        "look.start.perf_overlay.label": "Leistungsanzeige beim Start (F3/F9)",
++        "look.start.pipeline_hold_priority.about": "Priorität der Kompilier-Threads, während das Spiel am ersten Bildschirm wartet. Normal ist etwas schneller. Ab dem nächsten Start.",
++        "look.start.pipeline_hold_priority.label": "Priorität der ersten Kompilierung",
++        "look.start.pipeline_wait.about": "Wie lange ein Bild auf eine noch entstehende Pipeline warten darf, statt den Draw auszulassen. Ein paar ms verbergen Pop-in, kosten aber kleine Ruckler. Ab dem nächsten Start.",
++        "look.start.pipeline_wait.label": "Pipeline-Wartezeit pro Bild",
++        "look.start.preload_threads.about": "Prozessoren, die die Shader des Spiels im Hintergrund übersetzen. Mehr: erster Start schneller; weniger: weniger Last beim Spielen. Ab dem nächsten Start.",
++        "look.start.preload_threads.label": "Shader-Kompilier-Threads",
          "look.start.prompts.about": "Welche Tasten das Spiel zeigt: nach angeschlossenem Controller (auto), Xbox, PlayStation oder Tastatur.",
          "look.start.prompts.label": "Tastensymbole",
++        "look.start.quad_prewarm.about": "Bereitet auch die gerasterte Einblend-Variante jeder Pipeline vor. Weniger Ruckler beim Einblenden; mehr Speicher und längere erste Kompilierung. Ab dem nächsten Start.",
++        "look.start.quad_prewarm.label": "Einblend-Varianten vorbereiten",
          "look.start.sensitivity.about": "Wie weit sich die Kamera pro Mausbewegung dreht (1 ist Standard).",
-@@ -189,7 +189,7 @@
+         "look.start.sensitivity.label": "Mausempfindlichkeit",
+         "look.start.stream_budget.about": "Speicher für gestreamte Texturen und Geometrie statt dem der Konsole: für Karten mit weniger Speicher senken.",
+@@ -189,7 +222,11 @@
          "look.text.medium": "Mittel",
          "look.text.small": "Klein",
          "look.text.xlarge": "Sehr groß",
 -        "look.title": "LARP EINSTELLUNGEN",
++        "look.threads.high": "Hoch (drei Viertel)",
++        "look.threads.low": "Niedrig (ein Viertel der Prozessoren)",
++        "look.threads.max": "Max (alle)",
++        "look.threads.medium": "Mittel (die Hälfte)",
 +        "look.title": "NONBIGR EINSTELLUNGEN",
          "menu.choice.1_level_down": "1 Stufe tiefer",
          "menu.choice.2_levels_down": "2 Stufen tiefer",
          "menu.choice.auto": "auto",
-@@ -212,7 +212,7 @@
+@@ -212,7 +249,7 @@
          "menu.effect.now": "Wirkt sofort.",
          "menu.effect.reset": "Wirkt sofort: Der Titel erstellt die Renderer-Ressourcen neu.",
          "menu.effect.start": "Wirkt beim nächsten Start ({0}).",
@@ -25116,7 +25352,7 @@ index 2a6f3a9..7ac9368 100644
          "menu.hints.edit": "Links/Rechts wählen   A/Enter setzen   B/Esc abbrechen",
          "menu.note.fixed_by_env": "Durch {0} in der Umgebung festgelegt: hier nicht änderbar.",
          "menu.page.picture": "Bild",
-@@ -234,12 +234,19 @@
+@@ -234,12 +271,19 @@
          "perf.1pct_low": "1%-Low",
          "perf.compiling": "kompiliert",
          "perf.compiling_detail": "{0} aktiv, {1} wartend",
@@ -25136,7 +25372,7 @@ index 2a6f3a9..7ac9368 100644
          "pool.alias_pool": "Alias-Pool",
          "pool.bind": "Bind-Tabellen",
          "pool.copies": "Titel-Kopien",
-@@ -378,7 +385,7 @@
+@@ -378,7 +422,7 @@
          "setting.taa.label": "Temporales AA",
          "setting.tessellation.about": "Tessellation-Stufe.",
          "setting.tessellation.label": "Tessellation",
@@ -25146,10 +25382,10 @@ index 2a6f3a9..7ac9368 100644
          "setting.texture_distance_all.about": "Texturdetail-Distanzskala für alle Texturen.",
          "setting.texture_distance_all.label": "Texturdistanz, alle",
 diff --git a/locales/en.json b/locales/en.json
-index 73a6dd1..071d72e 100644
+index 73a6dd1..02a8c5c 100644
 --- a/locales/en.json
 +++ b/locales/en.json
-@@ -6,7 +6,7 @@
+@@ -6,12 +6,14 @@
          "en-GB"
      ],
      "messages": {
@@ -25158,7 +25394,14 @@ index 73a6dd1..071d72e 100644
          "advisor.nv_heap_warn": "[advisor] NVIDIA shader heap is at default 512 MiB (can cause 0x887A0005 Device Lost crashes).",
          "advisor.ram_below_rated": "[advisor] Desktop RAM is running at {0} MT/s (rated {1} MT/s — XMP/EXPO appears off in BIOS).",
          "controls.about.keyboard_driving": "When enabled, W/S control throttle and brake in cars, boats and bikes. Requires a game restart.",
-@@ -33,12 +33,12 @@
+         "controls.keyboard_driving.label": "Keyboard driving",
+         "controls.saved.keyboard_driving": "Keyboard driving -> {0} (saved to {1}; restart required).",
++        "look.camera.direct": "Direct 1:1",
++        "look.camera.stick": "As a stick",
+         "look.color.black": "Black",
+         "look.color.brown": "Brown",
+         "look.color.forest": "Forest green",
+@@ -33,12 +35,12 @@
          "look.corner.top_left": "Top left",
          "look.corner.top_right": "Top right",
          "look.default.layer": "Default: the value the layer picks (shown in brackets).",
@@ -25173,7 +25416,35 @@ index 73a6dd1..071d72e 100644
          "look.foot.back": "Back",
          "look.foot.new": "New menu",
          "look.foot.reset_all": "Reset all",
-@@ -110,7 +110,7 @@
+@@ -74,6 +76,8 @@
+         "look.preset.performance.no_backup": "There are no saved graphics settings to restore.",
+         "look.preset.performance.restore": "Restore previous",
+         "look.preset.performance.restored": "Previous graphics settings restored.",
++        "look.priority.below": "Below normal",
++        "look.priority.normal": "Normal",
+         "look.prompts.keys": "Keyboard",
+         "look.res.needs_upscaler": "Only used with DLSS or FSR on; the render scale sets the size otherwise.",
+         "look.res.output": "Output: {0}. Each value shows the render size it gives.",
+@@ -90,6 +94,7 @@
+         "look.section.blur": "Motion blur",
+         "look.section.camera": "Camera",
+         "look.section.compat": "Compatibility mods",
++        "look.section.compile": "Shader compilation and pipelines",
+         "look.section.detail": "Detail",
+         "look.section.generation": "Frame generation",
+         "look.section.image": "Picture",
+@@ -101,16 +106,18 @@
+         "look.section.mouse": "Mouse",
+         "look.section.other": "Other",
+         "look.section.output": "Output",
++        "look.section.pacing": "Frame pacing",
+         "look.section.pad": "Controller",
+         "look.section.panel_small": "Small panel",
+         "look.section.panels": "Performance panels",
++        "look.section.streaming": "Streaming",
+         "look.section.untested": "Untested: read by the title, their effect here is not known",
+         "look.section.upscaler": "Upscaler",
+         "look.section.vehicle": "Vehicle",
          "look.see.about": "How much of the game shows through the menu's background. The text and the controls stay solid.",
          "look.see.label": "Menu background transparency",
          "look.share.effect": "Most settings apply at once; the ones that wait for the next start are said after the import.",
@@ -25182,16 +25453,45 @@ index 73a6dd1..071d72e 100644
          "look.share.export.label": "Export settings",
          "look.share.export.value": "Export now",
          "look.share.import.about": "Reads an exported .ini chosen in the Windows dialog and applies it. Unknown keys are ignored; invalid values, folders and paths are skipped.",
-@@ -132,7 +132,7 @@
+@@ -132,18 +139,36 @@
          "look.start.ds_trigger_strength.label": "DualSense trigger intensity",
          "look.start.ds_triggers.about": "Sends the game’s trigger effects and trigger rumble to a DualSense.",
          "look.start.ds_triggers.label": "DualSense adaptive triggers",
 -        "look.start.fg_backend.about": "Who presents and paces DLSS's generated frames: larp's own pacer, or NVIDIA Streamline (steadier frame times). Streamline needs its DLLs (sl.interposer.dll and its plugins) in a streamline folder beside larp.exe or where LARP_STREAMLINE_DIR says. Takes effect at the next start.",
++        "look.start.dstorage_workers.about": "Threads that decompress the game's streamed data. Default: by processors and memory. More can load areas faster when driving quickly. Next start.",
++        "look.start.dstorage_workers.label": "Streaming threads",
++        "look.start.even_pacing.about": "Each frame starts at least one frame interval after the last and is never rushed to catch up after a slow one: steadier motion while the camera turns, at times a lower peak rate. On by default in NonbigR. Takes effect at the next start.",
++        "look.start.even_pacing.label": "Even frame pacing",
 +        "look.start.fg_backend.about": "Who presents and paces DLSS's generated frames: nonbigr's own pacer, or NVIDIA Streamline (steadier frame times). Streamline needs its DLLs (sl.interposer.dll and its plugins) in a streamline folder beside nonbigr-runtime.exe or where NONBIGR_STREAMLINE_DIR says. Takes effect at the next start.",
          "look.start.fg_backend.label": "Frame generation pacing",
++        "look.start.fg_hudless.about": "Frame generation gets the picture without the HUD, so the HUD does not smear. Turn off only if generated frames look wrong. Next start.",
++        "look.start.fg_hudless.label": "Keep the HUD out of generated frames",
          "look.start.fixed": "Fixed by the environment or the command line: not changed here.",
          "look.start.fixed_by": "Fixed by {0}: the menu’s choice is not used.",
-@@ -152,12 +152,12 @@
+         "look.start.graphics_preset.about": "Applies a reversible graphics preset: ultra-performance upscaling and textures two levels down. It leaves resolution, frame generation, memory budgets and other settings unchanged. Press A to apply or restore the previous values.",
+         "look.start.graphics_preset.label": "Performance preset",
+         "look.start.haptics_gain.about": "Live actuator gain (in dB) for USB DualSense PadHaptics. Default is +8 dB.",
+         "look.start.haptics_gain.label": "DualSense haptics gain",
++        "look.start.hdr.about": "HDR10 output when Windows HDR is on for the display. Next start.",
++        "look.start.hdr.label": "HDR10 output",
+         "look.start.invert_y.about": "Moving the mouse forward looks down.",
+         "look.start.invert_y.label": "Invert mouse Y axis",
++        "look.start.keep_all_pipelines.about": "Keeps every prepared graphics pipeline in memory. Only for PCs with 64 GB or more of RAM. Next start.",
++        "look.start.keep_all_pipelines.label": "Keep every pipeline (64 GB RAM)",
++        "look.start.keep_drawn_pipelines.about": "Keeps in memory the pipelines earlier sessions drew, so they do not hitch the first time they are drawn again. Pauses itself when Windows runs low on commit. Next start.",
++        "look.start.keep_drawn_pipelines.label": "Keep drawn pipelines",
++        "look.start.keep_world_load.about": "Keeps the pipelines the game makes while its world loads (up to 256), so the first frames in the world do not make them again. Costs memory. Next start.",
++        "look.start.keep_world_load.label": "Keep world-load pipelines",
++        "look.start.kept_mips.about": "Memory for texture levels not in use, so a revisited area does not read them again. Off frees that memory. Default: a share of the card's budget. Next start.",
++        "look.start.kept_mips.label": "Kept texture levels",
+         "look.start.mfg_unlocker.about": "Enables the built-in multi-frame generation unlocker (2x to 6x on RTX 40/50) and loads an external mfg\\ DLL if present (RTX 30/20, needs NVIDIA Streamline's files in the streamline folder).",
+         "look.start.mfg_unlocker.label": "MFG Unlocker",
++        "look.start.mouse_camera.about": "Direct: the mouse turns the camera 1:1, without the stick's dead zone and smoothing. As a stick: the mouse moves the right stick, as before. Next start.",
++        "look.start.mouse_camera.label": "Mouse camera",
+         "look.start.panel_color.about": "The colour of the background behind the panels. Applied at once.",
+         "look.start.panel_color.label": "Panel colour",
+         "look.start.panel_corner.about": "The corner the small and medium panels sit in. Applied at once.",
+@@ -152,14 +177,22 @@
          "look.start.panel_opacity.label": "Panel background",
          "look.start.panel_scale.about": "How large the panels and their letters are. The medium panel at 100 % is as tall as the screen takes; less makes it smaller. Applied at once.",
          "look.start.panel_scale.label": "Panels size",
@@ -25204,19 +25504,33 @@ index 73a6dd1..071d72e 100644
 -        "look.start.perf_overlay.label": "Performance panel at start (F9)",
 +        "look.start.perf_overlay.about": "The size the performance panel shows at from the start. F3/F9 goes through small, medium, large and off while playing.",
 +        "look.start.perf_overlay.label": "Performance panel at start (F3/F9)",
++        "look.start.pipeline_hold_priority.about": "Priority of the compile threads while the game waits at its first screen. Normal is a little faster and competes with everything else on the PC. Next start.",
++        "look.start.pipeline_hold_priority.label": "First compile priority",
++        "look.start.pipeline_wait.about": "How long a frame may wait for a pipeline still being made, instead of skipping the draw. Off: draws whose pipeline is not ready are skipped for a frame or two. A few ms hides pop-in at the cost of small hitches. Next start.",
++        "look.start.pipeline_wait.label": "Pipeline wait per frame",
++        "look.start.preload_threads.about": "Processors used to translate and compile the game's shaders in the background. More: the first start finishes sooner; fewer: less load while playing. Auto picks by processors and memory. Next start.",
++        "look.start.preload_threads.label": "Shader compile threads",
          "look.start.prompts.about": "Which buttons the game shows: chosen by the controller connected (auto), Xbox, PlayStation or keyboard keys.",
          "look.start.prompts.label": "Button icons",
++        "look.start.quad_prewarm.about": "Also prepares the dithered fade-in variant of every pipeline that can have one, not only those seen before. Fewer hitches as objects fade in; more memory and a longer first compile. Next start.",
++        "look.start.quad_prewarm.label": "Prepare fade-in variants",
          "look.start.sensitivity.about": "How far the camera turns for the mouse’s movement (1 is the layer’s default).",
-@@ -186,7 +186,7 @@
+         "look.start.sensitivity.label": "Mouse sensitivity",
+         "look.start.stream_budget.about": "Memory the game streams textures and geometry into, in place of the console’s: lower it for a card with less memory.",
+@@ -186,7 +219,11 @@
          "look.text.medium": "Medium",
          "look.text.small": "Small",
          "look.text.xlarge": "Extra large",
 -        "look.title": "LARP SETTINGS",
++        "look.threads.high": "High (three quarters)",
++        "look.threads.low": "Low (a quarter of the processors)",
++        "look.threads.max": "Max (all)",
++        "look.threads.medium": "Medium (half)",
 +        "look.title": "NONBIGR SETTINGS",
          "menu.choice.1_level_down": "1 level down",
          "menu.choice.2_levels_down": "2 levels down",
          "menu.choice.auto": "auto",
-@@ -209,7 +209,7 @@
+@@ -209,7 +246,7 @@
          "menu.effect.now": "Takes effect at once.",
          "menu.effect.reset": "Takes effect at once: the title makes its renderer's resources again.",
          "menu.effect.start": "Takes effect at the next start ({0}).",
@@ -25225,7 +25539,7 @@ index 73a6dd1..071d72e 100644
          "menu.hints.edit": "Left/Right choose   A/Enter set   B/Esc cancel",
          "menu.note.fixed_by_env": "Fixed by {0} in the environment: not changed here.",
          "menu.page.picture": "Picture",
-@@ -231,12 +231,19 @@
+@@ -231,12 +268,19 @@
          "perf.1pct_low": "1% low",
          "perf.compiling": "compiling",
          "perf.compiling_detail": "{0} now, {1} queued",
@@ -25245,7 +25559,7 @@ index 73a6dd1..071d72e 100644
          "pool.alias_pool": "alias pool, shared",
          "pool.bind": "bind scratch, tables",
          "pool.copies": "title memory copies",
-@@ -375,7 +382,7 @@
+@@ -375,7 +419,7 @@
          "setting.taa.label": "Temporal anti-aliasing",
          "setting.tessellation.about": "Tessellation level.",
          "setting.tessellation.label": "Tessellation",
@@ -25254,7 +25568,7 @@ index 73a6dd1..071d72e 100644
          "setting.texture_detail.label": "Texture detail",
          "setting.texture_distance_all.about": "Texture detail distance scale, all textures.",
          "setting.texture_distance_all.label": "Texture distance, all",
-@@ -419,7 +426,7 @@
+@@ -419,7 +463,7 @@
          "setting.tree_quality.label": "Tree quality",
          "setting.tree_tessellation_enabled.about": "Tessellation of trees.",
          "setting.tree_tessellation_enabled.label": "Tree tessellation",
@@ -25264,10 +25578,10 @@ index 73a6dd1..071d72e 100644
          "setting.upscaler_mode.about": "Render size while DLSS, FSR or DittoSR upscales, each side as a part of the output's: native 1 (anti-aliasing alone), ultra quality 0.77, quality 0.667, balanced 0.58, performance 0.5, ultra performance 0.333, to the nearest multiple of 16 pixels.",
          "setting.upscaler_mode.label": "Upscaler mode",
 diff --git a/locales/es.json b/locales/es.json
-index b866298..6fdef34 100644
+index b866298..646adb4 100644
 --- a/locales/es.json
 +++ b/locales/es.json
-@@ -7,7 +7,7 @@
+@@ -7,12 +7,14 @@
          "es-419"
      ],
      "messages": {
@@ -25276,7 +25590,14 @@ index b866298..6fdef34 100644
          "advisor.nv_heap_warn": "[asesor] La memoria de shaders de NVIDIA está en 512 MiB por defecto (puede causar cierres 0x887A0005 Device Lost).",
          "advisor.ram_below_rated": "[asesor] La RAM funciona a {0} MT/s (su valor es {1} MT/s; XMP/EXPO parece desactivado en la BIOS).",
          "controls.about.keyboard_driving": "Al activarla, W/S controlan el acelerador y el freno en coches, barcos y motos. Requiere reiniciar el juego.",
-@@ -34,12 +34,12 @@
+         "controls.keyboard_driving.label": "Conducción con teclado",
+         "controls.saved.keyboard_driving": "Conducción con teclado -> {0} (guardado en {1}; requiere reiniciar).",
++        "look.camera.direct": "Directa 1:1",
++        "look.camera.stick": "Como un stick",
+         "look.color.black": "Negro",
+         "look.color.brown": "Marrón",
+         "look.color.forest": "Verde bosque",
+@@ -34,12 +36,12 @@
          "look.corner.top_left": "Arriba a la izquierda",
          "look.corner.top_right": "Arriba a la derecha",
          "look.default.layer": "Por defecto: el valor que elige la capa (entre paréntesis).",
@@ -25291,7 +25612,35 @@ index b866298..6fdef34 100644
          "look.foot.back": "Volver",
          "look.foot.new": "Menú nuevo",
          "look.foot.reset_all": "Restablecer todo",
-@@ -111,7 +111,7 @@
+@@ -75,6 +77,8 @@
+         "look.preset.performance.no_backup": "No hay ajustes gráficos guardados para restaurar.",
+         "look.preset.performance.restore": "Restaurar valores anteriores",
+         "look.preset.performance.restored": "Se restauraron los ajustes gráficos anteriores.",
++        "look.priority.below": "Por debajo de lo normal",
++        "look.priority.normal": "Normal",
+         "look.prompts.keys": "Teclado",
+         "look.res.needs_upscaler": "Solo se usa con DLSS o FSR activo; si no, la escala de render fija el tamaño.",
+         "look.res.output": "Salida: {0}. Cada valor muestra la resolución interna que da.",
+@@ -91,6 +95,7 @@
+         "look.section.blur": "Desenfoque de movimiento",
+         "look.section.camera": "Cámara",
+         "look.section.compat": "Mods de compatibilidad",
++        "look.section.compile": "Compilación de shaders y pipelines",
+         "look.section.detail": "Detalle",
+         "look.section.generation": "Generación de fotogramas",
+         "look.section.image": "Imagen",
+@@ -102,16 +107,18 @@
+         "look.section.mouse": "Ratón",
+         "look.section.other": "Otros",
+         "look.section.output": "Salida",
++        "look.section.pacing": "Ritmo de fotogramas",
+         "look.section.pad": "Mando",
+         "look.section.panel_small": "Panel pequeño",
+         "look.section.panels": "Paneles de rendimiento",
++        "look.section.streaming": "Streaming",
+         "look.section.untested": "Sin probar: las lee el juego, su efecto aquí no se conoce",
+         "look.section.upscaler": "Escalador",
+         "look.section.vehicle": "Vehículo",
          "look.see.about": "Cuánto del juego se ve a través del fondo del menú. El texto y los controles quedan sólidos.",
          "look.see.label": "Transparencia del fondo del menú",
          "look.share.effect": "La mayoría de los ajustes se aplican al instante; los que esperan al siguiente inicio se indican tras la importación.",
@@ -25300,16 +25649,45 @@ index b866298..6fdef34 100644
          "look.share.export.label": "Exportar ajustes",
          "look.share.export.value": "Exportar ahora",
          "look.share.import.about": "Lee un .ini exportado, elegido en el diálogo de Windows, y lo aplica. Las claves desconocidas se ignoran; los valores no válidos, las carpetas y las rutas se omiten.",
-@@ -133,7 +133,7 @@
+@@ -133,18 +140,36 @@
          "look.start.ds_trigger_strength.label": "Intensidad de gatillos DualSense",
          "look.start.ds_triggers.about": "Envía al DualSense los efectos y la vibración de gatillos del juego.",
          "look.start.ds_triggers.label": "Gatillos adaptativos del DualSense",
 -        "look.start.fg_backend.about": "Quién presenta y reparte los fotogramas generados por DLSS: el reparto propio de larp o NVIDIA Streamline (tiempos de fotograma más estables). Streamline necesita sus DLL (sl.interposer.dll y sus complementos) en una carpeta streamline junto a larp.exe o donde diga LARP_STREAMLINE_DIR. Se aplica en el próximo inicio.",
++        "look.start.dstorage_workers.about": "Hilos que descomprimen los datos del juego. Por defecto: según procesadores y memoria. Al próximo inicio.",
++        "look.start.dstorage_workers.label": "Hilos de streaming",
++        "look.start.even_pacing.about": "Cada fotograma empieza al menos un intervalo después del anterior y nunca se apresura tras uno lento: movimiento más estable al girar la cámara. Activado por defecto en NonbigR. Al próximo inicio.",
++        "look.start.even_pacing.label": "Ritmo de fotogramas uniforme",
 +        "look.start.fg_backend.about": "Quién presenta y reparte los fotogramas generados por DLSS: el reparto propio de nonbigr o NVIDIA Streamline (tiempos de fotograma más estables). Streamline necesita sus DLL (sl.interposer.dll y sus complementos) en una carpeta streamline junto a nonbigr-runtime.exe o donde diga NONBIGR_STREAMLINE_DIR. Se aplica en el próximo inicio.",
          "look.start.fg_backend.label": "Reparto de la generación de fotogramas",
++        "look.start.fg_hudless.about": "La generación de fotogramas recibe la imagen sin HUD para que el HUD no se emborrone. Desactívalo solo si los fotogramas generados se ven mal. Al próximo inicio.",
++        "look.start.fg_hudless.label": "Excluir el HUD de los fotogramas generados",
          "look.start.fixed": "Fijado por el entorno o la línea de órdenes: aquí no se cambia.",
          "look.start.fixed_by": "Fijado por {0}: no se usa la elección del menú.",
-@@ -153,12 +153,12 @@
+         "look.start.graphics_preset.about": "Aplica un perfil gráfico reversible: escalado Ultra Performance y texturas dos niveles más bajas. No cambia la resolución, la generación de fotogramas, los presupuestos de memoria ni otros ajustes. Pulsa A para aplicar o restaurar los valores anteriores.",
+         "look.start.graphics_preset.label": "Perfil de rendimiento",
+         "look.start.haptics_gain.about": "Ganancia en vivo (en dB) para la háptica USB PadHaptics del DualSense. Por defecto +8 dB.",
+         "look.start.haptics_gain.label": "Ganancia háptica DualSense",
++        "look.start.hdr.about": "Salida HDR10 cuando el HDR de Windows está activado para la pantalla. Al próximo inicio.",
++        "look.start.hdr.label": "Salida HDR10",
+         "look.start.invert_y.about": "Mover el ratón hacia delante mira hacia abajo.",
+         "look.start.invert_y.label": "Invertir el eje Y del ratón",
++        "look.start.keep_all_pipelines.about": "Mantiene en memoria cada pipeline gráfico preparado. Solo para PC con 64 GB de RAM o más. Al próximo inicio.",
++        "look.start.keep_all_pipelines.label": "Conservar todos los pipelines (64 GB RAM)",
++        "look.start.keep_drawn_pipelines.about": "Mantiene en memoria los pipelines de sesiones anteriores para que no den tirones al volver a dibujarse. Se pausa si Windows anda corto de memoria. Al próximo inicio.",
++        "look.start.keep_drawn_pipelines.label": "Conservar pipelines dibujados",
++        "look.start.keep_world_load.about": "Conserva los pipelines que el juego crea al cargar el mundo (hasta 256). Cuesta memoria. Al próximo inicio.",
++        "look.start.keep_world_load.label": "Conservar pipelines de carga del mundo",
++        "look.start.kept_mips.about": "Memoria para niveles de textura sin usar, para no leerlos de nuevo al volver a una zona. Desactivado libera esa memoria. Al próximo inicio.",
++        "look.start.kept_mips.label": "Niveles de textura conservados",
+         "look.start.mfg_unlocker.about": "Carga el desbloqueador de generación multifotograma (winmm.dll en la carpeta mfg), para tarjetas sin generación multifotograma de DLSS. Necesita los archivos de NVIDIA Streamline (sl.interposer.dll y sus plugins) en la carpeta streamline.",
+         "look.start.mfg_unlocker.label": "MFG Unlocker",
++        "look.start.mouse_camera.about": "Directa: el ratón gira la cámara 1:1, sin zona muerta ni suavizado del stick. Como un stick: el ratón mueve el stick derecho. Al próximo inicio.",
++        "look.start.mouse_camera.label": "Cámara con ratón",
+         "look.start.panel_color.about": "El color del fondo de los paneles. Se aplica al momento.",
+         "look.start.panel_color.label": "Color del panel",
+         "look.start.panel_corner.about": "La esquina en la que van los paneles pequeño y mediano. Se aplica al momento.",
+@@ -153,14 +178,22 @@
          "look.start.panel_opacity.label": "Fondo del panel",
          "look.start.panel_scale.about": "El tamaño de los paneles y de sus letras. El mediano al 100 % ocupa todo el alto que cabe; menos lo hace más pequeño. Se aplica al momento.",
          "look.start.panel_scale.label": "Tamaño de los paneles",
@@ -25322,19 +25700,33 @@ index b866298..6fdef34 100644
 -        "look.start.perf_overlay.label": "Panel de rendimiento al iniciar (F9)",
 +        "look.start.perf_overlay.about": "Con qué tamaño se muestra el panel de rendimiento desde el inicio. F3/F9 pasa por pequeño, mediano, grande y apagado mientras juegas.",
 +        "look.start.perf_overlay.label": "Panel de rendimiento al iniciar (F3/F9)",
++        "look.start.pipeline_hold_priority.about": "Prioridad de los hilos de compilación mientras el juego espera en su primera pantalla. Normal es algo más rápido. Al próximo inicio.",
++        "look.start.pipeline_hold_priority.label": "Prioridad de la primera compilación",
++        "look.start.pipeline_wait.about": "Cuánto puede esperar un fotograma a un pipeline que aún se crea, en lugar de omitir el dibujo. Unos ms ocultan apariciones repentinas a costa de pequeños tirones. Al próximo inicio.",
++        "look.start.pipeline_wait.label": "Espera de pipeline por fotograma",
++        "look.start.preload_threads.about": "Procesadores que traducen los shaders del juego en segundo plano. Más: el primer inicio termina antes; menos: menos carga al jugar. Al próximo inicio.",
++        "look.start.preload_threads.label": "Hilos de compilación de shaders",
          "look.start.prompts.about": "Qué botones muestra el juego: según el mando conectado (auto), Xbox, PlayStation o teclas del teclado.",
          "look.start.prompts.label": "Iconos de botones",
++        "look.start.quad_prewarm.about": "Prepara también la variante de aparición tramada de cada pipeline. Menos tirones al aparecer objetos; más memoria y primera compilación más larga. Al próximo inicio.",
++        "look.start.quad_prewarm.label": "Preparar variantes de aparición",
          "look.start.sensitivity.about": "Cuánto gira la cámara al mover el ratón (1 es el valor por defecto).",
-@@ -187,7 +187,7 @@
+         "look.start.sensitivity.label": "Sensibilidad del ratón",
+         "look.start.stream_budget.about": "Memoria en la que el juego carga texturas y geometría, en lugar de la de la consola: bájala en tarjetas con menos memoria.",
+@@ -187,7 +220,11 @@
          "look.text.medium": "Mediano",
          "look.text.small": "Pequeño",
          "look.text.xlarge": "Muy grande",
 -        "look.title": "LARP AJUSTES",
++        "look.threads.high": "Alto (tres cuartos)",
++        "look.threads.low": "Bajo (un cuarto de los procesadores)",
++        "look.threads.max": "Máx. (todos)",
++        "look.threads.medium": "Medio (la mitad)",
 +        "look.title": "NONBIGR AJUSTES",
          "menu.choice.1_level_down": "1 nivel menos",
          "menu.choice.2_levels_down": "2 niveles menos",
          "menu.choice.auto": "auto",
-@@ -210,7 +210,7 @@
+@@ -210,7 +247,7 @@
          "menu.effect.now": "Se aplica al momento.",
          "menu.effect.reset": "Se aplica al momento: el juego vuelve a crear los recursos de su renderizador.",
          "menu.effect.start": "Se aplica en el próximo inicio ({0}).",
@@ -25343,7 +25735,7 @@ index b866298..6fdef34 100644
          "menu.hints.edit": "Izq/Der elegir   A/Intro aplicar   B/Esc cancelar",
          "menu.note.fixed_by_env": "Fijado por {0} en el entorno: aquí no se cambia.",
          "menu.page.picture": "Imagen",
-@@ -232,12 +232,19 @@
+@@ -232,12 +269,19 @@
          "perf.1pct_low": "1% mín.",
          "perf.compiling": "compilando",
          "perf.compiling_detail": "{0} ahora, {1} en cola",
@@ -25363,7 +25755,7 @@ index b866298..6fdef34 100644
          "pool.alias_pool": "grupo de alias, compartido",
          "pool.bind": "borrador de enlaces, tablas",
          "pool.copies": "copias de memoria del juego",
-@@ -376,7 +383,7 @@
+@@ -376,7 +420,7 @@
          "setting.taa.label": "Antialiasing temporal",
          "setting.tessellation.about": "Nivel de teselado.",
          "setting.tessellation.label": "Teselado",
@@ -25373,10 +25765,10 @@ index b866298..6fdef34 100644
          "setting.texture_distance_all.about": "Escala de distancia del detalle de texturas, todas.",
          "setting.texture_distance_all.label": "Distancia de texturas, todas",
 diff --git a/locales/fr.json b/locales/fr.json
-index e49e059..311ccdb 100644
+index e49e059..4da3658 100644
 --- a/locales/fr.json
 +++ b/locales/fr.json
-@@ -9,7 +9,7 @@
+@@ -9,12 +9,14 @@
          "fr-LU"
      ],
      "messages": {
@@ -25385,7 +25777,14 @@ index e49e059..311ccdb 100644
          "advisor.nv_heap_warn": "[advisor] Le tas de shaders NVIDIA est à 512 Mio par défaut (risque de plantage Device Lost 0x887A0005).",
          "advisor.ram_below_rated": "[advisor] La RAM fonctionne à {0} MT/s (nominale {1} MT/s — XMP/EXPO semble désactivé dans le BIOS).",
          "controls.about.keyboard_driving": "Activée, W/S contrôlent l'accélérateur et le frein des voitures, bateaux et motos. Redémarrage du jeu requis.",
-@@ -36,12 +36,12 @@
+         "controls.keyboard_driving.label": "Conduite au clavier",
+         "controls.saved.keyboard_driving": "Conduite au clavier -> {0} (enregistré dans {1} ; redémarrage requis).",
++        "look.camera.direct": "Directe 1:1",
++        "look.camera.stick": "Comme un stick",
+         "look.color.black": "Noir",
+         "look.color.brown": "Marron",
+         "look.color.forest": "Vert forêt",
+@@ -36,12 +38,12 @@
          "look.corner.top_left": "En haut à gauche",
          "look.corner.top_right": "En haut à droite",
          "look.default.layer": "Par défaut : la valeur choisie par la couche (entre parenthèses).",
@@ -25400,7 +25799,35 @@ index e49e059..311ccdb 100644
          "look.foot.back": "Retour",
          "look.foot.new": "Nouveau menu",
          "look.foot.reset_all": "Tout réinitialiser",
-@@ -113,7 +113,7 @@
+@@ -77,6 +79,8 @@
+         "look.preset.performance.no_backup": "Aucun réglage graphique enregistré à restaurer.",
+         "look.preset.performance.restore": "Restaurer les valeurs précédentes",
+         "look.preset.performance.restored": "Les réglages graphiques précédents ont été restaurés.",
++        "look.priority.below": "Inférieure à la normale",
++        "look.priority.normal": "Normale",
+         "look.prompts.keys": "Clavier",
+         "look.res.needs_upscaler": "Utilisé seulement avec DLSS ou FSR actif ; sinon l'échelle de rendu fixe la taille.",
+         "look.res.output": "Sortie : {0}. Chaque valeur montre la taille de rendu obtenue.",
+@@ -93,6 +97,7 @@
+         "look.section.blur": "Flou de mouvement",
+         "look.section.camera": "Caméra",
+         "look.section.compat": "Mods de compatibilité",
++        "look.section.compile": "Compilation des shaders et pipelines",
+         "look.section.detail": "Détail",
+         "look.section.generation": "Génération d’images",
+         "look.section.image": "Image",
+@@ -104,16 +109,18 @@
+         "look.section.mouse": "Souris",
+         "look.section.other": "Autres",
+         "look.section.output": "Sortie",
++        "look.section.pacing": "Cadence des images",
+         "look.section.pad": "Manette",
+         "look.section.panel_small": "Petit panneau",
+         "look.section.panels": "Panneaux de performances",
++        "look.section.streaming": "Streaming",
+         "look.section.untested": "Non testé : lu par le titre, effet ici inconnu",
+         "look.section.upscaler": "Mise à l’échelle",
+         "look.section.vehicle": "Véhicule",
          "look.see.about": "La part du jeu visible à travers le fond du menu. Le texte et les commandes restent opaques.",
          "look.see.label": "Transparence du fond du menu",
          "look.share.effect": "La plupart des réglages s'appliquent aussitôt ; ceux qui attendent le prochain démarrage sont indiqués après l'import.",
@@ -25409,16 +25836,45 @@ index e49e059..311ccdb 100644
          "look.share.export.label": "Exporter les réglages",
          "look.share.export.value": "Exporter maintenant",
          "look.share.import.about": "Lit un .ini exporté, choisi dans la fenêtre Windows, et l'applique. Les clés inconnues sont ignorées ; valeurs invalides, dossiers et chemins sont ignorés.",
-@@ -135,7 +135,7 @@
+@@ -135,18 +142,36 @@
          "look.start.ds_trigger_strength.label": "Intensité des gâchettes DualSense",
          "look.start.ds_triggers.about": "Envoie les effets et vibrations de gâchettes du jeu à une DualSense.",
          "look.start.ds_triggers.label": "Gâchettes adaptatives DualSense",
 -        "look.start.fg_backend.about": "Qui présente et cadence les images générées par DLSS : le cadenceur propre à larp ou NVIDIA Streamline (temps d’image plus réguliers). Streamline a besoin de ses DLL (sl.interposer.dll et ses modules) dans un dossier streamline à côté de larp.exe ou à l’endroit indiqué par LARP_STREAMLINE_DIR. Pris en compte au prochain démarrage.",
++        "look.start.dstorage_workers.about": "Threads qui décompressent les données du jeu. Par défaut : selon processeurs et mémoire. Au prochain démarrage.",
++        "look.start.dstorage_workers.label": "Threads de streaming",
++        "look.start.even_pacing.about": "Chaque image commence au moins un intervalle après la précédente et n’est jamais précipitée après une image lente : mouvement plus stable en tournant la caméra. Activée par défaut dans NonbigR. Au prochain démarrage.",
++        "look.start.even_pacing.label": "Cadence régulière",
 +        "look.start.fg_backend.about": "Qui présente et cadence les images générées par DLSS : le cadenceur propre à nonbigr ou NVIDIA Streamline (temps d’image plus réguliers). Streamline a besoin de ses DLL (sl.interposer.dll et ses modules) dans un dossier streamline à côté de nonbigr-runtime.exe ou à l’endroit indiqué par NONBIGR_STREAMLINE_DIR. Pris en compte au prochain démarrage.",
          "look.start.fg_backend.label": "Rythme de la génération d’images",
++        "look.start.fg_hudless.about": "La génération d’images reçoit l’image sans HUD, pour que le HUD ne bave pas. À désactiver seulement si les images générées sont fausses. Au prochain démarrage.",
++        "look.start.fg_hudless.label": "Exclure le HUD des images générées",
          "look.start.fixed": "Fixé par l’environnement ou la ligne de commande : non modifié ici.",
          "look.start.fixed_by": "Fixé par {0} : le choix du menu n’est pas utilisé.",
-@@ -155,12 +155,12 @@
+         "look.start.graphics_preset.about": "Applique un préréglage graphique réversible : mise à l’échelle Ultra Performance et textures deux niveaux plus bas. La résolution, la génération d’images, les budgets mémoire et les autres réglages restent inchangés. Appuyez sur A pour appliquer ou restaurer les valeurs précédentes.",
+         "look.start.graphics_preset.label": "Préréglage de performances",
+         "look.start.haptics_gain.about": "Gain en direct (en dB) pour l’haptique USB PadHaptics de la DualSense. Par défaut +8 dB.",
+         "look.start.haptics_gain.label": "Gain haptique DualSense",
++        "look.start.hdr.about": "Sortie HDR10 quand le HDR de Windows est activé pour l’écran. Au prochain démarrage.",
++        "look.start.hdr.label": "Sortie HDR10",
+         "look.start.invert_y.about": "Pousser la souris vers l’avant regarde vers le bas.",
+         "look.start.invert_y.label": "Inverser l’axe Y de la souris",
++        "look.start.keep_all_pipelines.about": "Garde en mémoire chaque pipeline graphique préparé. Seulement pour les PC avec 64 Go de RAM ou plus. Au prochain démarrage.",
++        "look.start.keep_all_pipelines.label": "Garder tous les pipelines (64 Go de RAM)",
++        "look.start.keep_drawn_pipelines.about": "Garde en mémoire les pipelines des sessions précédentes pour éviter les à-coups au prochain dessin. Se met en pause si Windows manque de mémoire. Au prochain démarrage.",
++        "look.start.keep_drawn_pipelines.label": "Garder les pipelines dessinés",
++        "look.start.keep_world_load.about": "Garde les pipelines créés par le jeu au chargement du monde (jusqu’à 256). Coûte de la mémoire. Au prochain démarrage.",
++        "look.start.keep_world_load.label": "Garder les pipelines du chargement du monde",
++        "look.start.kept_mips.about": "Mémoire pour les niveaux de texture inutilisés, pour ne pas les relire en revenant dans une zone. Désactivé libère cette mémoire. Au prochain démarrage.",
++        "look.start.kept_mips.label": "Niveaux de texture gardés",
+         "look.start.mfg_unlocker.about": "Charge le déblocage de génération multi-images (winmm.dll dans le dossier mfg), pour les cartes sans génération multi-images DLSS. Nécessite les fichiers NVIDIA Streamline (sl.interposer.dll et ses plugins) dans le dossier streamline.",
+         "look.start.mfg_unlocker.label": "MFG Unlocker",
++        "look.start.mouse_camera.about": "Directe : la souris tourne la caméra en 1:1, sans zone morte ni lissage du stick. Comme un stick : la souris déplace le stick droit. Au prochain démarrage.",
++        "look.start.mouse_camera.label": "Caméra à la souris",
+         "look.start.panel_color.about": "La couleur du fond derrière les panneaux. S’applique immédiatement.",
+         "look.start.panel_color.label": "Couleur du panneau",
+         "look.start.panel_corner.about": "Le coin où se placent les petit et moyen panneaux. S’applique immédiatement.",
+@@ -155,14 +180,22 @@
          "look.start.panel_opacity.label": "Fond du panneau",
          "look.start.panel_scale.about": "La taille des panneaux et de leur texte. À 100 %, le panneau moyen prend toute la hauteur possible ; moins le rend plus petit. S’applique immédiatement.",
          "look.start.panel_scale.label": "Taille des panneaux",
@@ -25431,19 +25887,33 @@ index e49e059..311ccdb 100644
 -        "look.start.perf_overlay.label": "Panneau de performances au démarrage (F9)",
 +        "look.start.perf_overlay.about": "La taille du panneau de performances dès le démarrage. F3/F9 passe par petit, moyen, grand et éteint en jeu.",
 +        "look.start.perf_overlay.label": "Panneau de performances au démarrage (F3/F9)",
++        "look.start.pipeline_hold_priority.about": "Priorité des threads de compilation pendant que le jeu attend sur son premier écran. Normale est un peu plus rapide. Au prochain démarrage.",
++        "look.start.pipeline_hold_priority.label": "Priorité de la première compilation",
++        "look.start.pipeline_wait.about": "Durée pendant laquelle une image peut attendre un pipeline en cours de création au lieu de sauter le dessin. Quelques ms masquent l’apparition tardive au prix de petits à-coups. Au prochain démarrage.",
++        "look.start.pipeline_wait.label": "Attente de pipeline par image",
++        "look.start.preload_threads.about": "Processeurs qui traduisent les shaders du jeu en arrière-plan. Plus : premier démarrage plus court ; moins : moins de charge en jeu. Au prochain démarrage.",
++        "look.start.preload_threads.label": "Threads de compilation des shaders",
          "look.start.prompts.about": "Les boutons affichés : selon la manette branchée (auto), Xbox, PlayStation ou touches du clavier.",
          "look.start.prompts.label": "Icônes des boutons",
++        "look.start.quad_prewarm.about": "Prépare aussi la variante de fondu tramé de chaque pipeline. Moins d’à-coups à l’apparition des objets ; plus de mémoire et première compilation plus longue. Au prochain démarrage.",
++        "look.start.quad_prewarm.label": "Préparer les variantes de fondu",
          "look.start.sensitivity.about": "Rotation de la caméra par mouvement de souris (1 par défaut).",
-@@ -189,7 +189,7 @@
+         "look.start.sensitivity.label": "Sensibilité de la souris",
+         "look.start.stream_budget.about": "Mémoire où le jeu charge textures et géométrie, au lieu de celle de la console : à baisser pour une carte avec moins de mémoire.",
+@@ -189,7 +222,11 @@
          "look.text.medium": "Moyen",
          "look.text.small": "Petit",
          "look.text.xlarge": "Très grand",
 -        "look.title": "LARP PARAMÈTRES",
++        "look.threads.high": "Élevé (trois quarts)",
++        "look.threads.low": "Faible (un quart des processeurs)",
++        "look.threads.max": "Max (tous)",
++        "look.threads.medium": "Moyen (la moitié)",
 +        "look.title": "NONBIGR PARAMÈTRES",
          "menu.choice.1_level_down": "1 niveau en moins",
          "menu.choice.2_levels_down": "2 niveaux en moins",
          "menu.choice.auto": "auto",
-@@ -212,7 +212,7 @@
+@@ -212,7 +249,7 @@
          "menu.effect.now": "Prend effet immédiatement.",
          "menu.effect.reset": "Prend effet immédiatement : le titre recrée les ressources du moteur de rendu.",
          "menu.effect.start": "Prend effet au prochain démarrage ({0}).",
@@ -25452,7 +25922,7 @@ index e49e059..311ccdb 100644
          "menu.hints.edit": "Gauche/Droite choisir   A/Entrée valider   B/Échap annuler",
          "menu.note.fixed_by_env": "Fixé par {0} dans l'environnement : non modifiable ici.",
          "menu.page.picture": "Image",
-@@ -234,12 +234,19 @@
+@@ -234,12 +271,19 @@
          "perf.1pct_low": "1% low",
          "perf.compiling": "compilation",
          "perf.compiling_detail": "{0} en cours, {1} en file",
@@ -25472,7 +25942,7 @@ index e49e059..311ccdb 100644
          "pool.alias_pool": "pool alias",
          "pool.bind": "tables de liaison",
          "pool.copies": "copies mémoire",
-@@ -378,7 +385,7 @@
+@@ -378,7 +422,7 @@
          "setting.taa.label": "Anticrénelage TAA",
          "setting.tessellation.about": "Niveau de tessellation.",
          "setting.tessellation.label": "Tessellation",
@@ -25482,10 +25952,10 @@ index e49e059..311ccdb 100644
          "setting.texture_distance_all.about": "Échelle de distance des détails pour toutes les textures.",
          "setting.texture_distance_all.label": "Dist. textures, toutes",
 diff --git a/locales/pl.json b/locales/pl.json
-index c3140e9..3af48a7 100644
+index c3140e9..3407803 100644
 --- a/locales/pl.json
 +++ b/locales/pl.json
-@@ -5,7 +5,7 @@
+@@ -5,12 +5,14 @@
          "pl-PL"
      ],
      "messages": {
@@ -25494,7 +25964,14 @@ index c3140e9..3af48a7 100644
          "advisor.nv_heap_warn": "[advisor] Sterta shaderów NVIDIA ma domyślne 512 MiB (może powodować awarie 0x887A0005 Device Lost).",
          "advisor.ram_below_rated": "[advisor] Pamięć RAM działa z prędkością {0} MT/s (znamionowa {1} MT/s — XMP/EXPO w BIOS-ie wygląda na wyłączone).",
          "controls.about.keyboard_driving": "Po włączeniu W/S sterują gazem i hamulcem w samochodach, łodziach i motocyklach. Wymaga ponownego uruchomienia gry.",
-@@ -32,12 +32,12 @@
+         "controls.keyboard_driving.label": "Sterowanie jazdą z klawiatury",
+         "controls.saved.keyboard_driving": "Sterowanie jazdą z klawiatury -> {0} (zapisano w {1}; wymagany restart).",
++        "look.camera.direct": "Bezpośrednia 1:1",
++        "look.camera.stick": "Jak gałka",
+         "look.color.black": "Czarny",
+         "look.color.brown": "Brązowy",
+         "look.color.forest": "Leśna zieleń",
+@@ -32,12 +34,12 @@
          "look.corner.top_left": "Lewy górny",
          "look.corner.top_right": "Prawy górny",
          "look.default.layer": "Domyślnie: wartość wybrana przez warstwę (podana w nawiasie).",
@@ -25509,7 +25986,35 @@ index c3140e9..3af48a7 100644
          "look.foot.back": "Wstecz",
          "look.foot.new": "Nowe menu",
          "look.foot.reset_all": "Resetuj wszystko",
-@@ -109,7 +109,7 @@
+@@ -73,6 +75,8 @@
+         "look.preset.performance.no_backup": "Brak zapisanych ustawień grafiki do przywrócenia.",
+         "look.preset.performance.restore": "Przywróć poprzednie",
+         "look.preset.performance.restored": "Przywrócono poprzednie ustawienia grafiki.",
++        "look.priority.below": "Poniżej normalnego",
++        "look.priority.normal": "Normalny",
+         "look.prompts.keys": "Klawiatura",
+         "look.res.needs_upscaler": "Używane tylko z włączonym DLSS lub FSR; w przeciwnym razie rozmiar ustala skala renderowania.",
+         "look.res.output": "Wyjście: {0}. Każda wartość pokazuje wynikowy rozmiar renderowania.",
+@@ -89,6 +93,7 @@
+         "look.section.blur": "Rozmycie ruchu",
+         "look.section.camera": "Kamera",
+         "look.section.compat": "Mody zgodności",
++        "look.section.compile": "Kompilacja shaderów i potoki",
+         "look.section.detail": "Szczegóły",
+         "look.section.generation": "Generowanie klatek",
+         "look.section.image": "Obraz",
+@@ -100,16 +105,18 @@
+         "look.section.mouse": "Mysz",
+         "look.section.other": "Inne",
+         "look.section.output": "Wyjście",
++        "look.section.pacing": "Tempo klatek",
+         "look.section.pad": "Kontroler",
+         "look.section.panel_small": "Mały panel",
+         "look.section.panels": "Panele wydajności",
++        "look.section.streaming": "Strumieniowanie",
+         "look.section.untested": "Nietestowane: gra je odczytuje, ale ich działanie tutaj jest nieznane",
+         "look.section.upscaler": "Skaler",
+         "look.section.vehicle": "Pojazd",
          "look.see.about": "Jak bardzo gra prześwituje przez tło menu. Tekst i kontrolki pozostają nieprzezroczyste.",
          "look.see.label": "Przezroczystość tła menu",
          "look.share.effect": "Większość ustawień działa od razu; te, które czekają na następne uruchomienie, zostaną wymienione po imporcie.",
@@ -25518,16 +26023,45 @@ index c3140e9..3af48a7 100644
          "look.share.export.label": "Eksportuj ustawienia",
          "look.share.export.value": "Eksportuj teraz",
          "look.share.import.about": "Wczytuje wyeksportowany plik .ini wybrany w oknie Windows i stosuje go. Nieznane klucze są ignorowane; nieprawidłowe wartości, foldery i ścieżki są pomijane.",
-@@ -131,7 +131,7 @@
+@@ -131,18 +138,36 @@
          "look.start.ds_trigger_strength.label": "Siła spustów DualSense",
          "look.start.ds_triggers.about": "Przesyła efekty spustów i wibracje spustów z gry do kontrolera DualSense.",
          "look.start.ds_triggers.label": "Adaptacyjne spusty DualSense",
 -        "look.start.fg_backend.about": "Co wyświetla klatki generowane przez DLSS i rozkłada je w czasie: własny mechanizm larp albo NVIDIA Streamline (równiejsze czasy klatek). Streamline potrzebuje swoich bibliotek DLL (sl.interposer.dll i jego wtyczek) w folderze streamline obok larp.exe lub w miejscu wskazanym przez LARP_STREAMLINE_DIR. Działa od następnego uruchomienia.",
++        "look.start.dstorage_workers.about": "Wątki rozpakowujące dane gry. Domyślnie: wg procesorów i pamięci. Od następnego uruchomienia.",
++        "look.start.dstorage_workers.label": "Wątki strumieniowania",
++        "look.start.even_pacing.about": "Każda klatka zaczyna się co najmniej jeden odstęp po poprzedniej i nigdy nie jest przyspieszana po wolnej: płynniejszy ruch przy obracaniu kamery. W NonbigR domyślnie włączone. Od następnego uruchomienia.",
++        "look.start.even_pacing.label": "Równe tempo klatek",
 +        "look.start.fg_backend.about": "Co wyświetla klatki generowane przez DLSS i rozkłada je w czasie: własny mechanizm nonbigr albo NVIDIA Streamline (równiejsze czasy klatek). Streamline potrzebuje swoich bibliotek DLL (sl.interposer.dll i jego wtyczek) w folderze streamline obok nonbigr-runtime.exe lub w miejscu wskazanym przez NONBIGR_STREAMLINE_DIR. Działa od następnego uruchomienia.",
          "look.start.fg_backend.label": "Wyświetlanie generowanych klatek",
++        "look.start.fg_hudless.about": "Generowanie klatek dostaje obraz bez HUD, by HUD się nie rozmazywał. Wyłącz tylko, gdy generowane klatki wyglądają źle. Od następnego uruchomienia.",
++        "look.start.fg_hudless.label": "HUD poza generowanymi klatkami",
          "look.start.fixed": "Ustawione przez środowisko lub wiersz poleceń: nie można tego zmienić tutaj.",
          "look.start.fixed_by": "Ustawione przez {0}: wybór z menu nie jest używany.",
-@@ -151,12 +151,12 @@
+         "look.start.graphics_preset.about": "Włącza odwracalny profil grafiki: skalowanie w trybie ultra wydajności i tekstury o dwa poziomy niżej. Nie zmienia rozdzielczości, generowania klatek, budżetów pamięci ani innych ustawień. Naciśnij A, aby zastosować profil lub przywrócić poprzednie wartości.",
+         "look.start.graphics_preset.label": "Profil wydajności",
+         "look.start.haptics_gain.about": "Wzmocnienie na żywo (w dB) dla haptyki USB PadHaptics w DualSense. Domyślnie +8 dB.",
+         "look.start.haptics_gain.label": "Wzmocnienie haptyki DualSense",
++        "look.start.hdr.about": "Wyjście HDR10, gdy HDR systemu Windows jest włączony dla ekranu. Od następnego uruchomienia.",
++        "look.start.hdr.label": "Wyjście HDR10",
+         "look.start.invert_y.about": "Ruch myszy do przodu kieruje widok w dół.",
+         "look.start.invert_y.label": "Odwróć oś Y myszy",
++        "look.start.keep_all_pipelines.about": "Trzyma w pamięci każdy przygotowany potok grafiki. Tylko dla PC z 64 GB RAM lub więcej. Od następnego uruchomienia.",
++        "look.start.keep_all_pipelines.label": "Zachowaj wszystkie potoki (64 GB RAM)",
++        "look.start.keep_drawn_pipelines.about": "Trzyma w pamięci potoki z wcześniejszych sesji, by nie przycinały przy ponownym rysowaniu. Wstrzymuje się, gdy Windowsowi brakuje pamięci. Od następnego uruchomienia.",
++        "look.start.keep_drawn_pipelines.label": "Zachowaj rysowane potoki",
++        "look.start.keep_world_load.about": "Zachowuje potoki tworzone przez grę podczas ładowania świata (do 256). Kosztuje pamięć. Od następnego uruchomienia.",
++        "look.start.keep_world_load.label": "Zachowaj potoki ładowania świata",
++        "look.start.kept_mips.about": "Pamięć na nieużywane poziomy tekstur, by nie czytać ich ponownie po powrocie w dane miejsce. Wyłączenie zwalnia tę pamięć. Od następnego uruchomienia.",
++        "look.start.kept_mips.label": "Zachowane poziomy tekstur",
+         "look.start.mfg_unlocker.about": "Włącza wbudowane odblokowanie generowania wielu klatek (2x do 6x na RTX 40/50) i wczytuje zewnętrzną bibliotekę DLL z folderu mfg\\, jeśli istnieje (RTX 30/20, wymaga plików NVIDIA Streamline w folderze streamline).",
+         "look.start.mfg_unlocker.label": "MFG Unlocker",
++        "look.start.mouse_camera.about": "Bezpośrednia: mysz obraca kamerę 1:1, bez martwej strefy i wygładzania gałki. Jak gałka: mysz porusza prawą gałką. Od następnego uruchomienia.",
++        "look.start.mouse_camera.label": "Kamera myszą",
+         "look.start.panel_color.about": "Kolor tła za panelami. Stosowane od razu.",
+         "look.start.panel_color.label": "Kolor panelu",
+         "look.start.panel_corner.about": "Róg, w którym wyświetlane są mały i średni panel. Stosowane od razu.",
+@@ -151,14 +176,22 @@
          "look.start.panel_opacity.label": "Tło panelu",
          "look.start.panel_scale.about": "Rozmiar paneli i ich tekstu. Średni panel przy 100% zajmuje całą dostępną wysokość ekranu; mniejsza wartość go zmniejsza. Stosowane od razu.",
          "look.start.panel_scale.label": "Rozmiar paneli",
@@ -25540,19 +26074,33 @@ index c3140e9..3af48a7 100644
 -        "look.start.perf_overlay.label": "Panel wydajności przy starcie (F9)",
 +        "look.start.perf_overlay.about": "Rozmiar panelu wydajności po uruchomieniu gry. W trakcie gry F3/F9 przełącza: mały, średni, duży i wyłączony.",
 +        "look.start.perf_overlay.label": "Panel wydajności przy starcie (F3/F9)",
++        "look.start.pipeline_hold_priority.about": "Priorytet wątków kompilacji, gdy gra czeka na pierwszym ekranie. Normalny jest nieco szybszy. Od następnego uruchomienia.",
++        "look.start.pipeline_hold_priority.label": "Priorytet pierwszej kompilacji",
++        "look.start.pipeline_wait.about": "Jak długo klatka może czekać na tworzony jeszcze potok, zamiast pominąć rysowanie. Kilka ms ukrywa doskakiwanie kosztem małych przycięć. Od następnego uruchomienia.",
++        "look.start.pipeline_wait.label": "Czekanie na potok na klatkę",
++        "look.start.preload_threads.about": "Procesory tłumaczące shadery gry w tle. Więcej: pierwsze uruchomienie szybciej; mniej: mniejsze obciążenie w grze. Od następnego uruchomienia.",
++        "look.start.preload_threads.label": "Wątki kompilacji shaderów",
          "look.start.prompts.about": "Jakie przyciski pokazuje gra: zależnie od podłączonego kontrolera (auto), Xbox, PlayStation lub klawisze klawiatury.",
          "look.start.prompts.label": "Ikony przycisków",
++        "look.start.quad_prewarm.about": "Przygotowuje też rastrowany wariant pojawiania każdego potoku. Mniej przycięć przy pojawianiu obiektów; więcej pamięci i dłuższa pierwsza kompilacja. Od następnego uruchomienia.",
++        "look.start.quad_prewarm.label": "Przygotuj warianty pojawiania",
          "look.start.sensitivity.about": "Jak bardzo obraca się kamera przy ruchu myszy (1 to wartość domyślna warstwy).",
-@@ -185,7 +185,7 @@
+         "look.start.sensitivity.label": "Czułość myszy",
+         "look.start.stream_budget.about": "Pamięć, do której gra strumieniuje tekstury i geometrię, zamiast wartości z konsoli: zmniejsz ją dla karty z mniejszą ilością pamięci.",
+@@ -185,7 +218,11 @@
          "look.text.medium": "Średni",
          "look.text.small": "Mały",
          "look.text.xlarge": "Bardzo duży",
 -        "look.title": "USTAWIENIA LARP",
++        "look.threads.high": "Wysoki (trzy czwarte)",
++        "look.threads.low": "Niski (ćwierć procesorów)",
++        "look.threads.max": "Maks. (wszystkie)",
++        "look.threads.medium": "Średni (połowa)",
 +        "look.title": "USTAWIENIA NONBIGR",
          "menu.choice.1_level_down": "1 poziom niżej",
          "menu.choice.2_levels_down": "2 poziomy niżej",
          "menu.choice.auto": "auto",
-@@ -208,7 +208,7 @@
+@@ -208,7 +245,7 @@
          "menu.effect.now": "Działa natychmiast.",
          "menu.effect.reset": "Działa natychmiast: gra ponownie tworzy zasoby renderera.",
          "menu.effect.start": "Działa od następnego uruchomienia ({0}).",
@@ -25561,7 +26109,7 @@ index c3140e9..3af48a7 100644
          "menu.hints.edit": "Lewo/Prawo wybierz   A/Enter ustaw   B/Esc anuluj",
          "menu.note.fixed_by_env": "Ustawione przez {0} w środowisku: nie można tego zmienić tutaj.",
          "menu.page.picture": "Obraz",
-@@ -230,12 +230,19 @@
+@@ -230,12 +267,19 @@
          "perf.1pct_low": "1% low",
          "perf.compiling": "kompilacja",
          "perf.compiling_detail": "{0} teraz, {1} w kolejce",
@@ -25581,7 +26129,7 @@ index c3140e9..3af48a7 100644
          "pool.alias_pool": "pula aliasów, współdzielona",
          "pool.bind": "wiązania, tabele",
          "pool.copies": "kopie pamięci gry",
-@@ -374,7 +381,7 @@
+@@ -374,7 +418,7 @@
          "setting.taa.label": "Wygładzanie TAA",
          "setting.tessellation.about": "Poziom teselacji.",
          "setting.tessellation.label": "Teselacja",
@@ -25590,7 +26138,7 @@ index c3140e9..3af48a7 100644
          "setting.texture_detail.label": "Szczegółowość tekstur",
          "setting.texture_distance_all.about": "Skala zasięgu szczegółów tekstur: wszystkie tekstury.",
          "setting.texture_distance_all.label": "Zasięg tekstur, wszystkie",
-@@ -418,7 +425,7 @@
+@@ -418,7 +462,7 @@
          "setting.tree_quality.label": "Jakość drzew",
          "setting.tree_tessellation_enabled.about": "Teselacja drzew.",
          "setting.tree_tessellation_enabled.label": "Teselacja drzew",
@@ -25600,10 +26148,10 @@ index c3140e9..3af48a7 100644
          "setting.upscaler_mode.about": "Rozmiar renderowania, gdy skaluje DLSS, FSR lub DittoSR, każdy bok jako część boku wyjścia: natywna 1 (samo wygładzanie krawędzi), ultra jakość 0,77, jakość 0,667, zrównoważony 0,58, wydajność 0,5, ultra wydajność 0,333, zaokrąglone do najbliższej wielokrotności 16 pikseli.",
          "setting.upscaler_mode.label": "Tryb skalera",
 diff --git a/locales/pt-BR.json b/locales/pt-BR.json
-index 4a8c596..e3f84eb 100644
+index 4a8c596..31a5c28 100644
 --- a/locales/pt-BR.json
 +++ b/locales/pt-BR.json
-@@ -5,7 +5,7 @@
+@@ -5,12 +5,14 @@
          "pt"
      ],
      "messages": {
@@ -25612,7 +26160,14 @@ index 4a8c596..e3f84eb 100644
          "advisor.nv_heap_warn": "[advisor] O heap de shaders da NVIDIA está no padrão de 512 MiB (pode causar falhas 0x887A0005 de perda de dispositivo).",
          "advisor.ram_below_rated": "[advisor] A RAM de desktop está operando a {0} MT/s (especificada para {1} MT/s — XMP/EXPO parece estar desativado na BIOS).",
          "controls.about.keyboard_driving": "Quando ativado, W/S controlam o acelerador e o freio em carros, barcos e motos. Requer reiniciar o jogo.",
-@@ -32,12 +32,12 @@
+         "controls.keyboard_driving.label": "Direção pelo teclado",
+         "controls.saved.keyboard_driving": "Direção pelo teclado -> {0} (salvo em {1}; reinício necessário).",
++        "look.camera.direct": "Direta 1:1",
++        "look.camera.stick": "Como um analógico",
+         "look.color.black": "Preto",
+         "look.color.brown": "Marrom",
+         "look.color.forest": "Verde floresta",
+@@ -32,12 +34,12 @@
          "look.corner.top_left": "Superior esquerdo",
          "look.corner.top_right": "Superior direito",
          "look.default.layer": "Padrão: o valor que a camada escolhe (entre parênteses).",
@@ -25627,7 +26182,35 @@ index 4a8c596..e3f84eb 100644
          "look.foot.back": "Voltar",
          "look.foot.new": "Menu novo",
          "look.foot.reset_all": "Redefinir tudo",
-@@ -109,7 +109,7 @@
+@@ -73,6 +75,8 @@
+         "look.preset.performance.no_backup": "Não há configurações gráficas salvas para restaurar.",
+         "look.preset.performance.restore": "Restaurar valores anteriores",
+         "look.preset.performance.restored": "As configurações gráficas anteriores foram restauradas.",
++        "look.priority.below": "Abaixo do normal",
++        "look.priority.normal": "Normal",
+         "look.prompts.keys": "Teclado",
+         "look.res.needs_upscaler": "Usado só com DLSS ou FSR ativado; caso contrário, a escala de renderização define o tamanho.",
+         "look.res.output": "Saída: {0}. Cada valor mostra o tamanho de renderização resultante.",
+@@ -89,6 +93,7 @@
+         "look.section.blur": "Desfoque de movimento",
+         "look.section.camera": "Câmera",
+         "look.section.compat": "Mods de compatibilidade",
++        "look.section.compile": "Compilação de shaders e pipelines",
+         "look.section.detail": "Detalhe",
+         "look.section.generation": "Geração de quadros",
+         "look.section.image": "Imagem",
+@@ -100,16 +105,18 @@
+         "look.section.mouse": "Mouse",
+         "look.section.other": "Outros",
+         "look.section.output": "Saída",
++        "look.section.pacing": "Ritmo de quadros",
+         "look.section.pad": "Controle",
+         "look.section.panel_small": "Painel pequeno",
+         "look.section.panels": "Painéis de desempenho",
++        "look.section.streaming": "Streaming",
+         "look.section.untested": "Não testadas: lidas pelo jogo, o efeito aqui é desconhecido",
+         "look.section.upscaler": "Upscaler",
+         "look.section.vehicle": "Veículo",
          "look.see.about": "Quanto do jogo aparece através do fundo do menu. O texto e os controles continuam sólidos.",
          "look.see.label": "Transparência do fundo do menu",
          "look.share.effect": "A maioria dos ajustes vale na hora; os que esperam a próxima inicialização são avisados após a importação.",
@@ -25636,16 +26219,45 @@ index 4a8c596..e3f84eb 100644
          "look.share.export.label": "Exportar ajustes",
          "look.share.export.value": "Exportar agora",
          "look.share.import.about": "Lê um .ini exportado, escolhido na janela do Windows, e o aplica. Chaves desconhecidas são ignoradas; valores inválidos, pastas e caminhos são pulados.",
-@@ -131,7 +131,7 @@
+@@ -131,18 +138,36 @@
          "look.start.ds_trigger_strength.label": "Intensidade dos gatilhos DualSense",
          "look.start.ds_triggers.about": "Envia os efeitos e a vibração dos gatilhos do jogo para um DualSense.",
          "look.start.ds_triggers.label": "Gatilhos adaptáveis do DualSense",
 -        "look.start.fg_backend.about": "Quem apresenta e dá o ritmo aos quadros gerados pelo DLSS: o ritmo próprio do larp ou o NVIDIA Streamline (tempos de quadro mais estáveis). O Streamline precisa de suas DLLs (sl.interposer.dll e seus plugins) em uma pasta streamline ao lado do larp.exe ou onde LARP_STREAMLINE_DIR indicar. Aplicado na próxima inicialização.",
++        "look.start.dstorage_workers.about": "Threads que descompactam os dados do jogo. Padrão: conforme processadores e memória. No próximo início.",
++        "look.start.dstorage_workers.label": "Threads de streaming",
++        "look.start.even_pacing.about": "Cada quadro começa pelo menos um intervalo após o anterior e nunca é apressado depois de um lento: movimento mais estável ao girar a câmera. Ligado por padrão no NonbigR. No próximo início.",
++        "look.start.even_pacing.label": "Ritmo de quadros uniforme",
 +        "look.start.fg_backend.about": "Quem apresenta e dá o ritmo aos quadros gerados pelo DLSS: o ritmo próprio do nonbigr ou o NVIDIA Streamline (tempos de quadro mais estáveis). O Streamline precisa de suas DLLs (sl.interposer.dll e seus plugins) em uma pasta streamline ao lado do nonbigr-runtime.exe ou onde NONBIGR_STREAMLINE_DIR indicar. Aplicado na próxima inicialização.",
          "look.start.fg_backend.label": "Ritmo da geração de quadros",
++        "look.start.fg_hudless.about": "A geração de quadros recebe a imagem sem HUD, para o HUD não borrar. Desligue só se os quadros gerados parecerem errados. No próximo início.",
++        "look.start.fg_hudless.label": "Manter o HUD fora dos quadros gerados",
          "look.start.fixed": "Definido pelo ambiente ou pela linha de comando: não é alterado aqui.",
          "look.start.fixed_by": "Definido por {0}: a escolha do menu não é usada.",
-@@ -151,12 +151,12 @@
+         "look.start.graphics_preset.about": "Aplica um perfil gráfico reversível: upscaling Ultra Performance e texturas dois níveis abaixo. Resolução, geração de quadros, limites de memória e outras configurações permanecem inalterados. Pressione A para aplicar ou restaurar os valores anteriores.",
+         "look.start.graphics_preset.label": "Perfil de desempenho",
+         "look.start.haptics_gain.about": "Ganho ao vivo (em dB) para a háptica USB PadHaptics do DualSense. Padrão +8 dB.",
+         "look.start.haptics_gain.label": "Ganho háptico DualSense",
++        "look.start.hdr.about": "Saída HDR10 quando o HDR do Windows está ligado para a tela. No próximo início.",
++        "look.start.hdr.label": "Saída HDR10",
+         "look.start.invert_y.about": "Mover o mouse para frente olha para baixo.",
+         "look.start.invert_y.label": "Inverter eixo Y do mouse",
++        "look.start.keep_all_pipelines.about": "Mantém na memória cada pipeline gráfico preparado. Só para PCs com 64 GB de RAM ou mais. No próximo início.",
++        "look.start.keep_all_pipelines.label": "Manter todos os pipelines (64 GB de RAM)",
++        "look.start.keep_drawn_pipelines.about": "Mantém na memória os pipelines de sessões anteriores para não engasgarem ao serem desenhados de novo. Pausa quando falta memória ao Windows. No próximo início.",
++        "look.start.keep_drawn_pipelines.label": "Manter pipelines desenhados",
++        "look.start.keep_world_load.about": "Mantém os pipelines que o jogo cria ao carregar o mundo (até 256). Custa memória. No próximo início.",
++        "look.start.keep_world_load.label": "Manter pipelines do carregamento do mundo",
++        "look.start.kept_mips.about": "Memória para níveis de textura sem uso, para não lê-los de novo ao voltar a uma área. Desligado libera essa memória. No próximo início.",
++        "look.start.kept_mips.label": "Níveis de textura mantidos",
+         "look.start.mfg_unlocker.about": "Carrega o desbloqueador de geração de múltiplos quadros (winmm.dll na pasta mfg), para placas sem a geração de múltiplos quadros do DLSS. Requer os arquivos do NVIDIA Streamline (sl.interposer.dll e seus plugins) na pasta streamline.",
+         "look.start.mfg_unlocker.label": "MFG Unlocker",
++        "look.start.mouse_camera.about": "Direta: o mouse gira a câmera 1:1, sem zona morta nem suavização do analógico. Como um analógico: o mouse move o analógico direito. No próximo início.",
++        "look.start.mouse_camera.label": "Câmera com mouse",
+         "look.start.panel_color.about": "A cor do fundo atrás dos painéis. Aplicado na hora.",
+         "look.start.panel_color.label": "Cor do painel",
+         "look.start.panel_corner.about": "O canto onde ficam os painéis pequeno e médio. Aplicado na hora.",
+@@ -151,14 +176,22 @@
          "look.start.panel_opacity.label": "Fundo do painel",
          "look.start.panel_scale.about": "O tamanho dos painéis e do seu texto. O painel médio a 100 % ocupa toda a altura possível; menos o deixa menor. Aplicado na hora.",
          "look.start.panel_scale.label": "Tamanho dos painéis",
@@ -25658,19 +26270,33 @@ index 4a8c596..e3f84eb 100644
 -        "look.start.perf_overlay.label": "Painel de desempenho ao iniciar (F9)",
 +        "look.start.perf_overlay.about": "O tamanho do painel de desempenho desde o início. F3/F9 alterna entre pequeno, médio, grande e desligado durante o jogo.",
 +        "look.start.perf_overlay.label": "Painel de desempenho ao iniciar (F3/F9)",
++        "look.start.pipeline_hold_priority.about": "Prioridade das threads de compilação enquanto o jogo espera na primeira tela. Normal é um pouco mais rápido. No próximo início.",
++        "look.start.pipeline_hold_priority.label": "Prioridade da primeira compilação",
++        "look.start.pipeline_wait.about": "Quanto um quadro pode esperar por um pipeline ainda em criação, em vez de pular o desenho. Alguns ms escondem o surgimento tardio ao custo de pequenos engasgos. No próximo início.",
++        "look.start.pipeline_wait.label": "Espera de pipeline por quadro",
++        "look.start.preload_threads.about": "Processadores que traduzem os shaders do jogo em segundo plano. Mais: o primeiro início termina antes; menos: menos carga ao jogar. No próximo início.",
++        "look.start.preload_threads.label": "Threads de compilação de shaders",
          "look.start.prompts.about": "Quais botões o jogo mostra: conforme o controle conectado (automático), Xbox, PlayStation ou teclas do teclado.",
          "look.start.prompts.label": "Ícones de botões",
++        "look.start.quad_prewarm.about": "Prepara também a variante de surgimento pontilhada de cada pipeline. Menos engasgos quando objetos surgem; mais memória e primeira compilação mais longa. No próximo início.",
++        "look.start.quad_prewarm.label": "Preparar variantes de surgimento",
          "look.start.sensitivity.about": "Quanto a câmera gira com o movimento do mouse (1 é o padrão da camada).",
-@@ -185,7 +185,7 @@
+         "look.start.sensitivity.label": "Sensibilidade do mouse",
+         "look.start.stream_budget.about": "Memória onde o jogo carrega texturas e geometria por streaming, no lugar da do console: reduza para uma placa com menos memória.",
+@@ -185,7 +218,11 @@
          "look.text.medium": "Médio",
          "look.text.small": "Pequeno",
          "look.text.xlarge": "Muito grande",
 -        "look.title": "CONFIGURAÇÕES DO LARP",
++        "look.threads.high": "Alto (três quartos)",
++        "look.threads.low": "Baixo (um quarto dos processadores)",
++        "look.threads.max": "Máx. (todos)",
++        "look.threads.medium": "Médio (metade)",
 +        "look.title": "CONFIGURAÇÕES DO NONBIGR",
          "menu.choice.1_level_down": "1 nível abaixo",
          "menu.choice.2_levels_down": "2 níveis abaixo",
          "menu.choice.auto": "automático",
-@@ -208,7 +208,7 @@
+@@ -208,7 +245,7 @@
          "menu.effect.now": "Passa a valer imediatamente.",
          "menu.effect.reset": "Passa a valer imediatamente: o jogo recria os recursos do renderizador.",
          "menu.effect.start": "Passa a valer na próxima inicialização ({0}).",
@@ -25679,7 +26305,7 @@ index 4a8c596..e3f84eb 100644
          "menu.hints.edit": "Esquerda/Direita escolher   A/Enter definir   B/Esc cancelar",
          "menu.note.fixed_by_env": "Definido por {0} no ambiente: não é alterado aqui.",
          "menu.page.picture": "Imagem",
-@@ -230,12 +230,19 @@
+@@ -230,12 +267,19 @@
          "perf.1pct_low": "1% low",
          "perf.compiling": "compilando",
          "perf.compiling_detail": "{0} agora, {1} na fila",
@@ -25699,7 +26325,7 @@ index 4a8c596..e3f84eb 100644
          "pool.alias_pool": "pool alias compart.",
          "pool.bind": "bind scratch/tabelas",
          "pool.copies": "cópias de memória",
-@@ -374,7 +381,7 @@
+@@ -374,7 +418,7 @@
          "setting.taa.label": "Anti-aliasing temporal",
          "setting.tessellation.about": "Nível de tesselação.",
          "setting.tessellation.label": "Tesselação",
@@ -25709,10 +26335,10 @@ index 4a8c596..e3f84eb 100644
          "setting.texture_distance_all.about": "Escala de distância de detalhe de textura, todas as texturas.",
          "setting.texture_distance_all.label": "Distância de textura, todas",
 diff --git a/locales/ru.json b/locales/ru.json
-index f013ca6..08d8224 100644
+index f013ca6..97a5526 100644
 --- a/locales/ru.json
 +++ b/locales/ru.json
-@@ -3,7 +3,7 @@
+@@ -3,12 +3,14 @@
    "name": "Русский",
    "aliases": ["ru-RU", "ru-BY", "ru-KZ", "ru-UA"],
    "messages": {
@@ -25721,7 +26347,14 @@ index f013ca6..08d8224 100644
      "advisor.nv_heap_warn": "[советник] Shader heap NVIDIA стоит на 512 МиБ по умолчанию (может вызвать вылет 0x887A0005 Device Lost).",
      "advisor.ram_below_rated": "[советник] ОЗУ работает на {0} МТ/с (номинал {1} МТ/с — похоже, в BIOS выключен XMP/EXPO).",
      "controls.about.keyboard_driving": "Если включено, W/S управляют газом и тормозом в машинах, лодках и мотоциклах. Требуется перезапуск игры.",
-@@ -29,13 +29,13 @@
+     "controls.keyboard_driving.label": "Вождение с клавиатуры",
+     "controls.saved.keyboard_driving": "Вождение с клавиатуры -> {0} (сохранено в {1}; нужен перезапуск).",
++    "look.camera.direct": "Прямая 1:1",
++    "look.camera.stick": "Как стик",
+     "look.color.black": "Чёрный",
+     "look.color.brown": "Коричневый",
+     "look.color.forest": "Лесной зелёный",
+@@ -29,13 +31,13 @@
      "look.corner.bottom_right": "Снизу справа",
      "look.corner.top_left": "Сверху слева",
      "look.corner.top_right": "Сверху справа",
@@ -25738,7 +26371,35 @@ index f013ca6..08d8224 100644
      "look.foot.back": "Назад",
      "look.foot.new": "Новое меню",
      "look.foot.reset_all": "Сбросить всё",
-@@ -107,7 +107,7 @@
+@@ -71,6 +73,8 @@
+     "look.preset.performance.no_backup": "Нет сохранённых настроек графики для восстановления.",
+     "look.preset.performance.restore": "Вернуть прежние",
+     "look.preset.performance.restored": "Прежние настройки графики восстановлены.",
++    "look.priority.below": "Ниже обычного",
++    "look.priority.normal": "Обычный",
+     "look.prompts.keys": "Клавиатура",
+     "look.res.needs_upscaler": "Используется только при включённом DLSS или FSR; иначе размер задаёт масштаб рендера.",
+     "look.res.output": "Вывод: {0}. Рядом указан фактический размер рендера.",
+@@ -87,6 +91,7 @@
+     "look.section.blur": "Размытие в движении",
+     "look.section.camera": "Камера",
+     "look.section.compat": "Моды совместимости",
++    "look.section.compile": "Компиляция шейдеров и конвейеры",
+     "look.section.detail": "Детализация",
+     "look.section.generation": "Генерация кадров",
+     "look.section.image": "Изображение",
+@@ -98,16 +103,18 @@
+     "look.section.mouse": "Мышь",
+     "look.section.other": "Прочее",
+     "look.section.output": "Вывод",
++    "look.section.pacing": "Темп кадров",
+     "look.section.pad": "Геймпад",
+     "look.section.panel_small": "Малая панель",
+     "look.section.panels": "Панели производительности",
++    "look.section.streaming": "Стриминг",
+     "look.section.untested": "Не проверено: читается игрой, эффект здесь не гарантирован",
+     "look.section.upscaler": "Апскейлер",
+     "look.section.vehicle": "Транспорт",
      "look.see.about": "Насколько сильно игра просвечивает через фон меню. Текст и элементы управления остаются чёткими.",
      "look.see.label": "Прозрачность фона меню",
      "look.share.effect": "Большинство настроек применяются сразу; те, которым нужен перезапуск, будут перечислены после импорта.",
@@ -25747,16 +26408,45 @@ index f013ca6..08d8224 100644
      "look.share.export.label": "Экспорт настроек",
      "look.share.export.value": "Экспортировать",
      "look.share.import.about": "Читает и применяет экспортированный .ini из диалога Windows. Неизвестные ключи игнорируются; некорректные значения, папки и пути пропускаются.",
-@@ -129,7 +129,7 @@
+@@ -129,18 +136,36 @@
      "look.start.ds_trigger_strength.label": "Сила курков DualSense",
      "look.start.ds_triggers.about": "Передаёт эффекты и вибрацию курков игры на геймпад DualSense.",
      "look.start.ds_triggers.label": "Адаптивные курки DualSense",
 -    "look.start.fg_backend.about": "Кто выводит и синхронизирует кадры DLSS FG: собственный пейсер larp или NVIDIA Streamline (ровнее фреймтаймы). Для Streamline нужны его DLL (sl.interposer.dll и плагины) в папке streamline рядом с larp.exe или по пути LARP_STREAMLINE_DIR. Применяется при следующем запуске.",
++    "look.start.dstorage_workers.about": "Потоки, распаковывающие данные игры. По умолчанию: по процессорам и памяти. При следующем запуске.",
++    "look.start.dstorage_workers.label": "Потоки стриминга",
++    "look.start.even_pacing.about": "Каждый кадр начинается не раньше чем через интервал после предыдущего и не ускоряется после медленного: движение ровнее при повороте камеры. В NonbigR включено по умолчанию. При следующем запуске.",
++    "look.start.even_pacing.label": "Ровный темп кадров",
 +    "look.start.fg_backend.about": "Кто выводит и синхронизирует кадры DLSS FG: собственный пейсер nonbigr или NVIDIA Streamline (ровнее фреймтаймы). Для Streamline нужны его DLL (sl.interposer.dll и плагины) в папке streamline рядом с nonbigr-runtime.exe или по пути NONBIGR_STREAMLINE_DIR. Применяется при следующем запуске.",
      "look.start.fg_backend.label": "Бэкенд генерации кадров",
++    "look.start.fg_hudless.about": "Генерация кадров получает картинку без HUD, чтобы HUD не размазывался. Выключайте, только если сгенерированные кадры выглядят неправильно. При следующем запуске.",
++    "look.start.fg_hudless.label": "HUD вне сгенерированных кадров",
      "look.start.fixed": "Задано переменной среды или командной строкой: здесь не меняется.",
      "look.start.fixed_by": "Задано через {0}: выбор в меню не используется.",
-@@ -149,12 +149,12 @@
+     "look.start.graphics_preset.about": "Применяет обратимый пресет производительности: апскейл ультра-производ. и текстуры на 2 уровня ниже. Разрешение, генерация кадров и память не меняются. Нажмите A для применения или отката.",
+     "look.start.graphics_preset.label": "Пресет производительности",
+     "look.start.haptics_gain.about": "Усиление вибромоторов (в дБ) для USB PadHaptics DualSense на лету. По умолчанию: +8 дБ.",
+     "look.start.haptics_gain.label": "Усиление тактильной отдачи DualSense",
++    "look.start.hdr.about": "Вывод HDR10, когда HDR Windows включён для дисплея. При следующем запуске.",
++    "look.start.hdr.label": "Вывод HDR10",
+     "look.start.invert_y.about": "Движение мыши вперёд опускает камеру вниз.",
+     "look.start.invert_y.label": "Инверсия оси Y мыши",
++    "look.start.keep_all_pipelines.about": "Держит в памяти каждый подготовленный графический конвейер. Только для ПК с 64 ГБ ОЗУ и больше. При следующем запуске.",
++    "look.start.keep_all_pipelines.label": "Хранить все конвейеры (64 ГБ ОЗУ)",
++    "look.start.keep_drawn_pipelines.about": "Держит в памяти конвейеры прошлых сеансов, чтобы они не тормозили при новой отрисовке. Приостанавливается при нехватке памяти Windows. При следующем запуске.",
++    "look.start.keep_drawn_pipelines.label": "Хранить отрисованные конвейеры",
++    "look.start.keep_world_load.about": "Хранит конвейеры, создаваемые игрой при загрузке мира (до 256). Занимает память. При следующем запуске.",
++    "look.start.keep_world_load.label": "Хранить конвейеры загрузки мира",
++    "look.start.kept_mips.about": "Память для неиспользуемых уровней текстур, чтобы не читать их заново при возвращении в место. Выкл. освобождает эту память. При следующем запуске.",
++    "look.start.kept_mips.label": "Хранимые уровни текстур",
+     "look.start.mfg_unlocker.about": "Включает встроенный разблокировщик мультигенерации кадров (от 2x до 6x на RTX 40/50) и загружает внешнюю DLL из папки mfg\\, если она есть (RTX 30/20, нужны файлы NVIDIA Streamline в папке streamline).",
+     "look.start.mfg_unlocker.label": "MFG Unlocker",
++    "look.start.mouse_camera.about": "Прямая: мышь поворачивает камеру 1:1, без мёртвой зоны и сглаживания стика. Как стик: мышь двигает правый стик. При следующем запуске.",
++    "look.start.mouse_camera.label": "Камера мышью",
+     "look.start.panel_color.about": "Цвет фона панелей производительности. Применяется сразу.",
+     "look.start.panel_color.label": "Цвет панели",
+     "look.start.panel_corner.about": "Угол экрана для малой и средней панели. Применяется сразу.",
+@@ -149,14 +174,22 @@
      "look.start.panel_opacity.label": "Фон панели",
      "look.start.panel_scale.about": "Размер панелей и шрифта. При 100 % средняя панель занимает высоту экрана; меньшее значение уменьшает её. Применяется сразу.",
      "look.start.panel_scale.label": "Размер панелей",
@@ -25769,19 +26459,33 @@ index f013ca6..08d8224 100644
 -    "look.start.perf_overlay.label": "Оверлей FPS при старте (F9)",
 +    "look.start.perf_overlay.about": "Размер панели производительности при запуске. F3/F9 во время игры переключает: малая, средняя, большая, выкл.",
 +    "look.start.perf_overlay.label": "Оверлей FPS при старте (F3/F9)",
++    "look.start.pipeline_hold_priority.about": "Приоритет потоков компиляции, пока игра ждёт на первом экране. Обычный немного быстрее. При следующем запуске.",
++    "look.start.pipeline_hold_priority.label": "Приоритет первой компиляции",
++    "look.start.pipeline_wait.about": "Сколько кадр может ждать ещё создаваемый конвейер вместо пропуска отрисовки. Несколько мс скрывают появление объектов ценой небольших подтормаживаний. При следующем запуске.",
++    "look.start.pipeline_wait.label": "Ожидание конвейера на кадр",
++    "look.start.preload_threads.about": "Процессоры, переводящие шейдеры игры в фоне. Больше: первый запуск быстрее; меньше: меньше нагрузка в игре. При следующем запуске.",
++    "look.start.preload_threads.label": "Потоки компиляции шейдеров",
      "look.start.prompts.about": "Какие иконки кнопок показывать в игре: авто по геймпаду, Xbox, PlayStation или клавиши клавиатуры.",
      "look.start.prompts.label": "Иконки кнопок",
++    "look.start.quad_prewarm.about": "Готовит и растровый вариант появления каждого конвейера. Меньше подтормаживаний при появлении объектов; больше памяти и дольше первая компиляция. При следующем запуске.",
++    "look.start.quad_prewarm.label": "Готовить варианты появления",
      "look.start.sensitivity.about": "Скорость поворота камеры от движения мыши (1 — значение по умолчанию).",
-@@ -183,7 +183,7 @@
+     "look.start.sensitivity.label": "Чувствительность мыши",
+     "look.start.stream_budget.about": "Объём памяти под стриминг текстур и геометрии вместо консольного: снизьте, если не хватает VRAM.",
+@@ -183,7 +216,11 @@
      "look.text.medium": "Средний",
      "look.text.small": "Мелкий",
      "look.text.xlarge": "Очень крупный",
 -    "look.title": "НАСТРОЙКИ LARP",
++    "look.threads.high": "Высокий (три четверти)",
++    "look.threads.low": "Низкий (четверть процессоров)",
++    "look.threads.max": "Макс. (все)",
++    "look.threads.medium": "Средний (половина)",
 +    "look.title": "НАСТРОЙКИ NONBIGR",
      "menu.choice.1_level_down": "-1 уровень",
      "menu.choice.2_levels_down": "-2 уровня",
      "menu.choice.auto": "авто",
-@@ -206,7 +206,7 @@
+@@ -206,7 +243,7 @@
      "menu.effect.now": "Применяется сразу.",
      "menu.effect.reset": "Применяется сразу: игра пересоздаёт ресурсы рендера.",
      "menu.effect.start": "Применяется при следующем запуске ({0}).",
@@ -25790,7 +26494,7 @@ index f013ca6..08d8224 100644
      "menu.hints.edit": "Влево/Вправо выбор   A/Enter применить   B/Esc отмена",
      "menu.note.fixed_by_env": "Задано переменной {0}: здесь не меняется.",
      "menu.page.picture": "Картинка",
-@@ -228,12 +228,19 @@
+@@ -228,12 +265,19 @@
      "perf.1pct_low": "1% low",
      "perf.compiling": "компиляция",
      "perf.compiling_detail": "{0} сейчас, {1} в очер.",
@@ -25810,7 +26514,7 @@ index f013ca6..08d8224 100644
      "pool.alias_pool": "алиас-пул, общий",
      "pool.bind": "таблицы биндинга",
      "pool.copies": "копии памяти игры",
-@@ -372,7 +379,7 @@
+@@ -372,7 +416,7 @@
      "setting.taa.label": "Сглаживание TAA",
      "setting.tessellation.about": "Уровень тесселяции геометрии.",
      "setting.tessellation.label": "Тесселяция",
@@ -25819,7 +26523,7 @@ index f013ca6..08d8224 100644
      "setting.texture_detail.label": "Детализация текстур",
      "setting.texture_distance_all.about": "Масштаб дальности детализации всех текстур.",
      "setting.texture_distance_all.label": "Дальн. текстур: общая",
-@@ -416,7 +423,7 @@
+@@ -416,7 +460,7 @@
      "setting.tree_quality.label": "Качество деревьев",
      "setting.tree_tessellation_enabled.about": "Тесселяция стволов и веток деревьев.",
      "setting.tree_tessellation_enabled.label": "Тесселяция деревьев",
@@ -25829,10 +26533,10 @@ index f013ca6..08d8224 100644
      "setting.upscaler_mode.about": "Масштаб рендера для DLSS, FSR или DittoSR: натив 1.0 (только сглаживание), ультра кач. 0.77, качество 0.667, баланс 0.58, производ. 0.5, ультра произв. 0.333.",
      "setting.upscaler_mode.label": "Режим апскейлера",
 diff --git a/locales/tr.json b/locales/tr.json
-index e28efab..158e8bd 100644
+index e28efab..5c920f8 100644
 --- a/locales/tr.json
 +++ b/locales/tr.json
-@@ -6,7 +6,7 @@
+@@ -6,12 +6,14 @@
          "tr-CY"
      ],
      "messages": {
@@ -25841,7 +26545,14 @@ index e28efab..158e8bd 100644
          "advisor.nv_heap_warn": "[advisor] NVIDIA shader yığını varsayılan 512 MiB (0x887A0005 Device Lost çökmelerine yol açabilir).",
          "advisor.ram_below_rated": "[advisor] Masaüstü RAM {0} MT/s hızında çalışıyor (nominal {1} MT/s — BIOS'ta XMP/EXPO kapalı görünüyor).",
          "controls.about.keyboard_driving": "Açıkken W/S otomobil, tekne ve motosikletlerde gazı ve freni kontrol eder. Oyunu yeniden başlatmak gerekir.",
-@@ -33,12 +33,12 @@
+         "controls.keyboard_driving.label": "Klavye ile sürüş",
+         "controls.saved.keyboard_driving": "Klavye ile sürüş -> {0} ({1} dosyasına kaydedildi; yeniden başlatma gerekli).",
++        "look.camera.direct": "Doğrudan 1:1",
++        "look.camera.stick": "Çubuk gibi",
+         "look.color.black": "Siyah",
+         "look.color.brown": "Kahverengi",
+         "look.color.forest": "Orman yeşili",
+@@ -33,12 +35,12 @@
          "look.corner.top_left": "Sol üst",
          "look.corner.top_right": "Sağ üst",
          "look.default.layer": "Varsayılan: katmanın seçtiği değer (parantez içinde).",
@@ -25856,7 +26567,35 @@ index e28efab..158e8bd 100644
          "look.foot.back": "Geri",
          "look.foot.new": "Yeni menü",
          "look.foot.reset_all": "Tümünü sıfırla",
-@@ -110,7 +110,7 @@
+@@ -74,6 +76,8 @@
+         "look.preset.performance.no_backup": "Geri yüklenecek kayıtlı grafik ayarı yok.",
+         "look.preset.performance.restore": "Öncekileri geri yükle",
+         "look.preset.performance.restored": "Önceki grafik ayarları geri yüklendi.",
++        "look.priority.below": "Normalin altında",
++        "look.priority.normal": "Normal",
+         "look.prompts.keys": "Klavye",
+         "look.res.needs_upscaler": "Yalnızca DLSS veya FSR açıkken kullanılır; aksi halde boyutu işleme ölçeği belirler.",
+         "look.res.output": "Çıkış: {0}. Her değer verdiği işleme boyutunu gösterir.",
+@@ -90,6 +94,7 @@
+         "look.section.blur": "Hareket bulanıklığı",
+         "look.section.camera": "Kamera",
+         "look.section.compat": "Uyumluluk modları",
++        "look.section.compile": "Gölgelendirici derleme ve hatlar",
+         "look.section.detail": "Ayrıntı",
+         "look.section.generation": "Kare üretimi",
+         "look.section.image": "Görüntü",
+@@ -101,16 +106,18 @@
+         "look.section.mouse": "Fare",
+         "look.section.other": "Diğer",
+         "look.section.output": "Çıkış",
++        "look.section.pacing": "Kare zamanlaması",
+         "look.section.pad": "Oyun kumandası",
+         "look.section.panel_small": "Küçük panel",
+         "look.section.panels": "Performans panelleri",
++        "look.section.streaming": "Akış",
+         "look.section.untested": "Test edilmedi: başlık okur, buradaki etkisi bilinmiyor",
+         "look.section.upscaler": "Ölçekleyici",
+         "look.section.vehicle": "Araç",
          "look.see.about": "Menü arka planından oyunun ne kadarının görüneceği. Metin ve denetimler opak kalır.",
          "look.see.label": "Menü arka planı saydamlığı",
          "look.share.effect": "Ayarların çoğu hemen uygulanır; bir sonraki başlatmayı bekleyenler içe aktarmadan sonra söylenir.",
@@ -25865,16 +26604,45 @@ index e28efab..158e8bd 100644
          "look.share.export.label": "Ayarları dışa aktar",
          "look.share.export.value": "Şimdi dışa aktar",
          "look.share.import.about": "Windows penceresinde seçtiğin dışa aktarılmış .ini dosyasını okuyup uygular. Bilinmeyen anahtarlar yok sayılır; geçersiz değerler, klasörler ve yollar atlanır.",
-@@ -132,7 +132,7 @@
+@@ -132,18 +139,36 @@
          "look.start.ds_trigger_strength.label": "DualSense tetik şiddeti",
          "look.start.ds_triggers.about": "Oyunun tetik efektlerini ve titreşimini DualSense’e gönderir.",
          "look.start.ds_triggers.label": "DualSense uyarlanabilir tetikleri",
 -        "look.start.fg_backend.about": "DLSS’in ürettiği kareleri kimin sunduğu ve ritmini kimin verdiği: larp’ın kendi ritim ayarlayıcısı veya NVIDIA Streamline (daha dengeli kare süreleri). Streamline’ın DLL’lerine (sl.interposer.dll ve eklentileri) larp.exe’nin yanındaki bir streamline klasöründe veya LARP_STREAMLINE_DIR’in gösterdiği yerde ihtiyacı vardır. Bir sonraki başlatmada uygulanır.",
++        "look.start.dstorage_workers.about": "Oyunun akış verilerini açan iş parçacıkları. Varsayılan: işlemci ve belleğe göre. Sonraki başlatmada.",
++        "look.start.dstorage_workers.label": "Akış iş parçacıkları",
++        "look.start.even_pacing.about": "Her kare bir öncekinden en az bir aralık sonra başlar ve yavaş bir kareden sonra hiç aceleye getirilmez: kamera dönerken daha düzgün hareket. NonbigR'da varsayılan olarak açık. Sonraki başlatmada.",
++        "look.start.even_pacing.label": "Düzenli kare zamanlaması",
 +        "look.start.fg_backend.about": "DLSS’in ürettiği kareleri kimin sunduğu ve ritmini kimin verdiği: nonbigr’ın kendi ritim ayarlayıcısı veya NVIDIA Streamline (daha dengeli kare süreleri). Streamline’ın DLL’lerine (sl.interposer.dll ve eklentileri) nonbigr-runtime.exe’nin yanındaki bir streamline klasöründe veya NONBIGR_STREAMLINE_DIR’in gösterdiği yerde ihtiyacı vardır. Bir sonraki başlatmada uygulanır.",
          "look.start.fg_backend.label": "Kare üretimi ritmi",
++        "look.start.fg_hudless.about": "Kare üretimi görüntüyü HUD olmadan alır, böylece HUD bulaşmaz. Yalnızca üretilen kareler yanlış görünürse kapatın. Sonraki başlatmada.",
++        "look.start.fg_hudless.label": "HUD'u üretilen karelerin dışında tut",
          "look.start.fixed": "Ortam veya komut satırı tarafından sabitlendi: burada değiştirilmez.",
          "look.start.fixed_by": "{0} ile sabitlendi: menü seçimi kullanılmaz.",
-@@ -152,12 +152,12 @@
+         "look.start.graphics_preset.about": "Geri alınabilir bir grafik profili uygular: Ultra Performance yükseltme ve iki kademe düşük doku ayrıntısı. Çözünürlük, kare oluşturma, bellek bütçeleri ve diğer ayarlar değişmez. Uygulamak veya önceki değerleri geri yüklemek için A tuşuna basın.",
+         "look.start.graphics_preset.label": "Performans profili",
+         "look.start.haptics_gain.about": "USB DualSense PadHaptics aktüatörleri için canlı ses kazancı (dB). Varsayılan +8 dB’dir.",
+         "look.start.haptics_gain.label": "DualSense haptics kazancı",
++        "look.start.hdr.about": "Ekran için Windows HDR açıkken HDR10 çıkışı. Sonraki başlatmada.",
++        "look.start.hdr.label": "HDR10 çıkışı",
+         "look.start.invert_y.about": "Fareyi ileri itmek aşağı bakar.",
+         "look.start.invert_y.label": "Fare Y eksenini ters çevir",
++        "look.start.keep_all_pipelines.about": "Hazırlanan her grafik hattını bellekte tutar. Yalnızca 64 GB veya daha fazla RAM'i olan bilgisayarlar için. Sonraki başlatmada.",
++        "look.start.keep_all_pipelines.label": "Tüm hatları tut (64 GB RAM)",
++        "look.start.keep_drawn_pipelines.about": "Önceki oturumların hatlarını bellekte tutar, böylece yeniden çizildiklerinde takılmazlar. Windows belleği azaldığında duraklar. Sonraki başlatmada.",
++        "look.start.keep_drawn_pipelines.label": "Çizilen hatları tut",
++        "look.start.keep_world_load.about": "Oyunun dünyayı yüklerken oluşturduğu hatları tutar (en fazla 256). Bellek harcar. Sonraki başlatmada.",
++        "look.start.keep_world_load.label": "Dünya yükleme hatlarını tut",
++        "look.start.kept_mips.about": "Kullanılmayan doku seviyeleri için bellek; bir bölgeye dönüldüğünde yeniden okunmazlar. Kapalı bu belleği boşaltır. Sonraki başlatmada.",
++        "look.start.kept_mips.label": "Tutulan doku seviyeleri",
+         "look.start.mfg_unlocker.about": "Çoklu kare üretimi kilit açıcıyı yükler (mfg klasöründeki winmm.dll); DLSS çoklu kare üretimi olmayan kartlar için. streamline klasöründe NVIDIA Streamline dosyaları (sl.interposer.dll ve eklentileri) gerekir.",
+         "look.start.mfg_unlocker.label": "MFG Unlocker",
++        "look.start.mouse_camera.about": "Doğrudan: fare kamerayı 1:1 döndürür, çubuğun ölü bölgesi ve yumuşatması olmadan. Çubuk gibi: fare sağ çubuğu hareket ettirir. Sonraki başlatmada.",
++        "look.start.mouse_camera.label": "Fare kamerası",
+         "look.start.panel_color.about": "Panellerin arkasındaki arka planın rengi. Hemen uygulanır.",
+         "look.start.panel_color.label": "Panel rengi",
+         "look.start.panel_corner.about": "Küçük ve orta panelin durduğu köşe. Hemen uygulanır.",
+@@ -152,14 +177,22 @@
          "look.start.panel_opacity.label": "Panel arka planı",
          "look.start.panel_scale.about": "Panellerin ve yazılarının boyutu. Orta panel %100’de ekranın izin verdiği kadar yüksektir; daha azı onu küçültür. Hemen uygulanır.",
          "look.start.panel_scale.label": "Panel boyutu",
@@ -25887,19 +26655,33 @@ index e28efab..158e8bd 100644
 -        "look.start.perf_overlay.label": "Başlangıçta performans paneli (F9)",
 +        "look.start.perf_overlay.about": "Performans panelinin başlangıçtaki boyutu. F3/F9 oyun sırasında küçük, orta, büyük ve kapalı arasında geçer.",
 +        "look.start.perf_overlay.label": "Başlangıçta performans paneli (F3/F9)",
++        "look.start.pipeline_hold_priority.about": "Oyun ilk ekranında beklerken derleme iş parçacıklarının önceliği. Normal biraz daha hızlıdır. Sonraki başlatmada.",
++        "look.start.pipeline_hold_priority.label": "İlk derleme önceliği",
++        "look.start.pipeline_wait.about": "Bir karenin, çizimi atlamak yerine hâlâ oluşturulan bir hattı ne kadar bekleyebileceği. Birkaç ms, küçük takılmalar pahasına geç belirmeyi gizler. Sonraki başlatmada.",
++        "look.start.pipeline_wait.label": "Kare başına hat bekleme",
++        "look.start.preload_threads.about": "Oyunun gölgelendiricilerini arka planda çeviren işlemciler. Daha fazla: ilk başlatma daha kısa; daha az: oyunda daha az yük. Sonraki başlatmada.",
++        "look.start.preload_threads.label": "Gölgelendirici derleme iş parçacıkları",
          "look.start.prompts.about": "Oyunun gösterdiği düğmeler: bağlı kumandaya göre (otomatik), Xbox, PlayStation veya klavye tuşları.",
          "look.start.prompts.label": "Düğme simgeleri",
++        "look.start.quad_prewarm.about": "Her hattın taramalı belirme varyantını da hazırlar. Nesneler belirirken daha az takılma; daha fazla bellek ve daha uzun ilk derleme. Sonraki başlatmada.",
++        "look.start.quad_prewarm.label": "Belirme varyantlarını hazırla",
          "look.start.sensitivity.about": "Fare hareketine göre kameranın dönme miktarı (varsayılan 1).",
-@@ -186,7 +186,7 @@
+         "look.start.sensitivity.label": "Fare hassasiyeti",
+         "look.start.stream_budget.about": "Oyunun doku ve geometri akıttığı bellek, konsolunki yerine: daha az belleği olan kartlarda düşürün.",
+@@ -186,7 +219,11 @@
          "look.text.medium": "Orta",
          "look.text.small": "Küçük",
          "look.text.xlarge": "Çok büyük",
 -        "look.title": "LARP AYARLAR",
++        "look.threads.high": "Yüksek (dörtte üçü)",
++        "look.threads.low": "Düşük (işlemcilerin dörtte biri)",
++        "look.threads.max": "Maks. (tümü)",
++        "look.threads.medium": "Orta (yarısı)",
 +        "look.title": "NONBIGR AYARLAR",
          "menu.choice.1_level_down": "1 seviye düşük",
          "menu.choice.2_levels_down": "2 seviye düşük",
          "menu.choice.auto": "oto",
-@@ -209,7 +209,7 @@
+@@ -209,7 +246,7 @@
          "menu.effect.now": "Hemen etkili olur.",
          "menu.effect.reset": "Hemen etkili olur: oyun işleyici kaynaklarını yeniden oluşturur.",
          "menu.effect.start": "Sonraki başlatmada etkili olur ({0}).",
@@ -25908,7 +26690,7 @@ index e28efab..158e8bd 100644
          "menu.hints.edit": "Sol/Sağ seç   A/Enter onayla   B/Esc iptal",
          "menu.note.fixed_by_env": "Ortamda {0} ile sabitlendi: buradan değiştirilemez.",
          "menu.page.picture": "Görüntü",
-@@ -231,12 +231,19 @@
+@@ -231,12 +268,19 @@
          "perf.1pct_low": "%1 düşük",
          "perf.compiling": "derleniyor",
          "perf.compiling_detail": "{0} şimdi, {1} sırada",
@@ -25928,7 +26710,7 @@ index e28efab..158e8bd 100644
          "pool.alias_pool": "takma ad havuzu",
          "pool.bind": "bağlama tabloları",
          "pool.copies": "bellek kopyaları",
-@@ -375,7 +382,7 @@
+@@ -375,7 +419,7 @@
          "setting.taa.label": "Zamansal AA (TAA)",
          "setting.tessellation.about": "Mozaikleme (tessellation) seviyesi.",
          "setting.tessellation.label": "Mozaikleme",
@@ -25938,10 +26720,10 @@ index e28efab..158e8bd 100644
          "setting.texture_distance_all.about": "Tüm dokular için ayrıntı mesafesi ölçeği.",
          "setting.texture_distance_all.label": "Doku mesafesi, tümü",
 diff --git a/locales/zh-CN.json b/locales/zh-CN.json
-index 28e765b..d7565c7 100644
+index 28e765b..8f684db 100644
 --- a/locales/zh-CN.json
 +++ b/locales/zh-CN.json
-@@ -9,7 +9,7 @@
+@@ -9,12 +9,14 @@
          "zh-Hans-SG"
      ],
      "messages": {
@@ -25950,7 +26732,14 @@ index 28e765b..d7565c7 100644
          "advisor.nv_heap_warn": "[advisor] NVIDIA 着色器堆仍为默认 512 MiB（可能导致 0x887A0005 设备丢失崩溃）。",
          "advisor.ram_below_rated": "[advisor] 桌面内存当前运行在 {0} MT/s（额定 {1} MT/s，BIOS 中可能未开启 XMP/EXPO）。",
          "controls.about.keyboard_driving": "启用后，W/S 控制汽车、船只和摩托车的油门与刹车。需要重启游戏。",
-@@ -36,12 +36,12 @@
+         "controls.keyboard_driving.label": "键盘驾驶",
+         "controls.saved.keyboard_driving": "键盘驾驶 -> {0}（已保存到 {1}；需要重启）。",
++        "look.camera.direct": "直接 1:1",
++        "look.camera.stick": "模拟摇杆",
+         "look.color.black": "黑色",
+         "look.color.brown": "棕色",
+         "look.color.forest": "森林绿",
+@@ -36,12 +38,12 @@
          "look.corner.top_left": "左上",
          "look.corner.top_right": "右上",
          "look.default.layer": "默认：由该层选择的值（括号内）。",
@@ -25965,7 +26754,35 @@ index 28e765b..d7565c7 100644
          "look.foot.back": "返回",
          "look.foot.new": "新菜单",
          "look.foot.reset_all": "全部重置",
-@@ -113,7 +113,7 @@
+@@ -77,6 +79,8 @@
+         "look.preset.performance.no_backup": "没有可恢复的已保存图形设置。",
+         "look.preset.performance.restore": "恢复之前的设置",
+         "look.preset.performance.restored": "已恢复之前的图形设置。",
++        "look.priority.below": "低于正常",
++        "look.priority.normal": "正常",
+         "look.prompts.keys": "键盘",
+         "look.res.needs_upscaler": "仅在开启 DLSS 或 FSR 时使用；否则由渲染比例决定。",
+         "look.res.output": "输出：{0}。每个值显示对应的渲染分辨率。",
+@@ -93,6 +97,7 @@
+         "look.section.blur": "动态模糊",
+         "look.section.camera": "镜头",
+         "look.section.compat": "兼容性模组",
++        "look.section.compile": "着色器编译与管线",
+         "look.section.detail": "细节",
+         "look.section.generation": "帧生成",
+         "look.section.image": "画面",
+@@ -104,16 +109,18 @@
+         "look.section.mouse": "鼠标",
+         "look.section.other": "其他",
+         "look.section.output": "输出",
++        "look.section.pacing": "帧节奏",
+         "look.section.pad": "手柄",
+         "look.section.panel_small": "小面板",
+         "look.section.panels": "性能面板",
++        "look.section.streaming": "流式加载",
+         "look.section.untested": "未测试：由游戏读取，在此的效果未知",
+         "look.section.upscaler": "超分辨率方式",
+         "look.section.vehicle": "车辆",
          "look.see.about": "透过菜单背景可以看到多少游戏画面。文字和控件保持不透明。",
          "look.see.label": "菜单背景透明度",
          "look.share.effect": "大多数设置立即生效；需要下次启动的会在导入后说明。",
@@ -25974,16 +26791,45 @@ index 28e765b..d7565c7 100644
          "look.share.export.label": "导出设置",
          "look.share.export.value": "立即导出",
          "look.share.import.about": "读取在 Windows 对话框中选择的导出 .ini 并应用。未知的键会被忽略；无效的值、文件夹和路径会被跳过。",
-@@ -135,7 +135,7 @@
+@@ -135,18 +142,36 @@
          "look.start.ds_trigger_strength.label": "DualSense 扳机强度",
          "look.start.ds_triggers.about": "将游戏的扳机效果和扳机震动发送到 DualSense。",
          "look.start.ds_triggers.label": "DualSense 自适应扳机",
 -        "look.start.fg_backend.about": "由谁呈现并控制 DLSS 生成帧的节奏：larp 自带的节奏控制，或 NVIDIA Streamline（帧时间更稳定）。Streamline 需要其 DLL（sl.interposer.dll 及其插件）位于 larp.exe 旁的 streamline 文件夹，或 LARP_STREAMLINE_DIR 指向的位置。下次启动时生效。",
++        "look.start.dstorage_workers.about": "解压游戏流式数据的线程。默认：按处理器和内存。下次启动生效。",
++        "look.start.dstorage_workers.label": "流式加载线程",
++        "look.start.even_pacing.about": "每帧至少在上一帧开始一个帧间隔后才开始，慢帧之后也不会抢跑：转动镜头时运动更平稳。NonbigR 中默认开启。下次启动生效。",
++        "look.start.even_pacing.label": "均匀帧节奏",
 +        "look.start.fg_backend.about": "由谁呈现并控制 DLSS 生成帧的节奏：nonbigr 自带的节奏控制，或 NVIDIA Streamline（帧时间更稳定）。Streamline 需要其 DLL（sl.interposer.dll 及其插件）位于 nonbigr-runtime.exe 旁的 streamline 文件夹，或 NONBIGR_STREAMLINE_DIR 指向的位置。下次启动时生效。",
          "look.start.fg_backend.label": "帧生成节奏",
++        "look.start.fg_hudless.about": "帧生成获取不含 HUD 的画面，HUD 不会拖影。仅当生成帧显示异常时关闭。下次启动生效。",
++        "look.start.fg_hudless.label": "生成帧中排除 HUD",
          "look.start.fixed": "已由环境变量或命令行固定：此处不更改。",
          "look.start.fixed_by": "已由 {0} 固定：不使用菜单中的选择。",
-@@ -155,12 +155,12 @@
+         "look.start.graphics_preset.about": "应用可撤销的图形性能预设：超高性能缩放，并将纹理细节降低两级。不会更改分辨率、帧生成、显存预算或其他设置。按 A 应用预设或恢复之前的数值。",
+         "look.start.graphics_preset.label": "性能预设",
+         "look.start.haptics_gain.about": "DualSense USB PadHaptics 致动器的实时增益（dB）。默认 +8 dB。",
+         "look.start.haptics_gain.label": "DualSense 触觉增益",
++        "look.start.hdr.about": "显示器开启 Windows HDR 时输出 HDR10。下次启动生效。",
++        "look.start.hdr.label": "HDR10 输出",
+         "look.start.invert_y.about": "向前移动鼠标会向下看。",
+         "look.start.invert_y.label": "反转鼠标 Y 轴",
++        "look.start.keep_all_pipelines.about": "在内存中保留每个已准备的图形管线。仅适用于 64 GB 及以上内存的电脑。下次启动生效。",
++        "look.start.keep_all_pipelines.label": "保留全部管线（64 GB 内存）",
++        "look.start.keep_drawn_pipelines.about": "在内存中保留以往会话绘制过的管线，再次绘制时不会卡顿。Windows 提交内存不足时自动暂停。下次启动生效。",
++        "look.start.keep_drawn_pipelines.label": "保留已绘制的管线",
++        "look.start.keep_world_load.about": "保留游戏加载世界时创建的管线（最多 256 个）。占用内存。下次启动生效。",
++        "look.start.keep_world_load.label": "保留世界加载时的管线",
++        "look.start.kept_mips.about": "用于未使用纹理级别的内存，回到某区域时无需重新读取。关闭可释放这部分内存。下次启动生效。",
++        "look.start.kept_mips.label": "保留的纹理级别",
+         "look.start.mfg_unlocker.about": "加载多帧生成解锁器（mfg 文件夹中的 winmm.dll），用于不支持 DLSS 多帧生成的显卡。需要在 streamline 文件夹中放入 NVIDIA Streamline 的文件（sl.interposer.dll 及其插件）。",
+         "look.start.mfg_unlocker.label": "MFG Unlocker",
++        "look.start.mouse_camera.about": "直接：鼠标 1:1 转动镜头，无摇杆死区和平滑。模拟摇杆：鼠标移动右摇杆。下次启动生效。",
++        "look.start.mouse_camera.label": "鼠标镜头",
+         "look.start.panel_color.about": "面板背后的背景颜色。立即生效。",
+         "look.start.panel_color.label": "面板颜色",
+         "look.start.panel_corner.about": "小面板和中面板所在的角落。立即生效。",
+@@ -155,14 +180,22 @@
          "look.start.panel_opacity.label": "面板背景",
          "look.start.panel_scale.about": "面板及其文字的大小。中面板在 100% 时占满可用高度，更小的值会缩小它。立即生效。",
          "look.start.panel_scale.label": "面板大小",
@@ -25996,19 +26842,33 @@ index 28e765b..d7565c7 100644
 -        "look.start.perf_overlay.label": "启动时的性能面板 (F9)",
 +        "look.start.perf_overlay.about": "启动时性能面板的大小。游戏中按 F3/F9 在小、中、大和关闭之间切换。",
 +        "look.start.perf_overlay.label": "启动时的性能面板 (F3/F9)",
++        "look.start.pipeline_hold_priority.about": "游戏在首个画面等待时编译线程的优先级。正常稍快一些。下次启动生效。",
++        "look.start.pipeline_hold_priority.label": "首次编译优先级",
++        "look.start.pipeline_wait.about": "一帧可以等待仍在创建的管线多久，而不是跳过绘制。几毫秒可减少物体突然出现，代价是轻微卡顿。下次启动生效。",
++        "look.start.pipeline_wait.label": "每帧等待管线",
++        "look.start.preload_threads.about": "在后台翻译游戏着色器的处理器数量。多：首次启动更快完成；少：游戏时负载更低。下次启动生效。",
++        "look.start.preload_threads.label": "着色器编译线程",
          "look.start.prompts.about": "游戏显示的按钮：按所连接的手柄（自动）、Xbox、PlayStation 或键盘按键。",
          "look.start.prompts.label": "按钮图标",
++        "look.start.quad_prewarm.about": "同时预备每个管线的抖动淡入变体。物体淡入时卡顿更少；占用更多内存，首次编译更久。下次启动生效。",
++        "look.start.quad_prewarm.label": "预备淡入变体",
          "look.start.sensitivity.about": "鼠标移动时镜头转动的幅度（默认 1）。",
-@@ -189,7 +189,7 @@
+         "look.start.sensitivity.label": "鼠标灵敏度",
+         "look.start.stream_budget.about": "游戏流式加载纹理和几何体所用的内存（替代主机的）：显存较小的显卡可调低。",
+@@ -189,7 +222,11 @@
          "look.text.medium": "中",
          "look.text.small": "小",
          "look.text.xlarge": "特大",
 -        "look.title": "LARP 设置",
++        "look.threads.high": "高（四分之三）",
++        "look.threads.low": "低（四分之一处理器）",
++        "look.threads.max": "最大（全部）",
++        "look.threads.medium": "中（一半）",
 +        "look.title": "NONBIGR 设置",
          "menu.choice.1_level_down": "降 1 级",
          "menu.choice.2_levels_down": "降 2 级",
          "menu.choice.auto": "自动",
-@@ -212,7 +212,7 @@
+@@ -212,7 +249,7 @@
          "menu.effect.now": "立即生效。",
          "menu.effect.reset": "立即生效：游戏将重建渲染器资源。",
          "menu.effect.start": "将在下次启动时生效（{0}）。",
@@ -26017,7 +26877,7 @@ index 28e765b..d7565c7 100644
          "menu.hints.edit": "左/右选择   A/Enter 确认   B/Esc 取消",
          "menu.note.fixed_by_env": "由环境变量 {0} 固定：此处不可修改。",
          "menu.page.picture": "画面",
-@@ -234,12 +234,19 @@
+@@ -234,12 +271,19 @@
          "perf.1pct_low": "1% 低帧",
          "perf.compiling": "编译中",
          "perf.compiling_detail": "当前 {0}，队列 {1}",
@@ -26037,7 +26897,7 @@ index 28e765b..d7565c7 100644
          "pool.alias_pool": "别名池/共享",
          "pool.bind": "绑定暂存/表",
          "pool.copies": "游戏内存拷贝",
-@@ -378,7 +385,7 @@
+@@ -378,7 +422,7 @@
          "setting.taa.label": "时间性抗锯齿",
          "setting.tessellation.about": "曲面细分级别。",
          "setting.tessellation.label": "曲面细分",
@@ -26047,10 +26907,10 @@ index 28e765b..d7565c7 100644
          "setting.texture_distance_all.about": "所有纹理的细节距离缩放。",
          "setting.texture_distance_all.label": "纹理距离 (全部)",
 diff --git a/locales/zh-TW.json b/locales/zh-TW.json
-index 5784c12..faf453d 100644
+index 5784c12..58abad7 100644
 --- a/locales/zh-TW.json
 +++ b/locales/zh-TW.json
-@@ -8,7 +8,7 @@
+@@ -8,12 +8,14 @@
          "zh-CHT"
      ],
      "messages": {
@@ -26059,7 +26919,14 @@ index 5784c12..faf453d 100644
          "advisor.nv_heap_warn": "[advisor] NVIDIA 著色器堆積仍為預設 512 MiB（可能導致 0x887A0005 裝置遺失當機）。",
          "advisor.ram_below_rated": "[advisor] 桌面記憶體目前運行於 {0} MT/s（額定 {1} MT/s，BIOS 中可能未開啟 XMP/EXPO）。",
          "controls.about.keyboard_driving": "啟用後，W/S 控制汽車、船隻和機車的油門與煞車。需要重新啟動遊戲。",
-@@ -35,12 +35,12 @@
+         "controls.keyboard_driving.label": "鍵盤駕駛",
+         "controls.saved.keyboard_driving": "鍵盤駕駛 -> {0}（已儲存到 {1}；需要重新啟動）。",
++        "look.camera.direct": "直接 1:1",
++        "look.camera.stick": "模擬搖桿",
+         "look.color.black": "黑色",
+         "look.color.brown": "棕色",
+         "look.color.forest": "森林綠",
+@@ -35,12 +37,12 @@
          "look.corner.top_left": "左上",
          "look.corner.top_right": "右上",
          "look.default.layer": "預設：由該層選擇的值（括號內）。",
@@ -26074,7 +26941,35 @@ index 5784c12..faf453d 100644
          "look.foot.back": "返回",
          "look.foot.new": "新選單",
          "look.foot.reset_all": "全部重設",
-@@ -112,7 +112,7 @@
+@@ -76,6 +78,8 @@
+         "look.preset.performance.no_backup": "沒有可還原的已儲存圖形設定。",
+         "look.preset.performance.restore": "還原先前設定",
+         "look.preset.performance.restored": "已還原先前的圖形設定。",
++        "look.priority.below": "低於正常",
++        "look.priority.normal": "正常",
+         "look.prompts.keys": "鍵盤",
+         "look.res.needs_upscaler": "僅在開啟 DLSS 或 FSR 時使用；否則由渲染比例決定。",
+         "look.res.output": "輸出：{0}。每個值顯示對應的渲染解析度。",
+@@ -92,6 +96,7 @@
+         "look.section.blur": "動態模糊",
+         "look.section.camera": "鏡頭",
+         "look.section.compat": "相容性模組",
++        "look.section.compile": "著色器編譯與管線",
+         "look.section.detail": "細節",
+         "look.section.generation": "影格生成",
+         "look.section.image": "畫面",
+@@ -103,16 +108,18 @@
+         "look.section.mouse": "滑鼠",
+         "look.section.other": "其他",
+         "look.section.output": "輸出",
++        "look.section.pacing": "影格節奏",
+         "look.section.pad": "手把",
+         "look.section.panel_small": "小面板",
+         "look.section.panels": "效能面板",
++        "look.section.streaming": "串流載入",
+         "look.section.untested": "未測試：由遊戲讀取，在此的效果未知",
+         "look.section.upscaler": "超解析度方式",
+         "look.section.vehicle": "車輛",
          "look.see.about": "透過選單背景可以看到多少遊戲畫面。文字與控制項保持不透明。",
          "look.see.label": "選單背景透明度",
          "look.share.effect": "大多數設定立即生效；需要下次啟動的會在匯入後說明。",
@@ -26083,16 +26978,45 @@ index 5784c12..faf453d 100644
          "look.share.export.label": "匯出設定",
          "look.share.export.value": "立即匯出",
          "look.share.import.about": "讀取在 Windows 對話方塊中選擇的匯出 .ini 並套用。未知的鍵會被忽略；無效的值、資料夾和路徑會被略過。",
-@@ -134,7 +134,7 @@
+@@ -134,18 +141,36 @@
          "look.start.ds_trigger_strength.label": "DualSense 扳機強度",
          "look.start.ds_triggers.about": "將遊戲的扳機效果與扳機震動傳送到 DualSense。",
          "look.start.ds_triggers.label": "DualSense 自適應扳機",
 -        "look.start.fg_backend.about": "由誰呈現並控制 DLSS 生成影格的節奏：larp 自帶的節奏控制，或 NVIDIA Streamline（影格時間更穩定）。Streamline 需要其 DLL（sl.interposer.dll 及其外掛）位於 larp.exe 旁的 streamline 資料夾，或 LARP_STREAMLINE_DIR 指向的位置。下次啟動時生效。",
++        "look.start.dstorage_workers.about": "解壓遊戲串流資料的執行緒。預設：依處理器和記憶體。下次啟動生效。",
++        "look.start.dstorage_workers.label": "串流執行緒",
++        "look.start.even_pacing.about": "每格至少在上一格開始一個影格間隔後才開始，慢格之後也不會搶跑：轉動鏡頭時運動更平穩。NonbigR 中預設開啟。下次啟動生效。",
++        "look.start.even_pacing.label": "均勻影格節奏",
 +        "look.start.fg_backend.about": "由誰呈現並控制 DLSS 生成影格的節奏：nonbigr 自帶的節奏控制，或 NVIDIA Streamline（影格時間更穩定）。Streamline 需要其 DLL（sl.interposer.dll 及其外掛）位於 nonbigr-runtime.exe 旁的 streamline 資料夾，或 NONBIGR_STREAMLINE_DIR 指向的位置。下次啟動時生效。",
          "look.start.fg_backend.label": "影格生成節奏",
++        "look.start.fg_hudless.about": "影格生成取得不含 HUD 的畫面，HUD 不會拖影。僅當生成影格顯示異常時關閉。下次啟動生效。",
++        "look.start.fg_hudless.label": "生成影格中排除 HUD",
          "look.start.fixed": "已由環境變數或命令列固定：此處不變更。",
          "look.start.fixed_by": "已由 {0} 固定：不使用選單中的選擇。",
-@@ -154,12 +154,12 @@
+         "look.start.graphics_preset.about": "套用可復原的圖形效能預設：超高效能縮放，並將材質細節降低兩級。不會變更解析度、影格生成、記憶體預算或其他設定。按 A 套用預設或還原先前的數值。",
+         "look.start.graphics_preset.label": "效能預設",
+         "look.start.haptics_gain.about": "DualSense USB PadHaptics 致動器的即時增益（dB）。預設 +8 dB。",
+         "look.start.haptics_gain.label": "DualSense 觸覺增益",
++        "look.start.hdr.about": "顯示器開啟 Windows HDR 時輸出 HDR10。下次啟動生效。",
++        "look.start.hdr.label": "HDR10 輸出",
+         "look.start.invert_y.about": "向前移動滑鼠會向下看。",
+         "look.start.invert_y.label": "反轉滑鼠 Y 軸",
++        "look.start.keep_all_pipelines.about": "在記憶體中保留每個已準備的圖形管線。僅適用於 64 GB 以上記憶體的電腦。下次啟動生效。",
++        "look.start.keep_all_pipelines.label": "保留全部管線（64 GB 記憶體）",
++        "look.start.keep_drawn_pipelines.about": "在記憶體中保留以往工作階段繪製過的管線，再次繪製時不會卡頓。Windows 認可記憶體不足時自動暫停。下次啟動生效。",
++        "look.start.keep_drawn_pipelines.label": "保留已繪製的管線",
++        "look.start.keep_world_load.about": "保留遊戲載入世界時建立的管線（最多 256 個）。佔用記憶體。下次啟動生效。",
++        "look.start.keep_world_load.label": "保留世界載入時的管線",
++        "look.start.kept_mips.about": "用於未使用紋理層級的記憶體，回到某區域時無需重新讀取。關閉可釋放這部分記憶體。下次啟動生效。",
++        "look.start.kept_mips.label": "保留的紋理層級",
+         "look.start.mfg_unlocker.about": "載入多影格生成解鎖器（mfg 資料夾中的 winmm.dll），用於不支援 DLSS 多影格生成的顯示卡。需要在 streamline 資料夾中放入 NVIDIA Streamline 的檔案（sl.interposer.dll 及其外掛）。",
+         "look.start.mfg_unlocker.label": "MFG Unlocker",
++        "look.start.mouse_camera.about": "直接：滑鼠 1:1 轉動鏡頭，無搖桿死區和平滑。模擬搖桿：滑鼠移動右搖桿。下次啟動生效。",
++        "look.start.mouse_camera.label": "滑鼠鏡頭",
+         "look.start.panel_color.about": "面板背後的背景顏色。立即生效。",
+         "look.start.panel_color.label": "面板顏色",
+         "look.start.panel_corner.about": "小面板和中面板所在的角落。立即生效。",
+@@ -154,14 +179,22 @@
          "look.start.panel_opacity.label": "面板背景",
          "look.start.panel_scale.about": "面板及其文字的大小。中面板在 100% 時佔滿可用高度，更小的值會縮小它。立即生效。",
          "look.start.panel_scale.label": "面板大小",
@@ -26105,19 +27029,33 @@ index 5784c12..faf453d 100644
 -        "look.start.perf_overlay.label": "啟動時的效能面板 (F9)",
 +        "look.start.perf_overlay.about": "啟動時效能面板的大小。遊戲中按 F3/F9 在小、中、大和關閉之間切換。",
 +        "look.start.perf_overlay.label": "啟動時的效能面板 (F3/F9)",
++        "look.start.pipeline_hold_priority.about": "遊戲在首個畫面等待時編譯執行緒的優先順序。正常稍快一些。下次啟動生效。",
++        "look.start.pipeline_hold_priority.label": "首次編譯優先順序",
++        "look.start.pipeline_wait.about": "一格可以等待仍在建立的管線多久，而不是略過繪製。幾毫秒可減少物件突然出現，代價是輕微卡頓。下次啟動生效。",
++        "look.start.pipeline_wait.label": "每格等待管線",
++        "look.start.preload_threads.about": "在背景翻譯遊戲著色器的處理器數量。多：首次啟動更快完成；少：遊戲時負載更低。下次啟動生效。",
++        "look.start.preload_threads.label": "著色器編譯執行緒",
          "look.start.prompts.about": "遊戲顯示的按鈕：依連接的手把（自動）、Xbox、PlayStation 或鍵盤按鍵。",
          "look.start.prompts.label": "按鈕圖示",
++        "look.start.quad_prewarm.about": "同時預備每個管線的抖動淡入變體。物件淡入時卡頓更少；佔用更多記憶體，首次編譯更久。下次啟動生效。",
++        "look.start.quad_prewarm.label": "預備淡入變體",
          "look.start.sensitivity.about": "滑鼠移動時鏡頭轉動的幅度（預設 1）。",
-@@ -188,7 +188,7 @@
+         "look.start.sensitivity.label": "滑鼠靈敏度",
+         "look.start.stream_budget.about": "遊戲串流材質與幾何所用的記憶體（取代主機的）：記憶體較小的顯示卡可調低。",
+@@ -188,7 +221,11 @@
          "look.text.medium": "中",
          "look.text.small": "小",
          "look.text.xlarge": "特大",
 -        "look.title": "LARP 設定",
++        "look.threads.high": "高（四分之三）",
++        "look.threads.low": "低（四分之一處理器）",
++        "look.threads.max": "最大（全部）",
++        "look.threads.medium": "中（一半）",
 +        "look.title": "NONBIGR 設定",
          "menu.choice.1_level_down": "降 1 級",
          "menu.choice.2_levels_down": "降 2 級",
          "menu.choice.auto": "自動",
-@@ -211,7 +211,7 @@
+@@ -211,7 +248,7 @@
          "menu.effect.now": "立即生效。",
          "menu.effect.reset": "立即生效：遊戲將重建算圖器資源。",
          "menu.effect.start": "將在下次啟動時生效（{0}）。",
@@ -26126,7 +27064,7 @@ index 5784c12..faf453d 100644
          "menu.hints.edit": "左/右選擇   A/Enter 確認   B/Esc 取消",
          "menu.note.fixed_by_env": "由環境變數 {0} 固定：此處無法修改。",
          "menu.page.picture": "畫面",
-@@ -233,12 +233,19 @@
+@@ -233,12 +270,19 @@
          "perf.1pct_low": "1% 低幀",
          "perf.compiling": "編譯中",
          "perf.compiling_detail": "目前 {0}，佇列 {1}",
@@ -26146,7 +27084,7 @@ index 5784c12..faf453d 100644
          "pool.alias_pool": "別名池/共享",
          "pool.bind": "繫結暫存/表",
          "pool.copies": "遊戲記憶體複製",
-@@ -377,7 +384,7 @@
+@@ -377,7 +421,7 @@
          "setting.taa.label": "時間性反鋸齒",
          "setting.tessellation.about": "曲面細分層級。",
          "setting.tessellation.label": "曲面細分",

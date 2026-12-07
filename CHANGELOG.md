@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **2026-12-07, F1 menu: 13 more settings** (the owner: "make the F1 menu even better with more
+  settings"). larp's switches that only an environment variable reached are now F1 rows, taken
+  at the next start: even frame pacing (on by default), pipeline wait per frame, the HUD kept out
+  of generated frames, compile threads and priority, keeping drawn, world-load or every pipeline,
+  fade-in variants prepared ahead (Frames); streaming threads and kept texture levels (Memory);
+  HDR10 (Display); the mouse camera, direct or as a stick (Controls). Every row is in all ten
+  languages. Tests, all passing, 0 failed (2026-12-07): runtime 912 of 912, launcher 90 of 90,
+  graphics checks 13 of 13, textures 14 of 14, ZIP tool 12 of 12; the README's test rows show
+  these. Not run in the game.
+
 - **2026-12-07, NonbigR's runtime is now larp, renamed, with credit** (the owner: "merge our
   runtime with the other builds and rename it to NonbigR"). Base: gamingwithhomie/larp `5fda31e`,
   the code behind the 27-29 fps builds; from larp-amd, even frame pacing (`NONBIGR_EVEN_PACING`)

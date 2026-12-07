@@ -58,7 +58,7 @@
 
 [Progress history](docs/PROGRESS_HISTORY.md)
 
-<sub>* Playable build: the weighted average of the areas in [docs/progress.json](docs/progress.json) (the launcher's Home page shows the same file). Each area counts its measured ratio where one exists, otherwise its step on the five-step scale of [docs/STATUS.md](docs/STATUS.md): found 20 %, cause known 40 %, fix in a build 60 %, seen in game 80 %, done 100 %. Frame rate weighs most, because the goal is 30 fps; nothing counts as done until it is measured or seen. World fps: medians of hands-free runs in the world on one PC (RTX 4070 Ti, Ryzen 7 5800X3D). Tests: the runtime's on all 44 commits of the patch (2026-12-03), plus the launcher's and tools'. Map and badges: `python -I tools/make_progress_map.py`.</sub>
+<sub>* Playable build: the weighted average of the areas in [docs/progress.json](docs/progress.json) (the launcher's Home page shows the same file). Each area counts its measured ratio where one exists, otherwise its step on the five-step scale of [docs/STATUS.md](docs/STATUS.md): found 20 %, cause known 40 %, fix in a build 60 %, seen in game 80 %, done 100 %. Frame rate weighs most, because the goal is 30 fps; nothing counts as done until it is measured or seen. World fps: medians of hands-free runs in the world on one PC (RTX 4070 Ti, Ryzen 7 5800X3D). Tests: NonbigR's runtime (larp `5fda31e` + 4 NonbigR commits, release build, 2026-12-07), plus the launcher's and tools' (2026-12-07). Map and badges: `python -I tools/make_progress_map.py`.</sub>
 
 ---
 
@@ -168,7 +168,7 @@ heap changes (the graphics heap as watched memory with a twin on the card, 256-b
 buffers, the title's known write sites watched directly, askings joined by their cost) and
 2.7-2.9 GB less committed memory. The 12 ported pull requests wait until each is measured against
 Darner's rewrite of that code. Not in a release until it is measured on the test PC
-(`bench/measure-next.sh nonbigr`: 0.5.0's runtime against it, alternating). Tests: core 32, loader 94, app 126 pass; hle and GPU suites: the rename's 15 failures fixed, re-check pending; shader 559 pass on the same code before the rename (2 fail, Darner's own) ([details](patches/nonbigr-runtime/README.md#checked)).
+(`bench/measure-next.sh nonbigr`: 0.5.0's runtime against it, alternating). Tests on that Darner base (2026-12-07): 3,608 passed, 0 failed ([details](patches/nonbigr-runtime/README.md)). Since then NonbigR's runtime moved to larp (below).
 
 **Next measurements, prepared and waiting** (one game at a time, alternating runs): NonbigR's own
 runtime against 0.5.0's; the Steady
@@ -204,10 +204,10 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 | 🟡 Characters' heads (0.4.0 base) | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 4 | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
 | 🟡 Hardware ray tracing (DXR 1.1) | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 4 | In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game. |
 | 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70.4 %** (50 of 71) | 100 % | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. |
-| ✅ Runtime tests | `████████████████████` **100 %** (2,330 of 2,330) | 100 % | 3 | cargo test --release on VIctory-NVIDIA 5fabb46e + NonbigR's 44 commits (2026-12-03, the runtime inside 0.5.0): victory-gpu 1,140 (lib), victory-shader 541 (lib), victory-hle 473 (lib), victory 96, victory-loader 80 passed, 0 failed. Ignored by design: 68 GPU benchmarks and machine-specific checks, 11 shader, 2 app. One write-watch test can fail in a full parallel run (shared global state) and passes alone. |
+| ✅ Runtime tests | `████████████████████` **100 %** (912 of 912) | 100 % | 3 | cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime: larp 5fda31e + NonbigR's 4 commits (even pacing, the bigger panel, the rename, 13 more F1 settings). nonbigr-gpu 382, nonbigr-hle 260, nonbigr-game 63, nonbigr-shader 57, nonbigr-runtime 55, nonbigr-formats 49, nonbigr-core 28, nonbigr-loader 14, nonbigr-pipeline 3, sources 1: 912 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks). |
 | ✅ Mouth animation | `████████████████████` **100 %** (done) | 100 % | 3 | Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04. |
 | 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
-| ✅ Launcher and tool tests | `████████████████████` **100 %** (81 of 81) | 100 % | 2 | cargo test -p nonbigr-launcher (2026-12-04): 81 passed, 0 failed. |
+| ✅ Launcher and tool tests | `████████████████████` **100 %** (129 of 129) | 100 % | 2 | 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed. |
 <!-- board:end -->
 
 ### What is done, what is not, what is not tested
@@ -216,11 +216,11 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 |---|---|---|
 | ✅ | **Launcher 0.5.0** (Rust, egui): 7 pages, themes and layouts of your own, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running (2026-12-03) |
 | ✅ | **Runtime on VIctory-NVIDIA `5fabb46e`** with 44 commits, inside 0.5.0 | Commits 1-37 ran the bench in game (2026-12-01), 38-41 one warm-up run (2026-12-02); 42-44 built and unit-tested only |
-| 🟡 | **NonbigR's own runtime** (`nonbigr-runtime.exe`): Darner `8ac9e815` (VIctory-NVIDIA's successor, with larp's submission ports) with 15 NonbigR commits, [patches/nonbigr-runtime](patches/nonbigr-runtime/README.md) | Built; 3,608 tests pass, 0 fail; clippy clean on NonbigR's lines (2026-12-07); not run in the game, not in a release |
+| 🟡 | **NonbigR's runtime** (`nonbigr-runtime.exe`): larp `5fda31e` renamed, with credit, plus even pacing and the bigger panel from larp-amd and 13 more F1 settings, [patches/nonbigr-runtime-larp](patches/nonbigr-runtime-larp/README.md) | Built; 912 of 912 tests pass, 0 fail; no clippy warning in NonbigR's lines (2026-12-07); not run in the game, not in a release |
 | ✅ | **Shader and pipeline preload**: 76,595 pipelines made before the game starts (26.3 min, once) | Done, seen in game |
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
 | ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
-| ✅ | **Tests**: launcher 81 of 81; runtime suites, see [Testing](#testing) | Passing (2026-12-04) |
+| ✅ | **Tests**: runtime 912 of 912; launcher 90 of 90; graphics checks 13 of 13; textures 14 of 14; ZIP tool 12 of 12, see [Testing](#testing) | All passing, 0 failed (2026-12-07) |
 | ✅ | **No game files shipped**, game reaches only this PC (loopback) | Done |
 | ✅ | **Crash after loading a save** | Done: fixed in 0.3.0; 32 complete bench runs loaded the save and ran their full time, none crashed (2026-12-01/02) |
 | ✅ | **Black or late textures**: gray stand-ins instead of black; Memory: Balanced | Done: no black textures in the player's own play test (reported 2026-12-04) |
@@ -444,7 +444,7 @@ other hardware and are not claimed here.
 ```powershell
 git clone https://github.com/LowBacon/NonbigR
 cd NonbigR
-cargo test -p nonbigr-launcher          # 81 tests
+cargo test -p nonbigr-launcher          # 90 tests
 cargo build --release -p nonbigr-launcher
 # -> target\release\NonbigR.exe (without a runtime inside)
 ```
@@ -498,16 +498,19 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| Launcher | `cargo test -p nonbigr-launcher` | 81 passed, 0 failed (2026-12-04) |
-| Runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | 541 passed, 0 failed, 11 ignored (2026-12-03) |
-| Runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | 1,140 passed, 0 failed, 68 ignored benchmarks and machine-specific checks (2026-12-03; one write-watch test can fail in a full parallel run because it shares global state, and passes alone) |
-| Runtime: app | `cargo test --release -p victory` | 96 passed, 0 failed, 2 ignored (2026-12-03) |
-| Runtime: HLE | `cargo test --release -p victory-hle --lib` | 473 passed, 0 failed (2026-12-03) |
-| Runtime: loader | `cargo test --release -p victory-loader` | 80 passed, 0 failed (2026-12-03) |
-| NonbigR's own runtime (next) | `cargo test --release -p nonbigr-<crate>` in its checkout | core 32, loader 94, app 126 pass; hle and GPU suites: the rename's 15 failures fixed, re-check pending; shader 559 pass on the same code before the rename (2 fail, Darner's own) (2026-12-04) |
-| Shader census (your game files) | `victory translate --validate` ([docs/TESTING.md](docs/TESTING.md)) | 25,694 of 25,694 validated (2026-12-01) |
+| Launcher | `cargo test -p nonbigr-launcher` | ✅ 90 of 90 passed, 0 failed (2026-12-07) |
+| Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13 passed, 0 failed (2026-12-07) |
+| Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14 passed, 0 failed (2026-12-07) |
+| ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12 passed, 0 failed (2026-12-07) |
+| **NonbigR's runtime** (larp `5fda31e` + 4 commits, [patches/nonbigr-runtime-larp](patches/nonbigr-runtime-larp/README.md)) | `cargo test --release --locked --workspace` in its checkout | ✅ 912 of 912 passed, 0 failed, 46 ignored by design (GPU benchmarks, machine-specific checks) (2026-12-07): gpu 382, hle 260, game 63, shader 57, app 55, formats 49, core 28, loader 14, pipeline 3, sources 1 |
+| 0.5.0's runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | ✅ 541 of 541 passed, 0 failed, 11 ignored (2026-12-03) |
+| 0.5.0's runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | ✅ 1,140 of 1,140 passed, 0 failed, 68 ignored benchmarks and machine-specific checks (2026-12-03) |
+| 0.5.0's runtime: app | `cargo test --release -p victory` | ✅ 96 of 96 passed, 0 failed, 2 ignored (2026-12-03) |
+| 0.5.0's runtime: HLE | `cargo test --release -p victory-hle --lib` | ✅ 473 of 473 passed, 0 failed (2026-12-03) |
+| 0.5.0's runtime: loader | `cargo test --release -p victory-loader` | ✅ 80 of 80 passed, 0 failed (2026-12-03) |
+| NonbigR's runtime on Darner (before larp) | `cargo test --release --workspace` in its checkout | ✅ 3,608 of 3,608 passed, 0 failed (2026-12-07) |
+| Shader census (your game files) | `victory translate --validate` ([docs/TESTING.md](docs/TESTING.md)) | ✅ 25,694 of 25,694 validated (2026-12-01) |
 | In-game bench (hands-free) | `bash tools/bench.sh` / `tools/sweep.sh` ([docs/TESTING.md](docs/TESTING.md)) | 10 complete runs, 2026-12-01 |
-| Graphics checks (WARP or your card) | `cargo test -p nonbigr-gfxdiag` (`NONBIGR_ADAPTER=hw` for your card) | see [docs/STATUS.md](docs/STATUS.md) |
 
 The launcher's tests cover the update check (version order, digests, the swap and its backup),
 downloads (allowed hosts only, size and SHA-256 checks), the dependency installer (nothing is started
