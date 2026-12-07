@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **2026-12-07, NonbigR's runtime is now larp, renamed, with credit** (the owner: "merge our
+  runtime with the other builds and rename it to NonbigR"). Base: gamingwithhomie/larp `5fda31e`,
+  the code behind the 27-29 fps builds; from larp-amd, even frame pacing (`NONBIGR_EVEN_PACING`)
+  and a bigger performance panel (CPU, RAM, GPU, ray tracing, upscaler, frame generation). F1
+  opens larp's tabbed settings menu (display, upscaling, frames, quality, shadows, textures,
+  water, memory, controls, HUD) and F3 steps the panel; F10 and F9 still do. `LARP_*` switches
+  still read. ReVictory-RDNA3 and Whiplash were looked at; their gains are in larp already or
+  they are another code line (`patches/nonbigr-runtime-larp/README.md`). Release tests: 912
+  passed, 0 failed. New: `packaging/play` and `tools/assemble_play.py` (a play folder with
+  `Play-NonbigR.cmd`, 60 fps cap, even pacing on) and `tools/larp_to_nonbigr.py`. Not run in
+  the game yet: no frame rate is claimed until the owner's go and a measured run.
+
 - **2026-12-07, game imports: 584 of 587 bound in full (was 579), 3 in part (was 8).** Five
   labels in `docs/COMPATIBILITY.md` were behind the code, which was read again in 0.5.0's runtime
   and NonbigR's own (the same in both): `XMemIsToolsMemAvailable` returns the retail console's

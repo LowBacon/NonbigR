@@ -1,0 +1,48 @@
+# NonbigR's runtime on larp
+
+NonbigR's runtime, from 2026-12-07 on, is **larp renamed**:
+[gamingwithhomie/larp](https://github.com/gamingwithhomie/larp) `5fda31e` (main, 2026-12-07;
+GPL-3.0-or-later) plus 3 commits ([COMMITS-5fda31e.txt](COMMITS-5fda31e.txt)):
+
+| Commit | From | What |
+|---|---|---|
+| `97ead4d` | [larp-amd](https://github.com/iceboerg00/larp-amd) `b2d5415` (from Zelbrad's VIda-LARP) | Even frame pacing, `NONBIGR_EVEN_PACING=1`: a frame begins at least one interval after the last and is never begun early to catch up. On in NonbigR's play folder (`options.ini`), off in the runtime by default. |
+| `9518810` | larp-amd `bcacee9` (from MrEikka's jaxe) | The performance panel (F3 / F9) gets CPU, RAM, GPU and session rows, ray tracing, the upscaler with its mode and resolution, and frame generation. Ported onto larp's panel, which keeps its own sizes and widening. |
+| `de6ab41` | NonbigR | Renamed by [tools/larp_to_nonbigr.py](../../tools/larp_to_nonbigr.py) (`nonbigr-runtime.exe`, `NONBIGR_*`, crates `nonbigr-*`; other projects' names and links kept). `LARP_*` switches still read. Default folders `%LOCALAPPDATA%\NonbigR\runtime-home\{cache,data}` (not the launcher's). F1 opens the settings menu and F3 the panel, as in NonbigR's earlier runtimes (F10 / F9 still work). Credits on top of the README. |
+
+Apply: `git apply nonbigr-runtime-on-larp-5fda31e.patch` in a checkout of larp `5fda31e`
+(`git diff --binary -M`, renames included).
+
+## Why larp
+
+The owner asked to merge NonbigR's runtime with the builds that reach 27-29 fps, larp among them.
+The builds looked at, 2026-12-07:
+
+- **larp** main: the base. Its defaults (graphics heap fed to the card over the copy queue,
+  hardware ray tracing, pooled textures, kept drawn pipelines) are what those builds run.
+- **larp-amd** (iceboerg00, Bov3rs): 85 commits not in larp main; most are AMD-only (FSR frame
+  generation through AMD's swap chain, Anti-Lag 2, RDNA 2 shader paths) or already in larp
+  main under other commits. The two above were taken.
+- **ReVictory-RDNA3** (VGLALALA): larp v1.1.6 with its own launcher, overlay and cheats; its
+  speed-ups (drawn pipelines kept, commit headroom counting the page file) are already in larp
+  main. No code taken.
+- **Whiplash** NVIDIA / AMD: built on VIctory, a different code line from larp (crates
+  `victory-*`); merging means rewriting, not merging. No code taken.
+
+## Tests
+
+On the test PC (RTX 4070 Ti, Rust 1.98.1), `cargo test --release --locked --workspace`: 912
+passed, 0 failed, 46 ignored (larp's GPU benchmarks and machine-specific checks). `cargo clippy
+--workspace`: 84 warnings, all in larp's own code; none in a file these commits change. Built
+with the user folder remapped (`--remap-path-prefix`): the program names no user folder.
+
+**Not run in the game yet.** Its frame rate against 0.5.0's runtime (about 17 fps in the owner's
+own play on 2026-12-07) is measured only once the owner says go. No figure is claimed before.
+
+## Playing it
+
+[packaging/play](../../packaging/play/README.txt) and
+[tools/assemble_play.py](../../tools/assemble_play.py) make a play folder: the runtime and its
+replacement shaders from the build, DLSS / FSR / D3D12 copied from a larp FULL package (NonbigR
+does not ship NVIDIA's or AMD's files), `Play-NonbigR.cmd`, `options.ini` (60 fps cap, even
+pacing on).
