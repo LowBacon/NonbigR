@@ -20,7 +20,7 @@ if (-not (Test-Path $title)) { throw "no game at ${title}: fix game-dir.txt" }
 
 # options.ini: `key = value` lines, `;` starts a comment. A key left out keeps the value below.
 $ini = Join-Path $here 'options.ini'
-$opt = @{ frame_rate = '60'; stream_budget = 'default'; wait_at_menu = 'no' }
+$opt = @{ frame_rate = '30'; stream_budget = 'default'; wait_at_menu = 'no' }
 if (Test-Path $ini) {
     foreach ($line in Get-Content $ini) {
         $t = ($line -replace '[;#].*$', '').Trim()

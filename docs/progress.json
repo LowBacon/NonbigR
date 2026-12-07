@@ -6,10 +6,10 @@
     {
       "name": "World frame rate (goal 30 fps)",
       "weight": 30,
-      "done": 16.0,
+      "done": 29.3,
       "total": 30,
       "kind": "measured",
-      "evidence": "Hands-free bench 2026-12-01 on the frozen save (ray tracing off, DLSS balanced, frame generation off): 13.7 to 20.5 fps median across runs of the same build (run-to-run spread 14-18 fps). The submitting thread prepares each frame for 45-61 ms (refreshing host copies of title memory about 25 ms in 43 flushes, copies to the card about 10 ms) while the card idles 38-41 ms. 30 fps not reached. The runtime changes of 2026-12-02 (scoped flush, 12 ported pull requests) are built and tested, not yet measured in game. The player's own play test (reported 2026-12-04): stutter and frame drops while moving the character (not measured)."
+      "evidence": "2026-12-07, the larp-based runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5."
     },
     {
       "name": "Shader programs pass Microsoft's validator",
@@ -50,24 +50,24 @@
     {
       "name": "Pipelines made ahead (no stutter)",
       "weight": 5,
-      "done": 76595,
-      "total": 76595,
+      "done": 88516,
+      "total": 88516,
       "kind": "measured",
-      "evidence": "0.4.3 preloaded every recorded pipeline before the game started (76,595 in 26.3 min). 0.4.4: a change of shader-affecting settings (ray tracing) preloads again instead of stuttering. Stutter while moving the character is still reported (2026-12-04); its cause is not known yet (pipelines, texture streaming or the CPU frame work)."
+      "evidence": "2026-12-07: all 88,516 listed pipelines made on the first start (larp's lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed)."
     },
     {
       "name": "Reflections",
       "weight": 5,
-      "step": 2,
-      "kind": "step",
-      "evidence": "Cause known: reflection rays miss without the game's ray-tracing structures; the estimate covers opaque surfaces only."
-    },
-    {
-      "name": "Launcher: one file, setup, builds, updates",
-      "weight": 5,
       "step": 4,
       "kind": "step",
-      "evidence": "0.5.0 (2026-12-03): the redesigned launcher, carrying the 44-commit runtime. Every page seen running on the test PC: 92 MB at start, 113 MB after opening every page."
+      "evidence": "Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked."
+    },
+    {
+      "name": "Portable ZIP release (no launcher)",
+      "weight": 5,
+      "step": 3,
+      "kind": "step",
+      "evidence": "2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from larp's package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept)."
     },
     {
       "name": "Characters' heads (0.4.0 base)",
@@ -79,9 +79,9 @@
     {
       "name": "Hardware ray tracing (DXR 1.1)",
       "weight": 4,
-      "step": 3,
+      "step": 4,
       "kind": "step",
-      "evidence": "In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game."
+      "evidence": "Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count)."
     },
     {
       "name": "Character effects (decals, spatter, fire)",
@@ -94,10 +94,10 @@
     {
       "name": "Runtime tests",
       "weight": 3,
-      "done": 912,
-      "total": 912,
+      "done": 913,
+      "total": 913,
       "kind": "measured",
-      "evidence": "cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime: larp 5fda31e + NonbigR's 4 commits (even pacing, the bigger panel, the rename, 13 more F1 settings). nonbigr-gpu 382, nonbigr-hle 260, nonbigr-game 63, nonbigr-shader 57, nonbigr-runtime 55, nonbigr-formats 49, nonbigr-core 28, nonbigr-loader 14, nonbigr-pipeline 3, sources 1: 912 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks)."
+      "evidence": "cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime c415aa5: larp 5fda31e + NonbigR's 6 commits (even pacing, the bigger panel, the rename, 13 more F1 settings, play without waiting at the menu, the compile pace line): 913 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks)."
     },
     {
       "name": "Mouth animation",

@@ -1,0 +1,23 @@
+Third-party files in this package
+=================================
+
+bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
+    NonbigR's runtime: larp (https://github.com/gamingwithhomie/larp) renamed, with changes from
+    larp-amd (https://github.com/iceboerg00/larp-amd) and NonbigR. GPL-3.0-or-later, see
+    LICENSE-GPL-3.0.txt. Source and the exact changes:
+    https://github.com/LowBacon/NonbigR/tree/main/patches/nonbigr-runtime-larp
+
+bin\dlss\nvngx_dlss*.dll
+    NVIDIA DLSS (Super Resolution, Ray Reconstruction, Frame Generation), redistributed under
+    the NVIDIA DLSS SDK license: https://github.com/NVIDIA/DLSS
+
+bin\fsr\amd_fidelityfx_*.dll
+    AMD FidelityFX SDK, MIT license: https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK
+
+bin\D3D12\D3D12Core.dll, bin\D3D12\d3d12SDKLayers.dll
+    Microsoft DirectX 12 Agility SDK redistributable: https://devblogs.microsoft.com/directx/directx12agility/
+
+bin\msvcp140.dll, bin\vcruntime140.dll, bin\vcruntime140_1.dll
+    Microsoft Visual C++ Redistributable.
+
+These files are the ones larp's own Windows package ships. The game itself is not included.

@@ -1,5 +1,21 @@
 # Changelog
 
+
+## 0.6.0 - 2026-12-07: the portable ZIP
+
+- **Release is a ZIP now, no launcher.** `NonbigR-0.6.0-windows.zip`: NonbigR's runtime (larp
+  `5fda31e` renamed, plus NonbigR's commits up to `c415aa5`), its replacement shaders, DLSS / FSR /
+  D3D12 / Visual C++ runtime files as larp's package ships them, `Play-NonbigR.cmd`,
+  `HOW-TO-PLAY.txt`, licences and notices. The game is not in it. The launcher's 10 releases are
+  removed (tags kept).
+- **Play during the first compile** (`wait_at_menu = no`, the default): the game's input is no
+  longer held until every pipeline is made.
+- **30 fps cap by default** (`frame_rate = 30`) with even frame pacing.
+- **Measured** (RTX 4070 Ti, Ryzen 7 5800X3D, 2560x1440, DLSS): median 21.9 fps with the game's
+  ray tracing at its default, 30.0 at its lowest; GPU-bound. First-start compile about 30 min,
+  97 % of it in NVIDIA's driver. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Not a steady 30
+  yet: heavy scenes 26 to 29, dips while areas load.
+
 ## Unreleased
 
 - **2026-12-07, F1 menu: 13 more settings** (the owner: "make the F1 menu even better with more

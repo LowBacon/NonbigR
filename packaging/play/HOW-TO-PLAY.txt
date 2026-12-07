@@ -1,0 +1,54 @@
+NonbigR - how to play
+=====================
+
+You need: your own copy of the game (the Xbox PC build folder, the one that holds
+game_scarlett_master.exe), Windows 10 or 11, a DirectX 12 graphics card with ray tracing
+(tested: NVIDIA RTX 4070 Ti, 12 GB), 32 GB of RAM recommended. Nothing from the game is in this
+zip, and NonbigR downloads nothing.
+
+1. Extract the zip to a folder with ~10 GB free (the compiled shader cache grows to ~3 GB).
+   Not inside Program Files.
+
+2. Open game-dir.txt in Notepad. Replace its one line with your game folder, for example:
+       D:\Games\GTA6.Xbox
+   Save it.
+
+3. NVIDIA cards, once: open PowerShell as Administrator in this folder and run
+       & ".\bin\nonbigr-runtime.exe" nv-profile --mb 2048
+   (--mb 1024 on an 8 GB card). It raises the driver's shader memory; without it the game can
+   stop with error 0x887A0005. Optional but recommended: NVIDIA Control Panel > Manage 3D
+   settings > Shader Cache Size > Unlimited (keeps the compiled shaders, fewer stutters).
+
+4. Double-click Play-NonbigR.cmd (Play-NonbigR-SeriesS.cmd for cards with 8 GB or less).
+
+THE FIRST START IS SLOW, ONCE. The game's ~50,000 shader pipelines are compiled by your graphics
+driver: measured about 30 minutes on a Ryzen 7 5800X3D + RTX 4070 Ti. You can play during it
+(stutters), or leave it at the menu. A counter shows at the top. Every later start loads them
+from the cache in about a minute. A new NonbigR version or a new graphics driver compiles again.
+
+In the game
+-----------
+F1 (or F10)  settings: display, upscaling (DLSS / FSR), frames, quality, shadows, textures,
+             water, memory, controls, HUD.
+F3 (or F9)   performance panel: fps, frame time, 1 % lows, CPU, GPU, RAM, VRAM.
+F7           first person.
+
+For 30 fps
+----------
+Measured on an RTX 4070 Ti at 2560x1440 with DLSS: ray tracing at the game's default gave a
+median of 21.9 fps; ray tracing at its lowest gave a median of 30.0. To set it: F1 > Shadows >
+the four "RT ... shadows" rows to their lowest, and "Ray-tracing structure quality" to low.
+options.ini caps the game at 30 fps (frame_rate = 30) with even frame pacing.
+
+Not reached yet: a steady 30 everywhere. Heavy scenes still drop to the mid 20s, and a pipeline
+the game has never used before can stall a frame once while it compiles.
+
+Problems
+--------
+logs\play.log has everything about the last start; send it with a bug report.
+"no game at ...": game-dir.txt does not point at the folder with game_scarlett_master.exe.
+Back up data\ (your saves and settings for NonbigR) before trying a new version.
+
+Community: Discord https://discord.gg/g6FZ9XwW8j  Fluxer https://fluxer.gg/Z36ZMTp9
+Source: https://github.com/LowBacon/NonbigR (GPL-3.0-or-later; built on
+https://github.com/gamingwithhomie/larp - see README.txt for the credits).

@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Run your own copy of the Xbox Series build of GTA VI on a Windows PC.</b><br>
-  A premium Rust launcher, a merged and tested runtime, and an honest, measured record of what works.
+  A portable ZIP with a merged and tested runtime (built on larp), and an honest, measured record of what works.
 </p>
 
 <p align="center">
@@ -186,25 +186,25 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 ## Current status
 
 <!-- board:start -->
-### Overall: **74 %** of the way to a playable build
+### Overall: **89 %** of the way to a playable build
 
-`█████████████████████████████░░░░░░░░░░░` **73.9 %** (updated 2026-12-07)
+`███████████████████████████████████░░░░░` **89.0 %** (updated 2026-12-07)
 
 | Area | Progress | Goal | Weight | Evidence |
 |---|---|---|---|---|
-| 🟡 World frame rate (goal 30 fps) | `██████████░░░░░░░░░░` **53.3 %** (16.0 of 30) | 100 % | 30 | Hands-free bench 2026-12-01 on the frozen save (ray tracing off, DLSS balanced, frame generation off): 13.7 to 20.5 fps median across runs of the same build (run-to-run spread 14-18 fps). The submitting thread prepares each frame for 45-61 ms (refreshing host copies of title memory about 25 ms in 43 flushes, copies to the card about 10 ms) while the card idles 38-41 ms. 30 fps not reached. The runtime changes of 2026-12-02 (scoped flush, 12 ported pull requests) are built and tested, not yet measured in game. The player's own play test (reported 2026-12-04): stutter and frame drops while moving the character (not measured). |
+| 🟢 World frame rate (goal 30 fps) | `███████████████████░` **97.7 %** (29.3 of 30) | 100 % | 30 | 2026-12-07, the larp-based runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5. |
 | ✅ Shader programs pass Microsoft's validator | `████████████████████` **100 %** (25,694 of 25,694) | 100 % | 12 | Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game. |
 | ✅ Black or late textures | `████████████████████` **100 %** (done) | 100 % | 6 | Done. Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Seen in game by the player (reported 2026-12-04): no black textures in their own play test. |
 | ✅ GPU failure: host command list did not close (0x80070057) | `████████████████████` **100 %** (done) | 100 % | 8 | Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none. |
 | ✅ Crash after loading a save | `████████████████████` **100 %** (done) | 100 % | 4 | Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH). |
 | 🔴 White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** (found) | 100 % | 4 | Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. |
-| ✅ Pipelines made ahead (no stutter) | `████████████████████` **100 %** (76,595 of 76,595) | 100 % | 5 | 0.4.3 preloaded every recorded pipeline before the game started (76,595 in 26.3 min). 0.4.4: a change of shader-affecting settings (ray tracing) preloads again instead of stuttering. Stutter while moving the character is still reported (2026-12-04); its cause is not known yet (pipelines, texture streaming or the CPU frame work). |
-| 🟡 Reflections | `████████░░░░░░░░░░░░` **40 %** (cause known) | 100 % | 5 | Cause known: reflection rays miss without the game's ray-tracing structures; the estimate covers opaque surfaces only. |
-| 🟢 Launcher: one file, setup, builds, updates | `████████████████░░░░` **80 %** (seen in game) | 100 % | 5 | 0.5.0 (2026-12-03): the redesigned launcher, carrying the 44-commit runtime. Every page seen running on the test PC: 92 MB at start, 113 MB after opening every page. |
+| ✅ Pipelines made ahead (no stutter) | `████████████████████` **100 %** (88,516 of 88,516) | 100 % | 5 | 2026-12-07: all 88,516 listed pipelines made on the first start (larp's lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed). |
+| 🟢 Reflections | `████████████████░░░░` **80 %** (seen in game) | 100 % | 5 | Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked. |
+| 🟡 Portable ZIP release (no launcher) | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 5 | 2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from larp's package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept). |
 | 🟡 Characters' heads (0.4.0 base) | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 4 | Upstream 78978f86 in 0.4.1. Not yet seen in game. |
-| 🟡 Hardware ray tracing (DXR 1.1) | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 4 | In the runtime since 0.4.0 (Ray tracing preset). Not yet seen in game. |
-| 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70.4 %** (50 of 71) | 100 % | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. |
-| ✅ Runtime tests | `████████████████████` **100 %** (912 of 912) | 100 % | 3 | cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime: larp 5fda31e + NonbigR's 4 commits (even pacing, the bigger panel, the rename, 13 more F1 settings). nonbigr-gpu 382, nonbigr-hle 260, nonbigr-game 63, nonbigr-shader 57, nonbigr-runtime 55, nonbigr-formats 49, nonbigr-core 28, nonbigr-loader 14, nonbigr-pipeline 3, sources 1: 912 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks). |
+| 🟢 Hardware ray tracing (DXR 1.1) | `████████████████░░░░` **80 %** (seen in game) | 100 % | 4 | Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count). |
+| 🟡 Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70.4 %** (50 of 71) | 100 % | 3 | Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them. |
+| ✅ Runtime tests | `████████████████████` **100 %** (913 of 913) | 100 % | 3 | cargo test --release --locked --workspace (2026-12-07) on NonbigR's runtime c415aa5: larp 5fda31e + NonbigR's 6 commits (even pacing, the bigger panel, the rename, 13 more F1 settings, play without waiting at the menu, the compile pace line): 913 passed, 0 failed. Ignored by design: 46 (GPU benchmarks and machine-specific checks). |
 | ✅ Mouth animation | `████████████████████` **100 %** (done) | 100 % | 3 | Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04. |
 | 🟡 F1 settings kept across restarts | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 100 % | 2 | VICTORY_HOME kept by play's restart. Not yet seen in game. |
 | ✅ Launcher and tool tests | `████████████████████` **100 %** (129 of 129) | 100 % | 2 | 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed. |
@@ -214,13 +214,13 @@ memory, 5.3 GB shared with the card) and 8.7-9.1 GB of video memory of a 10.6 GB
 
 | | Component | State |
 |---|---|---|
-| ✅ | **Launcher 0.5.0** (Rust, egui): 7 pages, themes and layouts of your own, live CPU/GPU/VRAM/RAM graphs, Get everything, 13-stage Build Manager, GitHub updates with SHA-256 and roll back | Done, every page seen running (2026-12-03) |
+| ⚪ | **Launcher 0.5.0** (Rust, egui): source kept in this repository | Not released any more (2026-12-07): the 10 launcher releases were removed (their git tags stay). The release is the portable ZIP |
 | ✅ | **Runtime on VIctory-NVIDIA `5fabb46e`** with 44 commits, inside 0.5.0 | Commits 1-37 ran the bench in game (2026-12-01), 38-41 one warm-up run (2026-12-02); 42-44 built and unit-tested only |
-| 🟡 | **NonbigR's runtime** (`nonbigr-runtime.exe`): larp `5fda31e` renamed, with credit, plus even pacing and the bigger panel from larp-amd and 13 more F1 settings, [patches/nonbigr-runtime-larp](patches/nonbigr-runtime-larp/README.md) | Built; 912 of 912 tests pass, 0 fail; no clippy warning in NonbigR's lines (2026-12-07); not run in the game, not in a release |
+| 🟢 | **NonbigR's runtime** (`nonbigr-runtime.exe`): larp `5fda31e` renamed, with credit, plus even pacing and the bigger panel from larp-amd, 13 more F1 settings, play without waiting at the menu, a compile pace line, [patches/nonbigr-runtime-larp](patches/nonbigr-runtime-larp/README.md) | Played on the test PC (2026-12-07): median 30.0 fps with ray tracing at its lowest, 21.9 at the game's default (GPU-bound); in the 0.6.0 ZIP |
 | ✅ | **Shader and pipeline preload**: 76,595 pipelines made before the game starts (26.3 min, once) | Done, seen in game |
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
 | ✅ | **Character effects** (decals, blood, fire): 85 of 85 recorded pairs link and make pipelines | Done offline |
-| ✅ | **Tests**: runtime 912 of 912; launcher 90 of 90; graphics checks 13 of 13; textures 14 of 14; ZIP tool 12 of 12, see [Testing](#testing) | All passing, 0 failed (2026-12-07) |
+| ✅ | **Tests**: runtime 913 of 913; launcher 90 of 90; graphics checks 13 of 13; textures 14 of 14; ZIP tool 12 of 12, see [Testing](#testing) | All passing, 0 failed (2026-12-07) |
 | ✅ | **No game files shipped**, game reaches only this PC (loopback) | Done |
 | ✅ | **Crash after loading a save** | Done: fixed in 0.3.0; 32 complete bench runs loaded the save and ran their full time, none crashed (2026-12-01/02) |
 | ✅ | **Black or late textures**: gray stand-ins instead of black; Memory: Balanced | Done: no black textures in the player's own play test (reported 2026-12-04) |
@@ -266,31 +266,29 @@ RX 7900 XTX) but are not tested by this project. Hardware ray tracing needs a DX
 
 ## Quick start (players)
 
-1. **Download** `NonbigR.exe` from [Releases](https://github.com/LowBacon/NonbigR/releases/latest)
-   into a folder of its own, for example `C:\Games\NonbigR\`. Each release lists the file's SHA-256:
-   you can check it with `Get-FileHash .\NonbigR.exe` in PowerShell.
-2. **Start NonbigR.exe.** It unpacks its runtime (`NonbigR-Runtime.exe`) to `%LOCALAPPDATA%\NonbigR\runtime\` and scans
-   your drives for the game. If the scan does not find it, open **Settings → Game** and paste the
-   folder that holds `game_scarlett_master.exe`.
-3. **Home → Step 1: Get everything.** One button. It checks what your PC already has and fetches only
-   what is missing, each from its maker's own server, each checked before use:
-   - NVIDIA DLSS and DLSS Frame Generation (about 70 MB, GeForce RTX only),
-   - AMD FSR 3 frame generation (about 30 MB, any card),
-   - the MFG Unlocker community mod (about 5 MB, only offered for RTX 20 and 30 cards).
+The release is one ZIP, `NonbigR-<version>-windows.zip`, with
+[HOW-TO-PLAY.txt](packaging/play/HOW-TO-PLAY.txt) inside. No installer, no launcher (the launcher
+is not released any more; its source stays in this repository). The game is not in the ZIP:
+you need your own copy.
 
-   You see each download's size, speed and time left as it runs.
-4. **Home → Step 2: Prepare** (again after every update: a new runtime has new shader keys). Translates the game's shaders into the shader cache (once; it takes a
-   while, and the bar counts real shaders, not a guess) and makes the recorded pipelines ahead.
-   The pipeline step needs one game session first: the game writes down the pipelines it makes,
-   and the next Prepare makes them ahead, so later sessions stutter less.
-5. **Pick a preset** under *How to play* (start with **Performance** on an NVIDIA RTX card) and press
-   **Play**.
-6. In game, **F1** opens NonbigR's settings menu (DLSS mode, frame generation, upscaler, light,
-   hardware ray tracing, controls). It is drawn in NonbigR's colours: the title on a pink band, the
-   picked line on a violet band, values in gold, changes marked in pink. It saves and applies at every
-   start. **F3** shows the stats panel.
+1. **Download** the ZIP from [Releases](https://github.com/LowBacon/NonbigR/releases/latest) and
+   check it against the SHA-256 on the release page: `Get-FileHash .\NonbigR-*-windows.zip`.
+2. **Extract** it to a folder with about 10 GB free (not under Program Files).
+3. **game-dir.txt**: replace its one line with your game folder (the one with
+   `game_scarlett_master.exe`).
+4. **NVIDIA, once, as Administrator:** `& ".\bin\nonbigr-runtime.exe" nv-profile --mb 2048`
+   (`--mb 1024` on 8 GB cards). Without it the card can stop with `0x887A0005`.
+5. **Play-NonbigR.cmd** (or **Play-NonbigR-SeriesS.cmd** on cards with 8 GB or less).
 
-   <img src="docs/img/f1-menu.png" alt="The F1 settings menu" width="560">
+**The first start compiles the game's shader pipelines in your graphics driver once:** measured
+about 30 minutes on a Ryzen 7 5800X3D with an RTX 4070 Ti (the driver takes 97 % of that time,
+NonbigR's translator 2.5 %, see [docs/PERFORMANCE.md](docs/PERFORMANCE.md)). You can play during it,
+with stutters. Later starts load them from the cache: 60,775 in the first minute.
+
+In game: **F1** (or F10) settings, **F3** (or F9) performance panel, **F7** first person.
+For 30 fps on a card like the RTX 4070 Ti: F1 → Shadows → the ray-traced shadows at their lowest
+(measured: median 21.9 fps with the game's default ray tracing, 30.0 at its lowest). The ZIP caps the
+game at 30 fps with even frame pacing (`frame_rate = 30` in `options.ini`).
 
 ---
 
@@ -502,7 +500,7 @@ Everything here runs without the game.
 | Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13 passed, 0 failed (2026-12-07) |
 | Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14 passed, 0 failed (2026-12-07) |
 | ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12 passed, 0 failed (2026-12-07) |
-| **NonbigR's runtime** (larp `5fda31e` + 4 commits, [patches/nonbigr-runtime-larp](patches/nonbigr-runtime-larp/README.md)) | `cargo test --release --locked --workspace` in its checkout | ✅ 912 of 912 passed, 0 failed, 46 ignored by design (GPU benchmarks, machine-specific checks) (2026-12-07): gpu 382, hle 260, game 63, shader 57, app 55, formats 49, core 28, loader 14, pipeline 3, sources 1 |
+| **NonbigR's runtime** (larp `5fda31e` + 6 commits, [patches/nonbigr-runtime-larp](patches/nonbigr-runtime-larp/README.md)) | `cargo test --release --locked --workspace` in its checkout | ✅ 913 of 913 passed, 0 failed, 46 ignored by design (GPU benchmarks, machine-specific checks) (2026-12-07): gpu 383, hle 260, game 63, shader 57, app 55, formats 49, core 28, loader 14, pipeline 3, sources 1 |
 | 0.5.0's runtime: shaders | `cargo test --release -p victory-shader --lib` (in the runtime checkout) | ✅ 541 of 541 passed, 0 failed, 11 ignored (2026-12-03) |
 | 0.5.0's runtime: GPU layer | `cargo test --release -p victory-gpu --lib` | ✅ 1,140 of 1,140 passed, 0 failed, 68 ignored benchmarks and machine-specific checks (2026-12-03) |
 | 0.5.0's runtime: app | `cargo test --release -p victory` | ✅ 96 of 96 passed, 0 failed, 2 ignored (2026-12-03) |
