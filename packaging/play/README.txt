@@ -23,7 +23,7 @@ F1 (or F10)  settings menu: tabs for display, upscaling, frames, quality, shadow
 F3 (or F9)   performance panel: small, medium, off. Shows fps (coloured against 30), frame time,
              the share of the last minute held at 30, 1 % and 0.1 % lows,
              the graph of the last frames, CPU, GPU, RAM, VRAM, ray tracing, upscaler.
-F7           first person.
+F7           left to mods (Kerosene opens its menu with it). First person: F1 > Picture.
 
 Folders
 -------

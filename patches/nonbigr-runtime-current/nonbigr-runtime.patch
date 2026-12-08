@@ -1366,7 +1366,7 @@ diff --git a/apps/larp/src/hooks.rs b/apps/nonbigr-runtime/src/hooks.rs
 similarity index 86%
 rename from apps/larp/src/hooks.rs
 rename to apps/nonbigr-runtime/src/hooks.rs
-index 00b94b0..f6f56c9 100644
+index 00b94b0..df84745 100644
 --- a/apps/larp/src/hooks.rs
 +++ b/apps/nonbigr-runtime/src/hooks.rs
 @@ -1,19 +1,19 @@
@@ -2933,8 +2933,12 @@ index 00b94b0..f6f56c9 100644
      }
  }
  
-@@ -2517,7 +2521,7 @@ extern "C" fn first_person_select() {
- /// menu's row, F7) then switches the title's first-person view. Call
+@@ -2514,10 +2518,10 @@ extern "C" fn first_person_select() {
+ 
+ /// Detours the title's camera selector in the image at `base`, if it is a
+ /// build we have it for: the `first_person` option (the settings file, the
+-/// menu's row, F7) then switches the title's first-person view. Call
++/// menu's row) then switches the title's first-person view. Call
  /// before the title runs.
  pub fn first_person(blake3_hex: &str, base: usize) {
 -    let Some(p) = larp_game::hooks::hooks(blake3_hex).and_then(|h| h.first_person.as_ref()) else {
@@ -2942,16 +2946,17 @@ index 00b94b0..f6f56c9 100644
          tracing::warn!("hook: none for this build (camera selector): the first-person option does nothing");
          return;
      };
-@@ -2527,7 +2531,7 @@ pub fn first_person(blake3_hex: &str, base: usize) {
+@@ -2527,15 +2531,15 @@ pub fn first_person(blake3_hex: &str, base: usize) {
      // SAFETY: the table is for this exact image (its hash), mapped at `base`, and no title
      // code runs yet; the hook keeps the selector's registers and stack.
      match unsafe {
 -        larp_loader::detour(base + f.rva, f.entry, f.rip_relative, first_person_select as *const () as usize, &FIRST_PERSON_SELECT)
 +        nonbigr_loader::detour(base + f.rva, f.entry, f.rip_relative, first_person_select as *const () as usize, &FIRST_PERSON_SELECT)
      } {
-         Ok(()) => tracing::debug!("hook: the camera selector at title+{:#x} (first-person view, F7 or the menu)", f.rva),
+-        Ok(()) => tracing::debug!("hook: the camera selector at title+{:#x} (first-person view, F7 or the menu)", f.rva),
++        Ok(()) => tracing::debug!("hook: the camera selector at title+{:#x} (first-person view, the menu)", f.rva),
          Err(e) => tracing::warn!("hook: the camera selector at title+{:#x} not placed: {e}; the first-person option does nothing", f.rva),
-@@ -2535,7 +2539,7 @@ pub fn first_person(blake3_hex: &str, base: usize) {
+     }
  }
  
  /// Mip streaming's decisions as they were, for the diagnostics counts
@@ -7468,7 +7473,7 @@ diff --git a/crates/larp-game/src/settings.rs b/crates/nonbigr-game/src/settings
 similarity index 95%
 rename from crates/larp-game/src/settings.rs
 rename to crates/nonbigr-game/src/settings.rs
-index af11e52..0cf1897 100644
+index af11e52..0658458 100644
 --- a/crates/larp-game/src/settings.rs
 +++ b/crates/nonbigr-game/src/settings.rs
 @@ -1,5 +1,5 @@
@@ -7646,7 +7651,7 @@ index af11e52..0cf1897 100644
      },
      Setting {
          key: "nvapi_cvv",
-@@ -448,7 +448,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -448,17 +448,17 @@ pub const SETTINGS: &[Setting] = &[
          target: Target::NvapiCvv,
          choices: &[c("off", 0.0), c("on", 1.0)],
          when: When::Start("host GPU upload buffers are chosen once at device startup"),
@@ -7655,7 +7660,10 @@ index af11e52..0cf1897 100644
      },
      Setting {
          key: "first_person",
-@@ -458,7 +458,7 @@ pub const SETTINGS: &[Setting] = &[
+         page: Page::Picture,
+         label: "First-person view",
+-        about: "The view from the character's eyes, on foot and driving (the title has it, no control of its reaches it). F7 switches it too. Game build 1.0.2.1 only.",
++        about: "The view from the character's eyes, on foot and driving (the title has it, no control of its reaches it). Game build 1.0.2.1 only.",
          target: Target::FirstPerson,
          choices: SWITCH,
          when: When::Now,
@@ -21280,20 +21288,21 @@ index 004299d..ff68326 100644
  [lints]
  workspace = true
 diff --git a/crates/larp-hle/src/firstperson.rs b/crates/nonbigr-hle/src/firstperson.rs
-similarity index 94%
+similarity index 93%
 rename from crates/larp-hle/src/firstperson.rs
 rename to crates/nonbigr-hle/src/firstperson.rs
-index 3de8908..bbaa72f 100644
+index 3de8908..c2aa762 100644
 --- a/crates/larp-hle/src/firstperson.rs
 +++ b/crates/nonbigr-hle/src/firstperson.rs
-@@ -1,5 +1,5 @@
+@@ -1,13 +1,13 @@
  //! The title's first-person view, which no control of its reaches
 -//! (`larp_game::hooks::FirstPerson`): the settings' `first_person`, its
+-//! row of the menu, or F7.
 +//! (`nonbigr_game::hooks::FirstPerson`): the settings' `first_person`, its
- //! row of the menu, or F7.
++//! row of the menu.
  //!
  //! The title's own test for that view is true when its view mode is 2; its
-@@ -7,7 +7,7 @@
+ //! camera selector then picks the first-person camera. While the option is
  //! on, the mode is kept at 2 from the selector's entry ([`selecting`]),
  //! which runs on the title's camera thread; switched off, the value found
  //! there is put back. A short black cut, as when the title changes view.
@@ -23463,7 +23472,7 @@ diff --git a/crates/larp-hle/src/modules/gameinput.rs b/crates/nonbigr-hle/src/m
 similarity index 95%
 rename from crates/larp-hle/src/modules/gameinput.rs
 rename to crates/nonbigr-hle/src/modules/gameinput.rs
-index 1d222b2..a2d3ae3 100644
+index 1d222b2..35740b3 100644
 --- a/crates/larp-hle/src/modules/gameinput.rs
 +++ b/crates/nonbigr-hle/src/modules/gameinput.rs
 @@ -4,7 +4,7 @@
@@ -23533,22 +23542,42 @@ index 1d222b2..a2d3ae3 100644
              }
          }
      }
-@@ -471,11 +471,12 @@ fn record_keys(mut keys: Vec<KeyState>) -> Vec<KeyState> {
+@@ -471,12 +471,12 @@ fn record_keys(mut keys: Vec<KeyState>) -> Vec<KeyState> {
  /// a single poll.
  fn menu_poll_state(pads: &[Option<PadState>; PADS], keys: &[KeyState]) -> (u32, u32, Vec<u8>) {
      use crate::settings as menu;
 -    // Virtual keys: F10, F7, the arrows, Enter, Escape, Tab, Page Up, Page Down,
-+    // Virtual keys: F10 and F1 (NonbigR's menu key, as in its earlier runtimes), F7, the arrows, Enter, Escape, Tab, Page Up, Page Down,
++    // Virtual keys: F10 and F1 (NonbigR's menu key, as in its earlier runtimes), the arrows, Enter, Escape, Tab, Page Up, Page Down,
      // Q and E (the tabs of the new look), Space and F (back to the default:
      // the row, the tab).
--    const KEYS: [(u8, u32); 15] = [
-+    const KEYS: [(u8, u32); 16] = [
+     const KEYS: [(u8, u32); 15] = [
          (0x79, menu::TOGGLE),
+-        (0x76, menu::FIRST_PERSON),
 +        (0x70, menu::TOGGLE),
-         (0x76, menu::FIRST_PERSON),
          (0x26, menu::UP),
          (0x28, menu::DOWN),
-@@ -680,7 +681,7 @@ fn kind(index: usize) -> u32 {
+         (0x25, menu::LEFT),
+@@ -623,6 +623,19 @@ fn menu_poll_state_boundary_between_analog_drift_and_digital_close_button() {
+     assert!(!sw_chord.active(ch, cb, &cv, t0 + menu::SWALLOW_MAX));
+ }
+ 
++#[cfg(test)]
++#[test]
++fn f7_is_left_to_mods() {
++    use crate::settings as menu;
++    // F7 is Kerosene's menu key: it no longer switches the first-person view as well.
++    let f7 = KeyState { virtual_key: 0x76, ..Default::default() };
++    let (held, buttons, _) = menu_poll_state(&[None, None, None, None], &[f7]);
++    assert_eq!((held & menu::FIRST_PERSON, held, buttons), (0, 0, 0));
++    // F1 still opens NonbigR's menu.
++    let f1 = KeyState { virtual_key: 0x70, ..Default::default() };
++    assert_eq!(menu_poll_state(&[None, None, None, None], &[f1]).0, menu::TOGGLE);
++}
++
+ #[repr(C)]
+ struct Table<const N: usize>([*const (); N]);
+ // SAFETY: function addresses only.
+@@ -680,7 +693,7 @@ fn kind(index: usize) -> u32 {
  impl Device {
      fn new(index: usize) -> Device {
          let mut id = [0; 32];
@@ -23557,7 +23586,7 @@ index 1d222b2..a2d3ae3 100644
          id[31] = index as u8 + 1;
          let info = DeviceInfo {
              size: size_of::<DeviceInfo>() as u32,
-@@ -889,11 +890,11 @@ impl Hub {
+@@ -889,11 +902,11 @@ impl Hub {
      /// A hub over the host's input, polled from now on.
      fn start(source: Box<dyn Source>) -> &'static Hub {
          let hub = Hub::new(source);
@@ -23572,7 +23601,7 @@ index 1d222b2..a2d3ae3 100644
              super::placement::title_thread();
              loop {
                  std::thread::sleep(POLL);
-@@ -901,7 +902,7 @@ impl Hub {
+@@ -901,7 +914,7 @@ impl Hub {
              }
          });
          std::thread::spawn(move || {
@@ -23581,7 +23610,7 @@ index 1d222b2..a2d3ae3 100644
              loop {
                  std::thread::sleep(POLL);
                  hub.rumble();
-@@ -933,7 +934,7 @@ impl Hub {
+@@ -933,7 +946,7 @@ impl Hub {
              let mut source = lock(&self.source);
              let wait = asked.elapsed();
              let mut pads: [_; PADS] = std::array::from_fn(|slot| source.pad(slot));
@@ -23590,7 +23619,7 @@ index 1d222b2..a2d3ae3 100644
              let all_buttons = pads.iter().flatten().fold(0u32, |b, p| b | p.buttons);
              let held_by_trainer = menu_share::exchange(all_buttons);
              if held_by_trainer != 0 {
-@@ -951,7 +952,7 @@ impl Hub {
+@@ -951,7 +964,7 @@ impl Hub {
          let keys = perf_key(keys);
          // Neutralise mapped mouse buttons as well as host keys/pads while
          // the settings overlay or pipeline prewarm owns input.
@@ -23599,7 +23628,7 @@ index 1d222b2..a2d3ae3 100644
          let events = self.state().poll(&self.devices, pads, keys, blocked);
          stats::polled();
          self.deliver(events);
-@@ -1156,6 +1157,7 @@ extern "system" fn current_reading(
+@@ -1156,6 +1169,7 @@ extern "system" fn current_reading(
  ) -> HRESULT {
      let hub = hub(this);
      stats::call(stats::Call::Current, hub.index(device));
@@ -23607,7 +23636,7 @@ index 1d222b2..a2d3ae3 100644
      let mut state = hub.state();
      let newest = |i: usize| {
          state.slots[i]
-@@ -1600,7 +1602,22 @@ extern "system" fn reading_device(this: *const Reading, out: *mut *const Device)
+@@ -1600,7 +1614,22 @@ extern "system" fn reading_device(this: *const Reading, out: *mut *const Device)
          unsafe { out.write(reading(this).device) };
      }
  }
@@ -23630,7 +23659,7 @@ index 1d222b2..a2d3ae3 100644
      match &reading(this).value {
          Value::Keys(keys) => keys.len() as u32,
          Value::Pad(_) => 0,
-@@ -1610,6 +1627,7 @@ extern "system" fn key_state(this: *const Reading, count: u32, out: *mut KeyStat
+@@ -1610,6 +1639,7 @@ extern "system" fn key_state(this: *const Reading, count: u32, out: *mut KeyStat
      let Value::Keys(keys) = &reading(this).value else {
          return 0;
      };
@@ -23638,7 +23667,7 @@ index 1d222b2..a2d3ae3 100644
      if out.is_null() {
          return 0;
      }
-@@ -1782,7 +1800,7 @@ mod host {
+@@ -1782,7 +1812,7 @@ mod host {
              EMPTY.call_once(|| {
                  empty_slots();
                  std::thread::spawn(|| {
@@ -23647,7 +23676,7 @@ index 1d222b2..a2d3ae3 100644
                      loop {
                          std::thread::sleep(EMPTY_SLOT_RECHECK);
                          empty_slots();
-@@ -1918,7 +1936,7 @@ mod host {
+@@ -1918,7 +1948,7 @@ mod host {
  
  }
  
@@ -23656,7 +23685,7 @@ index 1d222b2..a2d3ae3 100644
  /// (the Z-ROX trainer). We publish the host pads' buttons there, and while the menu says it is
  /// open, the buttons that drive it (D-pad, A, B, LB, RB) are held back from the title, so they
  /// move the menu and not the game. The menu writes a heartbeat; one that stops (the menu gone)
-@@ -1962,7 +1980,7 @@ mod menu_share {
+@@ -1962,7 +1992,7 @@ mod menu_share {
          let page = unsafe { &*(at as *const Page) };
          page.version.store(1, Ordering::Relaxed);
          page.magic.store(MAGIC, Ordering::Release);
@@ -27424,10 +27453,10 @@ index 4fba224..fe3f7e1 100644
          let mut ppm = format!("P6\n{w} {h}\n255\n").into_bytes();
          for p in px {
 diff --git a/crates/larp-hle/src/settings/menu.rs b/crates/nonbigr-hle/src/settings/menu.rs
-similarity index 94%
+similarity index 93%
 rename from crates/larp-hle/src/settings/menu.rs
 rename to crates/nonbigr-hle/src/settings/menu.rs
-index 14b7db3..fa4434a 100644
+index 14b7db3..e39db71 100644
 --- a/crates/larp-hle/src/settings/menu.rs
 +++ b/crates/nonbigr-hle/src/settings/menu.rs
 @@ -3,12 +3,12 @@
@@ -27446,7 +27475,17 @@ index 14b7db3..fa4434a 100644
  
  use crate::modules::gameinput::mouse;
  
-@@ -618,7 +618,7 @@ fn act_on(s: &mut State, act: u32) {
+@@ -24,7 +24,8 @@ pub const BACK: u32 = 0x20;
+ pub const PREV_PAGE: u32 = 0x40;
+ pub const NEXT_PAGE: u32 = 0x80;
+ pub const TOGGLE: u32 = 0x100;
+-/// Not the menu's: F7 switches the `first_person` option, menu open or not.
++/// Not the menu's: switches the `first_person` option, menu open or not. No key
++/// sends it (F7 did; it is Kerosene's menu key).
+ pub const FIRST_PERSON: u32 = 0x200;
+ /// The row picked back to its default (X on a pad, Space).
+ pub const RESET: u32 = 0x400;
+@@ -618,7 +619,7 @@ fn act_on(s: &mut State, act: u32) {
      } else if act & CONFIRM != 0 && !special(o) {
          match s.opts[o].def.env.filter(|_| s.opts[o].env.is_some()) {
              Some(var) => {
@@ -27455,7 +27494,7 @@ index 14b7db3..fa4434a 100644
              }
              None => s.menu.edit = Some(index(s.opts[o].wanted)),
          }
-@@ -677,7 +677,7 @@ fn control_edit_choice_text(row: ControlRow, idx: usize) -> String {
+@@ -677,7 +678,7 @@ fn control_edit_choice_text(row: ControlRow, idx: usize) -> String {
                  "on".to_owned()
              }
          }
@@ -27464,7 +27503,7 @@ index 14b7db3..fa4434a 100644
              "menu.choice.off"
          } else {
              "menu.choice.on"
-@@ -773,9 +773,9 @@ fn apply_control_edit(s: &mut State, row: ControlRow, idx: usize) {
+@@ -773,9 +774,9 @@ fn apply_control_edit(s: &mut State, row: ControlRow, idx: usize) {
          ControlRow::KeyboardDriving => {
              let on = idx != 0;
              mouse::set_keyboard_driving(on).map(|p| {
@@ -27476,7 +27515,7 @@ index 14b7db3..fa4434a 100644
                      "controls.saved.keyboard_driving",
                      &[&value, &file],
                  )
-@@ -844,7 +844,7 @@ fn act_on_controls(s: &mut State, act: u32) {
+@@ -844,7 +845,7 @@ fn act_on_controls(s: &mut State, act: u32) {
          match cur {
              ControlRow::Enabled if mouse::controls_mode() == mouse::ControlsMode::Pad => {
                  s.menu.note = Some(
@@ -27485,7 +27524,7 @@ index 14b7db3..fa4434a 100644
                  );
              }
              ControlRow::Bind(control_idx) => {
-@@ -921,7 +921,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
+@@ -921,7 +922,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
      let mut col = 0usize;
      let mut is_first_word = true;
      for word in text.split_whitespace() {
@@ -27494,7 +27533,7 @@ index 14b7db3..fa4434a 100644
          let need_space = usize::from(!is_first_word && col > 0);
          if col > 0 && col + need_space + word_w <= width {
              let line = lines.last_mut().expect("one line at least");
-@@ -941,7 +941,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
+@@ -941,7 +942,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
          } else {
              // Long CJK run or unspaced token: break on char boundaries by display width.
              if col > 0 && need_space > 0 {
@@ -27503,7 +27542,7 @@ index 14b7db3..fa4434a 100644
                  if col + 1 + first_cw <= width {
                      lines.last_mut().expect("one line at least").push(' ');
                      col += 1;
-@@ -951,7 +951,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
+@@ -951,7 +952,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
                  }
              }
              for ch in word.chars() {
@@ -27512,7 +27551,7 @@ index 14b7db3..fa4434a 100644
                  if col > 0 && col + cw > width {
                      lines.push(String::new());
                      col = 0;
-@@ -983,32 +983,32 @@ fn rule() -> Row {
+@@ -983,32 +984,32 @@ fn rule() -> Row {
  
  fn when_text(when: When) -> (&'static str, Tone) {
      match when {
@@ -27557,7 +27596,7 @@ index 14b7db3..fa4434a 100644
          .sum();
      let mut column = (COLUMNS - 2).saturating_sub(tabs_width);
      for (i, name) in page_names.iter().enumerate() {
-@@ -1018,7 +1018,7 @@ fn title_row(page: usize) -> Row {
+@@ -1018,7 +1019,7 @@ fn title_row(page: usize) -> Row {
          } else {
              format!(" {name} ")
          };
@@ -27566,7 +27605,7 @@ index 14b7db3..fa4434a 100644
          title.push(span(column, text, tone));
          column += width;
      }
-@@ -1042,7 +1042,7 @@ fn control_row_info(item: ControlRow) -> (&'static str, String, &'static str, &'
+@@ -1042,7 +1043,7 @@ fn control_row_info(item: ControlRow) -> (&'static str, String, &'static str, &'
              } else {
                  "now"
              },
@@ -27575,7 +27614,7 @@ index 14b7db3..fa4434a 100644
          ),
          ControlRow::Sensitivity => (
              "Mouse sensitivity",
-@@ -1077,14 +1077,14 @@ fn control_row_info(item: ControlRow) -> (&'static str, String, &'static str, &'
+@@ -1077,14 +1078,14 @@ fn control_row_info(item: ControlRow) -> (&'static str, String, &'static str, &'
              "Vehicle camera auto-center: on (stock), auto (1.5s mouse hold), or off (F8 cycles live when hooked).",
          ),
          ControlRow::KeyboardDriving => (
@@ -27593,7 +27632,7 @@ index 14b7db3..fa4434a 100644
          ),
          ControlRow::Bind(i) => {
              let m = mouse::CONTROLS[i];
-@@ -1251,8 +1251,8 @@ fn show_classic(s: &State) {
+@@ -1251,8 +1252,8 @@ fn show_classic(s: &State) {
      let mut rows = Vec::new();
      rows.push(title_row(page));
      let about_page = match page {
@@ -27604,7 +27643,7 @@ index 14b7db3..fa4434a 100644
      };
      rows.push(row(
          Band::Plain,
-@@ -1278,9 +1278,9 @@ fn show_classic(s: &State) {
+@@ -1278,9 +1279,9 @@ fn show_classic(s: &State) {
              rows.push(row(
                  if selected { Band::Selected } else { Band::Plain },
                  vec![
@@ -27617,7 +27656,7 @@ index 14b7db3..fa4434a 100644
                  ],
              ));
              continue;
-@@ -1293,7 +1293,7 @@ fn show_classic(s: &State) {
+@@ -1293,7 +1294,7 @@ fn show_classic(s: &State) {
                  spans.push(span(VALUE_AT, text.clone(), Tone::Fixed));
                  spans.push(span(
                      WHEN_AT,
@@ -27626,7 +27665,7 @@ index 14b7db3..fa4434a 100644
                      Tone::Fixed,
                  ));
              }
-@@ -1313,7 +1313,7 @@ fn show_classic(s: &State) {
+@@ -1313,7 +1314,7 @@ fn show_classic(s: &State) {
              }
          }
          // A value longer than its column: the when-column gives way to it.
@@ -27635,7 +27674,7 @@ index 14b7db3..fa4434a 100644
              spans.retain(|sp| sp.column != WHEN_AT);
          }
          rows.push(row(
-@@ -1330,9 +1330,9 @@ fn show_classic(s: &State) {
+@@ -1330,9 +1331,9 @@ fn show_classic(s: &State) {
      let selected = list.get(at).filter(|&&o| !special(o)).map(|&o| &s.opts[o]);
      let mut about = match (selected, special_row) {
          (Some(o), _) => wrap(setting_about(o.def), (COLUMNS - 2) as usize),
@@ -27648,7 +27687,7 @@ index 14b7db3..fa4434a 100644
          (None, None) => Vec::new(),
      };
      about.resize(ABOUT_ROWS, String::new());
-@@ -1342,7 +1342,7 @@ fn show_classic(s: &State) {
+@@ -1342,7 +1343,7 @@ fn show_classic(s: &State) {
      let (effect, effect_tone, state_line) = match selected {
          Some(o) => match (&o.env, o.def.env) {
              (Some((text, _)), Some(var)) => (
@@ -27657,7 +27696,7 @@ index 14b7db3..fa4434a 100644
                  Tone::Fixed,
                  String::new(),
              ),
-@@ -1354,7 +1354,7 @@ fn show_classic(s: &State) {
+@@ -1354,7 +1355,7 @@ fn show_classic(s: &State) {
                      Tone::Later
                  };
                  let running = if o.wanted != o.running && !matches!(when, When::Now | When::Reset) {
@@ -27666,7 +27705,7 @@ index 14b7db3..fa4434a 100644
                  } else {
                      super::ours_status(o.def.target)
                  };
-@@ -1376,16 +1376,16 @@ fn show_classic(s: &State) {
+@@ -1376,16 +1377,16 @@ fn show_classic(s: &State) {
              Band::Plain,
              vec![span(
                  1,
@@ -31725,7 +31764,7 @@ index 60ba4fe..4312f10 100644
     - Your **GPU model + VRAM**, **driver version**, **CPU**, and **RAM**
     - Whether you launched **`series-s.cmd`** or **`series-x.cmd`**
 diff --git a/locales/de.json b/locales/de.json
-index fd53a26..cfd4b78 100644
+index fd53a26..338a266 100644
 --- a/locales/de.json
 +++ b/locales/de.json
 @@ -9,12 +9,14 @@
@@ -31915,6 +31954,15 @@ index fd53a26..cfd4b78 100644
          "pool.alias_pool": "Alias-Pool",
          "pool.bind": "Bind-Tabellen",
          "pool.copies": "Titel-Kopien",
+@@ -275,7 +325,7 @@
+         "setting.directional_shadow_quality.label": "Sonnenschatten",
+         "setting.exposure.about": "Live-Helligkeitskorrektur in EV für das fertige Bild (-2,0 bis +2,0 EV). Wirkt sofort.",
+         "setting.exposure.label": "Belichtung (EV)",
+-        "setting.first_person.about": "Sicht aus den Augen der Figur, zu Fuß und im Fahrzeug (im Spiel vorhanden, aber ohne Taste). F7 schaltet sie ebenfalls um. Nur Spielversion 1.0.2.1.",
++        "setting.first_person.about": "Sicht aus den Augen der Figur, zu Fuß und im Fahrzeug (im Spiel vorhanden, aber ohne Taste). Nur Spielversion 1.0.2.1.",
+         "setting.first_person.label": "Ego-Perspektive",
+         "setting.frame_generation.about": "Zwischenbilder pro Titelframe: eins bis drei (2x bis 4x; FSR erzeugt eins). Benötigt DLSS oder FSR.",
+         "setting.frame_generation.label": "Frame-Generierung",
 @@ -378,7 +428,7 @@
          "setting.taa.label": "Temporales AA",
          "setting.tessellation.about": "Tessellation-Stufe.",
@@ -31925,7 +31973,7 @@ index fd53a26..cfd4b78 100644
          "setting.texture_distance_all.about": "Texturdetail-Distanzskala für alle Texturen.",
          "setting.texture_distance_all.label": "Texturdistanz, alle",
 diff --git a/locales/en.json b/locales/en.json
-index 3df817a..20daf32 100644
+index 3df817a..a15e939 100644
 --- a/locales/en.json
 +++ b/locales/en.json
 @@ -6,12 +6,14 @@
@@ -32115,6 +32163,15 @@ index 3df817a..20daf32 100644
          "pool.alias_pool": "alias pool, shared",
          "pool.bind": "bind scratch, tables",
          "pool.copies": "title memory copies",
+@@ -272,7 +322,7 @@
+         "setting.directional_shadow_quality.label": "Sun shadow quality",
+         "setting.exposure.about": "Live brightness offset in EV for the finished picture (-2.0 to +2.0 EV). Works immediately without restarting.",
+         "setting.exposure.label": "Exposure (EV)",
+-        "setting.first_person.about": "The view from the character's eyes, on foot and driving (the title has it, no control of its reaches it). F7 switches it too. Game build 1.0.2.1 only.",
++        "setting.first_person.about": "The view from the character's eyes, on foot and driving (the title has it, no control of its reaches it). Game build 1.0.2.1 only.",
+         "setting.first_person.label": "First-person view",
+         "setting.frame_generation.about": "Pictures generated between the title's frames: one to five to each (2x to 6x; FSR and DittoSR make one). Needs DLSS, FSR or DittoSR upscaling.",
+         "setting.frame_generation.label": "Frame generation",
 @@ -375,7 +425,7 @@
          "setting.taa.label": "Temporal anti-aliasing",
          "setting.tessellation.about": "Tessellation level.",
@@ -32134,7 +32191,7 @@ index 3df817a..20daf32 100644
          "setting.upscaler_mode.about": "Render size while DLSS, FSR or DittoSR upscales, each side as a part of the output's: native 1 (anti-aliasing alone), ultra quality 0.77, quality 0.667, balanced 0.58, performance 0.5, ultra performance 0.333, to the nearest multiple of 16 pixels.",
          "setting.upscaler_mode.label": "Upscaler mode",
 diff --git a/locales/es.json b/locales/es.json
-index e95ff44..f351e3b 100644
+index e95ff44..7afe7e8 100644
 --- a/locales/es.json
 +++ b/locales/es.json
 @@ -7,12 +7,14 @@
@@ -32324,7 +32381,12 @@ index e95ff44..f351e3b 100644
          "pool.alias_pool": "grupo de alias, compartido",
          "pool.bind": "borrador de enlaces, tablas",
          "pool.copies": "copias de memoria del juego",
-@@ -277,7 +327,7 @@
+@@ -273,11 +323,11 @@
+         "setting.directional_shadow_quality.label": "Calidad de sombras del sol",
+         "setting.exposure.about": "Ajuste de brillo en directo en EV de la imagen final (-2,0 a +2,0 EV). Funciona al momento sin reiniciar.",
+         "setting.exposure.label": "Exposición (EV)",
+-        "setting.first_person.about": "La vista desde los ojos del personaje, a pie y conduciendo (el título la tiene, pero ningún control la alcanza). F7 también la activa. Solo build 1.0.2.1.",
++        "setting.first_person.about": "La vista desde los ojos del personaje, a pie y conduciendo (el título la tiene, pero ningún control la alcanza). Solo build 1.0.2.1.",
          "setting.first_person.label": "Vista en primera persona",
          "setting.frame_generation.about": "Genera de uno a cinco fotogramas adicionales por cada fotograma del juego (de 2× a 6×). FSR y DittoSR solo generan uno (2×). Requiere DLSS, FSR o DittoSR como escalador.",
          "setting.frame_generation.label": "Generación de fotogramas",
@@ -32352,7 +32414,7 @@ index e95ff44..f351e3b 100644
          "setting.upscaler_mode.about": "Con DLSS, FSR o DittoSR, cada dimensión se calcula como un porcentaje de la de salida y se redondea al múltiplo de 16 píxeles más cercano. Nativo 100 % (solo antialiasing), ultra calidad 77 %, calidad 66,7 %, equilibrado 58 %, rendimiento 50 % y rendimiento ultra 33,3 %.",
          "setting.upscaler_mode.label": "Modo del escalador",
 diff --git a/locales/fr.json b/locales/fr.json
-index e4fd95d..6ca4d3a 100644
+index e4fd95d..028c3dc 100644
 --- a/locales/fr.json
 +++ b/locales/fr.json
 @@ -9,12 +9,14 @@
@@ -32542,6 +32604,15 @@ index e4fd95d..6ca4d3a 100644
          "pool.alias_pool": "pool alias",
          "pool.bind": "tables de liaison",
          "pool.copies": "copies mémoire",
+@@ -275,7 +325,7 @@
+         "setting.directional_shadow_quality.label": "Ombres du soleil",
+         "setting.exposure.about": "Décalage de luminosité en direct en EV pour l'image finale (-2,0 à +2,0 EV). Sans redémarrage.",
+         "setting.exposure.label": "Exposition (EV)",
+-        "setting.first_person.about": "Vue depuis les yeux du personnage, à pied et en conduisant (présente dans le jeu, sans commande pour l'activer). F7 la bascule aussi. Version du jeu 1.0.2.1 uniquement.",
++        "setting.first_person.about": "Vue depuis les yeux du personnage, à pied et en conduisant (présente dans le jeu, sans commande pour l'activer). Version du jeu 1.0.2.1 uniquement.",
+         "setting.first_person.label": "Vue à la première personne",
+         "setting.frame_generation.about": "Images générées entre chaque image du titre : 1 à 3 (2x à 4x ; FSR en génère 1). Nécessite DLSS ou FSR.",
+         "setting.frame_generation.label": "Génération d'images",
 @@ -378,7 +428,7 @@
          "setting.taa.label": "Anticrénelage TAA",
          "setting.tessellation.about": "Niveau de tessellation.",
@@ -32552,7 +32623,7 @@ index e4fd95d..6ca4d3a 100644
          "setting.texture_distance_all.about": "Échelle de distance des détails pour toutes les textures.",
          "setting.texture_distance_all.label": "Dist. textures, toutes",
 diff --git a/locales/it.json b/locales/it.json
-index 106b56c..8d64c36 100644
+index 106b56c..dc1c58e 100644
 --- a/locales/it.json
 +++ b/locales/it.json
 @@ -6,12 +6,14 @@
@@ -32716,6 +32787,15 @@ index 106b56c..8d64c36 100644
          "pool.alias_pool": "pool alias, condiviso",
          "pool.bind": "bind scratch, tabelle",
          "pool.copies": "copie memoria gioco",
+@@ -272,7 +322,7 @@
+         "setting.directional_shadow_quality.label": "Qualità delle ombre del sole",
+         "setting.exposure.about": "Scostamento della luminosità in tempo reale in EV per l'immagine finita (da -2,0 a +2,0 EV). Funziona subito, senza riavviare.",
+         "setting.exposure.label": "Esposizione (EV)",
+-        "setting.first_person.about": "La vista dagli occhi del personaggio, a piedi e in guida (il gioco la ha, ma nessun controllo la raggiunge). Anche F7 la attiva. Solo versione del gioco 1.0.2.1.",
++        "setting.first_person.about": "La vista dagli occhi del personaggio, a piedi e in guida (il gioco la ha, ma nessun controllo la raggiunge). Solo versione del gioco 1.0.2.1.",
+         "setting.first_person.label": "Vista in prima persona",
+         "setting.frame_generation.about": "Immagini generate tra i frame del gioco: da una a cinque per ognuno (da 2x a 6x; FSR e DittoSR ne fanno una). Richiede upscaling DLSS, FSR o DittoSR.",
+         "setting.frame_generation.label": "Generazione di frame",
 @@ -308,14 +358,8 @@
          "setting.lighting_quality.label": "Qualità dell'illuminazione",
          "setting.local_shadow_quality.about": "Qualità delle ombre delle luci locali.",
@@ -32814,7 +32894,7 @@ index 106b56c..8d64c36 100644
          "setting.upscaler_mode.about": "Dimensione di rendering mentre DLSS, FSR o DittoSR fanno l'upscaling, ogni lato come frazione di quello dell'uscita: nativo 1 (solo anti-aliasing), ultra qualità 0,77, qualità 0,667, bilanciato 0,58, prestazioni 0,5, ultra prestazioni 0,333, al multiplo di 16 pixel più vicino.",
          "setting.upscaler_mode.label": "Modalità upscaler",
 diff --git a/locales/pl.json b/locales/pl.json
-index 5972fad..bb10091 100644
+index 5972fad..8ac4c7d 100644
 --- a/locales/pl.json
 +++ b/locales/pl.json
 @@ -5,12 +5,14 @@
@@ -33004,6 +33084,15 @@ index 5972fad..bb10091 100644
          "pool.alias_pool": "pula aliasów, współdzielona",
          "pool.bind": "wiązania, tabele",
          "pool.copies": "kopie pamięci gry",
+@@ -271,7 +321,7 @@
+         "setting.directional_shadow_quality.label": "Cienie słońca",
+         "setting.exposure.about": "Korekta jasności gotowego obrazu w EV na żywo (od -2,0 do +2,0 EV). Działa od razu, bez restartu.",
+         "setting.exposure.label": "Ekspozycja (EV)",
+-        "setting.first_person.about": "Widok oczami postaci, pieszo i w pojeździe (gra go zawiera, ale żadne jej sterowanie go nie włącza). F7 również go przełącza. Tylko wersja gry 1.0.2.1.",
++        "setting.first_person.about": "Widok oczami postaci, pieszo i w pojeździe (gra go zawiera, ale żadne jej sterowanie go nie włącza). Tylko wersja gry 1.0.2.1.",
+         "setting.first_person.label": "Widok z pierwszej osoby",
+         "setting.frame_generation.about": "Klatki generowane między klatkami gry: od jednej do pięciu na każdą (2x do 6x; FSR i DittoSR generują jedną). Wymaga skalowania DLSS, FSR lub DittoSR.",
+         "setting.frame_generation.label": "Generowanie klatek",
 @@ -374,7 +424,7 @@
          "setting.taa.label": "Wygładzanie TAA",
          "setting.tessellation.about": "Poziom teselacji.",
@@ -33023,7 +33112,7 @@ index 5972fad..bb10091 100644
          "setting.upscaler_mode.about": "Rozmiar renderowania, gdy skaluje DLSS, FSR lub DittoSR, każdy bok jako część boku wyjścia: natywna 1 (samo wygładzanie krawędzi), ultra jakość 0,77, jakość 0,667, zrównoważony 0,58, wydajność 0,5, ultra wydajność 0,333, zaokrąglone do najbliższej wielokrotności 16 pikseli.",
          "setting.upscaler_mode.label": "Tryb skalera",
 diff --git a/locales/pt-BR.json b/locales/pt-BR.json
-index ee919e8..6675556 100644
+index ee919e8..85eeac3 100644
 --- a/locales/pt-BR.json
 +++ b/locales/pt-BR.json
 @@ -5,12 +5,14 @@
@@ -33213,6 +33302,15 @@ index ee919e8..6675556 100644
          "pool.alias_pool": "pool alias compart.",
          "pool.bind": "bind scratch/tabelas",
          "pool.copies": "cópias de memória",
+@@ -271,7 +321,7 @@
+         "setting.directional_shadow_quality.label": "Qualidade de sombra do sol",
+         "setting.exposure.about": "Deslocamento de brilho em tempo real em EV para a imagem final (-2,0 a +2,0 EV). Funciona imediatamente sem reiniciar.",
+         "setting.exposure.label": "Exposição (EV)",
+-        "setting.first_person.about": "A visão dos olhos do personagem, a pé e dirigindo (o jogo tem essa vista, mas nenhum controle a alcança). F7 também alterna. Somente na build 1.0.2.1.",
++        "setting.first_person.about": "A visão dos olhos do personagem, a pé e dirigindo (o jogo tem essa vista, mas nenhum controle a alcança). Somente na build 1.0.2.1.",
+         "setting.first_person.label": "Visão em primeira pessoa",
+         "setting.frame_generation.about": "Quadros gerados entre os quadros do jogo: um, dois ou três para cada quadro (2x a 4x; o FSR cria um). Requer upscaling DLSS ou FSR.",
+         "setting.frame_generation.label": "Geração de quadros",
 @@ -374,7 +424,7 @@
          "setting.taa.label": "Anti-aliasing temporal",
          "setting.tessellation.about": "Nível de tesselação.",
@@ -33223,7 +33321,7 @@ index ee919e8..6675556 100644
          "setting.texture_distance_all.about": "Escala de distância de detalhe de textura, todas as texturas.",
          "setting.texture_distance_all.label": "Distância de textura, todas",
 diff --git a/locales/ru.json b/locales/ru.json
-index 518469c..09a4edf 100644
+index 518469c..dc0bb12 100644
 --- a/locales/ru.json
 +++ b/locales/ru.json
 @@ -3,12 +3,14 @@
@@ -33415,6 +33513,15 @@ index 518469c..09a4edf 100644
      "pool.alias_pool": "алиас-пул, общий",
      "pool.bind": "таблицы биндинга",
      "pool.copies": "копии памяти игры",
+@@ -269,7 +319,7 @@
+     "setting.directional_shadow_quality.label": "Качество теней солнца",
+     "setting.exposure.about": "Сдвиг яркости готового кадра в EV (от -2.0 до +2.0 EV). Работает сразу без перезапуска.",
+     "setting.exposure.label": "Экспозиция (EV)",
+-    "setting.first_person.about": "Вид от первого лица пешком и в авто (встроен в игру, но без штатной кнопки). Также переключается по F7. Только билд 1.0.2.1.",
++    "setting.first_person.about": "Вид от первого лица пешком и в авто (встроен в игру, но без штатной кнопки). Только билд 1.0.2.1.",
+     "setting.first_person.label": "Вид от 1-го лица",
+     "setting.frame_generation.about": "Дополнительные кадры между реальными: от 1 до 5 на каждый кадр (от 2x до 6x; FSR и DittoSR делают 1). Требует DLSS, FSR или DittoSR.",
+     "setting.frame_generation.label": "Генерация кадров",
 @@ -372,7 +422,7 @@
      "setting.taa.label": "Сглаживание TAA",
      "setting.tessellation.about": "Уровень тесселяции геометрии.",
@@ -33434,7 +33541,7 @@ index 518469c..09a4edf 100644
      "setting.upscaler_mode.about": "Масштаб рендера для DLSS, FSR или DittoSR: натив 1.0 (только сглаживание), ультра кач. 0.77, качество 0.667, баланс 0.58, производ. 0.5, ультра произв. 0.333.",
      "setting.upscaler_mode.label": "Режим апскейлера",
 diff --git a/locales/tr.json b/locales/tr.json
-index 5e6b43f..cddb22f 100644
+index 5e6b43f..417333d 100644
 --- a/locales/tr.json
 +++ b/locales/tr.json
 @@ -6,12 +6,14 @@
@@ -33624,6 +33731,15 @@ index 5e6b43f..cddb22f 100644
          "pool.alias_pool": "takma ad havuzu",
          "pool.bind": "bağlama tabloları",
          "pool.copies": "bellek kopyaları",
+@@ -272,7 +322,7 @@
+         "setting.directional_shadow_quality.label": "Güneş gölge kalitesi",
+         "setting.exposure.about": "Son görüntü için canlı parlaklık EV sapması (-2,0 ile +2,0 EV). Yeniden başlatmadan çalışır.",
+         "setting.exposure.label": "Pozlama (EV)",
+-        "setting.first_person.about": "Karakterin gözünden görünüm, yürürken ve sürerken (oyunda var ama hiçbir kontrol açmıyor). F7 de değiştirir. Yalnızca oyun sürümü 1.0.2.1.",
++        "setting.first_person.about": "Karakterin gözünden görünüm, yürürken ve sürerken (oyunda var ama hiçbir kontrol açmıyor). Yalnızca oyun sürümü 1.0.2.1.",
+         "setting.first_person.label": "Birinci şahıs görünümü",
+         "setting.frame_generation.about": "Oyun kareleri arasına eklenen kare sayısı: 1 ila 3 (2x–4x; FSR 1 kare üretir). DLSS veya FSR gerekir.",
+         "setting.frame_generation.label": "Kare üretimi",
 @@ -375,7 +425,7 @@
          "setting.taa.label": "Zamansal AA (TAA)",
          "setting.tessellation.about": "Mozaikleme (tessellation) seviyesi.",
@@ -33634,7 +33750,7 @@ index 5e6b43f..cddb22f 100644
          "setting.texture_distance_all.about": "Tüm dokular için ayrıntı mesafesi ölçeği.",
          "setting.texture_distance_all.label": "Doku mesafesi, tümü",
 diff --git a/locales/zh-CN.json b/locales/zh-CN.json
-index 0de2a36..be0b29e 100644
+index 0de2a36..06cc083 100644
 --- a/locales/zh-CN.json
 +++ b/locales/zh-CN.json
 @@ -9,12 +9,14 @@
@@ -33824,6 +33940,15 @@ index 0de2a36..be0b29e 100644
          "pool.alias_pool": "别名池/共享",
          "pool.bind": "绑定暂存/表",
          "pool.copies": "游戏内存拷贝",
+@@ -275,7 +325,7 @@
+         "setting.directional_shadow_quality.label": "太阳阴影品质",
+         "setting.exposure.about": "成品画面的实时亮度 EV 偏移（-2.0 到 +2.0 EV），无需重启立即生效。",
+         "setting.exposure.label": "曝光 (EV)",
+-        "setting.first_person.about": "以角色视角观看，步行和驾驶时均可（游戏自带但没有按键可开启）。也可按 F7 切换。仅限游戏版本 1.0.2.1。",
++        "setting.first_person.about": "以角色视角观看，步行和驾驶时均可（游戏自带但没有按键可开启）。仅限游戏版本 1.0.2.1。",
+         "setting.first_person.label": "第一人称视角",
+         "setting.frame_generation.about": "在游戏帧之间生成 1 到 3 帧（2x 到 4x，FSR 固定生成 1 帧）。需开启 DLSS 或 FSR 超分。",
+         "setting.frame_generation.label": "帧生成",
 @@ -378,7 +428,7 @@
          "setting.taa.label": "时间性抗锯齿",
          "setting.tessellation.about": "曲面细分级别。",
@@ -33834,7 +33959,7 @@ index 0de2a36..be0b29e 100644
          "setting.texture_distance_all.about": "所有纹理的细节距离缩放。",
          "setting.texture_distance_all.label": "纹理距离 (全部)",
 diff --git a/locales/zh-TW.json b/locales/zh-TW.json
-index 44bf464..ce3e15d 100644
+index 44bf464..96d8570 100644
 --- a/locales/zh-TW.json
 +++ b/locales/zh-TW.json
 @@ -8,12 +8,14 @@
@@ -34024,6 +34149,15 @@ index 44bf464..ce3e15d 100644
          "pool.alias_pool": "別名池/共享",
          "pool.bind": "繫結暫存/表",
          "pool.copies": "遊戲記憶體複製",
+@@ -274,7 +324,7 @@
+         "setting.directional_shadow_quality.label": "太陽陰影品質",
+         "setting.exposure.about": "成品畫面的即時亮度 EV 偏移（-2.0 到 +2.0 EV），無需重啟立即生效。",
+         "setting.exposure.label": "曝光 (EV)",
+-        "setting.first_person.about": "以角色視角觀看，步行和駕駛時皆可（遊戲內建但沒有按鍵可開啟）。也可按 F7 切換。僅限遊戲版本 1.0.2.1。",
++        "setting.first_person.about": "以角色視角觀看，步行和駕駛時皆可（遊戲內建但沒有按鍵可開啟）。僅限遊戲版本 1.0.2.1。",
+         "setting.first_person.label": "第一人稱視角",
+         "setting.frame_generation.about": "在遊戲幀之間生成 1 到 3 幀（2x 到 4x，FSR 固定生成 1 幀）。需開啟 DLSS 或 FSR 超分。",
+         "setting.frame_generation.label": "幀生成",
 @@ -377,7 +427,7 @@
          "setting.taa.label": "時間性反鋸齒",
          "setting.tessellation.about": "曲面細分層級。",

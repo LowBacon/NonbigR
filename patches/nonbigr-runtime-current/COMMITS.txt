@@ -32,3 +32,6 @@ c0d8e33 byteviews: a buffer view whose byte range does not fit 64 bits is made n
 4ab3e07 mods: Kerosene's hotkeys are moved off NonbigR's keys before it loads
 d3f7708 gameinput: the log says once whether the title reads the keyboard itself
 c33218b perf(gpu/descriptor): lock-free buffer_slot_freed fast-path and fix sampler fill_null
+b70fb56 Input: F7 no longer switches first person
+124b5ee Locales: the first-person text no longer names F7
+0b5769d test(gameinput): F7 sends nothing of NonbigR's menu

@@ -33,7 +33,7 @@ In the game
 F1 (or F10)  settings: display, upscaling (DLSS / FSR, DLSS model), frames (frame generation,
              draw later, pacing), quality, shadows, textures, water, memory, controls, HUD.
 F3 (or F9)   performance panel: fps, frame time, 1 % lows, CPU, GPU, RAM, VRAM.
-F7           first person.
+F7           left to mods (Kerosene opens its menu with it). First person: F1 > Picture.
 
 For 30 fps
 ----------

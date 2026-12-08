@@ -3,6 +3,9 @@
 
 ## Unreleased
 
+- **F7 no longer switches first person** (runtime `b70fb56`): F7 is Kerosene's menu key, so
+  opening that menu switched the view too. First person stays in F1 → Picture and in `settings.ini`.
+  0.6.1 and 0.6.2-preview1 still switch it on F7.
 - **Fix for screen-space reflections on water, boats and glass resolving in 4x4 squares**
   (NVIDIA): the shader translator rounds a reciprocal correctly where a rounding reads it soon
   after. Taken from upstream with its author; not yet looked at in game here; credited in

@@ -10,6 +10,7 @@ runtimes are kept in [KNOWN_FAILURES.md](KNOWN_FAILURES.md) and
 
 | Issue | What is known | Where |
 |---|---|---|
+| Under 29 fps reported on `c33218b` with Kerosene | The owner's play, 2026-12-08, at the 60 cap with Kerosene (ViceHook) loaded: the card 33-94 % busy at about 105 W; ViceHook's script ticks went from 28 to 13 a second in the first minute. Not isolated: the runtime and the mod changed at once. The play folder went back to `f37bcd9` (0.6.1's runtime, with F7 left to mods) at 30 fps. | This table |
 | Under 30 fps in heavy scenes | 22.9-26.75 fps median in the 12-08 hands-off runs (6,700-8,900 draws); 30.0 median in calmer play with RT at its lowest. At RT default the card is the limit, at lowest the title's own threads. | [BENCHMARKS.md](BENCHMARKS.md) |
 | Long single frames | 449.6 ms in one bench run; 1.8 s in each run's whole session (start and loading included). Causes not yet traced per frame. | [Roadmap](OPTIMIZATION_ROADMAP.md) P0 3 |
 | A setting that "resets" freezes 1-4 s | The title rebuilds its renderer (upscaler, *Reflection quality*); only when changed. | [PERFORMANCE.md](PERFORMANCE.md) |

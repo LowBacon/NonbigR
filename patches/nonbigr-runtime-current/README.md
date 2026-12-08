@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 34 commits in order (eleven taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 37 commits in order (eleven taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -53,6 +53,7 @@ cargo build --release -p nonbigr-runtime
 | `87c5986` | **Faster starts after an update**: the list that lets a start pass over made pipelines (the warm manifest) was tied to the whole exe, so every new build, even one changing only audio, made the next start describe all ~88,000 pipelines again behind a black screen (seen 2026-12-08: about an hour). It now follows only the sources a pipeline's description comes from (translator, pipeline description, root signatures, samplers, formats); a build that changes other code keeps it. A stale entry can only leave a pipeline to be made at its first draw, never serve the wrong one. |
 | `4ab3e07`, `d3f7708` | Kerosene mod's hotkeys moved off NonbigR's keys before it loads; the log says once whether the title reads the keyboard itself. |
 | `c33218b` | From upstream PR 3667 (ZerefDragnee1l): a freed descriptor slot that held no buffer view skips the heap's buffer lock (a bit per slot says so); sampler heaps' null fill sized to the heap. |
+| `b70fb56`, `124b5ee`, `0b5769d` | **F7 is left to mods**: it no longer switches the first-person view (it is Kerosene's menu key, so opening that menu switched the view too); the first-person text of the eleven languages no longer names it; a test holds it. First person stays in F1 > Picture. |
 
 ## Tried and not taken
 
@@ -64,8 +65,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `c33218b` (2026-12-08, RTX 4070 Ti, Rust 1.98.1):
-**1114 passed, 0 failed**, 51 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `0b5769d` (2026-12-08, RTX 4070 Ti, Rust 1.98.1):
+**1115 passed, 0 failed**, 52 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the
