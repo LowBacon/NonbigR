@@ -50,7 +50,7 @@ user folder.
 
 On the earlier base (`390679f`) the runtime was played on the test PC: median 30.0 fps at the
 30 cap with the ray-traced shadows at their lowest, 32.9 at the 60 cap
-([README](../../README.md#where-things-stand-2026-12-08)). **The runtime on `f288cf6` is not
+([README](../../README.md#where-things-stand)). **The runtime on `f288cf6` is not
 played yet**; no figure is claimed for it.
 
 ## Playing it

@@ -57,14 +57,18 @@ def board(progress):
     whole = overall(progress)
     rows = [f'### Overall: **{whole:.0f} %** of the way to a playable build', '',
             f'`{bar(whole, 40)}` **{whole:.1f} %** (updated {progress["updated"]})', '',
-            '| Area | Progress | Goal | Weight | Evidence |', '|---|---|---|---|---|']
+            '| | Area | Progress | Weight |', '|:-:|---|---|--:|']
+    evidence = []
     for a in progress['areas']:
         p = percent(a)
         shown = f'{p:.1f}'.rstrip('0').rstrip('.') if p < 99 else '100'
         if 99 <= p < 100:
             shown = f'{int(p * 1000) / 1000:.3f}'  # cut, never rounded up to 100
-        rows.append(f"| {mark(p)} {a['name']} | `{bar(p, 20)}` **{shown} %** ({note(a)}) | 100 % | "
-                    f"{a['weight']} | {a['evidence']} |")
+        rows.append(f"| {mark(p)} | {a['name']} | `{bar(p, 20)}` **{shown} %** ({note(a)}) | {a['weight']} |")
+        evidence.append(f"- **{a['name']}**: {a['evidence']}")
+    # The evidence is long: folded under the table, so the board reads at a glance.
+    rows += ['', '<details>', '<summary><b>Evidence for each area</b> (what was measured or seen, and when)</summary>', '']
+    rows += evidence + ['', '</details>']
     return '\n'.join(rows)
 
 
