@@ -46,6 +46,29 @@ The runtime's own work is under a tenth of the total, so no change inside it alo
 heavy scenes to 30. What lowers the game's work is fewer draws: the title's *Object detail
 distance* (`object_detail_distance`, F1, applies at once) is the setting to measure next.
 
+### The runtime's draw binding, reworked after this profile (`3d22e6a`, offline only)
+
+The largest single part of the runtime's 0.35 cores was the heap pass in `State::bind` (208 of its
+707 samples): at every bind it tested each watched range of the bound heaps against each range the
+title had changed. The watched ranges are now also kept in start order: a few changes look up only
+the starts that can reach them, many changes walk both lists together. Release build, the test PC,
+µs per pass:
+
+| Watched ranges | Changed ranges | Before | After |
+|---|---|---|---|
+| 6,400 | 4 | 26.5 | 0.5 |
+| 6,400 | 9,594 | 222 | 99.6 |
+| 20,000 | 4 | 110.9 | 0.2 |
+| 20,000 | 9,584 | 834 | 315 |
+| 80,000 | 4 | 588.8 | 0.6 |
+| 80,000 | 64 | 635 | 27.8 |
+| 80,000 | 996 | 1,200 | 352 |
+| 80,000 | 9,586 | 3,272 | 1,624 |
+
+A randomized test (400 rounds) checks that both ways find the same ranges. Not yet measured in
+game: by the profile above this can give back at most part of the runtime's 0.35 cores, and the
+game's own work still decides the heavy scenes.
+
 
 ## 2026-12-07: ray tracing at its lowest, the owner's play
 

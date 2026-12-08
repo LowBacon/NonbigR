@@ -61,7 +61,7 @@
 - **Characters' heads**: Done. Seen in game 2026-12-07 on NonbigR's runtime (the owner's recorded play, 25 frames looked at): faces in the intro cutscene's close-ups and the characters in the truck and on the boat drawn whole, no broken or stretched heads. Earlier fix: upstream 78978f86 in 0.4.1.
 - **Hardware ray tracing (DXR 1.1)**: Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count).
 - **Character effects (decals, spatter, fire)**: Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them.
-- **Runtime tests**: cargo test --release --workspace (2026-12-08) on NonbigR's runtime ec1f632 (upstream base 06c7b85, NonbigR's 17 commits): 1085 passed, 0 failed (nonbigr-gpu 442, nonbigr-hle 311, nonbigr-runtime 84, nonbigr-game 64, nonbigr-shader 58, other crates 126: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, sources 1). Ignored by design: 50 (GPU benchmarks and machine-specific checks).
+- **Runtime tests**: cargo test --release --workspace (2026-12-08) on NonbigR's runtime 3d22e6a (upstream base 06c7b85, NonbigR's 18 commits): 1087 passed, 0 failed (nonbigr-gpu 444, nonbigr-hle 311, nonbigr-runtime 84, nonbigr-game 64, nonbigr-shader 58, other crates 126: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, sources 1). Ignored by design: 51 (GPU benchmarks and machine-specific checks).
 - **Mouth animation**: Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04.
 - **F1 settings kept across restarts**: Done. Seen in game 2026-12-07: the play folder's data\7952987A\settings.ini, written by the F1 menu in an earlier run (DLSS, balanced, sharpening 1), was read at the next start and put in at the title's first settings apply (logs\play.log: '11 of 103 options set ... ours put in').
 - **Tool tests**: 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed.
@@ -136,6 +136,9 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
   work is under a tenth of it. Frame generation costs the game 15-30 % of its own frames there.
 - **Reverb on AVX2**: the game's convolution reverb, on its busiest thread, runs eight lanes wide with
   the same samples; 28-49 % faster offline at 32-64 partitions. Not yet seen in game.
+- **Faster draw binding**: the runtime finds which bound views a change to the game's memory meets by
+  looking them up in start order instead of testing every one; 2x to over 1,000x faster offline, the
+  same results. Not yet seen in game.
 - **Benchmark figures and a safe bench**: 1% and 0.1% lows and counts of frames over 33.3/50/100 ms in
   the log; `tools/play-bench.ps1` measures a setting on its own copy of your data, never on it.
 - **Draw later** (F1 → Frames → Pipeline wait per frame): a draw whose pipeline is met for the first
@@ -164,7 +167,7 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | | Component | State |
 |:-:|---|---|
 | 🟢 | **Runtime in 0.6.0** | Played: 30.0 fps median at the 30 cap with RT shadows lowest, 21.9 at the game's default |
-| 🟡 | **Next runtime** (draw later, frame generation, DLSS K) | 1085 of 1085 tests pass, in the test PC's play folder; played on the story save, measured in [PERFORMANCE.md](docs/PERFORMANCE.md) |
+| 🟡 | **Next runtime** (draw later, frame generation, DLSS K) | 1087 of 1087 tests pass, in the test PC's play folder; played on the story save, measured in [PERFORMANCE.md](docs/PERFORMANCE.md) |
 | 🟡 | **Portable ZIP** | Played from the same files on the test PC; not tried on a clean PC |
 | ✅ | **Pipelines made ahead**: 88,516 of 88,516 | Seen in game |
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
@@ -447,7 +450,7 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| **The runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1085 of 1085, 0 failed, 50 ignored by design (GPU benchmarks, machine-specific checks), `ec1f632`, 2026-12-08 |
+| **The runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1087 of 1087, 0 failed, 51 ignored by design (GPU benchmarks, machine-specific checks), `3d22e6a`, 2026-12-08 |
 | ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12, 2026-12-08 |
 | Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13, 2026-12-07 |
 | Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14, 2026-12-07 |

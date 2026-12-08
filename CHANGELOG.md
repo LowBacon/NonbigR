@@ -29,6 +29,12 @@
 - **Reverb on AVX2**: the game's convolution reverb (on its busiest thread, the audio one) runs eight
   lanes wide where the CPU has AVX2, with the same samples bit for bit. Offline: 8 % faster at 8
   partitions, 28 % at 32, 49 % at 64 (relative to the reference in the same run). Not yet seen in game.
+- **Faster draw binding** (runtime `3d22e6a`): the check of which bound views a changed range of the
+  game's memory meets, about 30 % of the runtime's bind time in the 2026-12-08 profile (208 of 707
+  samples), now looks the ranges up in start order instead of testing every one. Offline 2x to over
+  1,000x faster depending on how many ranges are watched and changed, with the same results (checked
+  by a randomized test). The list of entries a draw views by their bytes' place reuses one buffer
+  instead of a new one each draw. Not yet seen in game.
 
 - **Output sized to the monitor**: with resolution at `default` the game made every frame at
   its own 3840x2160 and shrank it to fit; now the largest 16:9 size that fits the primary monitor

@@ -56,7 +56,7 @@ STEP_NAMES = ['found', 'cause known', 'fixed and waiting for a game test', 'seen
 # up to its area's total and appear in its evidence, or the area is drawn as one block.
 SPLITS = {
     'Shader programs': [('vertex and pixel', 14247), ('mesh', 8765), ('compute', 2682)],
-    'Runtime tests': [('nonbigr-gpu', 442), ('nonbigr-hle', 311), ('nonbigr-runtime', 84),
+    'Runtime tests': [('nonbigr-gpu', 444), ('nonbigr-hle', 311), ('nonbigr-runtime', 84),
                       ('nonbigr-game', 64), ('nonbigr-shader', 58), ('other crates', 126)],
 }
 
