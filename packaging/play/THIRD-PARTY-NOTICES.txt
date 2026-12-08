@@ -6,9 +6,14 @@ bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
     and contributors) and renamed, with changes from larp-amd (https://github.com/iceboerg00/larp-amd,
     iceboerg00 and Bov3rs; from Zelbrad's VIda-LARP and MrEikka's jaxe) and NonbigR. Earlier
     NonbigR builds drew on Darner, VIctory, VIctory-NVIDIA, foxhound, Arbor-mix and victory-gta6.
-    Includes larp's later fixes, taken with their authors: the correctly rounded reciprocal that
-    stops screen-space reflections resolving in 4x4 squares (Dr.Jumbled, larp #3251) and the
-    readback seqlock test (Pavan Rikhi, larp #3565).
+    Includes larp's later work, taken with its authors: the correctly rounded reciprocal that
+    stops screen-space reflections resolving in 4x4 squares (Dr.Jumbled, larp #3251), the
+    readback seqlock test (Pavan Rikhi, #3565), the sharded heap feed and the audio decode and
+    DSP on worker threads (Jonas G. Morsch, #3859 and #3858), batched submission (topangag,
+    #3570), deduplicated vertex and index buffer views (ZerefDragnee1l, #3726) and FSR dispatch
+    slots on the stack (Altroo, #3756); and from larp-amd: the atomic placement budget
+    (TibixDev, #727), tile mapping behind sent copies, and the buffer view overflow checks
+    (ending3729, #189).
     GPL-3.0-or-later, see LICENSE-GPL-3.0.txt. Source and the exact changes:
     https://github.com/LowBacon/NonbigR/tree/main/patches/nonbigr-runtime-current
 

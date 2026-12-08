@@ -6,6 +6,22 @@ These are the issues on NonbigR's runtimes, with what is known about each. Older
 runtimes are kept in [KNOWN_FAILURES.md](KNOWN_FAILURES.md) and
 [ROOT_CAUSE_ANALYSIS.md](ROOT_CAUSE_ANALYSIS.md).
 
+## Now (runtime `c0d8e33`, 2026-12-08)
+
+| Issue | What is known | Where |
+|---|---|---|
+| Under 30 fps in heavy scenes | 22.9-26.75 fps median in the 12-08 hands-off runs (6,700-8,900 draws); 30.0 median in calmer play with RT at its lowest. At RT default the card is the limit, at lowest the title's own threads. | [BENCHMARKS.md](BENCHMARKS.md) |
+| Long single frames | 449.6 ms in one bench run; 1.8 s in each run's whole session (start and loading included). Causes not yet traced per frame. | [Roadmap](OPTIMIZATION_ROADMAP.md) P0 3 |
+| A setting that "resets" freezes 1-4 s | The title rebuilds its renderer (upscaler, *Reflection quality*); only when changed. | [PERFORMANCE.md](PERFORMANCE.md) |
+| *Reflection quality* high | 35 `regions` errors (a title read of a buffer the GPU owns); stays on the *Untested* page. | [Roadmap](OPTIMIZATION_ROADMAP.md) P1 7 |
+| One car's rear window black | G-class rear window in the reflections check; car paint reflects correctly. | [progress.json](progress.json) |
+| Character effects | 50 of 71 programs checked; 21 not yet. | [progress.json](progress.json) |
+| Pop-in of a first-met object | With *draw later* a draw whose pipeline is being made is left out for that time, instead of a 1-2 s freeze. | [patches README](../patches/nonbigr-runtime-current/README.md) |
+| First start after updating to `bf69300` or later | The SSR fix changes translated shaders: pipelines are made again once, like a first start. | [CHANGELOG](../CHANGELOG.md) |
+| Not yet played | `bf69300`-`c0d8e33`: the SSR fix, heap-feed shards, audio on worker threads, batched submission. All tests pass; nothing measured in game. If audio misbehaves, `NONBIGR_AUDIO_ASYNC=0` puts it back on the title's thread. | [Upstream comparison](LARPCITY_COMPARISON.md) |
+
+## Earlier runtimes
+
 **Runtimes:**
 - **e1251c31** (current, 0.4.x): VIctory-NVIDIA `e1251c31` plus the NonbigR patch.
 - **df2daafe** (the merged build for v0.3.0): VIctory-NVIDIA `df2daafe` plus the NonbigR patch.

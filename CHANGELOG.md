@@ -8,6 +8,18 @@
   after. Taken from upstream with its author; not yet looked at in game here; credited in
   [THIRD-PARTY-NOTICES.txt](packaging/play/THIRD-PARTY-NOTICES.txt). The translated shaders change,
   so the first start after updating compiles its pipelines again (like a first start).
+- **Less work on the game's own threads** (runtime `c0d8e33`, from upstream's open pull requests,
+  with their authors): the fed heap through 8 shards instead of one lock; the game's Opus decode and
+  reverb on worker threads instead of its audio thread (`NONBIGR_AUDIO_ASYNC=0` turns that off);
+  batched submission; no repeated vertex and index buffer binds; FSR bookkeeping without
+  allocations. Picked because NonbigR's profile shows the game's own threads, not the card, limit
+  the frame with ray tracing at its lowest. All tests pass; **not yet measured in game**.
+- **Stability fixes from larp-amd**: the placement budget reserved atomically, tile mapping after the
+  copies already sent, and buffer views whose byte range overflows made null.
+- **New docs**: [LARPCITY_COMPARISON.md](docs/LARPCITY_COMPARISON.md) (what was taken from upstream and
+  larp-amd, what was not and why), [BENCHMARKS.md](docs/BENCHMARKS.md),
+  [OPTIMIZATION_ROADMAP.md](docs/OPTIMIZATION_ROADMAP.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md); a
+  current section in [KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 - **Credits**: everyone whose work is in the runtime is named in THIRD-PARTY-NOTICES.txt; the README
   points there.
 - **Second A/B of `f37bcd9` and `ec1f632`**: one hands-off run each before it was stopped; the

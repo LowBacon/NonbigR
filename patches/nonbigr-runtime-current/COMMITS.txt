@@ -19,3 +19,12 @@ ec1f632 Benchmark frame-time figures; the convolution reverb on AVX2
 f37bcd9 Audio: no false "no audio output" warning as the title ends
 5f48898 test(gpu/readbacks): wait for an uncontested Equal in the seqlock concurrency test (#3565)
 bf69300 fix(shader): round a reciprocal that feeds a rounding correctly so SSR reflections stop resolving in 4x4 squares (#3251)
+5713b22 perf(gpu): a lighter heap feed: shards and bytes taken outside the lock
+353e467 test(gpu): cross-shard heap-feed copies reach the card in SEQ order
+1c57a38 perf(gpu/submit): coalesce consecutive Held::Run batches and remove hot-path allocations/locks
+1259fe0 perf(gpu/draw): deduplicate host vertex/index buffer views in State::input_buffers
+01a53ca perf(fsr): keep dispatch slots on the stack
+81c6b55 perf(hle): run the title's audio decode and DSP work off its own threads
+b95c4c0 fix(gpu): reserve the local placement budget atomically (pull request 727)
+ee0f956 sparse: the graphics queue goes behind the copies sent so far before it maps or unmaps tiles of the pieces' buffers (issue 698)
+c0d8e33 byteviews: a buffer view whose byte range does not fit 64 bits is made null

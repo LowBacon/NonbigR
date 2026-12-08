@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | NonbigR's 21 commits in order (two taken from upstream with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 30 commits in order (eleven taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -42,6 +42,14 @@ cargo build --release -p nonbigr-runtime
 | `f37bcd9` | **No false audio warning at exit**: every close of the window logged that the title found no audio output (it lets its output go as it suspends to end); while the title is being ended that is an info line now, and the warning stays for an output lost in play. |
 | `5f48898` | From upstream (Pavan Rikhi): the readback seqlock concurrency test waits for an uncontested result, so it no longer fails now and then on a busy machine. Test only. |
 | `bf69300` | From upstream (Dr.Jumbled): **screen-space reflections on water, boats and glass no longer resolve in 4x4 squares** on NVIDIA; the shader translator rounds a reciprocal correctly where a rounding reads it soon after. The translated shaders change, so the first start after it compiles pipelines again. Not yet looked at in game here. |
+| `5713b22`, `353e467` | From upstream PR 3859 (Jonas G. Morsch): **the fed heap through 8 shards**, bytes copied with the lock let go, one global order kept by a sequence number. The title's recording threads no longer queue on one lock (its testers: +6 % fps at a CPU-bound spot). |
+| `1c57a38` | From upstream PR 3570 (topangag): held work between gates already met goes as one batch; no allocations per submission in copy-back and sent objects. |
+| `1259fe0` | From upstream PR 3726 (ZerefDragnee1l): vertex and index buffer views already bound are not set again. |
+| `01a53ca` | From upstream PR 3756 (Altroo): FSR dispatch bookkeeping on the stack. |
+| `81c6b55` | From upstream PR 3858 (Jonas G. Morsch): **the title's Opus decode and DSP convolution on worker threads** instead of its audio thread (the title's busiest in NonbigR's profile); the same samples bit for bit. `NONBIGR_AUDIO_ASYNC=0` puts them back. |
+| `b95c4c0` | From larp-amd PR 727 (TibixDev): the local placement budget reserved atomically. |
+| `ee0f956` | From larp-amd (issue 698): the graphics queue waits for copies already sent before it maps or unmaps tiles of their buffers. |
+| `c0d8e33` | From larp-amd PR 189 (ending3729), ported: a buffer view whose byte range does not fit 64 bits is made null instead of wrapping. 3 tests. |
 
 ## Tried and not taken
 
@@ -53,8 +61,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `bf69300` (2026-12-08, RTX 4070 Ti, Rust 1.98.1):
-**1090 passed, 0 failed**, 51 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `c0d8e33` (2026-12-08, RTX 4070 Ti, Rust 1.98.1):
+**1102 passed, 0 failed**, 51 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the
