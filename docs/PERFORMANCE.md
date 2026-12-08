@@ -25,7 +25,7 @@ like-for-like is samples of the same draw count.
 At the same draw count the frame rate went up by about a quarter. 30 fps is the median of this
 play, not a floor: samples at 4,000 to 5,300 draws were 26.5 to 31.8.
 
-## 2026-12-07: first measured play on the larp-based runtime
+## 2026-12-07: first measured play on NonbigR's runtime
 
 Runtime `c415aa5`, the owner's own play (no fixed route), right after the first compile
 finished. 2560x1440 output, DLSS at 1488x832 (preset M) with NIS sharpening, hardware ray
@@ -47,9 +47,9 @@ Not a same-route comparison with 0.5.0's runtime (about 17 fps in the owner's pl
 is claimed. 30 fps is not reached in this play. With the card this busy, the next measurements
 are A/B runs of ray tracing off and a lower DLSS input, each on the same stretch.
 
-## 2026-12-07: where the first start's shader compile goes (larp-based runtime)
+## 2026-12-07: where the first start's shader compile goes (NonbigR's runtime)
 
-Runtime `c415aa5` (larp `5fda31e` + NonbigR commits), RTX 4070 Ti, driver 621.40, Ryzen 7
+Runtime `c415aa5` (0.6.0's runtime), RTX 4070 Ti, driver 621.40, Ryzen 7
 5800X3D, 32 GB. Measured, not estimated:
 
 | What | Measured |

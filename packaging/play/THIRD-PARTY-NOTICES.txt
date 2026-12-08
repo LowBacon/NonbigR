@@ -2,10 +2,12 @@ Third-party files in this package
 =================================
 
 bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
-    NonbigR's runtime: larp (https://github.com/gamingwithhomie/larp) renamed, with changes from
-    larp-amd (https://github.com/iceboerg00/larp-amd) and NonbigR. GPL-3.0-or-later, see
-    LICENSE-GPL-3.0.txt. Source and the exact changes:
-    https://github.com/LowBacon/NonbigR/tree/main/patches/nonbigr-runtime-larp
+    NonbigR's runtime, built from larp (https://github.com/gamingwithhomie/larp, gamingwithhomie
+    and contributors) and renamed, with changes from larp-amd (https://github.com/iceboerg00/larp-amd,
+    iceboerg00 and Bov3rs; from Zelbrad's VIda-LARP and MrEikka's jaxe) and NonbigR. Earlier
+    NonbigR builds drew on Darner, VIctory, VIctory-NVIDIA, foxhound, Arbor-mix and victory-gta6.
+    GPL-3.0-or-later, see LICENSE-GPL-3.0.txt. Source and the exact changes:
+    https://github.com/LowBacon/NonbigR/tree/main/patches/nonbigr-runtime-current
 
 bin\dlss\nvngx_dlss*.dll
     NVIDIA DLSS (Super Resolution, Ray Reconstruction, Frame Generation), redistributed under

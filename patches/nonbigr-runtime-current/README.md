@@ -1,0 +1,63 @@
+# NonbigR's runtime: source
+
+`nonbigr-runtime.exe` is built from an open-source base (GPL-3.0-or-later; who made it is in the
+README's [Third party](../../README.md#third-party) section) plus NonbigR's own changes, all of them in
+[nonbigr-runtime.patch](nonbigr-runtime.patch).
+
+| File | What |
+|---|---|
+| [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
+| [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
+| [COMMITS.txt](COMMITS.txt) | NonbigR's 14 commits in order |
+
+Build:
+
+```powershell
+git clone <upstream repository from Third party> nonbigr-runtime
+cd nonbigr-runtime
+git checkout (Get-Content ..\NonbigR\patches\nonbigr-runtime-current\BASE.txt)
+git apply ..\NonbigR\patches\nonbigr-runtime-current\nonbigr-runtime.patch
+cargo build --release -p nonbigr-runtime
+```
+
+## What NonbigR's commits do
+
+| Commit | What |
+|---|---|
+| `ce47136` | **Even frame pacing** (`NONBIGR_EVEN_PACING=1`, on by default through its F1 row): a frame begins at least one interval after the last and is never begun early to catch up. |
+| `ac5e69a` | The performance panel (F3) gets CPU, RAM, GPU and session rows, ray tracing, the upscaler with its mode and resolution, and frame generation. |
+| `ba15c86`, `360c083` | Named NonbigR throughout ([tools/larp_to_nonbigr.py](../../tools/larp_to_nonbigr.py), then by hand): `nonbigr-runtime.exe`, `NONBIGR_*` switches (older names still read), crates `nonbigr-*`, folders `%LOCALAPPDATA%\NonbigR\runtime-home\{cache,data}`, F1 opens the settings menu and F3 the panel. |
+| `3ea1342` | 13 more F1 settings: even pacing, pipeline wait per frame, HUD kept out of generated frames, compile threads and priority, which pipelines to keep, fade-in variants (Frames); streaming threads, kept texture levels (Memory); HDR10 (Display); mouse camera (Controls). |
+| `a877142` | `NONBIGR_PIPELINE_HOLD=0`: play starts while the listed pipelines are still being made. |
+| `e0667c5` | A pace line each minute while pipelines wait: finished, translator and driver thread-seconds ([measured](../../docs/PERFORMANCE.md): the driver takes 97 %). |
+| `d263f0a`, `fbc9487` | NonbigR's own look: F1 menu and F3 panel in graphite and mint, the window titled `NonbigR \| fps ms draws`, fps coloured against 30. **Hold 30** was measured (each step froze the picture 2.3-2.6 s, no gain) and taken out of the menu. |
+| `97e8c71` | The first line of play.log names NonbigR's runtime and what it is built from. |
+| `f1094dc` | Italian: NonbigR's 44 new rows in English until translated. |
+| `270fad2` | **Draw later** (`NONBIGR_PIPELINE_WAIT_MS=late`, F1 > Frames > Pipeline wait per frame): a draw whose pipeline is met for the first time in play is left out until a worker has made it, instead of the whole frame holding 1-2 s. Compute and bake work still wait, and so does everything while more than 64 pipelines are queued (a first start). |
+| `92e735c` | Faster starts after a settings change: the frame cap, pacing, DLSS preset and other play switches no longer throw away the warm manifest that lets a start pass over ~60,000 pipelines on disk. Translator switches still do (tested). |
+| `19b8649` | **F1 > Upscaling > DLSS model**: K (default), M or L. K runs 2-7 % faster than M on RTX 40 cards at quality and balanced in published tests (GameGPU on an RTX 4070 Ti, TechSpot, Wccftech). |
+
+## Tried and not taken
+
+- **A faster mip-tail untiling** from an open upstream branch (2026-12-08): measured on the test PC
+  (Ryzen 7 5800X3D), the small levels got 3.3x faster (1,001 to 301 ns at 64x64), but the full-size
+  levels, which carry nearly all of a texture's bytes, got 2-4 % slower (2K RGBA8 mip 0: 437 to
+  451 µs, three alternating rounds). A loss overall; dropped.
+- **Ultrawide output and decal fix** from an AMD fork: only for output sizes other than 16:9.
+
+## Tests
+
+`cargo test --release --workspace` at `19b8649` (2026-12-08, RTX 4070 Ti, Rust 1.98.1):
+**1077 passed, 0 failed**, 50 ignored (GPU benchmarks and machine-specific checks). Built with
+the user folder remapped (`--remap-path-prefix`): the program names no user folder.
+
+The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the
+ray-traced shadows at their lowest, 32.9 at the 60 cap ([README](../../README.md#where-things-stand)).
+**This runtime is not played yet**; no figure is claimed for it.
+
+## Playing it
+
+[packaging/play](../../packaging/play/README.txt) and
+[tools/assemble_play.py](../../tools/assemble_play.py) make a play folder: the runtime and its
+replacement shaders from the build, DLSS / FSR / D3D12 copied from the upstream Windows package
+(NonbigR does not ship NVIDIA's or AMD's files), `Play-NonbigR.cmd`, `options.ini`.

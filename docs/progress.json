@@ -9,7 +9,7 @@
       "done": 29.3,
       "total": 30,
       "kind": "measured",
-      "evidence": "2026-12-07, the larp-based runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5."
+      "evidence": "2026-12-07, NonbigR's runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5."
     },
     {
       "name": "Shader programs pass Microsoft's validator",
@@ -52,7 +52,7 @@
       "weight": 4,
       "step": 1,
       "kind": "step",
-      "evidence": "Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. 2026-12-08: in the owner's 13-minute session (larp-based runtime) the runtime's warning for a title view slot past the host heap ('a title slot past its end') never fired: the game used no slot past the 606,782 the NVIDIA heap leaves it, so the heap cap did not cut anything there."
+      "evidence": "Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. 2026-12-08: in the owner's 13-minute session (NonbigR's runtime) the runtime's warning for a title view slot past the host heap ('a title slot past its end') never fired: the game used no slot past the 606,782 the NVIDIA heap leaves it, so the heap cap did not cut anything there."
     },
     {
       "name": "Pipelines made ahead (no stutter)",
@@ -60,7 +60,7 @@
       "done": 88516,
       "total": 88516,
       "kind": "measured",
-      "evidence": "2026-12-07: all 88,516 listed pipelines made on the first start (larp's lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed)."
+      "evidence": "2026-12-07: all 88,516 listed pipelines made on the first start (the upstream pipeline lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed)."
     },
     {
       "name": "Reflections",
@@ -74,14 +74,14 @@
       "weight": 5,
       "step": 3,
       "kind": "step",
-      "evidence": "2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from larp's package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept)."
+      "evidence": "2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from the upstream Windows package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept)."
     },
     {
       "name": "Characters' heads",
       "weight": 4,
       "step": 5,
       "kind": "step",
-      "evidence": "Done. Seen in game 2026-12-07 on the larp-based runtime (the owner's recorded play, 25 frames looked at): faces in the intro cutscene's close-ups and the characters in the truck and on the boat drawn whole, no broken or stretched heads. Earlier fix: upstream 78978f86 in 0.4.1."
+      "evidence": "Done. Seen in game 2026-12-07 on NonbigR's runtime (the owner's recorded play, 25 frames looked at): faces in the intro cutscene's close-ups and the characters in the truck and on the boat drawn whole, no broken or stretched heads. Earlier fix: upstream 78978f86 in 0.4.1."
     },
     {
       "name": "Hardware ray tracing (DXR 1.1)",
@@ -101,10 +101,10 @@
     {
       "name": "Runtime tests",
       "weight": 3,
-      "done": 1054,
-      "total": 1054,
+      "done": 1077,
+      "total": 1077,
       "kind": "measured",
-      "evidence": "cargo test --release --workspace (2026-12-08) on NonbigR's runtime fbcdad9: larp main 37fa8a2 + NonbigR's 14 commits: 1054 passed, 0 failed (nonbigr-gpu 431, nonbigr-hle 303, nonbigr-runtime 75, nonbigr-game 64, nonbigr-shader 61, other crates 120: formats 53, core 32, loader 20, pe 10, pipeline 4, sources 1). Ignored by design: 50 (GPU benchmarks and machine-specific checks)."
+      "evidence": "cargo test --release --workspace (2026-12-08) on NonbigR's runtime 19b8649 (brought up to date with the upstream base 06c7b85, its 23 new tests included): 1077 passed, 0 failed (nonbigr-gpu 439, nonbigr-hle 306, nonbigr-runtime 84, nonbigr-game 64, nonbigr-shader 58, other crates 126: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, sources 1). Ignored by design: 50 (GPU benchmarks and machine-specific checks)."
     },
     {
       "name": "Mouth animation",

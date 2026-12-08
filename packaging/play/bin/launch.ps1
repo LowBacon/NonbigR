@@ -90,7 +90,7 @@ if ($SeriesS) { $args_ += @('--console', 'series-s') }
 if ($opt['stream_budget'] -ne 'default') { $args_ += @('--stream-budget', $opt['stream_budget']) }
 $args_ += '--'
 if (-not $Intro) { $args_ += '-skipToIIS' }
-Write-Host "NonbigR runtime (built on larp, github.com/gamingwithhomie/larp)"
+Write-Host "NonbigR runtime (github.com/LowBacon/NonbigR)"
 Write-Host "game: $title, as an Xbox Series $(if ($SeriesS) { 'S' } else { 'X' })"
 Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu'])"
 Write-Host "in the game: F1 = settings (even pacing, compile threads, HDR... under Frames, Memory, Display), F3 = performance panel"

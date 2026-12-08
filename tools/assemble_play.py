@@ -1,6 +1,6 @@
-"""Make a folder that plays the game with NonbigR's runtime (the larp-based one).
+"""Make a folder that plays the game with NonbigR's runtime.
 
-    python tools/assemble_play.py --tree <runtime tree> --larp <larp package folder> --out <new folder>
+    python tools/assemble_play.py --tree <runtime tree> --package <upstream Windows package folder> --out <new folder>
         [--game-dir <game folder>] [--saves-from <a data folder to copy saves from>]
 
 Takes, by copying (nothing is moved, nothing in the sources changes):
@@ -30,7 +30,7 @@ def fail(msg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tree', required=True, type=Path)
-    ap.add_argument('--larp', required=True, type=Path, help="larp package folder (holds bin\\dlss)")
+    ap.add_argument('--package', '--larp', dest='larp', required=True, type=Path, help="larp package folder (holds bin\\dlss)")
     ap.add_argument('--out', required=True, type=Path)
     ap.add_argument('--game-dir', type=Path)
     ap.add_argument('--saves-from', type=Path)

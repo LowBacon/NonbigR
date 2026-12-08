@@ -656,7 +656,7 @@ index f8f41c6..cb63502 100644
  [profile.tracy]
  inherits = "release"
 diff --git a/README.md b/README.md
-index 3b0fc88..d8b059a 100644
+index 6451449..ef173b2 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,12 +1,37 @@
@@ -833,7 +833,7 @@ index 3b0fc88..d8b059a 100644
  
  ---
  
-@@ -128,8 +153,8 @@ Requirements: Windows 10/11 x64, Rust (`stable`), Visual Studio 2022 C++ Build T
+@@ -128,32 +153,32 @@ Requirements: Windows 10/11 x64, Rust (`stable`), Visual Studio 2022 C++ Build T
  ```powershell
  $env:RUSTUP_TOOLCHAIN = 'stable'
  cargo test --workspace
@@ -843,8 +843,44 @@ index 3b0fc88..d8b059a 100644
 +# Then copy target\release\nonbigr-runtime.exe into your NonbigR\bin\ folder!
  ```
  
+ ### Running a source build in place
+ 
+-`cargo build --release -p larp` makes `target\release\larp.exe` and compiles the replacement shaders into `target\shader-replace\`, which `target\release\larp.exe` finds on its own. The other runtime files are redistributable SDK files that are not in this repository; they come with the **FULL** release package. Copying `larp.exe` into a FULL package's `Larp\bin\` (above) gives it all of them. To run `target\release\larp.exe` where it was built, give it each piece:
++`cargo build --release -p nonbigr-runtime` makes `target\release\nonbigr-runtime.exe` and compiles the replacement shaders into `target\shader-replace\`, which `target\release\nonbigr-runtime.exe` finds on its own. The other runtime files are redistributable SDK files that are not in this repository; they come with the **FULL** release package. Copying `nonbigr-runtime.exe` into a FULL package's `NonbigR\bin\` (above) gives it all of them. To run `target\release\nonbigr-runtime.exe` where it was built, give it each piece:
+ 
+-| Runtime piece | Where `larp.exe` looks | For `target\release\larp.exe` |
++| Runtime piece | Where `nonbigr-runtime.exe` looks | For `target\release\nonbigr-runtime.exe` |
+ |---|---|---|
+-| Replacement shaders | `LARP_SHADER_REPLACE`, else `shader-replace\` beside `larp.exe`, else the build tree's `target\shader-replace` | Nothing to do: `target\release\larp.exe` finds `target\shader-replace` on its own (#1897). With a custom `CARGO_TARGET_DIR`, set `LARP_SHADER_REPLACE` to that folder's `shader-replace`. Do not point it at `shaders\replace\`: those are the HLSL sources, and every file there is refused. |
+-| Agility SDK (D3D12 runtime) | `D3D12\D3D12Core.dll` beside `larp.exe` | Copy the package's `bin\D3D12\` folder to `target\release\D3D12\`, or take `D3D12Core.dll` and `d3d12SDKLayers.dll` from `build\native\bin\x64\` of the NuGet package [`Microsoft.Direct3D.D3D12` 1.620.2](https://www.nuget.org/packages/Microsoft.Direct3D.D3D12/1.620.2) (the version `apps/larp/src/agility.rs` asks for). Without it, larp runs on Windows' own D3D12 runtime, logs `D3D12 runtime: asking Windows for SDK version ... (no D3D12\D3D12Core.dll beside larp.exe)`, and byte-offset buffer views are off. |
+-| DLSS | `LARP_DLSS_PATH`, else `dlss\` beside `larp.exe` | Copy the package's `bin\dlss\` to `target\release\dlss\`, or set `LARP_DLSS_PATH` to it. |
+-| FSR | `LARP_FSR_PATH`, else `fsr\` beside `larp.exe` | Copy the package's `bin\fsr\` to `target\release\fsr\`, or set `LARP_FSR_PATH` to it. With neither, FSR is unavailable. |
+-| SDL3 (pads, optional) | `LARP_SDL_PATH`'s folder, else `SDL3.dll` beside `larp.exe` | Not in the release package. If you want it (Switch Pro, 8BitDo and generic pads), take `SDL3.dll` from an official SDL 3.4.x or newer Windows x64 release, as in [controls-and-input.md §3](docs/controls-and-input.md#3-other-controllers-via-sdl3-switch-pro-8bitdo-generic-bluetoothusb-pads). Put it in `target\release\`, or set `LARP_SDL_PATH` to its folder. A DualSense read through SDL gets no adaptive triggers or light bar effects. Without it, larp's own backend reads XInput pads and DualSense / DualShock 4 pads over HID. By default it reads the PlayStation pads only while no XInput pad is connected. `LARP_DUALSENSE=1` reads both kinds, and `LARP_DUALSENSE=0` reads no PlayStation pad. |
++| Replacement shaders | `NONBIGR_SHADER_REPLACE`, else `shader-replace\` beside `nonbigr-runtime.exe`, else the build tree's `target\shader-replace` | Nothing to do: `target\release\nonbigr-runtime.exe` finds `target\shader-replace` on its own (#1897). With a custom `CARGO_TARGET_DIR`, set `NONBIGR_SHADER_REPLACE` to that folder's `shader-replace`. Do not point it at `shaders\replace\`: those are the HLSL sources, and every file there is refused. |
++| Agility SDK (D3D12 runtime) | `D3D12\D3D12Core.dll` beside `nonbigr-runtime.exe` | Copy the package's `bin\D3D12\` folder to `target\release\D3D12\`, or take `D3D12Core.dll` and `d3d12SDKLayers.dll` from `build\native\bin\x64\` of the NuGet package [`Microsoft.Direct3D.D3D12` 1.620.2](https://www.nuget.org/packages/Microsoft.Direct3D.D3D12/1.620.2) (the version `apps/nonbigr-runtime/src/agility.rs` asks for). Without it, nonbigr runs on Windows' own D3D12 runtime, logs `D3D12 runtime: asking Windows for SDK version ... (no D3D12\D3D12Core.dll beside nonbigr-runtime.exe)`, and byte-offset buffer views are off. |
++| DLSS | `NONBIGR_DLSS_PATH`, else `dlss\` beside `nonbigr-runtime.exe` | Copy the package's `bin\dlss\` to `target\release\dlss\`, or set `NONBIGR_DLSS_PATH` to it. |
++| FSR | `NONBIGR_FSR_PATH`, else `fsr\` beside `nonbigr-runtime.exe` | Copy the package's `bin\fsr\` to `target\release\fsr\`, or set `NONBIGR_FSR_PATH` to it. With neither, FSR is unavailable. |
++| SDL3 (pads, optional) | `NONBIGR_SDL_PATH`'s folder, else `SDL3.dll` beside `nonbigr-runtime.exe` | Not in the release package. If you want it (Switch Pro, 8BitDo and generic pads), take `SDL3.dll` from an official SDL 3.4.x or newer Windows x64 release, as in [controls-and-input.md §3](docs/controls-and-input.md#3-other-controllers-via-sdl3-switch-pro-8bitdo-generic-bluetoothusb-pads). Put it in `target\release\`, or set `NONBIGR_SDL_PATH` to its folder. A DualSense read through SDL gets no adaptive triggers or light bar effects. Without it, nonbigr's own backend reads XInput pads and DualSense / DualShock 4 pads over HID. By default it reads the PlayStation pads only while no XInput pad is connected. `NONBIGR_DUALSENSE=1` reads both kinds, and `NONBIGR_DUALSENSE=0` reads no PlayStation pad. |
+ 
+-`larp.exe` links the Visual C++ runtime dynamically (it imports `MSVCP140.dll` and `VCRUNTIME140.dll`). Copied to a PC without the [Visual C++ 2015-2022 x64 Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe), it will not start, so install that there first.
++`nonbigr-runtime.exe` links the Visual C++ runtime dynamically (it imports `MSVCP140.dll` and `VCRUNTIME140.dll`). Copied to a PC without the [Visual C++ 2015-2022 x64 Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe), it will not start, so install that there first.
+ 
+-With no DLSS or FSR folder, nothing answers the title's upscaler and its own path runs; on NVIDIA with `series-s` that path can leave the 3D scene black (#81). Give larp the `dlss\` folder (or `LARP_UPSCALER=dlss` with `LARP_DLSS_PATH`) before reporting a black picture from a source build.
++With no DLSS or FSR folder, nothing answers the title's upscaler and its own path runs; on NVIDIA with `series-s` that path can leave the 3D scene black (#81). Give nonbigr the `dlss\` folder (or `NONBIGR_UPSCALER=dlss` with `NONBIGR_DLSS_PATH`) before reporting a black picture from a source build.
+ 
+ A launch from the repository root, in PowerShell:
+ 
+ ```powershell
+-$env:LARP_DLSS_PATH = 'C:\path\to\dlss'      # folder with nvngx_dlss.dll
+-$env:LARP_UPSCALER  = 'dlss'
+-& .\target\release\larp.exe run "C:\path\to\game_scarlett_master.exe" --execute --console series-s
++$env:NONBIGR_DLSS_PATH = 'C:\path\to\dlss'      # folder with nvngx_dlss.dll
++$env:NONBIGR_UPSCALER  = 'dlss'
++& .\target\release\nonbigr-runtime.exe run "C:\path\to\game_scarlett_master.exe" --execute --console series-s
+ ```
+ 
  See **[CONTRIBUTING.md](CONTRIBUTING.md)** for PR rules, CI checks, and how to join our triage/reviewer team.
-@@ -139,13 +164,13 @@ See **[CONTRIBUTING.md](CONTRIBUTING.md)** for PR rules, CI checks, and how to j
+@@ -163,13 +188,13 @@ See **[CONTRIBUTING.md](CONTRIBUTING.md)** for PR rules, CI checks, and how to j
  ## Credits, Contributors & License
  
  ### Upstream Foundations
@@ -1327,10 +1363,10 @@ index 9a0013e..0632780 100644
              Ok(()) => tracing::debug!("hook: the hit records' builder at title+{:#x} (material tables' slots)", f.rva),
              Err(e) => tracing::debug!("hook: the hit records' builder at title+{:#x} not placed: {e}", f.rva),
 diff --git a/apps/larp/src/hooks.rs b/apps/nonbigr-runtime/src/hooks.rs
-similarity index 87%
+similarity index 86%
 rename from apps/larp/src/hooks.rs
 rename to apps/nonbigr-runtime/src/hooks.rs
-index 72aa984..71acf88 100644
+index 00b94b0..a574faf 100644
 --- a/apps/larp/src/hooks.rs
 +++ b/apps/nonbigr-runtime/src/hooks.rs
 @@ -1,19 +1,19 @@
@@ -2807,7 +2843,7 @@ index 72aa984..71acf88 100644
      } {
          Ok(()) => {
              tracing::debug!("hook: frame_settings_mgr_needs_update at title+{:#x} (settings changed while the title runs)", f.rva);
-@@ -2386,32 +2386,32 @@ pub fn settings(blake3_hex: &str, base: usize) {
+@@ -2386,18 +2386,18 @@ pub fn settings(blake3_hex: &str, base: usize) {
          let f = &m.update;
          // SAFETY: as above.
          match unsafe {
@@ -2821,6 +2857,49 @@ index 72aa984..71acf88 100644
 -    larp_hle::settings::hooked(m, live);
 +    nonbigr_hle::settings::hooked(m, live);
  }
+ 
+ /// Holds the title's world LOD scale at the value the layer's `lod_scale`
+ /// option asked for, in the image at `base`, if it is a build we have them
+-/// for (`larp_game::hooks::LodScale`). The title's LOD start-up stores 1.0
++/// for (`nonbigr_game::hooks::LodScale`). The title's LOD start-up stores 1.0
+ /// into it (+0x1df504d) and a subsystem init stores 0.0 (+0x5c7c855), and
+ /// its per-frame consumer divides by it, so either would leave the setting
+ /// ignored (or the distances infinite) for the rest of the session. The
+@@ -2409,19 +2409,19 @@ pub fn settings(blake3_hex: &str, base: usize) {
+ /// `settings`.
+ pub fn lod_scale(blake3_hex: &str, base: usize) {
+     const WITHOUT: &str = "the title's LOD start-up wins after it runs";
+-    let Some(r) = larp_game::hooks::hooks(blake3_hex).and_then(|h| h.lod_scale.as_ref()) else {
++    let Some(r) = nonbigr_game::hooks::hooks(blake3_hex).and_then(|h| h.lod_scale.as_ref()) else {
+         tracing::warn!("hook: none for this build (lod scale hold): {WITHOUT}");
+         return;
+     };
+-    larp_hle::settings::lod_scale_at(base + r.scale);
+-    if larp_hle::settings::live() {
++    nonbigr_hle::settings::lod_scale_at(base + r.scale);
++    if nonbigr_hle::settings::live() {
+         return;
+     }
+     tracing::info!(
+         "settings: the update's condition is not watched: object detail distance held by a thread"
+     );
+-    let started = std::thread::Builder::new().name("larp-lod".to_owned()).spawn(|| loop {
+-        larp_hle::settings::lod_scale_once();
++    let started = std::thread::Builder::new().name("nonbigr-lod".to_owned()).spawn(|| loop {
++        nonbigr_hle::settings::lod_scale_once();
+         std::thread::sleep(std::time::Duration::from_millis(500));
+     });
+     if let Err(error) = started {
+@@ -2440,7 +2440,7 @@ mod lod_scale_tests {
+     /// makes of it.
+     #[test]
+     fn the_globals_are_where_the_title_keeps_them() {
+-        let r = larp_game::hooks::hooks(RETAIL_BUILD)
++        let r = nonbigr_game::hooks::hooks(RETAIL_BUILD)
+             .and_then(|h| h.lod_scale)
+             .expect("the build's entry");
+         assert_eq!(r.scale, 0x0a15_e200);
+@@ -2450,21 +2450,21 @@ mod lod_scale_tests {
  
  /// The title's camera selector as it was, the accessor of the object that
  /// holds the view mode, and the mode's offset in it
@@ -2845,7 +2924,7 @@ index 72aa984..71acf88 100644
      }
  }
  
-@@ -2464,7 +2464,7 @@ extern "C" fn first_person_select() {
+@@ -2517,7 +2517,7 @@ extern "C" fn first_person_select() {
  /// menu's row, F7) then switches the title's first-person view. Call
  /// before the title runs.
  pub fn first_person(blake3_hex: &str, base: usize) {
@@ -2854,7 +2933,7 @@ index 72aa984..71acf88 100644
          tracing::warn!("hook: none for this build (camera selector): the first-person option does nothing");
          return;
      };
-@@ -2474,7 +2474,7 @@ pub fn first_person(blake3_hex: &str, base: usize) {
+@@ -2527,7 +2527,7 @@ pub fn first_person(blake3_hex: &str, base: usize) {
      // SAFETY: the table is for this exact image (its hash), mapped at `base`, and no title
      // code runs yet; the hook keeps the selector's registers and stack.
      match unsafe {
@@ -2863,7 +2942,7 @@ index 72aa984..71acf88 100644
      } {
          Ok(()) => tracing::debug!("hook: the camera selector at title+{:#x} (first-person view, F7 or the menu)", f.rva),
          Err(e) => tracing::warn!("hook: the camera selector at title+{:#x} not placed: {e}; the first-person option does nothing", f.rva),
-@@ -2482,7 +2482,7 @@ pub fn first_person(blake3_hex: &str, base: usize) {
+@@ -2535,7 +2535,7 @@ pub fn first_person(blake3_hex: &str, base: usize) {
  }
  
  /// Mip streaming's decisions as they were, for the diagnostics counts
@@ -2872,7 +2951,7 @@ index 72aa984..71acf88 100644
  /// records' expiry, handle release, record init, owner band (the swap-in's
  /// count is taken by its replacement, `crate::mips`).
  #[cfg(feature = "diagnostics")]
-@@ -2502,7 +2502,7 @@ unsafe fn mip_original<F: Copy>(i: usize) -> F {
+@@ -2555,7 +2555,7 @@ unsafe fn mip_original<F: Copy>(i: usize) -> F {
  /// (0 added, 1 the job's pages, 2 its ring) passed back.
  #[cfg(feature = "diagnostics")]
  extern "system" fn mip_add_entry(job: u64, texinfo: u64, target: u64, prio: u64) -> u64 {
@@ -2881,7 +2960,7 @@ index 72aa984..71acf88 100644
      // SAFETY: the function as it was (`mip_counts`).
      let original: extern "system" fn(u64, u64, u64, u64) -> u64 = unsafe { mip_original(0) };
      let queued = mips::queued(texinfo as usize);
-@@ -2519,7 +2519,7 @@ extern "system" fn mip_eligible(class: u64, slot: u64, job: u64, target: u64, fo
+@@ -2572,7 +2572,7 @@ extern "system" fn mip_eligible(class: u64, slot: u64, job: u64, target: u64, fo
      // SAFETY: the function as it was (`mip_counts`).
      let original: extern "system" fn(u64, u64, u64, u64, u64) -> u64 = unsafe { mip_original(1) };
      let result = original(class, slot, job, target, force);
@@ -2890,7 +2969,7 @@ index 72aa984..71acf88 100644
          class as u32,
          slot as u16,
          job as usize,
-@@ -2544,7 +2544,7 @@ extern "system" fn mip_lower_caps(saved: u64, shortfall: u64, lo: u64, hi: u64)
+@@ -2597,7 +2597,7 @@ extern "system" fn mip_lower_caps(saved: u64, shortfall: u64, lo: u64, hi: u64)
      };
      let before = read();
      let result = original(saved, shortfall, lo, hi);
@@ -2899,7 +2978,7 @@ index 72aa984..71acf88 100644
      result
  }
  
-@@ -2554,9 +2554,9 @@ extern "system" fn mip_lower_caps(saved: u64, shortfall: u64, lo: u64, hi: u64)
+@@ -2607,9 +2607,9 @@ extern "system" fn mip_lower_caps(saved: u64, shortfall: u64, lo: u64, hi: u64)
  extern "system" fn mip_expire(map: u64) -> u64 {
      // SAFETY: the function as it was (`mip_counts`).
      let original: extern "system" fn(u64) -> u64 = unsafe { mip_original(3) };
@@ -2911,7 +2990,7 @@ index 72aa984..71acf88 100644
      result
  }
  
-@@ -2568,7 +2568,7 @@ extern "system" fn mip_release(handle: u64) -> u64 {
+@@ -2621,7 +2621,7 @@ extern "system" fn mip_release(handle: u64) -> u64 {
      let original: extern "system" fn(u64) -> u64 = unsafe { mip_original(4) };
      // SAFETY: the title's handle dword, alive through its own call.
      if handle != 0 && unsafe { (handle as *const u32).read_unaligned() } & 0x1FFF_FFFF != 0 {
@@ -2920,7 +2999,7 @@ index 72aa984..71acf88 100644
      }
      original(handle)
  }
-@@ -2579,7 +2579,7 @@ extern "system" fn mip_release(handle: u64) -> u64 {
+@@ -2632,7 +2632,7 @@ extern "system" fn mip_release(handle: u64) -> u64 {
  extern "system" fn mip_record_init(a: u64, b: u64, c: u64, d: u64, e: u64, f: u64, g: u64) -> u64 {
      // SAFETY: the function as it was (`mip_counts`).
      let original: extern "system" fn(u64, u64, u64, u64, u64, u64, u64) -> u64 = unsafe { mip_original(5) };
@@ -2929,7 +3008,7 @@ index 72aa984..71acf88 100644
      original(a, b, c, d, e, f, g)
  }
  
-@@ -2591,21 +2591,21 @@ extern "system" fn mip_set_band(owner: u64, band: u64) -> u64 {
+@@ -2644,21 +2644,21 @@ extern "system" fn mip_set_band(owner: u64, band: u64) -> u64 {
      let original: extern "system" fn(u64, u64) -> u64 = unsafe { mip_original(6) };
      // SAFETY: the title's owner, alive through its own call.
      let old = if owner != 0 { (unsafe { (owner as *const u8).add(13).read() } >> 4) & 7 } else { 4 };
@@ -2955,7 +3034,7 @@ index 72aa984..71acf88 100644
          slots: base + m.slots,
          classes: base + m.classes,
          limits: base + m.limits,
-@@ -2620,7 +2620,7 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
+@@ -2673,7 +2673,7 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
          mip_bias: base + m.mip_bias,
          motion: base + m.motion,
      });
@@ -2964,7 +3043,7 @@ index 72aa984..71acf88 100644
          ("tex_mip_job_add_entry_q", &m.add_entry, mip_add_entry as *const () as usize),
          ("tex_mip_request_eligible_q", &m.eligible, mip_eligible as *const () as usize),
          ("tex_stream_budget_lower_caps", &m.lower_caps, mip_lower_caps as *const () as usize),
-@@ -2632,7 +2632,7 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
+@@ -2685,7 +2685,7 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
      for (i, (name, f, hook)) in detours.into_iter().enumerate() {
          // SAFETY: the table is for this exact image (its hash), mapped at
          // `base`, and no title code runs yet.
@@ -2973,7 +3052,7 @@ index 72aa984..71acf88 100644
              Ok(()) => tracing::debug!("hook: {name} at title+{:#x} (mip counts)", f.rva),
              Err(e) => tracing::debug!("hook: {name} at title+{:#x} not placed: {e} (mip counts)", f.rva),
          }
-@@ -2640,19 +2640,19 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
+@@ -2693,19 +2693,19 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
  }
  
  /// `tex_bink_writeback_frame_planes` as it was, and where its player's
@@ -2996,7 +3075,7 @@ index 72aa984..71acf88 100644
      // SAFETY: the function as it was.
      let original: extern "system" fn(u64, u64, u64, u64) -> u64 =
          unsafe { std::mem::transmute(WRITEBACK.load(Ordering::Acquire)) };
-@@ -2668,17 +2668,17 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
+@@ -2721,17 +2721,17 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
      // offsets are the build's (`VideoPlanes`).
      let (no_textures, state) = unsafe { (p.add(no_textures_at).read(), p.add(state_at).read()) };
      if no_textures != 0 {
@@ -3017,7 +3096,7 @@ index 72aa984..71acf88 100644
          return result;
      }
      let mut present = Vec::with_capacity(planes);
-@@ -2692,7 +2692,7 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
+@@ -2745,7 +2745,7 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
              present.push((plane as u32, buffer as usize));
          }
      }
@@ -3026,7 +3105,7 @@ index 72aa984..71acf88 100644
      result
  }
  
-@@ -2701,10 +2701,10 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
+@@ -2754,10 +2754,10 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
  /// windows are known (`streamed_final` placed its detours: the plane
  /// pointers are window-A addresses): each plane of the set just decoded
  /// goes up whole into the host textures at its window-B address
@@ -3039,7 +3118,7 @@ index 72aa984..71acf88 100644
          tracing::warn!("hook: none for this build (video planes): video planes get no statement of their write-back (texture events)");
          return;
      };
-@@ -2733,7 +2733,7 @@ pub fn video_planes(blake3_hex: &str, base: usize) {
+@@ -2786,7 +2786,7 @@ pub fn video_planes(blake3_hex: &str, base: usize) {
      // SAFETY: the table is for this exact image (its hash), mapped at
      // `base`, and no title code runs yet.
      match unsafe {
@@ -3048,7 +3127,7 @@ index 72aa984..71acf88 100644
      } {
          Ok(()) => tracing::debug!("hook: tex_bink_writeback_frame_planes at title+{:#x} (texture events)", f.rva),
          Err(e) => tracing::warn!(
-@@ -2847,11 +2847,11 @@ extern "system" fn speech_prepare_with_dsp(owner: usize, slot: usize, a3: usize)
+@@ -2900,11 +2900,11 @@ extern "system" fn speech_prepare_with_dsp(owner: usize, slot: usize, a3: usize)
  /// Call before the title runs.
  #[cfg(feature = "diagnostics")]
  pub fn speech(blake3_hex: &str, base: usize) {
@@ -3062,7 +3141,7 @@ index 72aa984..71acf88 100644
          ("aud_speech_line_play_q", s.line_play, speech_line_play as *const () as usize, &LINE_PLAY),
          ("aud_speech_prepare_sound_q", s.prepare_sound, speech_prepare_sound as *const () as usize, &PREPARE_SOUND),
          ("aud_speech_prepare_with_dsp_q", s.prepare_with_dsp, speech_prepare_with_dsp as *const () as usize, &PREPARE_WITH_DSP),
-@@ -2859,7 +2859,7 @@ pub fn speech(blake3_hex: &str, base: usize) {
+@@ -2912,7 +2912,7 @@ pub fn speech(blake3_hex: &str, base: usize) {
      for (name, f, hook, original) in hooks {
          // SAFETY: the table is for this exact image (its hash), mapped at
          // `base`, and no title code runs yet.
@@ -3630,13 +3709,13 @@ index c37776c..922fd30 100644
              // With some replaced and not all, a handle would reach title
              // code that takes it for an address.
 diff --git a/apps/larp/src/mods.rs b/apps/nonbigr-runtime/src/mods.rs
-similarity index 79%
+similarity index 75%
 rename from apps/larp/src/mods.rs
 rename to apps/nonbigr-runtime/src/mods.rs
-index 8e3f4e1..6f26e4f 100644
+index 5aba2ea..6e7fb04 100644
 --- a/apps/larp/src/mods.rs
 +++ b/apps/nonbigr-runtime/src/mods.rs
-@@ -1,23 +1,23 @@
+@@ -1,25 +1,25 @@
 -//! Native mod DLL/ASI loader and MFG Unlocker loader for `larp`.
 +//! Native mod DLL/ASI loader and MFG Unlocker loader for `nonbigr`.
  //!
@@ -3648,9 +3727,12 @@ index 8e3f4e1..6f26e4f 100644
  //!   Streamline files exist on RTX 30/20-series GPUs via `fg_choice`).
 -//! - Built-in `mods\` loader: loads every `.dll` / `.asi` in `<larp-root>\mods`, `<exe-dir>\mods`,
 -//!   and `%LOCALAPPDATA%\larp\mods` (deduplicated by filename). Set `LARP_NO_MODS=1` to disable.
--//! - A `winmm.dll` proxy beside `larp.exe`: `winmm.dll` is delay-loaded (`build.rs`), so it is
 +//! - Built-in `mods\` loader: loads every `.dll` / `.asi` in `<nonbigr-root>\mods`, `<exe-dir>\mods`,
 +//!   and `%LOCALAPPDATA%\nonbigr\mods` (deduplicated by filename). Set `NONBIGR_NO_MODS=1` to disable.
+ //!   The `.asi` files beside `ViceHook.dll` are left to ViceHook, which loads them itself,
+-//!   once it has loaded; if it fails to load, larp loads them as without it.
+-//! - A `winmm.dll` proxy beside `larp.exe`: `winmm.dll` is delay-loaded (`build.rs`), so it is
++//!   once it has loaded; if it fails to load, nonbigr loads them as without it.
 +//! - A `winmm.dll` proxy beside `nonbigr-runtime.exe`: `winmm.dll` is delay-loaded (`build.rs`), so it is
  //!   loaded here, first, by its full path, instead of while Windows starts the process (the
  //!   log and the run summary say which `winmm.dll` was loaded and from where).
@@ -3667,7 +3749,7 @@ index 8e3f4e1..6f26e4f 100644
  static WINMM_PROXY: OnceLock<PathBuf> = OnceLock::new();
  
  #[cfg(windows)]
-@@ -44,21 +44,21 @@ fn load_library(_path: &Path) -> Result<(), u32> {
+@@ -46,21 +46,21 @@ fn load_library(_path: &Path) -> Result<(), u32> {
  /// Whether an external MFG Unlocker DLL was loaded.
  #[allow(dead_code)]
  pub fn mfg_loaded() -> bool {
@@ -3696,7 +3778,7 @@ index 8e3f4e1..6f26e4f 100644
          .filter(|v| !v.is_empty())
          .map(PathBuf::from)
      {
-@@ -76,8 +76,8 @@ fn mfg_candidates() -> Vec<PathBuf> {
+@@ -78,8 +78,8 @@ fn mfg_candidates() -> Vec<PathBuf> {
          }
      }
      if let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
@@ -3707,7 +3789,7 @@ index 8e3f4e1..6f26e4f 100644
          dirs.push(local.join("darner").join("mfg"));
          // Darner's packaged layout uses `mfg-unlocker\` (not only `mfg\`).
          dirs.push(local.join("darner").join("mfg-unlocker"));
-@@ -95,7 +95,7 @@ fn mfg_candidates() -> Vec<PathBuf> {
+@@ -97,7 +97,7 @@ fn mfg_candidates() -> Vec<PathBuf> {
  /// What MFG Unlocker needs that is not there.
  #[derive(Debug, Clone, Copy, PartialEq, Eq)]
  enum Missing {
@@ -3716,7 +3798,7 @@ index 8e3f4e1..6f26e4f 100644
      Streamline,
      /// The unlocker's own `winmm.dll`.
      Proxy,
-@@ -106,17 +106,17 @@ enum Missing {
+@@ -108,17 +108,17 @@ enum Missing {
  #[derive(Debug, Clone, Copy, PartialEq, Eq)]
  struct FgChoice {
      /// The Streamline backend is picked for the unlocker
@@ -3737,7 +3819,7 @@ index 8e3f4e1..6f26e4f 100644
  /// the unlocker's `winmm.dll` found (`proxy`), Streamline is picked. A
  /// backend the user named stands; without the unlocker nothing is done.
  /// Whatever is missing is warned of once and the backend left as it was.
-@@ -144,16 +144,16 @@ fn folders(paths: &[PathBuf]) -> String {
+@@ -146,16 +146,16 @@ fn folders(paths: &[PathBuf]) -> String {
  
  /// The one warning of [`fg_choice`]: each file missing, where it was looked
  /// for and what follows, then what to do on a line of its own. `streamline` is what
@@ -3757,7 +3839,7 @@ index 8e3f4e1..6f26e4f 100644
      }
      if matches!(missing, Missing::Streamline | Missing::Both) {
          let nowhere: &[PathBuf] = &[];
-@@ -165,15 +165,15 @@ fn fg_warning(missing: Missing, streamline: Option<&larp_hle::slfg::MissingFile>
+@@ -167,15 +167,15 @@ fn fg_warning(missing: Missing, streamline: Option<&larp_hle::slfg::MissingFile>
          ));
          lines.push(
              "put sl.interposer.dll, sl.common.dll, sl.dlss_g.dll, sl.reflex.dll and sl.pcl.dll in the streamline \
@@ -3776,7 +3858,7 @@ index 8e3f4e1..6f26e4f 100644
  }
  
  /// Loads MFG Unlocker before D3D12 / Streamline initialization when
-@@ -183,20 +183,20 @@ pub fn load_mfg() {
+@@ -185,20 +185,20 @@ pub fn load_mfg() {
      if !mfg_asked() {
          return;
      }
@@ -3802,7 +3884,7 @@ index 8e3f4e1..6f26e4f 100644
      let has_proxy = dll.is_some() || beside_proxy.is_some();
      let choice = fg_choice(true, backend_named, streamline.is_ok(), has_proxy);
      if let Some(missing) = choice.warn {
-@@ -211,19 +211,19 @@ pub fn load_mfg() {
+@@ -213,19 +213,19 @@ pub fn load_mfg() {
      if already_loaded_beside
          && let Some(proxy) = beside_proxy
      {
@@ -3826,7 +3908,7 @@ index 8e3f4e1..6f26e4f 100644
          );
          eprintln!("MFG Unlocker active ({}). Backspace opens its menu.", proxy.display());
          warn_ampere_external_unlocker_dlss();
-@@ -239,14 +239,14 @@ pub fn load_mfg() {
+@@ -241,14 +241,14 @@ pub fn load_mfg() {
      }
      match load_library(&dll) {
          Ok(()) => {
@@ -3844,7 +3926,7 @@ index 8e3f4e1..6f26e4f 100644
                  );
              }
              tracing::info!(path = %dll.display(), "MFG Unlocker loaded (Backspace opens its menu)");
-@@ -260,24 +260,24 @@ pub fn load_mfg() {
+@@ -262,17 +262,17 @@ pub fn load_mfg() {
      }
  }
  
@@ -3866,16 +3948,51 @@ index 8e3f4e1..6f26e4f 100644
           (see #818 / #1080)."
      );
  }
+@@ -285,12 +285,12 @@ const ASI_HOSTS: &[&str] = &["vicehook.dll"];
+ /// What happened to one mod file in [`load_folders`].
+ #[derive(Debug, PartialEq, Eq)]
+ enum ModEvent {
+-    /// larp loaded it.
++    /// nonbigr loaded it.
+     Loaded(PathBuf),
+-    /// larp's `LoadLibraryW` failed with this Windows error.
++    /// nonbigr's `LoadLibraryW` failed with this Windows error.
+     Failed(PathBuf, u32),
+-    /// An `.asi` beside a plugin host ([`ASI_HOSTS`]) that larp loaded: the
+-    /// host loads it. Loaded by larp as well, it would run twice (once from the
++    /// An `.asi` beside a plugin host ([`ASI_HOSTS`]) that nonbigr loaded: the
++    /// host loads it. Loaded by nonbigr as well, it would run twice (once from the
+     /// mods folder, once from the host's copy), or fail with error 126 when it
+     /// sorts before the host DLL it imports.
+     LeftToHost { asi: PathBuf, host: PathBuf },
+@@ -307,10 +307,10 @@ fn file_stem(path: &Path) -> String {
+ /// Loads the mods of `folders` (each one's `.dll` and `.asi` files, the
+ /// folders in search order) with `load`, by file name within a folder, a file
+ /// name already seen in an earlier folder skipped, and tells `event` what
+-/// happened to each. In a folder with a plugin host larp loads (one that is
++/// happened to each. In a folder with a plugin host nonbigr loads (one that is
+ /// not a duplicate of a host in an earlier folder), the `.asi` files wait for
+ /// the host's result: left to the host once it has loaded, else loaded by
+-/// larp after it, as without a host.
++/// nonbigr after it, as without a host.
+ fn load_folders(
+     folders: Vec<Vec<PathBuf>>,
+     mut load: impl FnMut(&Path) -> Result<(), u32>,
+@@ -362,10 +362,10 @@ fn load_folders(
+     }
+ }
  
--/// Loads `.dll` and `.asi` mods from `<larp-root>\mods`, `<exe-dir>\mods`, and `%LOCALAPPDATA%\larp\mods`.
-+/// Loads `.dll` and `.asi` mods from `<nonbigr-root>\mods`, `<exe-dir>\mods`, and `%LOCALAPPDATA%\nonbigr\mods`.
+-/// Loads `.dll` and `.asi` mods from `<larp-root>\mods`, `<exe-dir>\mods`, and
+-/// `%LOCALAPPDATA%\larp\mods` ([`load_folders`]).
++/// Loads `.dll` and `.asi` mods from `<nonbigr-root>\mods`, `<exe-dir>\mods`, and
++/// `%LOCALAPPDATA%\nonbigr\mods` ([`load_folders`]).
  pub fn load_mods() {
 -    if std::env::var("LARP_NO_MODS").is_ok_and(|v| v.trim() == "1") {
 +    if std::env::var("NONBIGR_NO_MODS").is_ok_and(|v| v.trim() == "1") {
          return;
      }
      let mut dirs = Vec::new();
-@@ -290,7 +290,7 @@ pub fn load_mods() {
+@@ -378,7 +378,7 @@ pub fn load_mods() {
          }
      }
      if let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
@@ -3883,9 +4000,9 @@ index 8e3f4e1..6f26e4f 100644
 +        dirs.push(local.join("nonbigr").join("mods"));
      }
  
-     let mut seen_names: HashSet<String> = HashSet::new();
-@@ -338,7 +338,7 @@ pub fn load_mods() {
-     }
+     let folders: Vec<Vec<PathBuf>> = dirs
+@@ -418,7 +418,7 @@ pub fn load_mods() {
+     });
  }
  
 -/// Loads MFG Unlocker, `winmm.dll` (a proxy beside `larp.exe`, else Windows'
@@ -3893,7 +4010,7 @@ index 8e3f4e1..6f26e4f 100644
  /// own), and `mods\`, in that order. `host` (from `host_name::apply`,
  /// called before anything else that can load a mod) is dropped, and the main
  /// module's real name back, when they are loaded.
-@@ -350,7 +350,7 @@ pub fn load_all(host: crate::host_name::Guard) {
+@@ -430,7 +430,7 @@ pub fn load_all(host: crate::host_name::Guard) {
  }
  
  /// Loads (or finds) `winmm.dll` and says which one it is: the proxy beside
@@ -3902,7 +4019,7 @@ index 8e3f4e1..6f26e4f 100644
  /// an external MFG Unlocker already loaded.
  #[cfg(windows)]
  fn load_winmm(host_name: Option<&str>) {
-@@ -358,7 +358,7 @@ fn load_winmm(host_name: Option<&str>) {
+@@ -438,7 +438,7 @@ fn load_winmm(host_name: Option<&str>) {
      use windows_sys::Win32::System::LibraryLoader::{GetModuleFileNameW, GetModuleHandleW, LoadLibraryW};
      use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
  
@@ -3911,7 +4028,7 @@ index 8e3f4e1..6f26e4f 100644
          let name: Vec<u16> = "winmm.dll\0".encode_utf16().collect();
          // SAFETY: NUL-terminated name.
          let module = unsafe { GetModuleHandleW(name.as_ptr()) };
-@@ -409,19 +409,19 @@ fn load_winmm(host_name: Option<&str>) {
+@@ -489,19 +489,19 @@ fn load_winmm(host_name: Option<&str>) {
      if !is_system {
          let _ = WINMM_PROXY.set(PathBuf::from(&path));
      }
@@ -3935,7 +4052,152 @@ index 8e3f4e1..6f26e4f 100644
      }
  }
  
-@@ -486,17 +486,17 @@ mod fg_choice_tests {
+@@ -550,109 +550,109 @@ mod load_folders_tests {
+     fn asi_beside_a_loaded_vicehook_are_left_to_it_whatever_their_name_sorts_as() {
+         // Kerosene.asi sorts before ViceHook.dll (it failed with 126); ViceMenu.asi,
+         // which ships with ViceHook, sorts after it (it was loaded twice).
+-        let mods = folder(r"C:\Larp\mods", &["ViceMenu.asi", "ViceHook.dll", "Kerosene.asi"]);
++        let mods = folder(r"C:\NonbigR\mods", &["ViceMenu.asi", "ViceHook.dll", "Kerosene.asi"]);
+         let (asked, events) = run(vec![mods], &[]);
+-        assert_eq!(asked, paths(&[r"C:\Larp\mods\ViceHook.dll"]));
++        assert_eq!(asked, paths(&[r"C:\NonbigR\mods\ViceHook.dll"]));
+         assert_eq!(
+             events,
+             [
+-                loaded(r"C:\Larp\mods\ViceHook.dll"),
+-                left(r"C:\Larp\mods\Kerosene.asi", r"C:\Larp\mods\ViceHook.dll"),
+-                left(r"C:\Larp\mods\ViceMenu.asi", r"C:\Larp\mods\ViceHook.dll"),
++                loaded(r"C:\NonbigR\mods\ViceHook.dll"),
++                left(r"C:\NonbigR\mods\Kerosene.asi", r"C:\NonbigR\mods\ViceHook.dll"),
++                left(r"C:\NonbigR\mods\ViceMenu.asi", r"C:\NonbigR\mods\ViceHook.dll"),
+             ]
+         );
+     }
+ 
+     #[test]
+-    fn when_vicehook_fails_to_load_larp_loads_the_asi_itself_as_before() {
++    fn when_vicehook_fails_to_load_nonbigr_loads_the_asi_itself_as_before() {
+         // ViceHook.dll missing a dependency (126): nothing will load its folder's
+-        // .asi, so larp tries each, after the host, as it did without a host.
+-        let mods = folder(r"C:\Larp\mods", &["ViceMenu.asi", "ViceHook.dll", "Trainer.asi"]);
++        // .asi, so nonbigr tries each, after the host, as it did without a host.
++        let mods = folder(r"C:\NonbigR\mods", &["ViceMenu.asi", "ViceHook.dll", "Trainer.asi"]);
+         let (asked, events) = run(vec![mods], &["ViceHook.dll"]);
+         assert_eq!(
+             asked,
+-            paths(&[r"C:\Larp\mods\ViceHook.dll", r"C:\Larp\mods\Trainer.asi", r"C:\Larp\mods\ViceMenu.asi"])
++            paths(&[r"C:\NonbigR\mods\ViceHook.dll", r"C:\NonbigR\mods\Trainer.asi", r"C:\NonbigR\mods\ViceMenu.asi"])
+         );
+         assert_eq!(
+             events,
+             [
+-                ModEvent::Failed(PathBuf::from(r"C:\Larp\mods\ViceHook.dll"), 126),
+-                loaded(r"C:\Larp\mods\Trainer.asi"),
+-                loaded(r"C:\Larp\mods\ViceMenu.asi"),
++                ModEvent::Failed(PathBuf::from(r"C:\NonbigR\mods\ViceHook.dll"), 126),
++                loaded(r"C:\NonbigR\mods\Trainer.asi"),
++                loaded(r"C:\NonbigR\mods\ViceMenu.asi"),
+             ]
+         );
+     }
+ 
+     #[test]
+     fn the_dlls_of_a_host_folder_still_load_in_name_order() {
+-        let mods = folder(r"C:\Larp\mods", &["zeta.dll", "Kerosene.asi", "ViceHook.dll", "alpha.dll"]);
++        let mods = folder(r"C:\NonbigR\mods", &["zeta.dll", "Kerosene.asi", "ViceHook.dll", "alpha.dll"]);
+         let (asked, _) = run(vec![mods], &[]);
+         // Byte order, as before: upper case sorts before lower case.
+         assert_eq!(
+             asked,
+-            paths(&[r"C:\Larp\mods\ViceHook.dll", r"C:\Larp\mods\alpha.dll", r"C:\Larp\mods\zeta.dll"])
++            paths(&[r"C:\NonbigR\mods\ViceHook.dll", r"C:\NonbigR\mods\alpha.dll", r"C:\NonbigR\mods\zeta.dll"])
+         );
+     }
+ 
+     #[test]
+     fn the_host_is_found_whatever_its_case() {
+-        let mods = folder(r"C:\Larp\mods", &["vicehook.DLL", "Kerosene.ASI"]);
++        let mods = folder(r"C:\NonbigR\mods", &["vicehook.DLL", "Kerosene.ASI"]);
+         let (_, events) = run(vec![mods], &[]);
+         assert_eq!(
+             events,
+-            [loaded(r"C:\Larp\mods\vicehook.DLL"), left(r"C:\Larp\mods\Kerosene.ASI", r"C:\Larp\mods\vicehook.DLL")]
++            [loaded(r"C:\NonbigR\mods\vicehook.DLL"), left(r"C:\NonbigR\mods\Kerosene.ASI", r"C:\NonbigR\mods\vicehook.DLL")]
+         );
+     }
+ 
+     #[test]
+     fn without_a_host_every_dll_and_asi_is_loaded_as_before() {
+-        let mods = folder(r"C:\Larp\mods", &["worldsmith.dll", "Trainer.asi"]);
++        let mods = folder(r"C:\NonbigR\mods", &["worldsmith.dll", "Trainer.asi"]);
+         let (asked, events) = run(vec![mods], &["worldsmith.dll"]);
+-        assert_eq!(asked, paths(&[r"C:\Larp\mods\Trainer.asi", r"C:\Larp\mods\worldsmith.dll"]));
++        assert_eq!(asked, paths(&[r"C:\NonbigR\mods\Trainer.asi", r"C:\NonbigR\mods\worldsmith.dll"]));
+         assert_eq!(
+             events,
+-            [loaded(r"C:\Larp\mods\Trainer.asi"), ModEvent::Failed(PathBuf::from(r"C:\Larp\mods\worldsmith.dll"), 126)]
++            [loaded(r"C:\NonbigR\mods\Trainer.asi"), ModEvent::Failed(PathBuf::from(r"C:\NonbigR\mods\worldsmith.dll"), 126)]
+         );
+     }
+ 
+     #[test]
+     fn a_host_leaves_only_the_asi_of_its_own_folder() {
+         // ViceHook loads the .asi beside it, not those of the other mods folders.
+-        let root = folder(r"C:\Larp\mods", &["ViceHook.dll", "Kerosene.asi", "helper.dll"]);
+-        let local = folder(r"C:\Users\me\AppData\Local\larp\mods", &["Other.asi"]);
++        let root = folder(r"C:\NonbigR\mods", &["ViceHook.dll", "Kerosene.asi", "helper.dll"]);
++        let local = folder(r"C:\Users\me\AppData\Local\nonbigr\mods", &["Other.asi"]);
+         let (_, events) = run(vec![root, local], &[]);
+         assert_eq!(
+             events,
+             [
+-                loaded(r"C:\Larp\mods\ViceHook.dll"),
+-                loaded(r"C:\Larp\mods\helper.dll"),
+-                left(r"C:\Larp\mods\Kerosene.asi", r"C:\Larp\mods\ViceHook.dll"),
+-                loaded(r"C:\Users\me\AppData\Local\larp\mods\Other.asi"),
++                loaded(r"C:\NonbigR\mods\ViceHook.dll"),
++                loaded(r"C:\NonbigR\mods\helper.dll"),
++                left(r"C:\NonbigR\mods\Kerosene.asi", r"C:\NonbigR\mods\ViceHook.dll"),
++                loaded(r"C:\Users\me\AppData\Local\nonbigr\mods\Other.asi"),
+             ]
+         );
+     }
+ 
+     #[test]
+-    fn a_duplicate_host_larp_skips_does_not_leave_its_folders_asi() {
++    fn a_duplicate_host_nonbigr_skips_does_not_leave_its_folders_asi() {
+         // The second ViceHook.dll is skipped as a duplicate, so it loads nothing:
+-        // the .asi beside it is loaded by larp.
+-        let root = folder(r"C:\Larp\mods", &["ViceHook.dll"]);
+-        let bin = folder(r"C:\Larp\bin\mods", &["ViceHook.dll", "Plugin.asi"]);
++        // the .asi beside it is loaded by nonbigr.
++        let root = folder(r"C:\NonbigR\mods", &["ViceHook.dll"]);
++        let bin = folder(r"C:\NonbigR\bin\mods", &["ViceHook.dll", "Plugin.asi"]);
+         let (_, events) = run(vec![root, bin], &[]);
+-        assert_eq!(events, [loaded(r"C:\Larp\mods\ViceHook.dll"), loaded(r"C:\Larp\bin\mods\Plugin.asi")]);
++        assert_eq!(events, [loaded(r"C:\NonbigR\mods\ViceHook.dll"), loaded(r"C:\NonbigR\bin\mods\Plugin.asi")]);
+     }
+ 
+     #[test]
+     fn a_file_name_seen_in_an_earlier_folder_is_skipped() {
+-        let root = folder(r"C:\Larp\mods", &["ViceHook.dll", "Kerosene.asi"]);
+-        let local = folder(r"C:\Users\me\AppData\Local\larp\mods", &["kerosene.asi", "worldsmith.dll"]);
++        let root = folder(r"C:\NonbigR\mods", &["ViceHook.dll", "Kerosene.asi"]);
++        let local = folder(r"C:\Users\me\AppData\Local\nonbigr\mods", &["kerosene.asi", "worldsmith.dll"]);
+         let (_, events) = run(vec![root, local], &[]);
+         assert_eq!(
+             events,
+             [
+-                loaded(r"C:\Larp\mods\ViceHook.dll"),
+-                left(r"C:\Larp\mods\Kerosene.asi", r"C:\Larp\mods\ViceHook.dll"),
+-                loaded(r"C:\Users\me\AppData\Local\larp\mods\worldsmith.dll"),
++                loaded(r"C:\NonbigR\mods\ViceHook.dll"),
++                left(r"C:\NonbigR\mods\Kerosene.asi", r"C:\NonbigR\mods\ViceHook.dll"),
++                loaded(r"C:\Users\me\AppData\Local\nonbigr\mods\worldsmith.dll"),
+             ]
+         );
+     }
+@@ -716,17 +716,17 @@ mod fg_choice_tests {
          assert_eq!(picked, 1);
      }
  
@@ -3958,7 +4220,7 @@ index 8e3f4e1..6f26e4f 100644
          assert!(!text.contains("winmm.dll"), "{text}");
          assert_eq!(text.lines().count(), 2, "{text}");
      }
-@@ -510,18 +510,18 @@ mod fg_choice_tests {
+@@ -740,18 +740,18 @@ mod fg_choice_tests {
  
      #[test]
      fn the_warning_names_the_missing_proxy_and_where_it_was_looked_for() {
@@ -3982,7 +4244,7 @@ index 8e3f4e1..6f26e4f 100644
          let text = fg_warning(Missing::Both, Some(&streamline), &proxy);
          let lines: Vec<&str> = text.lines().collect();
          assert_eq!(lines.len(), 4, "{text}");
-@@ -531,7 +531,7 @@ mod fg_choice_tests {
+@@ -761,7 +761,7 @@ mod fg_choice_tests {
  
      #[test]
      fn builtin_short_circuit_respects_explicit_dll_and_ampere_turing() {
@@ -3991,7 +4253,7 @@ index 8e3f4e1..6f26e4f 100644
          assert!(should_use_builtin_unlocker(false, false, Arch::Ada));
          assert!(should_use_builtin_unlocker(false, false, Arch::Blackwell));
          assert!(!should_use_builtin_unlocker(false, false, Arch::AmpereTuring));
-@@ -542,7 +542,7 @@ mod fg_choice_tests {
+@@ -772,7 +772,7 @@ mod fg_choice_tests {
  
      #[test]
      fn mfg_candidates_falls_back_to_winmm_beside_exe() {
@@ -4222,7 +4484,7 @@ diff --git a/apps/larp/src/run.rs b/apps/nonbigr-runtime/src/run.rs
 similarity index 71%
 rename from apps/larp/src/run.rs
 rename to apps/nonbigr-runtime/src/run.rs
-index 5c11556..6127976 100644
+index 485c3a0..059c068 100644
 --- a/apps/larp/src/run.rs
 +++ b/apps/nonbigr-runtime/src/run.rs
 @@ -15,17 +15,17 @@ pub fn run(
@@ -4480,7 +4742,7 @@ index 5c11556..6127976 100644
          && crate::hooks::frame_reset_for_hud(image.base(), &mode)
      {
          crate::hud_virtual::configure_live(image.base(), image.base() + mode.reset_request, output);
-@@ -258,7 +258,7 @@ pub fn run(
+@@ -259,7 +259,7 @@ pub fn run(
      crate::hooks::rain_height_range(&hash, image.base());
      // The mouse on the world map (build 1.0.2.1 only), before the title runs.
      // SAFETY: the mapped title image; no title thread runs yet.
@@ -4489,7 +4751,7 @@ index 5c11556..6127976 100644
      crate::copyback::install(&hash, image.base()).map_err(anyhow::Error::msg)?;
      #[cfg(feature = "diagnostics")]
      crate::hooks::mip_counts(&hash, image.base());
-@@ -266,12 +266,12 @@ pub fn run(
+@@ -267,12 +267,12 @@ pub fn run(
      crate::hooks::speech(&hash, image.base());
      crate::hooks::video_planes(&hash, image.base());
      crate::heap_events::heap_events(&hash, image.base());
@@ -4505,7 +4767,7 @@ index 5c11556..6127976 100644
      let late = LateDlls {
          host: resolver.host.clone(),
          title_dir: title_dir.to_owned(),
-@@ -280,7 +280,7 @@ pub fn run(
+@@ -281,7 +281,7 @@ pub fn run(
          mapped: std::sync::Mutex::new(dlls.clone()),
          lock: LoaderLock::default(),
      };
@@ -4514,7 +4776,7 @@ index 5c11556..6127976 100644
          late.load(file, show).map_err(|e| format!("{e:#}"))
      }));
      // Start only after setup succeeds, immediately before title code can run.
-@@ -288,7 +288,7 @@ pub fn run(
+@@ -289,7 +289,7 @@ pub fn run(
      let _title_watchdog = quiet_title_watchdog(image.base(), &original_hash);
      // SAFETY: imports are bound; from here on we run title code.
      let main =
@@ -4523,7 +4785,7 @@ index 5c11556..6127976 100644
      let code = main
          .join()
          .map_err(|_| anyhow::anyhow!("title main thread panicked"))??;
-@@ -297,18 +297,18 @@ pub fn run(
+@@ -298,18 +298,18 @@ pub fn run(
      Ok(())
  }
  
@@ -4548,7 +4810,7 @@ index 5c11556..6127976 100644
              PipelinesFrom::Settings => format!("pipeline_cache_dir in {}", settings.display()),
          };
          match cache_dir_at(&dir) {
-@@ -317,7 +317,7 @@ fn pipelines_dir(cfg: &larp_core::Config, settings: &Path) -> Result<std::path::
+@@ -318,7 +318,7 @@ fn pipelines_dir(cfg: &larp_core::Config, settings: &Path) -> Result<std::path::
                  println!(
                      "pipelines      kept in {} (from {by}){}",
                      dir.display(),
@@ -4557,7 +4819,7 @@ index 5c11556..6127976 100644
                  );
                  return Ok(dir);
              }
-@@ -330,9 +330,9 @@ fn pipelines_dir(cfg: &larp_core::Config, settings: &Path) -> Result<std::path::
+@@ -331,9 +331,9 @@ fn pipelines_dir(cfg: &larp_core::Config, settings: &Path) -> Result<std::path::
      cfg.cache_subdir("pipelines")
  }
  
@@ -4569,7 +4831,7 @@ index 5c11556..6127976 100644
  /// leaves `1 `, which was read as off with no word. Any value but `0` or `1` is
  /// still off, and is now said.
  fn keep_graphics_pipelines(env: Option<&std::ffi::OsStr>, setting: Option<&str>) -> bool {
-@@ -345,7 +345,7 @@ fn keep_graphics_pipelines(env: Option<&std::ffi::OsStr>, setting: Option<&str>)
+@@ -346,7 +346,7 @@ fn keep_graphics_pipelines(env: Option<&std::ffi::OsStr>, setting: Option<&str>)
          _ => {
              tracing::warn!(
                  value = ?value,
@@ -4578,7 +4840,7 @@ index 5c11556..6127976 100644
              );
              false
          }
-@@ -370,7 +370,7 @@ mod pipeline_residency_tests {
+@@ -371,7 +371,7 @@ mod pipeline_residency_tests {
  
      #[test]
      fn the_environment_value_is_read_trimmed() {
@@ -4587,7 +4849,7 @@ index 5c11556..6127976 100644
          assert!(keep_graphics_pipelines(Some(OsStr::new("1 ")), None));
          assert!(keep_graphics_pipelines(Some(OsStr::new(" 1\t")), Some("off")));
          assert!(!keep_graphics_pipelines(Some(OsStr::new("0 ")), Some("on")));
-@@ -380,14 +380,14 @@ mod pipeline_residency_tests {
+@@ -381,14 +381,14 @@ mod pipeline_residency_tests {
  }
  
  /// The title's calls into the console's ray-tracing structure builder
@@ -4605,7 +4867,7 @@ index 5c11556..6127976 100644
      const DLL: &str = "xboxbvhbuilder";
      const PREBUILD: &str = "?GetRaytracingAccelerationStructurePrebuildInfo@XboxBvhBuilder@@";
      let imports = [
-@@ -419,16 +419,16 @@ fn bvh_builder(image: &larp_loader::LoadedImage, hash: &str) -> Result<()> {
+@@ -420,16 +420,16 @@ fn bvh_builder(image: &larp_loader::LoadedImage, hash: &str) -> Result<()> {
      Ok(())
  }
  
@@ -4627,7 +4889,7 @@ index 5c11556..6127976 100644
      if !dlss::wanted() {
          if let Some(mode) = mode {
              crate::hooks::upscaler_mode_pick_only(image.base(), &mode);
-@@ -459,11 +459,11 @@ fn dlss(hash: &str, image: &larp_loader::LoadedImage) -> Result<()> {
+@@ -460,11 +460,11 @@ fn dlss(hash: &str, image: &larp_loader::LoadedImage) -> Result<()> {
      }
      // Each upscaler readied by itself: one missing leaves the other.
      let mut ready = false;
@@ -4642,7 +4904,7 @@ index 5c11556..6127976 100644
      ] {
          match prepared {
              Ok(line) => {
-@@ -485,14 +485,14 @@ fn dlss(hash: &str, image: &larp_loader::LoadedImage) -> Result<()> {
+@@ -486,14 +486,14 @@ fn dlss(hash: &str, image: &larp_loader::LoadedImage) -> Result<()> {
      // never called.
      for (symbol, entry) in imports {
          image.hook_import(DLL, symbol, entry)?;
@@ -4660,7 +4922,7 @@ index 5c11556..6127976 100644
              println!("dlss           {line}");
          }
      }
-@@ -502,24 +502,24 @@ fn dlss(hash: &str, image: &larp_loader::LoadedImage) -> Result<()> {
+@@ -503,24 +503,24 @@ fn dlss(hash: &str, image: &larp_loader::LoadedImage) -> Result<()> {
  /// The debugging aids (README): scheduled stack dumps.
  #[cfg(feature = "diagnostics")]
  fn diagnostics() {
@@ -4692,7 +4954,7 @@ index 5c11556..6127976 100644
      lock: LoaderLock,
  }
  
-@@ -531,9 +531,9 @@ impl LateDlls {
+@@ -532,9 +532,9 @@ impl LateDlls {
      fn load(
          &self,
          file: &str,
@@ -4704,7 +4966,7 @@ index 5c11556..6127976 100644
          // Waits while another thread initialises a DLL; a `DllMain` that
          // loads another DLL re-enters.
          self.lock.hold(|| {
-@@ -543,23 +543,23 @@ impl LateDlls {
+@@ -544,23 +544,23 @@ impl LateDlls {
              let new = {
                  let mut mapped = self.mapped.lock().unwrap_or_else(|e| e.into_inner());
                  let wanted = |dll: &str| title_dll(&self.host, dll) && image_named(dll).is_none();
@@ -4733,7 +4995,7 @@ index 5c11556..6127976 100644
                  for (name, dll) in &new {
                      println!(
                          "title dll      {name} at {:#x} (loaded by the title)",
-@@ -691,7 +691,7 @@ mod loader_lock_tests {
+@@ -692,7 +692,7 @@ mod loader_lock_tests {
      }
  }
  
@@ -4742,7 +5004,7 @@ index 5c11556..6127976 100644
  #[derive(Clone, Copy, Debug, PartialEq, Eq)]
  enum PromptsAsked {
      /// `auto`, and unset, empty or unknown: chosen at start.
-@@ -699,12 +699,12 @@ enum PromptsAsked {
+@@ -700,12 +700,12 @@ enum PromptsAsked {
      /// `xbox`: the title's own prompts.
      Xbox,
      /// `playstation` (`ps`, `dualsense`) or `keys` (`keycaps`, `keyboard`, `kb`).
@@ -4758,7 +5020,7 @@ index 5c11556..6127976 100644
      let words = [
          "auto",
          "playstation",
-@@ -716,7 +716,7 @@ fn prompts_asked(value: Option<&std::ffi::OsStr>) -> PromptsAsked {
+@@ -717,7 +717,7 @@ fn prompts_asked(value: Option<&std::ffi::OsStr>) -> PromptsAsked {
          "kb",
          "xbox",
      ];
@@ -4767,7 +5029,7 @@ index 5c11556..6127976 100644
          Some("xbox") => PromptsAsked::Xbox,
          Some("playstation" | "ps" | "dualsense") => PromptsAsked::Forced(Style::PlayStation),
          Some("keys" | "keycaps" | "keyboard" | "kb") => PromptsAsked::Forced(Style::KeyCaps),
-@@ -724,12 +724,12 @@ fn prompts_asked(value: Option<&std::ffi::OsStr>) -> PromptsAsked {
+@@ -725,12 +725,12 @@ fn prompts_asked(value: Option<&std::ffi::OsStr>) -> PromptsAsked {
      }
  }
  
@@ -4784,7 +5046,7 @@ index 5c11556..6127976 100644
      let mode = gameinput::mouse::controls_mode();
      let style = pick_prompt_style(
          mode,
-@@ -743,11 +743,11 @@ fn auto_prompt_style() -> Option<larp_game::prompts::Style> {
+@@ -744,11 +744,11 @@ fn auto_prompt_style() -> Option<larp_game::prompts::Style> {
              ControlsMode::Auto => "auto",
          },
          style = match style {
@@ -4799,7 +5061,7 @@ index 5c11556..6127976 100644
      );
      style
  }
-@@ -755,12 +755,12 @@ fn auto_prompt_style() -> Option<larp_game::prompts::Style> {
+@@ -756,12 +756,12 @@ fn auto_prompt_style() -> Option<larp_game::prompts::Style> {
  /// [`auto_prompt_style`]'s choice; the pad checks are asked only when needed
  /// (an empty XInput slot is slow to answer).
  fn pick_prompt_style(
@@ -4816,7 +5078,7 @@ index 5c11556..6127976 100644
      if mode == ControlsMode::Mnk {
          Some(Style::KeyCaps)
      } else if playstation_pad() {
-@@ -775,8 +775,8 @@ fn pick_prompt_style(
+@@ -776,8 +776,8 @@ fn pick_prompt_style(
  #[cfg(test)]
  mod prompt_style_tests {
      use super::{PromptsAsked, pick_prompt_style, prompts_asked};
@@ -4827,7 +5089,7 @@ index 5c11556..6127976 100644
      use std::ffi::OsStr;
  
      #[test]
-@@ -834,42 +834,57 @@ mod prompt_style_tests {
+@@ -835,42 +835,57 @@ mod prompt_style_tests {
      }
  }
  
@@ -4895,7 +5157,7 @@ index 5c11556..6127976 100644
              "off" => Some("off"),
              "blue" => Some("blue"),
              "red" => Some("red"),
-@@ -878,12 +893,12 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+@@ -879,12 +894,12 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
              "white" => Some("white"),
              _ => None,
          }),
@@ -4910,7 +5172,7 @@ index 5c11556..6127976 100644
              "0" => Some("0"),
              "4" => Some("4"),
              "6" => Some("6"),
-@@ -893,31 +908,31 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+@@ -894,31 +909,31 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
              "14" => Some("14"),
              _ => None,
          }),
@@ -4952,7 +5214,7 @@ index 5c11556..6127976 100644
              "50" => Some("50"),
              "60" => Some("60"),
              "70" => Some("70"),
-@@ -930,7 +945,7 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+@@ -931,7 +946,7 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
              "150" => Some("150"),
              _ => None,
          }),
@@ -4961,7 +5223,7 @@ index 5c11556..6127976 100644
              "plum" => Some("plum"),
              "graphite" => Some("graphite"),
              "navy" => Some("navy"),
-@@ -942,6 +957,54 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+@@ -943,6 +958,54 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
              "midnight" => Some("midnight"),
              _ => None,
          }),
@@ -5016,7 +5278,7 @@ index 5c11556..6127976 100644
      ];
      for (key, var, to) in vars {
          if std::env::var_os(var).is_some() {
-@@ -950,16 +1013,16 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
+@@ -951,16 +1014,16 @@ pub fn menu_choices(exe: &Path, stream: Option<u64>, card: Option<u64>) -> (Opti
          if let Some(to) = value(key).as_deref().and_then(to) {
              // SAFETY: at the start, before any thread of ours reads the environment.
              unsafe { std::env::set_var(var, to) };
@@ -5036,7 +5298,7 @@ index 5c11556..6127976 100644
  /// feeds the heartbeat while a draw waits for its pipeline, but a stall
  /// elsewhere (stream-in, a long driver call) still trips it. In
  /// VIctory-NVIDIA every run on an RTX 5060 Laptop that ended at
-@@ -984,20 +1047,20 @@ impl Drop for QuietTitleWatchdog {
+@@ -985,20 +1048,20 @@ impl Drop for QuietTitleWatchdog {
  }
  
  fn quiet_title_watchdog(base: usize, hash: &blake3::Hash) -> Option<QuietTitleWatchdog> {
@@ -5062,7 +5324,7 @@ index 5c11556..6127976 100644
          .spawn(move || {
              // SAFETY: the guard joins this worker before the mapped image is
              // dropped, so this writable byte remains valid for the worker's life.
-@@ -1014,7 +1077,7 @@ fn quiet_title_watchdog(base: usize, hash: &blake3::Hash) -> Option<QuietTitleWa
+@@ -1015,7 +1078,7 @@ fn quiet_title_watchdog(base: usize, hash: &blake3::Hash) -> Option<QuietTitleWa
          }),
          Err(error) => {
              eprintln!(
@@ -6534,7 +6796,7 @@ diff --git a/crates/larp-game/src/hooks.rs b/crates/nonbigr-game/src/hooks.rs
 similarity index 98%
 rename from crates/larp-game/src/hooks.rs
 rename to crates/nonbigr-game/src/hooks.rs
-index 31c86de..28f2284 100644
+index 2a706e9..cedb39a 100644
 --- a/crates/larp-game/src/hooks.rs
 +++ b/crates/nonbigr-game/src/hooks.rs
 @@ -17,7 +17,7 @@ pub struct Function {
@@ -6623,13 +6885,22 @@ index 31c86de..28f2284 100644
 @@ -702,7 +702,7 @@ pub struct SettingsManager {
  }
  
+ /// The title's own globals for the world LOD scale and the distance made of
+-/// it (`larp_hle::settings` `lod_scale_once`): the scale is a f32 at
++/// it (`nonbigr_hle::settings` `lod_scale_once`): the scale is a f32 at
+ /// +0xa15e200, reset to 1.0 by the LOD start-up (+0x1df5040, `vmovups
+ /// [0xa15e200], xmm0` at +0x1df504d) and to 0.0 by a subsystem init
+ /// (+0x5c7c855), while the layer's `lod_scale` option wanted another value
+@@ -721,7 +721,7 @@ pub struct LodScale {
+ }
+ 
  /// The streaming pager's entry points, which the layer's allocator
 -/// (`larp_gpu::pager`) replaces whole: every call the rest of the title
 +/// (`nonbigr_gpu::pager`) replaces whole: every call the rest of the title
  /// makes into the pager for memory, and the readback's destination, which
  /// decides between a copy and a read in place by the pager's windows. Each
  /// `entry` is the function's first whole instructions, compared before the
-@@ -795,7 +795,7 @@ pub struct GlobalTables {
+@@ -814,7 +814,7 @@ pub struct GlobalTables {
  }
  
  /// What describes the title's descriptor tables to the layer
@@ -6638,7 +6909,7 @@ index 31c86de..28f2284 100644
  /// A transient table is filled whole by one of two functions and
  /// bound right after, in the same call on the same thread; the persistent
  /// tables of the global blocks are objects made once at the title's init.
-@@ -839,7 +839,7 @@ pub struct RenderPhases {
+@@ -858,7 +858,7 @@ pub struct RenderPhases {
  }
  
  /// The title's statements that a range of its graphics heap (regions R2 to
@@ -6647,7 +6918,7 @@ index 31c86de..28f2284 100644
  /// Each function is reached only by direct
  /// calls, a function pointer or a jump to its entry, and none has an
  /// inlined copy, so a detour at the entry sees every call.
-@@ -911,7 +911,7 @@ pub struct HeapEvents {
+@@ -930,7 +930,7 @@ pub struct HeapEvents {
      /// 116-byte ray-tracing hit record at `record`; `*geometry` is the
      /// material, and the record's dword at `hit_table_at` is not 0 when it
      /// names the material's texture-index table (H[n], which it stamps).
@@ -6656,7 +6927,7 @@ index 31c86de..28f2284 100644
      pub hit_record: Function,
      pub hit_table_at: usize,
      /// `gpupool_record48_rebuild_q(set) -> u64`: writes one 48-byte record
-@@ -1139,7 +1139,7 @@ pub struct RecordPool {
+@@ -1158,7 +1158,7 @@ pub struct RecordPool {
  
  /// TEMPORARY (phone audio): the title's speech functions, detoured in a
  /// diagnostics build to log each line played and each change of a speech
@@ -6665,7 +6936,7 @@ index 31c86de..28f2284 100644
  #[derive(Debug, Clone, Copy)]
  pub struct Speech {
      /// `aud_speech_line_play_q(line, params) -> byte`: `line+48` points at
-@@ -1155,7 +1155,7 @@ pub struct Speech {
+@@ -1174,7 +1174,7 @@ pub struct Speech {
  }
  
  /// The audio mixer's lock leak, and the title's mode without an audio
@@ -6674,7 +6945,7 @@ index 31c86de..28f2284 100644
  ///
  /// `aud_mix_output_streams_q(manager, params)` (title+0x526_7720) takes
  /// the stream manager's lock (`manager+0`, a recursive lock of the title's)
-@@ -1195,7 +1195,7 @@ pub struct Speech {
+@@ -1214,7 +1214,7 @@ pub struct Speech {
  /// `IsAudioObjectFormatSupported` -> `ActivateSpatialAudioStream`. Virtual
  /// audio routers such as SteelSeries GG Sonar (#2451) or misconfigured
  /// default endpoints (#3044) fail in this chain and return 0.
@@ -6683,7 +6954,7 @@ index 31c86de..28f2284 100644
  /// COM call and recovers via stereo retry or active physical endpoint
  /// fallback; `AudioMixUnlock` remains the last-resort deadlock guard if zero
  /// endpoints on the system support spatial audio.
-@@ -1242,7 +1242,7 @@ impl AudioMixUnlock {
+@@ -1261,7 +1261,7 @@ impl AudioMixUnlock {
  ///
  /// When `*force_stereo` (`title+0x9AE_A534`, `u8`, read at `0x1E7_F739` and
  /// `0x1E7_F760`) is non-zero, the initializer forces stereo format selection.
@@ -6692,7 +6963,7 @@ index 31c86de..28f2284 100644
  /// back to a working spatial endpoint while [`AudioMixUnlock`] remains the
  /// last-resort deadlock guard if no endpoint supports spatial audio.
  #[derive(Debug, Clone, Copy)]
-@@ -1289,7 +1289,7 @@ pub struct Hooks {
+@@ -1308,7 +1308,7 @@ pub struct Hooks {
      pub capacities: Option<Capacities>,
      /// The title's 16-bit range allocator: its slot ensure wrapped in the
      /// allocator's own lock, and its free-node check made to reject the -1
@@ -6701,7 +6972,7 @@ index 31c86de..28f2284 100644
      pub range_allocator: Option<RangeAllocator>,
      /// More recording threads than the build's five (`crate::subrender`).
      pub subrender: Option<&'static crate::subrender::Subrender>,
-@@ -1311,7 +1311,7 @@ pub struct Hooks {
+@@ -1330,7 +1330,7 @@ pub struct Hooks {
      /// allocator object (null before it is made and after the device's end) whose vtable entry
      /// +0x48 takes (this, address) and returns, under a lock of the title's, the size of the
      /// range it handed out there, 0 for an address it did not hand out, and entry +0xC0 (this,
@@ -6710,7 +6981,7 @@ index 31c86de..28f2284 100644
      pub bvh_arena: Option<usize>,
      /// Offset in the image of `g_mem_bvh_alloc_fail_count_q`: two qwords counting the title's
      /// failed allocations of structure memory (read by diagnostics builds).
-@@ -1329,7 +1329,7 @@ pub struct Hooks {
+@@ -1348,12 +1348,12 @@ pub struct Hooks {
      /// A leaf, and the one place every streamed texture's band is chosen:
      /// its five callers are the entity, sized, type-2 and drawable request
      /// paths, which cap the result by the view afterwards.
@@ -6719,7 +6990,13 @@ index 31c86de..28f2284 100644
      /// `stream_band`).
      pub stream_band: Option<Function>,
      pub settings: Option<SettingsManager>,
-@@ -2079,7 +2079,7 @@ const HOOKS: &[Hooks] = &[Hooks {
+     /// The title's world LOD scale and the metres global beside it, which
+-    /// the layer's `lod_scale` option holds (`apps/larp` `hooks.rs`
++    /// the layer's `lod_scale` option holds (`apps/nonbigr-runtime` `hooks.rs`
+     /// `lod_scale`).
+     pub lod_scale: Option<LodScale>,
+     pub copy_back: Option<CopyBack>,
+@@ -2106,7 +2106,7 @@ const HOOKS: &[Hooks] = &[Hooks {
  }];
  
  /// The title's first-person view, which no control of its reaches
@@ -6728,7 +7005,7 @@ index 31c86de..28f2284 100644
  /// car (2026-12-04, under another layer, from the same hook). What did not
  /// work there: asking for the camera's hash at the camera switch
  /// (title+0x1DBBD50) or holding the director's phone flags (+0xBEB to
-@@ -2092,10 +2092,10 @@ const HOOKS: &[Hooks] = &[Hooks {
+@@ -2119,10 +2119,10 @@ const HOOKS: &[Hooks] = &[Hooks {
  /// a copy the title has made by then: nothing is known to make a
  /// projection from it, and a value there other than the upscaler
  /// dispatch's has frame generation leave the frame out
@@ -9010,7 +9287,7 @@ diff --git a/crates/larp-gpu/src/dlssfg.rs b/crates/nonbigr-gpu/src/dlssfg.rs
 similarity index 97%
 rename from crates/larp-gpu/src/dlssfg.rs
 rename to crates/nonbigr-gpu/src/dlssfg.rs
-index 65a4849..ab0f4be 100644
+index bc8d0d4..4ba9884 100644
 --- a/crates/larp-gpu/src/dlssfg.rs
 +++ b/crates/nonbigr-gpu/src/dlssfg.rs
 @@ -25,7 +25,7 @@
@@ -9203,7 +9480,7 @@ index 65a4849..ab0f4be 100644
      let each = switch(&mut presenting, host, swap_chain, (window, format), target);
      if each == 0 {
          return false;
-@@ -2367,11 +2373,11 @@ pub(crate) fn before_resize() {
+@@ -2368,11 +2374,11 @@ pub(crate) fn before_resize() {
  }
  
  /// Whether the steps between shown pictures start when the card has made
@@ -9217,7 +9494,7 @@ index 65a4849..ab0f4be 100644
  }
  
  /// Clamps a measured title frame step before smoothing into `Presenting::interval`.
-@@ -2441,7 +2447,7 @@ fn pacer() {
+@@ -2442,7 +2448,7 @@ fn pacer() {
                          && let Some((shown, skipped)) = take_due(&mut p.waiting, now)
                      {
                          if skipped != 0 { DROPPED.fetch_add(skipped, Relaxed); }
@@ -10172,7 +10449,7 @@ diff --git a/crates/larp-gpu/src/host.rs b/crates/nonbigr-gpu/src/host.rs
 similarity index 98%
 rename from crates/larp-gpu/src/host.rs
 rename to crates/nonbigr-gpu/src/host.rs
-index 8836ece..c046ef8 100644
+index 36df1bc..eebf5c2 100644
 --- a/crates/larp-gpu/src/host.rs
 +++ b/crates/nonbigr-gpu/src/host.rs
 @@ -113,7 +113,7 @@ pub(crate) struct Host {
@@ -10184,7 +10461,16 @@ index 8836ece..c046ef8 100644
      messages: Option<ID3D12InfoQueue>,
      presenter: Mutex<Option<Presenter>>,
      /// Per-host-queue stack of open PIX `BeginEvent` scopes tagged by
-@@ -995,7 +995,7 @@ pub(crate) fn copy_line(frames: f64) {
+@@ -887,7 +887,7 @@ mod oversized_generation_tests {
+             ),
+             "{said}"
+         );
+-        assert!(said.contains("LARP_RESOLUTION=2560x1440"), "{said}");
++        assert!(said.contains("NONBIGR_RESOLUTION=2560x1440"), "{said}");
+         // 4K in a 1080p window: three quarters.
+         assert!(close(
+             downscaled((3840, 2160), (1920, 1080)).unwrap().2,
+@@ -1054,7 +1054,7 @@ pub(crate) fn copy_line(frames: f64) {
      let mb = |v: u64| v as f64 / 1e6 / frames;
      let class = |k: CopyClass| (n(c[2 * k as usize]), mb(c[2 * k as usize + 1]));
      let [h, o, t, w] = [CopyClass::Heap, CopyClass::Object, CopyClass::Taken, CopyClass::Pieces].map(class);
@@ -10193,7 +10479,7 @@ index 8836ece..c046ef8 100644
      macro_rules! copy_say {
          ($($t:tt)*) => {
              if crate::cardzones::times() { tracing::info!($($t)*) } else { tracing::debug!($($t)*) }
-@@ -1119,17 +1119,17 @@ pub(crate) fn ram_idle_ms(avail_phys: Option<u64>) -> u64 {
+@@ -1178,17 +1178,17 @@ pub(crate) fn ram_idle_ms(avail_phys: Option<u64>) -> u64 {
  }
  
  /// The least free physical RAM, in MiB, for making new host copies
@@ -10214,7 +10500,7 @@ index 8836ece..c046ef8 100644
  /// (default 768, junk reads as the default).
  fn host_ram_floor_from(value: Option<&str>) -> u64 {
      value
-@@ -1237,28 +1237,28 @@ pub(crate) fn started() -> u64 {
+@@ -1296,28 +1296,28 @@ pub(crate) fn started() -> u64 {
      STARTED.load(Ordering::Acquire)
  }
  
@@ -10250,7 +10536,7 @@ index 8836ece..c046ef8 100644
  /// more as it is made (what it is for, its size, its address on the card),
  /// and one as the host destroys it ([`Gone`]), to name the objects whose
  /// memory a fault report's address lay in: the report lists every range
-@@ -1273,7 +1273,7 @@ pub(crate) fn note_buffer(what: &'static str, buffer: &ID3D12Resource, size: u64
+@@ -1332,7 +1332,7 @@ pub(crate) fn note_buffer(what: &'static str, buffer: &ID3D12Resource, size: u64
      Gone::attach(buffer, what, format!("size={size} at={at:#x}"));
  }
  
@@ -10259,7 +10545,7 @@ index 8836ece..c046ef8 100644
  /// or more (by the host's allocation size). D3D12 gives a texture no address
  /// on the card: the fault report names its range by the image's size, levels
  /// and format, so its line gives those.
-@@ -1563,7 +1563,7 @@ pub(crate) fn retire<T: 'static>(object: T) {
+@@ -1622,7 +1622,7 @@ pub(crate) fn retire<T: 'static>(object: T) {
  /// never completion side effects such as `rt::Remake`.
  type ReleaseEntry = (u64, usize, Box<dyn std::any::Any + Send>);
  static RETIRED_RELEASE: Mutex<Vec<ReleaseEntry>> = Mutex::new(Vec::new());
@@ -10268,7 +10554,7 @@ index 8836ece..c046ef8 100644
  /// would push retained memory over `REAPER_BYTE_BUDGET` drop inline instead.
  static REAPER_BYTES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
  const REAPER_BYTE_BUDGET: usize = 64 * 1024 * 1024;
-@@ -1614,7 +1614,7 @@ fn reaper_tx() -> Option<&'static std::sync::mpsc::SyncSender<(usize, Vec<Releas
+@@ -1673,7 +1673,7 @@ fn reaper_tx() -> Option<&'static std::sync::mpsc::SyncSender<(usize, Vec<Releas
      TX.get_or_init(|| {
          let (tx, rx) = std::sync::mpsc::sync_channel::<(usize, Vec<ReleaseEntry>)>(64);
          std::thread::Builder::new()
@@ -10277,7 +10563,7 @@ index 8836ece..c046ef8 100644
              .spawn(move || {
                  #[cfg(windows)]
                  unsafe {
-@@ -1639,7 +1639,7 @@ fn reaper_tx() -> Option<&'static std::sync::mpsc::SyncSender<(usize, Vec<Releas
+@@ -1698,7 +1698,7 @@ fn reaper_tx() -> Option<&'static std::sync::mpsc::SyncSender<(usize, Vec<Releas
  /// Drops what waited for submissions up to `finished`.
  /// `RETIRED` (which may hold completion actions like `rt::Remake`) is always
  /// dropped synchronously before returning; `RETIRED_RELEASE` (release-only COM
@@ -10286,7 +10572,7 @@ index 8836ece..c046ef8 100644
  /// and within `REAPER_BYTE_BUDGET`, falling back to inline drop otherwise.
  fn bury(finished: u64) {
      let done: Vec<(u64, Retired)> = {
-@@ -1701,8 +1701,8 @@ fn bury(finished: u64) {
+@@ -1760,8 +1760,8 @@ fn bury(finished: u64) {
      drop(release_done);
  }
  
@@ -10297,7 +10583,7 @@ index 8836ece..c046ef8 100644
  pub(crate) fn reap_now<T: Send + 'static>(bytes: usize, object: T) {
      if crate::perf_flags::opt_release_held()
          && bytes <= REAPER_BYTE_BUDGET
-@@ -2327,7 +2327,7 @@ pub fn on_failure(report: fn(&str) -> !) {
+@@ -2386,7 +2386,7 @@ pub fn on_failure(report: fn(&str) -> !) {
  }
  
  /// What the runtime prints with the diagnostics report, after the GPU side's
@@ -10306,7 +10592,7 @@ index 8836ece..c046ef8 100644
  /// manager's update), in the order they were added.
  static ON_REPORT: Mutex<Vec<fn()>> = Mutex::new(Vec::new());
  
-@@ -2337,7 +2337,7 @@ pub fn on_report(report: fn()) {
+@@ -2396,7 +2396,7 @@ pub fn on_report(report: fn()) {
  }
  
  /// What the runtime prints with each report in every build, release too
@@ -10315,7 +10601,7 @@ index 8836ece..c046ef8 100644
  static ON_EVERY_REPORT: OnceLock<fn()> = OnceLock::new();
  
  /// Sets what the runtime prints with each report, in every build.
-@@ -2346,7 +2346,7 @@ pub fn on_every_report(report: fn()) {
+@@ -2405,7 +2405,7 @@ pub fn on_every_report(report: fn()) {
  }
  
  /// What each of the layer's threads that does a frame's work beside the
@@ -10324,7 +10610,7 @@ index 8836ece..c046ef8 100644
  /// the title's threads run).
  static ON_FRAME_THREAD: OnceLock<fn()> = OnceLock::new();
  
-@@ -2367,7 +2367,7 @@ pub(crate) fn frame_thread() {
+@@ -2426,7 +2426,7 @@ pub(crate) fn frame_thread() {
  }
  
  /// Ends the run on a host GPU failure: what failed, the removal reason and
@@ -10333,7 +10619,7 @@ index 8836ece..c046ef8 100644
  /// the command, on a D3D12 that has the layer).
  pub(crate) fn fail(what: std::fmt::Arguments) -> ! {
      let mut text = what.to_string();
-@@ -2388,7 +2388,7 @@ pub(crate) fn fail(what: std::fmt::Arguments) -> ! {
+@@ -2447,7 +2447,7 @@ pub(crate) fn fail(what: std::fmt::Arguments) -> ! {
          match host.log_messages() {
              Some(first) => text.push_str(&format!("; debug layer: {first}")),
              None if host.messages.is_none() => text.push_str(
@@ -10342,7 +10628,7 @@ index 8836ece..c046ef8 100644
                   vkd3d-proton has none, and reports a fault in its own log with VKD3D_CONFIG=fault and \
                   VKD3D_DEBUG=err)",
              ),
-@@ -2601,7 +2601,7 @@ fn shader_caps_refusal(missing_barycentrics: bool, missing_mesh_shaders: bool, w
+@@ -2660,7 +2660,7 @@ fn shader_caps_refusal(missing_barycentrics: bool, missing_mesh_shaders: bool, w
  
  /// Stops the run on a host device missing `SV_Barycentrics` or mesh shaders
  /// (SM 6.6), before `require_ray_queries` runs so cards without these
@@ -10351,7 +10637,7 @@ index 8836ece..c046ef8 100644
  fn require_shader_caps(device: &ID3D12Device) {
      let barycentrics = barycentrics_supported(device);
      let mesh_shaders = mesh_shaders_supported(device);
-@@ -2728,7 +2728,7 @@ fn shader_caps_refusal_names_missing_caps_and_cards() {
+@@ -2787,7 +2787,7 @@ fn shader_caps_refusal_names_missing_caps_and_cards() {
              ] {
                  assert!(msg.contains(part), "{part:?} in {msg}");
              }
@@ -10360,7 +10646,7 @@ index 8836ece..c046ef8 100644
              assert!(!msg.contains("nodxr"), "{msg}");
              assert!(!msg.to_ascii_lowercase().contains("dxr"), "{msg}");
              if wine {
-@@ -2751,7 +2751,7 @@ enum RayQueries {
+@@ -2810,7 +2810,7 @@ enum RayQueries {
      Partial,
      /// The tier could not be read: the run goes on, host ray tracing off.
      Unknown,
@@ -10369,7 +10655,7 @@ index 8836ece..c046ef8 100644
      AllowedWithout,
      /// No ray tracing: the run stops before the title stalls or crashes in
      /// its first 3D scene.
-@@ -2760,7 +2760,7 @@ enum RayQueries {
+@@ -2819,7 +2819,7 @@ enum RayQueries {
  
  /// The verdict for a device whose ray-tracing tier (`D3D12_RAYTRACING_TIER`,
  /// e.g. 11 for 1.1) is `tier` (`None`: the query failed), given
@@ -10378,7 +10664,7 @@ index 8836ece..c046ef8 100644
  fn ray_queries(tier: Option<i32>, allow_without: bool) -> RayQueries {
      match tier {
          None => RayQueries::Unknown,
-@@ -2787,7 +2787,7 @@ pub(crate) fn tier_text(tier: i32) -> String {
+@@ -2846,7 +2846,7 @@ pub(crate) fn tier_text(tier: i32) -> String {
      format!("{}.{}", tier / 10, tier % 10)
  }
  
@@ -10387,7 +10673,7 @@ index 8836ece..c046ef8 100644
  const SUPPORTED_GPUS: &str = "https://github.com/larpcity/larp/blob/main/docs/troubleshooting-and-crashes.md";
  
  /// Under Wine/Proton the tier is vkd3d-proton's answer, which settings can
-@@ -2795,14 +2795,14 @@ const SUPPORTED_GPUS: &str = "https://github.com/larpcity/larp/blob/main/docs/tr
+@@ -2854,14 +2854,14 @@ const SUPPORTED_GPUS: &str = "https://github.com/larpcity/larp/blob/main/docs/tr
  const WINE_TIER: &str = " Under Wine/Proton the tier comes from vkd3d-proton: check that VKD3D_CONFIG has no \
                           `nodxr` and that the driver is current.";
  
@@ -10405,7 +10691,7 @@ index 8836ece..c046ef8 100644
           the title anyway, with host ray tracing off.{}",
          tier_text(tier),
          if wine { WINE_TIER } else { "" }
-@@ -2819,14 +2819,14 @@ fn ray_queries_partial(wine: bool) -> String {
+@@ -2878,14 +2878,14 @@ fn ray_queries_partial(wine: bool) -> String {
  }
  
  /// Stops the run on a host device with no ray tracing, unless
@@ -10423,7 +10709,7 @@ index 8836ece..c046ef8 100644
          RayQueries::Supported => {}
          RayQueries::Partial => tracing::warn!("{}", ray_queries_partial(wine)),
          RayQueries::Unknown => {
-@@ -2834,7 +2834,7 @@ fn require_ray_queries(device: &ID3D12Device) {
+@@ -2893,7 +2893,7 @@ fn require_ray_queries(device: &ID3D12Device) {
          }
          RayQueries::AllowedWithout => tracing::warn!(
              tier = %tier_text(tier.unwrap_or(0)),
@@ -10432,7 +10718,7 @@ index 8836ece..c046ef8 100644
               dropped; expect stalls or a crash in 3D scenes"
          ),
          RayQueries::Refused => {
-@@ -2871,7 +2871,7 @@ fn only_a_device_without_ray_tracing_is_refused() {
+@@ -2930,7 +2930,7 @@ fn only_a_device_without_ray_tracing_is_refused() {
  #[test]
  fn the_refusal_names_the_tier_the_cards_and_the_way_round() {
      let native = ray_queries_refusal(D3D12_RAYTRACING_TIER_NOT_SUPPORTED.0, false);
@@ -10441,7 +10727,7 @@ index 8836ece..c046ef8 100644
          assert!(native.contains(part), "{part:?} in {native}");
      }
      assert!(!native.contains("vkd3d"), "{native}");
-@@ -3042,15 +3042,15 @@ fn create() -> windows::core::Result<Host> {
+@@ -3101,15 +3101,15 @@ fn create() -> windows::core::Result<Host> {
                  Ok(()) => match &layer {
                      Some(l) => {
                          l.EnableDebugLayer();
@@ -10461,7 +10747,7 @@ index 8836ece..c046ef8 100644
              // descriptor heap indices and the like become messages naming
              // the command instead of page faults. Without state tracking
              // (directly indexed textures are not transitioned).
-@@ -3059,10 +3059,10 @@ fn create() -> windows::core::Result<Host> {
+@@ -3118,10 +3118,10 @@ fn create() -> windows::core::Result<Host> {
              {
                  if let Ok(d1) = l.cast::<ID3D12Debug1>() {
                      d1.SetEnableGPUBasedValidation(true);
@@ -10474,7 +10760,7 @@ index 8836ece..c046ef8 100644
                      );
                  }
                  if let Ok(d2) = l.cast::<ID3D12Debug2>() {
-@@ -3081,17 +3081,17 @@ fn create() -> windows::core::Result<Host> {
+@@ -3140,17 +3140,17 @@ fn create() -> windows::core::Result<Host> {
              {
                  dred.SetAutoBreadcrumbsEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
                  dred.SetPageFaultEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
@@ -10496,7 +10782,7 @@ index 8836ece..c046ef8 100644
          let native = !on_wine();
          // PIX can also launch this process with the GPU capturer already loaded.
          let pix = native
-@@ -3119,7 +3119,7 @@ fn create() -> windows::core::Result<Host> {
+@@ -3178,7 +3178,7 @@ fn create() -> windows::core::Result<Host> {
              .is_ok()
          {
              tracing::info!(min = o1.WaveLaneCountMin, max = o1.WaveLaneCountMax, "host device: wave lanes");
@@ -10505,7 +10791,7 @@ index 8836ece..c046ef8 100644
          }
          let messages = debug
              .then(|| device.cast::<ID3D12InfoQueue>().ok())
-@@ -3440,7 +3440,7 @@ pub(crate) struct HostList {
+@@ -3499,7 +3499,7 @@ pub(crate) struct HostList {
      notes: Mutex<Vec<Note>>,
      /// Open PIX `BeginEvent` depth currently recorded into `list` (for balanced `close`).
      pix_depth: std::sync::atomic::AtomicU32,
@@ -10514,7 +10800,7 @@ index 8836ece..c046ef8 100644
      /// and at the end, and where they are read back.
      #[cfg(feature = "diagnostics")]
      stamps: OnceLock<Option<(ID3D12QueryHeap, ID3D12Resource)>>,
-@@ -3616,7 +3616,7 @@ pub(crate) fn compile(
+@@ -3675,7 +3675,7 @@ pub(crate) fn compile(
          D3DCompile(
              source.as_ptr().cast(),
              source.len(),
@@ -10523,7 +10809,7 @@ index 8836ece..c046ef8 100644
              None,
              None,
              entry,
-@@ -3945,7 +3945,7 @@ fn record_twin_copy(
+@@ -4004,7 +4004,7 @@ fn record_twin_copy(
      }
  }
  
@@ -10532,7 +10818,7 @@ index 8836ece..c046ef8 100644
  /// build): the runtime keeps each list's commands by kind and how far the
  /// card came in it, and names what a faulting address lies in. A diagnostics
  /// build notes every command for it ([`HostList::note_op`]); a build
-@@ -3954,7 +3954,7 @@ fn record_twin_copy(
+@@ -4013,7 +4013,7 @@ fn record_twin_copy(
  /// the card stood in.
  pub(crate) fn dred_on() -> bool {
      static ON: OnceLock<bool> = OnceLock::new();
@@ -10541,7 +10827,7 @@ index 8836ece..c046ef8 100644
  }
  
  /// Indirect mesh dispatches since the last frame line: the largest group
-@@ -3972,14 +3972,14 @@ static BUDGET_SPENT: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::ato
+@@ -4031,14 +4031,14 @@ static BUDGET_SPENT: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::ato
  /// all.
  static CLAMP_NOTES: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
  
@@ -10559,7 +10845,7 @@ index 8836ece..c046ef8 100644
  }
  
  /// [`timing_on`] for the other modules.
-@@ -4024,7 +4024,7 @@ pub(crate) fn heap_kind(resource: &ID3D12Resource) -> String {
+@@ -4083,7 +4083,7 @@ pub(crate) fn heap_kind(resource: &ID3D12Resource) -> String {
  /// Whether host objects are named: with device-removed data on, whose
  /// report names the allocations a page fault hit; with NVIDIA's Aftermath
  /// on (`crate::aftermath`, a build with the `aftermath` feature), whose dump names the resource a faulting
@@ -10568,7 +10854,7 @@ index 8836ece..c046ef8 100644
  /// (in every build), for a report taken outside the program: the same dump
  /// through Nsight's crash-dump monitor (under vkd3d-proton the names reach
  /// the driver only with `debug_utils` in `VKD3D_CONFIG`).
-@@ -4039,7 +4039,7 @@ fn aftermath_wanted() -> bool {
+@@ -4098,7 +4098,7 @@ fn aftermath_wanted() -> bool {
  pub(crate) fn names_on() -> bool {
      static ON: OnceLock<bool> = OnceLock::new();
      *ON.get_or_init(|| {
@@ -10577,7 +10863,7 @@ index 8836ece..c046ef8 100644
      })
  }
  
-@@ -4959,7 +4959,7 @@ impl Drop for Deferred {
+@@ -5018,7 +5018,7 @@ impl Drop for Deferred {
  }
  
  /// Whether a queue's submissions go to the card without a wait for each:
@@ -10586,7 +10872,7 @@ index 8836ece..c046ef8 100644
  /// waits for every list on its own, in a build without diagnostics too.
  ///
  /// Every submission was prepared, sent, waited for and copied back before
-@@ -6224,7 +6224,7 @@ fn clone_step_shadow(runs: &[&HostList], list: usize, step_idx: usize) -> Option
+@@ -6283,7 +6283,7 @@ fn clone_step_shadow(runs: &[&HostList], list: usize, step_idx: usize) -> Option
  /// [`refresh_late`]); and, with [`fill_late`], counts its fills that meet
  /// a flight's writes now.
  fn plan_card_order(runs: &[&HostList]) {
@@ -10595,7 +10881,7 @@ index 8836ece..c046ef8 100644
      use std::sync::Arc;
      PLANNED.with(|p| p.borrow_mut().clear());
      CARD_COPIES.with(|c| c.borrow_mut().clear());
-@@ -6694,7 +6694,7 @@ fn flying() -> bool {
+@@ -6753,7 +6753,7 @@ fn flying() -> bool {
  /// another host copy over the same bytes) and runs steps of ours that may
  /// read or write it anywhere; what the flights write is not there yet.
  fn late_blocked(runs: &[&HostList]) -> Option<usize> {
@@ -10604,7 +10890,7 @@ index 8836ece..c046ef8 100644
      let (written, by_copy) = {
          let line = line();
          if line.written.is_empty() {
-@@ -7081,7 +7081,7 @@ fn late_helper() {
+@@ -7140,7 +7140,7 @@ fn late_helper() {
              }
              line.poke = false;
          }
@@ -10613,7 +10899,7 @@ index 8836ece..c046ef8 100644
          crate::queue::release_held(false, crate::queue::Releaser::Helper);
      }
  }
-@@ -7091,16 +7091,16 @@ fn late_helper() {
+@@ -7150,16 +7150,16 @@ fn late_helper() {
  fn late_threads() {
      static HELPER: std::sync::Once = std::sync::Once::new();
      HELPER.call_once(|| {
@@ -10633,7 +10919,7 @@ index 8836ece..c046ef8 100644
              fail(format_args!("no thread to land submissions sent ahead: {e}"));
          }
      });
-@@ -7234,7 +7234,7 @@ fn relay_worker() {
+@@ -7293,7 +7293,7 @@ fn relay_worker() {
  /// `Shadow::relay_merge`, which does not write the copy, and the ranges
  /// are not done with here (each flight's are, afterwards).
  fn relay_hand_back(back: &[Declared]) {
@@ -10642,7 +10928,7 @@ index 8836ece..c046ef8 100644
      let mut work: Vec<(std::sync::Arc<crate::shadow::Shadow>, usize, usize)> = Vec::new();
      for (shadow, declared) in back {
          if shadow.carded() {
-@@ -7635,7 +7635,7 @@ fn read_backs(list: &HostList) {
+@@ -7694,7 +7694,7 @@ fn read_backs(list: &HostList) {
  /// After the card ran what declared `back`: what shaders wrote there goes
  /// into title memory, and the ranges are done with.
  fn hand_back(back: &[Declared]) {
@@ -10651,7 +10937,7 @@ index 8836ece..c046ef8 100644
      // Every range first (the pieces that differ, found on several threads),
      // then the merges, in order. Each byte compared once: the world
      // declares dozens of views of its 174 MB heap that overlap almost
-@@ -7831,7 +7831,7 @@ impl Host {
+@@ -7890,7 +7890,7 @@ impl Host {
      /// A host list, open on one of this thread's allocators or closed on
      /// none.
      fn make_list(&self, open: bool) -> windows::core::Result<HostList> {
@@ -10660,7 +10946,7 @@ index 8836ece..c046ef8 100644
          let (lease, list) = if open {
              let (lease, list) = crate::allocators::create(crate::allocators::DIRECT, &self.device)?;
              (Some(lease), list)
-@@ -7916,11 +7916,11 @@ impl Host {
+@@ -7975,11 +7975,11 @@ impl Host {
              .as_ref()?;
          WATCH.call_once(|| {
              for queue in [crate::queues::GRAPHICS, crate::queues::COMPUTE] {
@@ -10674,7 +10960,7 @@ index 8836ece..c046ef8 100644
                  if let Err(e) = std::thread::Builder::new().name(name).spawn(move || card_clock_held(clock, queue)) {
                      tracing::warn!(error = %e, "card's clock: no thread; its held times stay 0");
                  }
-@@ -8005,11 +8005,11 @@ impl Host {
+@@ -8064,11 +8064,11 @@ impl Host {
      /// behind every compute flight the card may still run: the layer copies
      /// it back behind its writers, and no rule of the title's read so far
      /// orders a CPU write into it against that.
@@ -10688,7 +10974,7 @@ index 8836ece..c046ef8 100644
          let pieces = crate::pieces::take();
          let owned_all = if crate::shadow::owned_sends_waiting() {
              crate::shadow::owned_sends(number)
-@@ -8146,7 +8146,7 @@ impl Host {
+@@ -8205,7 +8205,7 @@ impl Host {
      }
  
      fn small_send(&self, number: u64) {
@@ -10697,7 +10983,7 @@ index 8836ece..c046ef8 100644
          let owned = if crate::shadow::owned_sends_waiting() { crate::shadow::owned_sends(number) } else { Vec::new() };
          if owned.is_empty() {
              return;
-@@ -8282,7 +8282,7 @@ impl Host {
+@@ -8341,7 +8341,7 @@ impl Host {
      }
  
      pub(crate) fn copy_send_refs(&self, number: u64, copies: &[CopyRef<'_>]) {
@@ -10706,7 +10992,7 @@ index 8836ece..c046ef8 100644
          if copies.is_empty() {
              return;
          }
-@@ -8445,7 +8445,7 @@ impl Host {
+@@ -8504,7 +8504,7 @@ impl Host {
      /// piece takes its chunks before its bytes are queued), and the copy
      /// queue goes behind them ([`Host::copies_behind_tiles`]).
      fn pieces_send(&self, number: u64) {
@@ -10715,7 +11001,7 @@ index 8836ece..c046ef8 100644
          let copies = crate::pieces::take();
          if copies.is_empty() {
              return;
-@@ -8480,7 +8480,7 @@ impl Host {
+@@ -8539,7 +8539,7 @@ impl Host {
      /// copy now runs before every list that may read them, or whose texture
      /// left the registry.
      fn texture_send(&self, number: u64) {
@@ -10724,7 +11010,7 @@ index 8836ece..c046ef8 100644
          // The mip handles' first: a handle's slots are made again after its
          // texture's copies, under the same holds.
          self.mips_send(number);
-@@ -8630,7 +8630,7 @@ impl Host {
+@@ -8689,7 +8689,7 @@ impl Host {
          if ops.is_empty() {
              return;
          }
@@ -10733,7 +11019,7 @@ index 8836ece..c046ef8 100644
          struct Seen {
              hosted: std::sync::Arc<Hosted>,
              texture: ID3D12Resource,
-@@ -8774,7 +8774,7 @@ impl Host {
+@@ -8833,7 +8833,7 @@ impl Host {
      /// where those do not hold a copy's write (`crate::barriers::bracket`),
      /// copies every upload in event order, and takes it back.
      fn object_send(&self, number: u64) {
@@ -10742,7 +11028,7 @@ index 8836ece..c046ef8 100644
          let uploads = crate::texevents::take_objects();
          if uploads.is_empty() {
              return;
-@@ -9033,7 +9033,7 @@ impl Host {
+@@ -9092,7 +9092,7 @@ impl Host {
      /// then stores the hashes it makes (see [`flagged_pieces`] and
      /// `crate::shadow`'s notes on the relay).
      fn card_before(&self, _runs: &[&HostList], back: &[Declared], flown: bool) -> Option<CardPlan> {
@@ -10751,7 +11037,7 @@ index 8836ece..c046ef8 100644
          use std::sync::Arc;
          // The ranges this submission's shaders may write, per copy in card memory.
          let declared: Vec<Declared> = back.iter().filter(|(s, _)| s.carded()).map(|(s, r)| (s.clone(), r.clone())).collect();
-@@ -9443,7 +9443,7 @@ impl Host {
+@@ -9502,7 +9502,7 @@ impl Host {
          // SAFETY: D3D12 objects and an event handle, used under the lock.
          unsafe impl Send for Own {}
          static OWN: Mutex<Option<Own>> = Mutex::new(None);
@@ -10760,7 +11046,7 @@ index 8836ece..c046ef8 100644
          let mut own = OWN.lock().unwrap_or_else(|e| e.into_inner());
          if own.is_none() {
              let list = self.own_pair()?;
-@@ -9484,7 +9484,7 @@ impl Host {
+@@ -9543,7 +9543,7 @@ impl Host {
                  graphics.Signal(fence, sent)?;
                  self.card_sent(crate::queues::GRAPHICS);
                  fence.SetEventOnCompletion(sent, event)?;
@@ -10769,7 +11055,7 @@ index 8836ece..c046ef8 100644
                  wait_card(event, "a mip level read back");
                  Ok(())
              })()
-@@ -9522,7 +9522,7 @@ impl Host {
+@@ -9581,7 +9581,7 @@ impl Host {
      /// flights' own compare lists put them ([`Host::relay_card_inflight`]);
      /// only a landing that cannot take them from there fetches, as here.
      fn relay_card_back(&self, plans: &[&CardPlan], fetch: &mut Option<RelayFetch>) {
@@ -10778,7 +11064,7 @@ index 8836ece..c046ef8 100644
          if inflight_fetch() {
              let landed = self.relay_card_inflight(plans);
              inflight_tickets_landed(plans);
-@@ -9640,7 +9640,7 @@ impl Host {
+@@ -9699,7 +9699,7 @@ impl Host {
                  drop(order);
                  self.card_sent(crate::queues::GRAPHICS);
                  fence.SetEventOnCompletion(sent, event)?;
@@ -10787,7 +11073,7 @@ index 8836ece..c046ef8 100644
                  wait_card(event, "the relay's fetch");
                  drop(waiting);
                  Ok(after)
-@@ -9728,7 +9728,7 @@ impl Host {
+@@ -9787,7 +9787,7 @@ impl Host {
      /// the slots lands the old way for all its pieces, not only the ones
      /// left out.
      fn relay_card_inflight(&self, plans: &[&CardPlan]) -> bool {
@@ -10796,7 +11082,7 @@ index 8836ece..c046ef8 100644
          use std::sync::Arc;
          type Piece = (Arc<crate::shadow::Shadow>, usize, usize, usize, u64);
          let mut pieces: Vec<Piece> = Vec::new();
-@@ -9852,7 +9852,7 @@ impl Host {
+@@ -9911,7 +9911,7 @@ impl Host {
      /// bottom-of-pipe writes and the fence signals behind it. Title memory
      /// is complete before the title is told anything.
      fn relay_land(&self, items: Vec<Late>, fetch: &mut Option<RelayFetch>) {
@@ -10805,7 +11091,7 @@ index 8836ece..c046ef8 100644
          let landing = std::time::Instant::now();
          let _phase = crate::vmcalls::enter(crate::vmcalls::Phase::RelayLand);
          {
-@@ -10017,7 +10017,7 @@ impl Host {
+@@ -10076,7 +10076,7 @@ impl Host {
          submitted: &mut [u64; 2],
          seen: &mut std::collections::HashSet<(usize, usize, usize)>,
      ) {
@@ -10814,7 +11100,7 @@ index 8836ece..c046ef8 100644
          if plan.ranges.is_empty() {
              return;
          }
-@@ -10791,7 +10791,7 @@ impl Host {
+@@ -10850,7 +10850,7 @@ impl Host {
          if !late() {
              return;
          }
@@ -10823,7 +11109,7 @@ index 8836ece..c046ef8 100644
          let _phase = crate::vmcalls::enter(crate::vmcalls::Phase::RelayWait);
          relay_wait(why, |line| line.line.is_empty() && !line.settling);
      }
-@@ -11308,7 +11308,7 @@ impl Host {
+@@ -11367,7 +11367,7 @@ impl Host {
              working(was_working);
              return Some((submitted, sent));
          }
@@ -10832,7 +11118,7 @@ index 8836ece..c046ef8 100644
          #[cfg(feature = "diagnostics")]
          let groups: Vec<&[Option<ID3D12CommandList>]> = if timing_on() {
              firsts
-@@ -11327,7 +11327,7 @@ impl Host {
+@@ -11386,7 +11386,7 @@ impl Host {
          // Behind every copy the copy queue was sent so far, as above.
          self.behind_copies(crate::queues::GRAPHICS);
          for (i, group) in groups.iter().enumerate() {
@@ -10841,7 +11127,7 @@ index 8836ece..c046ef8 100644
              let started = std::time::Instant::now();
              // SAFETY: closed lists; the fence and event are ours.
              unsafe {
-@@ -11507,7 +11507,7 @@ impl Host {
+@@ -11566,7 +11566,7 @@ impl Host {
          None
      }
  
@@ -10850,7 +11136,7 @@ index 8836ece..c046ef8 100644
      /// it lies in (by the names we give them) or the title memory copy just
      /// below it; for each list that did not finish, the command it stopped
      /// at and what the draws and dispatches in flight there run (the whole
-@@ -11569,7 +11569,7 @@ impl Host {
+@@ -11628,7 +11628,7 @@ impl Host {
                  // (0x887A0004), which reads like the removal's reason: it is not.
                  Err(_) if !dred_on() => {
                      text.push_str(
@@ -10859,7 +11145,7 @@ index 8836ece..c046ef8 100644
                           each list stopped at and the faulting address)",
                      );
                      return text;
-@@ -11597,7 +11597,7 @@ impl Host {
+@@ -11656,7 +11656,7 @@ impl Host {
              if progress.is_empty() && fault_va.is_none() {
                  text.push_str(
                      "; no list was in flight and no page fault: the device was removed outside our command \
@@ -10868,7 +11154,7 @@ index 8836ece..c046ef8 100644
                  );
              }
              let mut plain = crumbs.pHeadAutoBreadcrumbNode;
-@@ -12275,7 +12275,7 @@ impl HostList {
+@@ -12334,7 +12334,7 @@ impl HostList {
      /// fills done on the card ([`fill_late`]), if it has any. What it
      /// reads goes into `noted`.
      fn prelude(&self, noted: &mut PreludeNotes) -> Option<ID3D12CommandList> {
@@ -10877,7 +11163,7 @@ index 8836ece..c046ef8 100644
          let fills = std::mem::take(&mut *self.card_fills.lock().unwrap_or_else(|e| e.into_inner()));
          noted.read.extend(fills.iter().map(|(_, _, shadow, _, _)| std::sync::Arc::as_ptr(shadow) as usize));
          if fills.is_empty() {
-@@ -12390,7 +12390,7 @@ impl HostList {
+@@ -12449,7 +12449,7 @@ impl HostList {
      }
  
      /// Records a title PIX `SetMarker` with UTF-16LE NUL-terminated `name`.
@@ -10886,7 +11172,7 @@ index 8836ece..c046ef8 100644
      /// with D3D12's `D3D12_AUTO_BREADCRUMB_OP_SETMARKER` breadcrumb history.
      pub(crate) fn pix_set_marker(&self, name: &str) {
          let notes = dred_on().then(|| self.notes.lock().unwrap_or_else(|e| e.into_inner()));
-@@ -13298,7 +13298,7 @@ impl HostList {
+@@ -13357,7 +13357,7 @@ impl HostList {
      fn run_deferred(&self, batch: &mut Batch) -> bool {
          #[cfg(feature = "diagnostics")]
          use crate::copystat::{C, add};
@@ -10895,7 +11181,7 @@ index 8836ece..c046ef8 100644
          #[cfg(feature = "diagnostics")]
          crate::texlevels::submitted(std::ptr::from_ref(self) as usize, started());
          let had_deferred = {
-@@ -13339,9 +13339,9 @@ impl HostList {
+@@ -13398,9 +13398,9 @@ impl HostList {
          }
          for step in &self.deferred().copies {
              // The profiler's zone of the step, by kind (fine zones).
@@ -10908,7 +11194,7 @@ index 8836ece..c046ef8 100644
                      Step::Copy(..) => at!("step: title buffer copy"),
                      Step::Fill(..) => at!("step: fill of upload memory"),
                      Step::Refresh(..) => at!("step: refresh"),
-@@ -13351,7 +13351,7 @@ impl HostList {
+@@ -13410,7 +13410,7 @@ impl HostList {
                      Step::GpuWrite(..) => at!("step: shader writes declared"),
                  })
              } else {
@@ -10917,7 +11203,7 @@ index 8836ece..c046ef8 100644
              };
              // Timed only where it is counted (the CPU's copies, fills and
              // steps of ours): most steps are refreshes and shader-write
-@@ -13582,7 +13582,7 @@ struct Gathered {
+@@ -13641,7 +13641,7 @@ struct Gathered {
      to: usize,
      /// The ranges to bring up to date exactly (`Step::Exact`).
      exact: Vec<(usize, usize)>,
@@ -10926,7 +11212,7 @@ index 8836ece..c046ef8 100644
      /// asked) and the exact ones (`crate::askwhy`), in order.
      #[cfg(feature = "diagnostics")]
      members: Vec<(usize, usize, Ask)>,
-@@ -13708,7 +13708,7 @@ impl Batch {
+@@ -13767,7 +13767,7 @@ impl Batch {
      }
  
      fn flush(&mut self) {
@@ -10935,7 +11221,7 @@ index 8836ece..c046ef8 100644
          self.index.clear();
          let _phase = crate::vmcalls::enter(if self.refreshes.len() >= WIDE_FROM {
              crate::vmcalls::Phase::RefreshWide
-@@ -13789,7 +13789,7 @@ impl Batch {
+@@ -13848,7 +13848,7 @@ impl Batch {
  /// tables to the region's end), which made copies run at 100-200 MB/s.
  #[track_caller]
  pub(crate) fn copy_mapped(dst: *mut u8, src: *const u8, len: usize, title_dst: bool) {
@@ -10944,7 +11230,7 @@ index 8836ece..c046ef8 100644
      // A title copy to or from a piece's address (`crate::pieces`) is made
      // on the card (`crate::list` `copy_owned`); here it is refused.
      if title_dst && (crate::pieces::holds(dst as u64, len as u64) || crate::pieces::holds(src as u64, len as u64)) {
-@@ -13863,7 +13863,7 @@ pub(crate) fn copy_mapped(dst: *mut u8, src: *const u8, len: usize, title_dst: b
+@@ -13922,7 +13922,7 @@ pub(crate) fn copy_mapped(dst: *mut u8, src: *const u8, len: usize, title_dst: b
  /// After a failed bulk read into host memory, skip contiguous holes. Never
  /// cache the query across copies: the title may remap the same address.
  fn read_sparse(src: *const u8, dst: *mut u8, len: usize) {
@@ -10953,7 +11239,7 @@ index 8836ece..c046ef8 100644
      use windows_sys::Win32::System::Memory::{
          MEM_COMMIT, MEMORY_BASIC_INFORMATION, PAGE_NOACCESS, VirtualQuery,
      };
-@@ -13953,7 +13953,7 @@ fn flights_of(line: &Line) -> Vec<&Flight> {
+@@ -14012,7 +14012,7 @@ fn flights_of(line: &Line) -> Vec<&Flight> {
  /// pipelines (the title's programs it binds, and of the layer's own passes
  /// the host ray-tracing builds and position copies) and, for the
  /// first `noted` flights in a diagnostics build, the commands it noted
@@ -10962,7 +11248,16 @@ index 8836ece..c046ef8 100644
  /// errors, else as warnings.
  fn say_flights(flights: &[&Flight], what: &str, noted: usize, error: bool) {
      macro_rules! say {
-@@ -14388,7 +14388,7 @@ struct Presenter {
+@@ -14454,7 +14454,7 @@ fn downscaled(output: (u32, u32), client: (u32, u32)) -> Option<(f64, f64, f64)>
+ fn oversized_generation_warning(output: (u32, u32), client: (u32, u32)) -> Option<String> {
+     let (kw, kh, surplus) = downscaled(output, client)?;
+     Some(format!(
+-        "frame generation is making {}x{} frames shown in a {}x{} window, which scales them down (to {:.0}% of their width and {:.0}% of their height): {:.0}% of each generated frame's pixels are made beyond what the window shows, and generating them can lower the frame rate instead of raising it. Set the output to the window's size: LARP_RESOLUTION={}x{} or the F10 Resolution row (#2445)",
++        "frame generation is making {}x{} frames shown in a {}x{} window, which scales them down (to {:.0}% of their width and {:.0}% of their height): {:.0}% of each generated frame's pixels are made beyond what the window shows, and generating them can lower the frame rate instead of raising it. Set the output to the window's size: NONBIGR_RESOLUTION={}x{} or the F10 Resolution row (#2445)",
+         output.0,
+         output.1,
+         client.0,
+@@ -14547,7 +14547,7 @@ struct Presenter {
      meter: Meter,
  }
  
@@ -10971,7 +11266,7 @@ index 8836ece..c046ef8 100644
  /// time and its share of counters, some of which the lines below take
  /// every second (`Second`) or every five (`Lines`, diagnostics builds).
  /// Each is read at every present and the difference plotted; a counter
-@@ -14411,7 +14411,7 @@ impl Plots {
+@@ -14570,7 +14570,7 @@ impl Plots {
  
      fn read() -> [u64; PLOTTED] {
          let mut v = [0; PLOTTED];
@@ -10980,7 +11275,7 @@ index 8836ece..c046ef8 100644
              return v;
          }
          v[0] = crate::draw::drawn();
-@@ -14440,7 +14440,7 @@ impl Plots {
+@@ -14599,7 +14599,7 @@ impl Plots {
  
      /// A frame was presented: its plots.
      fn frame(&mut self) {
@@ -10989,7 +11284,7 @@ index 8836ece..c046ef8 100644
              return;
          }
          let now = Plots::read();
-@@ -14448,28 +14448,28 @@ impl Plots {
+@@ -14607,28 +14607,28 @@ impl Plots {
          self.last = now;
          let at = std::time::Instant::now();
          if let Some(before) = self.at.replace(at) {
@@ -11038,7 +11333,7 @@ index 8836ece..c046ef8 100644
          }
      }
  
-@@ -14612,7 +14612,7 @@ impl Meter {
+@@ -14771,7 +14771,7 @@ impl Meter {
              self.intervals.push((now - before).as_micros().min(u128::from(u32::MAX)) as u32);
          }
          #[cfg(feature = "diagnostics")]
@@ -11047,7 +11342,7 @@ index 8836ece..c046ef8 100644
          #[cfg(feature = "diagnostics")]
          crate::copystat::presented();
          self.frames += 1;
-@@ -14910,6 +14910,17 @@ impl Meter {
+@@ -15069,6 +15069,17 @@ impl Meter {
              // Of every second since the last line, not the last one alone.
              let (fps, ms, [cpu, gpu, copy_ms, copy_mb, back_ms, back_mb, draws, dropped, indirect], busy) =
                  std::mem::take(&mut self.headline).figures();
@@ -11065,7 +11360,7 @@ index 8836ece..c046ef8 100644
              tracing::info!(
                  "{fps:.1} fps, {ms:.1} ms/frame ({cpu:.1} ms preparing: copies {copy_ms:.1} ms {copy_mb:.1} MB; {gpu:.1} ms \
                   on the GPU; {back_ms:.1} ms copying back {back_mb:.1} MB), {draws:.0} draws/frame; dropped per frame: \
-@@ -14950,9 +14961,15 @@ impl Meter {
+@@ -15109,9 +15120,15 @@ impl Meter {
              buffer.truncate(n.max(0) as usize);
              self.caption = Some(buffer);
          }
@@ -11084,7 +11379,7 @@ index 8836ece..c046ef8 100644
          text.push(0);
          // Setting the text waits for the window's thread (a title thread,
          // which may not pump for a while), so a thread of ours does it and
-@@ -14962,7 +14979,7 @@ impl Meter {
+@@ -15121,7 +15138,7 @@ impl Meter {
          *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some((hwnd.0 as usize, text));
          SETTER.call_once(|| {
              let _ = std::thread::Builder::new()
@@ -11093,7 +11388,7 @@ index 8836ece..c046ef8 100644
                  .spawn(|| {
                      loop {
                          let next = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take();
-@@ -14980,10 +14997,10 @@ impl Meter {
+@@ -15139,10 +15156,10 @@ impl Meter {
  }
  
  /// The release this executable was built as, for the window's caption and the log: what
@@ -11106,7 +11401,7 @@ index 8836ece..c046ef8 100644
          Some(name) if !name.trim().is_empty() => name.trim(),
          _ => "dev",
      }
-@@ -15147,7 +15164,7 @@ mod meter_tests {
+@@ -15306,7 +15323,7 @@ mod meter_tests {
              CreateWindowExW(
                  WINDOW_EX_STYLE(0),
                  windows::core::w!("STATIC"),
@@ -11115,7 +11410,7 @@ index 8836ece..c046ef8 100644
                  WINDOW_STYLE(0),
                  0,
                  0,
-@@ -15180,7 +15197,7 @@ mod meter_tests {
+@@ -15339,7 +15356,7 @@ mod meter_tests {
      }
  
      /// Set, to the test's name, in the process [`alone`] starts.
@@ -11124,7 +11419,7 @@ index 8836ece..c046ef8 100644
  
      /// Runs `body` as the only test of a process of its own: the test
      /// binary started again for the test `name` of this module, so that no
-@@ -15389,7 +15406,7 @@ mod meter_tests {
+@@ -15548,7 +15565,7 @@ mod meter_tests {
  
      /// Set in the process [`a_debug_second_leaves_the_host_uncreated`]
      /// starts again for itself.
@@ -11133,7 +11428,7 @@ index 8836ece..c046ef8 100644
  
      /// A logged second at debug level, with the card's times asked for,
      /// creates no host device: its lines read the card's figures only from
-@@ -15411,7 +15428,7 @@ mod meter_tests {
+@@ -15570,7 +15587,7 @@ mod meter_tests {
              // The second was logged at debug level, with the card's times.
              let lines = texts(&lines.lock().unwrap());
              line(&lines, "indirect mesh dispatches: ");
@@ -11142,7 +11437,7 @@ index 8836ece..c046ef8 100644
              assert!(budget.starts_with("; the card's budget: "), "{budget}");
              assert!(
                  HOST.get().is_none(),
-@@ -15426,7 +15443,7 @@ mod meter_tests {
+@@ -15585,7 +15602,7 @@ mod meter_tests {
                  "--test-threads=1",
              ])
              .env(UNCREATED_CHILD, "1")
@@ -11151,7 +11446,7 @@ index 8836ece..c046ef8 100644
              .output()
              .expect("the test binary started again");
          let said = format!(
-@@ -16804,7 +16821,7 @@ impl Host {
+@@ -16963,7 +16980,7 @@ impl Host {
          over: &[std::sync::Arc<crate::resource::HostTexture>],
          frame: u64,
      ) -> Option<bool> {
@@ -11160,7 +11455,7 @@ index 8836ece..c046ef8 100644
          let texture = &shown.texture;
          // SAFETY: a live resource.
          let desc = unsafe { texture.GetDesc() };
-@@ -16831,7 +16848,7 @@ impl Host {
+@@ -16990,7 +17007,7 @@ impl Host {
              .collect();
          let own = (desc.Width as u32, desc.Height);
          let (width, height) = crate::output_mode::for_planes(own, over.iter().map(|p| (p.2, p.3)));
@@ -11169,7 +11464,7 @@ index 8836ece..c046ef8 100644
              static FIRST: std::sync::Once = std::sync::Once::new();
              FIRST.call_once(|| println!("resolution     title presented a {}x{} primary plane", own.0, own.1));
          }
-@@ -16918,7 +16935,7 @@ impl Host {
+@@ -17081,7 +17098,7 @@ impl Host {
          let read_now = crate::capture::wanted(frame) || crate::capture::listed(frame);
          let laid: Vec<crate::dlssfg::Over> = over.iter().map(|plane| (plane.0, plane.1)).collect();
          // Streamline's frame generation (`crate::slfg`): the swap chain is
@@ -11178,7 +11473,7 @@ index 8836ece..c046ef8 100644
          let streamline = crate::slfg::live();
          if !streamline
              && crate::dlssfg::present(self, &p.swap_chain, shown, &laid, [own.0, own.1], [width, height], format, read_now)
-@@ -17039,7 +17056,7 @@ impl Host {
+@@ -17202,7 +17219,7 @@ impl Host {
                  crate::capture::save_read_back(frame, &buffer, &footprint);
              }
              {
@@ -11187,7 +11482,7 @@ index 8836ece..c046ef8 100644
                  let called = std::time::Instant::now();
                  if streamline {
                      crate::slfg::before_present(crate::reflex::presenting(), [width, height]);
-@@ -17084,7 +17101,7 @@ impl Host {
+@@ -17247,7 +17264,7 @@ impl Host {
                      std::mem::size_of::<windows::core::BOOL>() as u32,
                  )
              });
@@ -11196,7 +11491,7 @@ index 8836ece..c046ef8 100644
                  .ok()
                  .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"));
              // Also disable ALLOW_TEARING automatically if swap chain exceeds monitor resolution
-@@ -17164,10 +17181,10 @@ impl Host {
+@@ -17343,10 +17360,10 @@ impl Host {
                  tracing::warn!(error = %e, "window: DXGI still handles Alt+Enter (its full-screen state shows nothing)");
              }
              SHOWN_IN.store(hwnd.0 as usize, Ordering::Release);
@@ -11209,7 +11504,7 @@ index 8836ece..c046ef8 100644
                  .or_else(|_| std::env::var("DARNER_DISPLAY_MODE"))
                  .unwrap_or_default()
                  .trim()
-@@ -17475,6 +17492,19 @@ impl Host {
+@@ -17654,6 +17671,19 @@ impl Host {
          })
      }
  
@@ -11229,7 +11524,7 @@ index 8836ece..c046ef8 100644
      /// Both of the system's memory groups for this process, in bytes: for
      /// the card's own memory and then for the PC's memory shared with the
      /// card, the budget, the use, what could still be reserved and what
-@@ -17616,7 +17646,7 @@ impl Host {
+@@ -17795,7 +17825,7 @@ impl Host {
  
      /// [`Host::card_mapped_buffer`], with `uav` one shaders may also write
      /// (unordered access). Uses `D3D12_HEAP_TYPE_GPU_UPLOAD` when advertised,
@@ -11238,7 +11533,7 @@ index 8836ece..c046ef8 100644
      /// discrete NVIDIA cards whose BAR1 exceeds 256 MiB (e.g. RTX 20 Turing
      /// with expanded BAR1 or Windows 10 / pre-24H2 RTX 30/40/50 with ReBAR).
      pub(crate) fn card_mapped_buffer_as(
-@@ -17934,7 +17964,7 @@ impl Host {
+@@ -18113,7 +18143,7 @@ impl Host {
  
  /// For adapters without device-removed data (the software one): the last
  /// commands each list of the failed submission noted (with
@@ -11247,7 +11542,7 @@ index 8836ece..c046ef8 100644
  fn last_notes(runs: &[&HostList]) -> String {
      let mut text = String::new();
      for (i, r) in runs.iter().enumerate() {
-@@ -18026,7 +18056,7 @@ pub(crate) fn transition(
+@@ -18205,7 +18235,7 @@ pub(crate) fn transition(
  fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
      let (sender, receiver) = std::sync::mpsc::channel();
      std::thread::Builder::new()
@@ -11256,7 +11551,7 @@ index 8836ece..c046ef8 100644
          .spawn(move || {
              let made = make_window(width, height);
              let ok = made.is_ok();
-@@ -18042,7 +18072,7 @@ fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
+@@ -18221,7 +18251,7 @@ fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
      Ok(HWND(hwnd as *mut _))
  }
  
@@ -11265,7 +11560,7 @@ index 8836ece..c046ef8 100644
  /// consume Win32 messages delivered to the host presenter window.
  pub type WindowMessageHandler = fn(*mut std::ffi::c_void, u32, usize, isize) -> bool;
  
-@@ -18111,7 +18141,7 @@ extern "system" fn window_proc(
+@@ -18290,7 +18320,7 @@ extern "system" fn window_proc(
      unsafe { DefWindowProcW(hwnd, message, wparam, lparam) }
  }
  
@@ -11274,7 +11569,7 @@ index 8836ece..c046ef8 100644
  /// ours), before anything else sees `message`: true if it is Alt+Enter in
  /// the window the picture is shown in, which then goes no further. The key
  /// switches that window between how it was and a borderless window over
-@@ -18124,7 +18154,7 @@ extern "system" fn window_proc(
+@@ -18303,7 +18333,7 @@ extern "system" fn window_proc(
  const WM_APP_BORDERLESS: u32 = 0x8000 + 0x4C;
  
  /// What the layer does after Alt+Enter switched the shown window, given
@@ -11283,7 +11578,7 @@ index 8836ece..c046ef8 100644
  /// menu's row shows it and the next start opens in it). Only the key calls
  /// it: the menu's own switch ([`set_borderless`]) and the start's do not.
  static ON_ALT_ENTER: OnceLock<fn(bool)> = OnceLock::new();
-@@ -18248,10 +18278,10 @@ static WINDOWED: Mutex<Option<Windowed>> = Mutex::new(None);
+@@ -18427,10 +18457,10 @@ static WINDOWED: Mutex<Option<Windowed>> = Mutex::new(None);
  /// monitor ([`Borderless::stays_short`]).
  #[derive(Clone, Copy)]
  struct Borderless {
@@ -11297,7 +11592,7 @@ index 8836ece..c046ef8 100644
      composed: bool,
      /// Running under Wine ([`on_wine`]).
      wine: bool,
-@@ -18307,9 +18337,9 @@ fn switch_borderless(hwnd: HWND) {
+@@ -18486,9 +18516,9 @@ fn switch_borderless(hwnd: HWND) {
          SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style & !edges);
          let m = monitor.rcMonitor;
          // Only trim 1px off borderless height when the swap chain exceeds the monitor's
@@ -11309,7 +11604,7 @@ index 8836ece..c046ef8 100644
          // Never under Wine, where the trim stops the window counting as full-screen
          // ([`Borderless::stays_short`]); the three switches are then ignored.
          let env_on = |name: &str| {
-@@ -18318,10 +18348,10 @@ fn switch_borderless(hwnd: HWND) {
+@@ -18497,10 +18527,10 @@ fn switch_borderless(hwnd: HWND) {
                  .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"))
          };
          let composed = OVERSIZED_SWAPCHAIN.load(Ordering::Relaxed)
@@ -11323,7 +11618,7 @@ index 8836ece..c046ef8 100644
              composed,
              wine: on_wine(),
          }
-@@ -18550,7 +18580,7 @@ mod presenter_window_proc_tests {
+@@ -18729,7 +18759,7 @@ mod presenter_window_proc_tests {
  }
  
  fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
@@ -11332,7 +11627,7 @@ index 8836ece..c046ef8 100644
      // SAFETY: registers our class once and creates a window of it.
      unsafe {
          let instance = GetModuleHandleW(None)?;
-@@ -18573,7 +18603,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
+@@ -18752,7 +18782,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
          CreateWindowExW(
              WINDOW_EX_STYLE(0),
              CLASS,
@@ -11341,7 +11636,7 @@ index 8836ece..c046ef8 100644
              WS_OVERLAPPEDWINDOW | WS_VISIBLE,
              CW_USEDEFAULT,
              CW_USEDEFAULT,
-@@ -18775,11 +18805,11 @@ pub(crate) mod wait_test_support;
+@@ -18954,11 +18984,11 @@ pub(crate) mod wait_test_support;
  mod switch_tests {
      /// Set in the process [`child`] starts, to what that process expects
      /// the switches to read as: `on` or `off`.
@@ -11355,7 +11650,7 @@ index 8836ece..c046ef8 100644
  
      /// Starts this test binary again for this test, with every switch set to
      /// `value`, and returns what it printed if it passed.
-@@ -18817,12 +18847,12 @@ mod switch_tests {
+@@ -18996,12 +19026,12 @@ mod switch_tests {
      fn set_switches_read_by_their_words() {
          match std::env::var(EXPECT).as_deref() {
              Ok("on") => {
@@ -11372,7 +11667,7 @@ index 8836ece..c046ef8 100644
              }
              Ok(other) => panic!("{EXPECT} is {other:?}"),
              Err(_) => {
-@@ -18842,10 +18872,10 @@ mod switch_tests {
+@@ -19021,10 +19051,10 @@ mod switch_tests {
  #[cfg(test)]
  mod timing_switch_tests {
      /// Set in the process [`child`] starts, to what that process expects
@@ -11386,7 +11681,7 @@ index 8836ece..c046ef8 100644
      /// set to `value` (the switch is read once per process, so each value is
      /// tried in a process of its own), and returns what it printed if it
      /// did not pass.
-@@ -18857,7 +18887,7 @@ mod timing_switch_tests {
+@@ -19036,7 +19066,7 @@ mod timing_switch_tests {
                  "--test-threads=1",
              ])
              .env(EXPECT, expect)
@@ -11395,7 +11690,7 @@ index 8836ece..c046ef8 100644
              .output()
              .expect("the test binary started again");
          let said = format!(
-@@ -18873,7 +18903,7 @@ mod timing_switch_tests {
+@@ -19052,7 +19082,7 @@ mod timing_switch_tests {
          }
      }
  
@@ -16400,13 +16695,13 @@ index 97f99ca..b394f23 100644
      let lookup = |cache: &Cache, container: &[u8], translate: fn(&[u8]) -> Result<HostShader, String>| {
          let build = build();
 diff --git a/crates/larp-gpu/src/shader_replace.rs b/crates/nonbigr-gpu/src/shader_replace.rs
-similarity index 95%
+similarity index 94%
 rename from crates/larp-gpu/src/shader_replace.rs
 rename to crates/nonbigr-gpu/src/shader_replace.rs
-index 0ccf1ac..88adfeb 100644
+index 618ed69..5eef95e 100644
 --- a/crates/larp-gpu/src/shader_replace.rs
 +++ b/crates/nonbigr-gpu/src/shader_replace.rs
-@@ -1,12 +1,12 @@
+@@ -1,14 +1,14 @@
  //! Our own compiled shaders in place of the translator's output, chosen by
  //! the title program's hash (the binding contract: `shaders/replace/README.md`).
  //!
@@ -16415,13 +16710,15 @@ index 0ccf1ac..88adfeb 100644
  //! set, else the first that exists of `shader-replace` in the executable's
  //! folder (a distribution's layout), then the build tree's
  //! `target\shader-replace`, where the build compiles the replacements
- //! ([`candidates`] lists them).
+ //! ([`candidates`] lists them). The folder taken is logged, with any other set
+ //! that exists beside it, so a package's older shaders shadowing a local build
+ //! are visible instead of inferred (#2918).
 -//! `larp run` and `translate` stop at their start, with the folders
 +//! `nonbigr run` and `translate` stop at their start, with the folders
  //! they looked for, when none is found or it cannot be read ([`open`]):
  //! the programs the layer runs are those with their replacements.
  //!
-@@ -44,12 +44,12 @@ use std::path::{Path, PathBuf};
+@@ -46,12 +46,12 @@ use std::path::{Path, PathBuf};
  use std::sync::OnceLock;
  use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
  
@@ -16437,7 +16734,7 @@ index 0ccf1ac..88adfeb 100644
  
  /// The stages a replacement can be for, as the layer names them.
  const STAGES: [(&str, ShaderKind); 4] = [
-@@ -263,7 +263,7 @@ fn entry(hash: &str, stage: &str) -> Option<&'static File> {
+@@ -265,7 +265,7 @@ fn entry(hash: &str, stage: &str) -> Option<&'static File> {
  }
  
  fn pick_heap_variant(file: &File) -> Option<&File> {
@@ -16446,7 +16743,7 @@ index 0ccf1ac..88adfeb 100644
          return file.wide.as_deref();
      }
      Some(file)
-@@ -274,7 +274,7 @@ fn file(hash: &str, stage: &str) -> Option<&'static File> {
+@@ -276,7 +276,7 @@ fn file(hash: &str, stage: &str) -> Option<&'static File> {
      entry(hash, stage).and_then(pick_heap_variant)
  }
  
@@ -16455,7 +16752,7 @@ index 0ccf1ac..88adfeb 100644
  /// `translate`, before any program is translated; each stops on the error,
  /// which names the folders looked for.
  pub fn open() -> Result<(), String> {
-@@ -282,7 +282,7 @@ pub fn open() -> Result<(), String> {
+@@ -284,7 +284,7 @@ pub fn open() -> Result<(), String> {
          .get_or_init(|| {
              if switched_off() {
                  tracing::info!(
@@ -16464,7 +16761,7 @@ index 0ccf1ac..88adfeb 100644
                  );
                  return Ok(HashMap::new());
              }
-@@ -297,25 +297,25 @@ pub fn open() -> Result<(), String> {
+@@ -299,25 +299,25 @@ pub fn open() -> Result<(), String> {
          .map_err(Clone::clone)
  }
  
@@ -16496,7 +16793,7 @@ index 0ccf1ac..88adfeb 100644
  /// (the default folders are looked for, as when it is unset).
  fn named_folder(value: &std::ffi::OsStr) -> Option<PathBuf> {
      match value.to_str() {
-@@ -337,11 +337,11 @@ pub(super) fn missing_wide_variants() -> usize {
+@@ -339,11 +339,11 @@ pub(super) fn missing_wide_variants() -> usize {
          .map_or(0, |files| files.values().filter(|file| file.wide.is_none()).count())
  }
  
@@ -16510,16 +16807,16 @@ index 0ccf1ac..88adfeb 100644
          return Ok(dir);
      }
      let exe = std::env::current_exe()
-@@ -351,7 +351,7 @@ fn folder() -> Result<PathBuf, String> {
-     first_folder(&looked).ok_or_else(|| {
+@@ -353,7 +353,7 @@ fn folder() -> Result<PathBuf, String> {
+     let taken = first_folder(&looked).ok_or_else(|| {
          let looked: Vec<String> = looked.iter().map(|d| d.display().to_string()).collect();
          format!(
 -            "no replacement shaders: none of these folders exists: {} (LARP_SHADER_REPLACE=<folder> names another)",
 +            "no replacement shaders: none of these folders exists: {} (NONBIGR_SHADER_REPLACE=<folder> names another)",
              looked.join(", ")
          )
-     })
-@@ -557,7 +557,7 @@ fn nothing_usable(usable: usize, names: &[String]) -> Option<String> {
+     })?;
+@@ -596,7 +596,7 @@ fn nothing_usable(usable: usize, names: &[String]) -> Option<String> {
          )
      } else {
          "no usable replacement in the folder: every program runs as translated, and ray traced shadows and \
@@ -16528,7 +16825,7 @@ index 0ccf1ac..88adfeb 100644
              .to_owned()
      })
  }
-@@ -577,7 +577,7 @@ fn a_folder_of_sources_or_of_nothing_is_warned_about_and_a_usable_one_is_not() {
+@@ -616,7 +616,7 @@ fn a_folder_of_sources_or_of_nothing_is_warned_about_and_a_usable_one_is_not() {
  #[cfg(test)]
  #[test]
  fn a_folder_of_hlsl_sources_reads_as_nothing_usable_and_its_names_give_the_hint() {
@@ -16537,7 +16834,7 @@ index 0ccf1ac..88adfeb 100644
      std::fs::create_dir_all(&dir).unwrap();
      for name in ["002e93a6cc2aa355.compute.hlsl", "02737aba304c298a.compute.HLSL", "002e93a6cc2aa355.compute.views"] {
          std::fs::write(dir.join(name), b"// source, not a container").unwrap();
-@@ -721,7 +721,7 @@ fn load(path: &Path) -> Result<((String, &'static str), File), String> {
+@@ -760,7 +760,7 @@ fn load(path: &Path) -> Result<((String, &'static str), File), String> {
          return Err("it has a root signature of its own (RTS0); the host's is made from the translation".to_owned());
      }
      let bindings = bindings(&c)?;
@@ -16546,7 +16843,7 @@ index 0ccf1ac..88adfeb 100644
      let digest_set = bytes[4..20] != digest;
      if digest_set {
          bytes[4..20].copy_from_slice(&digest);
-@@ -899,7 +899,7 @@ enum NvidiaShadowPolicy {
+@@ -938,7 +938,7 @@ enum NvidiaShadowPolicy {
  ///   (#249/#230/#520/#750); it automatically selects the `-Od` sidecar (falling back to
  ///   `SkipMissingOd` if `nvidia-od/` is absent).
  /// - Ada/Ampere/Turing (`#1201`) keep the `-O3` replacement so blocky shadows do not regress.
@@ -16555,16 +16852,25 @@ index 0ccf1ac..88adfeb 100644
  fn nvidia_shadow_policy(
      hash: &str,
      stage: &str,
-@@ -940,14 +940,14 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static
+@@ -973,7 +973,7 @@ fn nvidia_shadow_policy(
+ }
+ 
+ /// Reads NVIDIA driver/Blackwell metadata only if the host D3D12 device is
+-/// already initialized. Offline `larp translate` runs without a host device and
++/// already initialized. Offline `nonbigr translate` runs without a host device and
+ /// must not lazily initialize D3D12 here, because host creation mutates the
+ /// process-wide `HOST_MAX_WAVE` mid-run (#3238).
+ fn initialized_nvidia_shadow_info<T>(
+@@ -993,14 +993,14 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static
      let base = entry(hash, stage)?;
      let o3_variant = pick_heap_variant(base);
      let od_variant = base.od.as_deref().and_then(pick_heap_variant);
 -    let env = std::env::var("LARP_NVIDIA_SHADOW_REPLACE").ok();
 +    let env = std::env::var("NONBIGR_NVIDIA_SHADOW_REPLACE").ok();
      let file = if stage == "compute" && hash == "191ecaed66eea3b1" {
-         let host_info = crate::host::host();
-         let ver = host_info.and_then(|h| h.nvidia_driver_version());
-         let blackwell = host_info.is_some_and(|h| h.is_nvidia_blackwell());
+         let (ver, blackwell) = initialized_nvidia_shadow_info(crate::host::host_cell(), |h| {
+             (h.nvidia_driver_version(), h.is_nvidia_blackwell())
+         });
          match nvidia_shadow_policy(hash, stage, env.as_deref(), ver, blackwell, od_variant.is_some()) {
              NvidiaShadowPolicy::SkipByOverride => {
 -                tracing::warn!(hash, "shader replacement skipped by LARP_NVIDIA_SHADOW_REPLACE override");
@@ -16572,7 +16878,7 @@ index 0ccf1ac..88adfeb 100644
                  return None;
              }
              NvidiaShadowPolicy::SkipMissingOd => {
-@@ -955,7 +955,7 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static
+@@ -1008,7 +1008,7 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static
                      tracing::warn!(
                          hash,
                          driver = format_args!("{}.{:02}", version / 100, version % 100),
@@ -16581,7 +16887,7 @@ index 0ccf1ac..88adfeb 100644
                      );
                  } else {
                      tracing::warn!(hash, "shader replacement skipped (nvidia-od sidecar missing)");
-@@ -980,7 +980,7 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static
+@@ -1033,7 +1033,7 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static
                      tracing::warn!(
                          hash,
                          stage,
@@ -16590,7 +16896,7 @@ index 0ccf1ac..88adfeb 100644
                      );
                  }
                  o3_variant?
-@@ -1026,12 +1026,12 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static
+@@ -1079,12 +1079,12 @@ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static
      host.half_accesses = 0;
      // And it takes every entry of its tables as a view's slot alone: none
      // is named by its bytes' place for it
@@ -16605,7 +16911,7 @@ index 0ccf1ac..88adfeb 100644
          .collect::<std::collections::BTreeSet<_>>()
          .into_iter()
          .collect();
-@@ -1105,7 +1105,7 @@ pub fn without_translation(hash: &str, stage: &str, native: &NativeProgram) -> O
+@@ -1158,7 +1158,7 @@ pub fn without_translation(hash: &str, stage: &str, native: &NativeProgram) -> O
          tracing::warn!(hash, stage, file = %file.path.display(), "shader replacement refused: {why}");
          None
      };
@@ -16614,7 +16920,7 @@ index 0ccf1ac..88adfeb 100644
          return refuse("the program does not translate and has a spilled user-data table".to_owned());
      }
      let mut host = HostShader {
-@@ -1233,7 +1233,7 @@ mod tests {
+@@ -1286,7 +1286,7 @@ mod tests {
          use std::path::Path;
          let repo = Path::new("repo");
          let target = repo.join("target");
@@ -16623,7 +16929,7 @@ index 0ccf1ac..88adfeb 100644
          // writes target\shader-replace, one level up.
          let plain = target.join("release");
          assert_eq!(
-@@ -1244,7 +1244,7 @@ mod tests {
+@@ -1297,7 +1297,7 @@ mod tests {
                  repo.join("shader-replace"),
              ]
          );
@@ -16632,7 +16938,7 @@ index 0ccf1ac..88adfeb 100644
          // two levels up, as before, and not target\<target>\shader-replace,
          // which the build never writes.
          let explicit = target.join("x86_64-pc-windows-msvc").join("release");
-@@ -1254,7 +1254,7 @@ mod tests {
+@@ -1307,7 +1307,7 @@ mod tests {
      #[test]
      fn a_stale_target_triple_shader_replace_does_not_win_over_the_build_output() {
          let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -16641,7 +16947,31 @@ index 0ccf1ac..88adfeb 100644
          let triple = repo.join("target").join("x86_64-pc-windows-msvc");
          let built = repo.join("target").join("shader-replace");
          std::fs::create_dir_all(triple.join("shader-replace")).unwrap();
-@@ -1329,10 +1329,10 @@ mod env_tests {
+@@ -1321,11 +1321,11 @@ mod tests {
+     #[test]
+     fn the_sets_that_lose_or_are_never_searched_are_named_and_the_taken_one_is_not() {
+         let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+-        let root = std::env::temp_dir().join(format!("larp-shader-replace-others-{}-{unique}", std::process::id()));
++        let root = std::env::temp_dir().join(format!("nonbigr-shader-replace-others-{}-{unique}", std::process::id()));
+         let repo = root.join("repo");
+-        let package_bin = root.join("Larp").join("bin");
++        let package_bin = root.join("NonbigR").join("bin");
+         let packaged = package_bin.join("shader-replace");
+-        let sibling = root.join("Larp").join("shader-replace");
++        let sibling = root.join("NonbigR").join("shader-replace");
+         let built = repo.join("target").join("shader-replace");
+         std::fs::create_dir_all(&packaged).unwrap();
+         std::fs::create_dir_all(&sibling).unwrap();
+@@ -1353,7 +1353,7 @@ mod tests {
+     #[test]
+     fn no_set_that_exists_is_reported_as_none() {
+         let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+-        let root = std::env::temp_dir().join(format!("larp-shader-replace-none-{}-{unique}", std::process::id()));
++        let root = std::env::temp_dir().join(format!("nonbigr-shader-replace-none-{}-{unique}", std::process::id()));
+         std::fs::create_dir_all(&root).unwrap();
+         let looked = vec![root.join("bin").join("shader-replace"), root.join("target").join("shader-replace")];
+         let taken = super::first_folder(&looked);
+@@ -1460,10 +1460,10 @@ mod env_tests {
  
      #[test]
      fn a_named_folder_is_taken_without_the_spaces_around_it() {
@@ -18644,9 +18974,21 @@ index 9b98751..ed41a23 100644
  extern "system" fn take_screenshot(_: This, _user: *const c_void, _result: *mut c_void) -> HRESULT {
      tracing::debug!("screenshot: not taken");
 diff --git a/crates/larp-hle/src/modules/dsp.rs b/crates/nonbigr-hle/src/modules/dsp.rs
-similarity index 100%
+similarity index 99%
 rename from crates/larp-hle/src/modules/dsp.rs
 rename to crates/nonbigr-hle/src/modules/dsp.rs
+index a92113a..69a995b 100644
+--- a/crates/larp-hle/src/modules/dsp.rs
++++ b/crates/nonbigr-hle/src/modules/dsp.rs
+@@ -53,7 +53,7 @@ fn reverb_enabled_value(value: Option<&str>) -> bool {
+ fn reverb_enabled() -> bool {
+     static ENABLED: OnceLock<bool> = OnceLock::new();
+     *ENABLED.get_or_init(|| {
+-        let enabled = reverb_enabled_value(std::env::var("LARP_DSP_REVERB").ok().as_deref());
++        let enabled = reverb_enabled_value(std::env::var("NONBIGR_DSP_REVERB").ok().as_deref());
+         if !enabled {
+             tracing::info!("audio DSP: CPU convolution reverb disabled; passing dry input through");
+         }
 diff --git a/crates/larp-hle/src/modules/dsp/convolution.rs b/crates/nonbigr-hle/src/modules/dsp/convolution.rs
 similarity index 100%
 rename from crates/larp-hle/src/modules/dsp/convolution.rs
@@ -21721,7 +22063,7 @@ diff --git a/crates/larp-hle/src/settings.rs b/crates/nonbigr-hle/src/settings.r
 similarity index 92%
 rename from crates/larp-hle/src/settings.rs
 rename to crates/nonbigr-hle/src/settings.rs
-index 57fdc55..b9518ad 100644
+index 4cd2de8..2d1649b 100644
 --- a/crates/larp-hle/src/settings.rs
 +++ b/crates/nonbigr-hle/src/settings.rs
 @@ -1,4 +1,4 @@
@@ -21741,7 +22083,7 @@ index 57fdc55..b9518ad 100644
  mod file;
 @@ -28,8 +28,8 @@ use std::path::{Path, PathBuf};
  use std::sync::Mutex;
- use std::sync::atomic::{AtomicBool, Ordering};
+ use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicUsize, Ordering};
  
 -use larp_game::hooks::SettingsManager;
 -use larp_game::settings::{BLOCK_SIZE, Kind, SETTINGS, Setting, Target, When, size, size_of};
@@ -21792,7 +22134,16 @@ index 57fdc55..b9518ad 100644
                  match self.title {
                      Some(v) => format!("{title_word} ({})", self.number(v)),
                      None => title_word.to_owned(),
-@@ -225,7 +225,7 @@ fn parse(s: &Setting, value: &str) -> Option<Pick> {
+@@ -169,7 +169,7 @@ static LIVE: AtomicBool = AtomicBool::new(false);
+ /// [`lod_scale_once`] puts the asked value back.
+ static LOD_WANT: AtomicU32 = AtomicU32::new(0);
+ /// Where the title keeps that scale in the image (the table's global; `0`
+-/// until `apps/larp` `hooks.rs` `lod_scale` installed it).
++/// until `apps/nonbigr-runtime` `hooks.rs` `lod_scale` installed it).
+ static LOD_SCALE_AT: AtomicUsize = AtomicUsize::new(0);
+ /// Corrections said so far, to the log's sixteen lines a run.
+ static LOD_SAID: AtomicU8 = AtomicU8::new(0);
+@@ -239,7 +239,7 @@ fn parse(s: &Setting, value: &str) -> Option<Pick> {
  fn env(s: &Setting) -> Option<(String, f64)> {
      let var = s.env?;
      let text = if matches!(s.target, Target::OutputSize { .. }) {
@@ -21801,7 +22152,7 @@ index 57fdc55..b9518ad 100644
              .into_iter()
              .find_map(|name| std::env::var(name).ok())?
      } else {
-@@ -250,7 +250,7 @@ fn env(s: &Setting) -> Option<(String, f64)> {
+@@ -264,7 +264,7 @@ fn env(s: &Setting) -> Option<(String, f64)> {
              .map(f64::from),
          // One of the option's own values, by its text, or its number; off
          // (`off` or `0`) also leaves the title's upscaler unhooked
@@ -21810,7 +22161,7 @@ index 57fdc55..b9518ad 100644
          Target::Upscaler | Target::FrameGenerator => match text.trim() {
              "0" if s.target == Target::Upscaler => Some(0.0),
              "1" => Some(1.0),
-@@ -304,7 +304,7 @@ fn env(s: &Setting) -> Option<(String, f64)> {
+@@ -318,7 +318,7 @@ fn env(s: &Setting) -> Option<(String, f64)> {
              if trimmed.eq_ignore_ascii_case("auto") || trimmed.eq_ignore_ascii_case("system") {
                  Some(-1.0)
              } else {
@@ -21819,7 +22170,7 @@ index 57fdc55..b9518ad 100644
                      .and_then(|tag| s.choices.iter().find(|c| c.text.eq_ignore_ascii_case(tag)))
                      .map(|c| c.value)
              }
-@@ -322,7 +322,7 @@ fn env(s: &Setting) -> Option<(String, f64)> {
+@@ -336,7 +336,7 @@ fn env(s: &Setting) -> Option<(String, f64)> {
  /// Gives the layer the value of one of its own options that takes effect
  /// while the title runs (`None`: its default); nothing for the others.
  fn ours(target: Target, value: Option<f64>) {
@@ -21828,7 +22179,7 @@ index 57fdc55..b9518ad 100644
      match target {
          Target::Reflex => reflex::set(match value {
              Some(0.0) => Mode::Off,
-@@ -330,17 +330,17 @@ fn ours(target: Target, value: Option<f64>) {
+@@ -344,17 +344,17 @@ fn ours(target: Target, value: Option<f64>) {
              _ => Mode::On,
          }),
          Target::FrameGeneration => {
@@ -21856,7 +22207,7 @@ index 57fdc55..b9518ad 100644
          Target::FirstPerson => crate::firstperson::set(value == Some(1.0)),
          Target::Language => {
              const LANG_TAGS: [&str; 11] =
-@@ -349,7 +349,7 @@ fn ours(target: Target, value: Option<f64>) {
+@@ -363,7 +363,7 @@ fn ours(target: Target, value: Option<f64>) {
                  Some(v) if v >= 0.0 => LANG_TAGS.get(v as usize).copied(),
                  _ => None,
              };
@@ -21865,7 +22216,7 @@ index 57fdc55..b9518ad 100644
          }
          Target::Field { .. } | Target::OutputSize { .. } => {}
      }
-@@ -357,7 +357,7 @@ fn ours(target: Target, value: Option<f64>) {
+@@ -371,7 +371,7 @@ fn ours(target: Target, value: Option<f64>) {
  
  fn display_choice(target: Target, text: &str) -> String {
      if target == Target::Language {
@@ -21874,7 +22225,7 @@ index 57fdc55..b9518ad 100644
      }
      let key = match text {
          "off" => Some("menu.choice.off"),
-@@ -379,22 +379,22 @@ fn display_choice(target: Target, text: &str) -> String {
+@@ -393,22 +393,22 @@ fn display_choice(target: Target, text: &str) -> String {
          "auto" => Some("menu.choice.auto"),
          _ => None,
      };
@@ -21906,7 +22257,7 @@ index 57fdc55..b9518ad 100644
          Target::Language | Target::FirstPerson | Target::Field { .. } | Target::OutputSize { .. } => String::new(),
      }
  }
-@@ -438,7 +438,7 @@ pub fn menu_value(settings: &Path, key: &str) -> Option<String> {
+@@ -452,7 +452,7 @@ pub fn menu_value(settings: &Path, key: &str) -> Option<String> {
  }
  
  /// The settings file's keys that are the layer's own and no option of the
@@ -21915,7 +22266,7 @@ index 57fdc55..b9518ad 100644
  pub const LAYER_KEYS: &[&str] = &["pipeline_cache_dir", "keep_graphics_pipelines"];
  
  /// The value of one of the layer's own keys ([`LAYER_KEYS`]) in the
-@@ -476,8 +476,8 @@ mod layer_tests {
+@@ -490,8 +490,8 @@ mod layer_tests {
  
      #[test]
      fn a_layer_key_is_read_as_written_whatever_its_section() {
@@ -21926,7 +22277,7 @@ index 57fdc55..b9518ad 100644
      }
  
      #[test]
-@@ -493,7 +493,7 @@ mod layer_tests {
+@@ -507,7 +507,7 @@ mod layer_tests {
      /// that is not UTF-8 is taken as not written.
      #[test]
      fn a_settings_file_that_is_not_utf8_is_read() {
@@ -21935,7 +22286,7 @@ index 57fdc55..b9518ad 100644
          std::fs::create_dir_all(&dir).expect("a scratch folder");
          let settings = dir.join("settings.ini");
          let utf16 = |text: &str| {
-@@ -564,7 +564,7 @@ fn save(path: &Path, text: &str) -> std::io::Result<()> {
+@@ -578,7 +578,7 @@ fn save(path: &Path, text: &str) -> std::io::Result<()> {
  /// if there is none, and says in the log what it changes. Call before the
  /// title runs.
  /// Returns the explicitly requested output resolution `(width, height)` from
@@ -21944,7 +22295,7 @@ index 57fdc55..b9518ad 100644
  pub fn requested_resolution() -> Option<(u32, u32)> {
      let guard = state();
      let s = guard.as_ref()?;
-@@ -638,7 +638,7 @@ pub fn load(path: PathBuf) {
+@@ -652,7 +652,7 @@ pub fn load(path: PathBuf) {
          );
      }
      for e in file.entries() {
@@ -21953,7 +22304,7 @@ index 57fdc55..b9518ad 100644
          if LAYER_KEYS.contains(&e.key) {
              continue;
          }
-@@ -704,7 +704,7 @@ pub fn load(path: PathBuf) {
+@@ -718,7 +718,7 @@ pub fn load(path: PathBuf) {
      for o in opts.iter().filter(|o| matches!(o.def.target, Target::OutputSize { .. })) {
          if let Some(value) = o.written() {
              let (width, height) = size_of(value);
@@ -21962,7 +22313,7 @@ index 57fdc55..b9518ad 100644
          }
          let given = match (&o.env, o.running) {
              (Some((_, v)), _) => format!("{} from {}", o.number(*v), o.def.env.unwrap_or_default()),
-@@ -722,16 +722,16 @@ pub fn load(path: PathBuf) {
+@@ -736,16 +736,16 @@ pub fn load(path: PathBuf) {
          live: false,
          applied: false,
      });
@@ -21982,7 +22333,7 @@ index 57fdc55..b9518ad 100644
  fn alt_enter_switched(borderless: bool) {
      if let Some(s) = state().as_mut() {
          extra::alt_enter_switched(s, borderless);
-@@ -748,7 +748,7 @@ pub fn hooked(manager: &'static SettingsManager, live: bool) {
+@@ -763,7 +763,7 @@ pub fn hooked(manager: &'static SettingsManager, live: bool) {
      #[cfg(feature = "diagnostics")]
      if live {
          let _ = count::TABLE.set(manager);
@@ -21991,7 +22342,16 @@ index 57fdc55..b9518ad 100644
      }
  }
  
-@@ -761,7 +761,7 @@ mod count {
+@@ -775,7 +775,7 @@ pub fn live() -> bool {
+ }
+ 
+ /// Where the title keeps its world LOD scale, in the image
+-/// (`larp_game::hooks::LodScale`).
++/// (`nonbigr_game::hooks::LodScale`).
+ pub fn lod_scale_at(at: usize) {
+     LOD_SCALE_AT.store(at, Ordering::Relaxed);
+ }
+@@ -848,7 +848,7 @@ mod count {
      use std::sync::OnceLock;
      use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
  
@@ -22000,7 +22360,7 @@ index 57fdc55..b9518ad 100644
  
      /// The manager's offsets, read at every entry without the state's lock.
      pub(super) static TABLE: OnceLock<&'static SettingsManager> = OnceLock::new();
-@@ -919,8 +919,8 @@ unsafe fn put(block: *mut u8, target: Target, v: f64) {
+@@ -1006,8 +1006,8 @@ unsafe fn put(block: *mut u8, target: Target, v: f64) {
                  // HUD/menus scale properly and match the patched UI memory pool (Issues #7, #14).
                  if (w, h) != (3840, 2160) {
                      write(block, 0x638, Kind::Bool, 1.0);
@@ -22011,7 +22371,7 @@ index 57fdc55..b9518ad 100644
                      } else {
                          None
                      };
-@@ -980,9 +980,9 @@ pub unsafe fn applying(block: *mut u8) {
+@@ -1070,9 +1070,9 @@ pub unsafe fn applying(block: *mut u8) {
                          o.number(was)
                      ));
                  }
@@ -22023,25 +22383,25 @@ index 57fdc55..b9518ad 100644
                      );
                  }
              }
-@@ -1025,7 +1025,7 @@ pub unsafe fn updating(manager: usize) {
+@@ -1115,7 +1115,7 @@ pub unsafe fn updating(manager: usize) {
  /// for and before this one's update can be queued, so the set races with
  /// no update, and its answer then has the pending flag the set raised:
  /// the update commits the change in the same frame. A change of the
 -/// restart list needs no update (`larp_game::settings::When::Reset`).
 +/// restart list needs no update (`nonbigr_game::settings::When::Reset`).
  ///
- /// # Safety
- /// `manager` must be the title's settings manager, at the entry of its
-@@ -1121,7 +1121,7 @@ fn thread() -> String {
- mod tests {
+ /// The frame's ask is also where the world LOD scale is held
+ /// ([`lod_scale_once`]): before any return, so a frame that hands nothing
+@@ -1218,7 +1218,7 @@ mod tests {
      use std::path::PathBuf;
+     use std::sync::atomic::Ordering;
  
 -    use larp_game::settings::{BLOCK_SIZE, SETTINGS, Setting, Target, size_of};
 +    use nonbigr_game::settings::{BLOCK_SIZE, SETTINGS, Setting, Target, size_of};
  
      use super::{
-         Opt, Pick, State, applying, env, file, get, legacy_ui_size, menu, parse, put, state,
-@@ -1209,7 +1209,7 @@ mod tests {
+         Opt, Pick, State, applying, env, file, get, legacy_ui_size, lod_hold, lod_say, menu,
+@@ -1334,7 +1334,7 @@ mod tests {
      /// `upscaler_mode` read from a variable of its own, so no other test
      /// or the user's environment can race it.
      fn scale_from_env(value: &str) -> Option<(String, f64)> {
@@ -23812,7 +24172,7 @@ diff --git a/crates/larp-loader/src/stacks.rs b/crates/nonbigr-loader/src/stacks
 similarity index 96%
 rename from crates/larp-loader/src/stacks.rs
 rename to crates/nonbigr-loader/src/stacks.rs
-index 6ea75bc..620d075 100644
+index 03075f9..5ae7423 100644
 --- a/crates/larp-loader/src/stacks.rs
 +++ b/crates/nonbigr-loader/src/stacks.rs
 @@ -1,4 +1,4 @@
@@ -23833,8 +24193,17 @@ index 6ea75bc..620d075 100644
 +    let Ok(list) = std::env::var("NONBIGR_STACKS") else {
          return;
      };
-     let mut times: Vec<f64> = list
-@@ -96,7 +96,7 @@ pub fn dump_stacks() {
+     let times = parse_times(&list);
+@@ -46,7 +46,7 @@ pub fn dump_stacks_on_schedule() {
+     });
+ }
+ 
+-/// Parses the comma-separated seconds of `LARP_STACKS` into sorted
++/// Parses the comma-separated seconds of `NONBIGR_STACKS` into sorted
+ /// durations. Non-finite or overflowing values saturate to
+ /// [`std::time::Duration::MAX`] instead of panicking (which would kill the
+ /// dump thread and print no stacks at all); finite negatives clamp to
+@@ -116,7 +116,7 @@ pub fn dump_stacks() {
      }
      // SAFETY: we opened it.
      unsafe { CloseHandle(snapshot) };
@@ -23986,7 +24355,7 @@ diff --git a/crates/larp-pipeline/src/cache.rs b/crates/nonbigr-pipeline/src/cac
 similarity index 98%
 rename from crates/larp-pipeline/src/cache.rs
 rename to crates/nonbigr-pipeline/src/cache.rs
-index 3789347..f23bda3 100644
+index 13dd9d9..6a8210a 100644
 --- a/crates/larp-pipeline/src/cache.rs
 +++ b/crates/nonbigr-pipeline/src/cache.rs
 @@ -36,7 +36,7 @@ impl Cache {
@@ -24936,7 +25305,7 @@ index bebd51e..e8ed84d 100644
  ### Claims
  
 diff --git a/docs/controls-and-input.md b/docs/controls-and-input.md
-index 3cd8e0e..311fd78 100644
+index af2f799..91b1636 100644
 --- a/docs/controls-and-input.md
 +++ b/docs/controls-and-input.md
 @@ -2,14 +2,14 @@
@@ -25075,7 +25444,7 @@ index 3cd8e0e..311fd78 100644
  
  ```powershell
  $env:SDL_GAMECONTROLLERCONFIG = "0500b7e67e0500000920000000006803,Nintendo Switch Pro Controller,a:b1,b:b0,back:b4,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b5,leftshoulder:b9,leftstick:b7,lefttrigger:a4,leftx:a0,lefty:a1,rightshoulder:b10,rightstick:b8,righttrigger:a5,rightx:a2,righty:a3,start:b6,x:b3,y:b2,misc1:b11,`n0300b7e67e0500000920000000006803,Nintendo Switch Pro Controller,a:b1,b:b0,back:b4,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b5,leftshoulder:b9,leftstick:b7,lefttrigger:a4,leftx:a0,lefty:a1,rightshoulder:b10,rightstick:b8,righttrigger:a5,rightx:a2,righty:a3,start:b6,x:b3,y:b2,misc1:b11,"
-@@ -129,15 +129,15 @@ $env:SDL_GAMECONTROLLERCONFIG = "0500b7e67e0500000920000000006803,Nintendo Switc
+@@ -129,16 +129,16 @@ $env:SDL_GAMECONTROLLERCONFIG = "0500b7e67e0500000920000000006803,Nintendo Switc
  - The mapping is SDL's own default for this pad with only `a`/`b` and `x`/`y` exchanged; `` `n `` separates the two lines.
  - Other pads have their own GUID (the first field). Take that pad's default SDL mapping and swap the same four entries.
  - Remove the line to go back to positional buttons. It is read only at startup.
@@ -25091,10 +25460,12 @@ index 3cd8e0e..311fd78 100644
  
 -1. Create a **`mods`** folder inside your `Larp\` folder (`Larp\mods\`).
 -2. Drop your trainer `.dll` or `.asi` (e.g., `worldsmith.dll`) into `Larp\mods\`.
+-   - **ViceHook plugins:** a mods folder with `ViceHook.dll` in it is a ViceHook plugin folder. ViceHook loads **every** `.asi` beside it itself (its plugins, such as ViceMenu or Kerosene), from a copy in `%TEMP%` so that Insert can reload them. ViceHook hooks `GetModuleFileName` so that each copy still reports its path in the mods folder, and a plugin finds the files beside its `.asi` there. If that hook cannot be enabled, ViceHook loads the plugins in place instead. So once ViceHook has loaded, larp leaves those `.asi` files to it instead of loading them a second time. If `ViceHook.dll` fails to load, larp loads them itself, as without ViceHook. To have a standalone `.asi` trainer loaded by larp alone, put it in another mods folder, such as `%LOCALAPPDATA%\larp\mods`.
 -3. **Z-ROX Controller Hold (`LARP_TRAINER=1`):** When `LARP_TRAINER=1` is set, `larp.exe` maps the shared Z-ROX memory page (`0x5A52_4F58_0000`) so navigating the Z-ROX menu on a gamepad pauses D-Pad / A / B / LB / RB inputs in-game automatically.
 -4. Set `$env:LARP_NO_MODS = '1'` if you want to temporarily boot with all mods disabled.
 +1. Create a **`mods`** folder inside your `NonbigR\` folder (`NonbigR\mods\`).
 +2. Drop your trainer `.dll` or `.asi` (e.g., `worldsmith.dll`) into `NonbigR\mods\`.
++   - **ViceHook plugins:** a mods folder with `ViceHook.dll` in it is a ViceHook plugin folder. ViceHook loads **every** `.asi` beside it itself (its plugins, such as ViceMenu or Kerosene), from a copy in `%TEMP%` so that Insert can reload them. ViceHook hooks `GetModuleFileName` so that each copy still reports its path in the mods folder, and a plugin finds the files beside its `.asi` there. If that hook cannot be enabled, ViceHook loads the plugins in place instead. So once ViceHook has loaded, nonbigr leaves those `.asi` files to it instead of loading them a second time. If `ViceHook.dll` fails to load, nonbigr loads them itself, as without ViceHook. To have a standalone `.asi` trainer loaded by nonbigr alone, put it in another mods folder, such as `%LOCALAPPDATA%\nonbigr\mods`.
 +3. **Z-ROX Controller Hold (`NONBIGR_TRAINER=1`):** When `NONBIGR_TRAINER=1` is set, `nonbigr-runtime.exe` maps the shared Z-ROX memory page (`0x5A52_4F58_0000`) so navigating the Z-ROX menu on a gamepad pauses D-Pad / A / B / LB / RB inputs in-game automatically.
 +4. Set `$env:NONBIGR_NO_MODS = '1'` if you want to temporarily boot with all mods disabled.
 diff --git a/docs/controls.example.ini b/docs/controls.example.ini
@@ -25150,10 +25521,10 @@ index 1b317f6..4ecd7be 100644
  
  The ignored test exercises the actual `Lanes::submit` implementation using actual
 diff --git a/docs/environment-variables.md b/docs/environment-variables.md
-index 15054eb..8277ea1 100644
+index 58c2f3d..f615ff1 100644
 --- a/docs/environment-variables.md
 +++ b/docs/environment-variables.md
-@@ -2,169 +2,170 @@
+@@ -2,174 +2,175 @@
  
  ---
  
@@ -25327,6 +25698,12 @@ index 15054eb..8277ea1 100644
 +| `NONBIGR_PERF_OVERLAY` | `mini` or `small` (small panel); `1`, `medium` or any other value (medium panel); `0`, `off` or blank (no panel) | off | Shows the performance panel (frame rate/time and the layer's counters) from the start; `F9` toggles it in game. Case and surrounding spaces are ignored. Set, it fixes the `F10` menu's start panel row. |
 +| `NONBIGR_STRETCH` | `0`, `1` | `0` (off) | `1` stretches the picture to the window instead of keeping its aspect with black letter/pillar-box bars on non-16:9 windows. |
  
+ ### Audio
+ | Variable | Values | Default | Description |
+ |---|---|---|---|
+-| `LARP_DSP_REVERB` | `0`, `1` | `1` | Set `0` to bypass the CPU convolution reverb. Convolution streams pass their dry input through with the DSP command's gain ramp; useful for comparing audio stutter, but changes the sound. |
++| `NONBIGR_DSP_REVERB` | `0`, `1` | `1` | Set `0` to bypass the CPU convolution reverb. Convolution streams pass their dry input through with the DSP command's gain ramp; useful for comparing audio stutter, but changes the sound. |
+ 
  ### Mods, AMD Workarounds, Performance & Diagnostics
  | Variable | Values | Default | Description |
  |---|---|---|---|
@@ -25397,7 +25774,7 @@ index 15054eb..8277ea1 100644
 -| `LARP_DXC_JOBS` | `<1..16>` | `min(cores, 4)` | Build-time worker cap for parallel `dxc` replacement shader compilation in `apps/larp/build.rs`. Every source goes through the pool, largest first; each `dxc` peaks near 260 MB, so the default stays near 1 GB. |
 -| `LARP_FSR_AUTO_EXPOSURE` | `0`, `off`, `false`, `no` to disable | title / FSR default | Experimental AMD FSR-only override: clears `FFX_UPSCALE_ENABLE_AUTO_EXPOSURE` when creating the FSR context. Unset preserves the title's flags. Ignored by DLSS and DittoSR. |
 -| `LARP_FSR_PRE_EXPOSURE` | positive finite float (e.g. `0.25`) | title default | Experimental AMD FSR-only override for `DispatchUpscale::pre_exposure`. Invalid, zero, negative, NaN and infinite values are ignored. Ignored by DLSS and DittoSR. |
--| `LARP_TEXTURE_AT_CACHE` | `1`, `on`, `true`, `yes` to enable | `0` (off) | Opt-in bounded per-thread cache (up to 16,384 entries/thread) for canonicalized `(address, desc)` lookups in `resource::texture_at`, avoiding `PLACED_TEXTURES` mutex contention on repeated draws (`PLACED_TEXTURES` is append-only for process lifetime). Trades small per-thread RAM (~1 MiB worst case per recording thread) for lower lock contention; tested only on Linux (Proton / vkd3d-proton) with NVIDIA GeForce RTX 5090 (not yet measured in isolation on native Windows D3D12, AMD, or Intel). |
+-| `LARP_TEXTURE_AT_CACHE` | `1`, `on`, `true`, `yes` to enable | `0` (off) | Caches up to 16,384 canonicalized `(address, desc)` lookups per thread in `resource::texture_at`. Repeated hits avoid the `PLACED_TEXTURES` mutex at a cost of up to ~1 MiB per recording thread. Tested on RTX 5090 under Linux (Proton / vkd3d-proton) and native Windows D3D12. The Windows run showed no consistent 1% low improvement in a GPU-bound scene. [Windows measurements](https://github.com/gamingwithhomie/larp/pull/1279#issuecomment-7464163000) |
 -| `LARP_COPY_MEMO` | `1`, `on`, `true`, `yes` to enable | `0` (off) | Opt-in per-list 64-slot thread-local weak memo (`Weak<Shadow>`) for repeated `shadow::find` lookups within a command list's `draw::State::bind` scope (invalidated on list close/reset, stage sequence, or frame change, without pinning idle streaming windows above `Arc::strong_count == 1`). Tested only on Linux (Proton / vkd3d-proton) with NVIDIA GeForce RTX 5090; native Windows D3D12, AMD, and Intel are not yet validated. |
 +| `NONBIGR_GAME_DIR` | `<folder>` | unset | The user's dump of the title. An empty value is as unset. |
 +| `NONBIGR_CACHE_DIR` | `<folder>` | unset (`%LOCALAPPDATA%\NonbigR\runtime-home\cache`) | Root for all derived data (translated shaders, pipeline cache, images). An empty value is as unset; the launchers set it next to `nonbigr-runtime.exe`. |
@@ -25467,7 +25844,7 @@ index 15054eb..8277ea1 100644
 +| `NONBIGR_DXC_JOBS` | `<1..16>` | `min(cores, 4)` | Build-time worker cap for parallel `dxc` replacement shader compilation in `apps/nonbigr-runtime/build.rs`. Every source goes through the pool, largest first; each `dxc` peaks near 260 MB, so the default stays near 1 GB. |
 +| `NONBIGR_FSR_AUTO_EXPOSURE` | `0`, `off`, `false`, `no` to disable | title / FSR default | Experimental AMD FSR-only override: clears `FFX_UPSCALE_ENABLE_AUTO_EXPOSURE` when creating the FSR context. Unset preserves the title's flags. Ignored by DLSS and DittoSR. |
 +| `NONBIGR_FSR_PRE_EXPOSURE` | positive finite float (e.g. `0.25`) | title default | Experimental AMD FSR-only override for `DispatchUpscale::pre_exposure`. Invalid, zero, negative, NaN and infinite values are ignored. Ignored by DLSS and DittoSR. |
-+| `NONBIGR_TEXTURE_AT_CACHE` | `1`, `on`, `true`, `yes` to enable | `0` (off) | Opt-in bounded per-thread cache (up to 16,384 entries/thread) for canonicalized `(address, desc)` lookups in `resource::texture_at`, avoiding `PLACED_TEXTURES` mutex contention on repeated draws (`PLACED_TEXTURES` is append-only for process lifetime). Trades small per-thread RAM (~1 MiB worst case per recording thread) for lower lock contention; tested only on Linux (Proton / vkd3d-proton) with NVIDIA GeForce RTX 5090 (not yet measured in isolation on native Windows D3D12, AMD, or Intel). |
++| `NONBIGR_TEXTURE_AT_CACHE` | `1`, `on`, `true`, `yes` to enable | `0` (off) | Caches up to 16,384 canonicalized `(address, desc)` lookups per thread in `resource::texture_at`. Repeated hits avoid the `PLACED_TEXTURES` mutex at a cost of up to ~1 MiB per recording thread. Tested on RTX 5090 under Linux (Proton / vkd3d-proton) and native Windows D3D12. The Windows run showed no consistent 1% low improvement in a GPU-bound scene. [Windows measurements](https://github.com/gamingwithhomie/larp/pull/1279#issuecomment-7464163000) |
 +| `NONBIGR_COPY_MEMO` | `1`, `on`, `true`, `yes` to enable | `0` (off) | Opt-in per-list 64-slot thread-local weak memo (`Weak<Shadow>`) for repeated `shadow::find` lookups within a command list's `draw::State::bind` scope (invalidated on list close/reset, stage sequence, or frame change, without pinning idle streaming windows above `Arc::strong_count == 1`). Tested only on Linux (Proton / vkd3d-proton) with NVIDIA GeForce RTX 5090; native Windows D3D12, AMD, and Intel are not yet validated. |
 diff --git a/docs/faq.md b/docs/faq.md
 index fcacd6e..7622658 100644
@@ -26653,7 +27030,7 @@ index 03dd916..69955a4 100644
 -`LARP_FG_BACKEND` also accepts `sl` as a synonym of `streamline`.
 +`NONBIGR_FG_BACKEND` also accepts `sl` as a synonym of `streamline`.
 diff --git a/docs/troubleshooting-and-crashes.md b/docs/troubleshooting-and-crashes.md
-index d2b8dd9..d7f9644 100644
+index 60ba4fe..4312f10 100644
 --- a/docs/troubleshooting-and-crashes.md
 +++ b/docs/troubleshooting-and-crashes.md
 @@ -1,6 +1,6 @@
@@ -26738,9 +27115,9 @@ index d2b8dd9..d7f9644 100644
  
  ### D. `Error: no replacement shaders: none of these folders exists`
 -- **Cause:** You ran `larp.exe` outside the Larp runtime folder. (A source build run from `target\release\` finds `target\shader-replace` on its own; with a custom `CARGO_TARGET_DIR`, set `LARP_SHADER_REPLACE` to the repository's `target\shader-replace`.)
--- **Fix:** Copy `larp.exe` into your full Larp package's **`Larp\bin\`** folder (right beside `shader-replace\`, `dlss\`, and `fsr\`), and start the game via `series-s.cmd` or `series-x.cmd`.
+-- **Fix:** Copy `larp.exe` into your full Larp package's **`Larp\bin\`** folder (right beside `shader-replace\`, `dlss\`, and `fsr\`), and start the game via `series-s.cmd` or `series-x.cmd`. To run a source build's `target\release\larp.exe` in place, see [Running a source build in place](../README.md#running-a-source-build-in-place) for the other runtime files.
 +- **Cause:** You ran `nonbigr-runtime.exe` outside the NonbigR runtime folder. (A source build run from `target\release\` finds `target\shader-replace` on its own; with a custom `CARGO_TARGET_DIR`, set `NONBIGR_SHADER_REPLACE` to the repository's `target\shader-replace`.)
-+- **Fix:** Copy `nonbigr-runtime.exe` into your full NonbigR package's **`NonbigR\bin\`** folder (right beside `shader-replace\`, `dlss\`, and `fsr\`), and start the game via `series-s.cmd` or `series-x.cmd`.
++- **Fix:** Copy `nonbigr-runtime.exe` into your full NonbigR package's **`NonbigR\bin\`** folder (right beside `shader-replace\`, `dlss\`, and `fsr\`), and start the game via `series-s.cmd` or `series-x.cmd`. To run a source build's `target\release\nonbigr-runtime.exe` in place, see [Running a source build in place](../README.md#running-a-source-build-in-place) for the other runtime files.
  
  ### E. Command Prompt Opens and Closes Immediately
 -- **Cause:** Either `configure.cmd` was never run (`no game-dir.txt`), `game-dir.txt` points to the wrong folder (no `game_scarlett_master.exe`), `options.ini` has an invalid value (`frame_rate` only accepts `30`, `40`, or `60`), or you double-clicked `larp.exe` directly.

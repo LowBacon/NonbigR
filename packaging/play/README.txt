@@ -1,9 +1,8 @@
-NonbigR - play folder (the runtime built on larp)
-==================================================
+NonbigR - play folder
+=====================
 
-NonbigR's runtime is larp (https://github.com/gamingwithhomie/larp, GPL-3.0-or-later) renamed,
-with two changes from larp-amd (https://github.com/iceboerg00/larp-amd): even frame pacing and a
-bigger performance panel. Credits: larp's README, kept in the runtime's sources.
+NonbigR's own runtime, GPL-3.0-or-later. Everyone whose work is in it is named in
+THIRD-PARTY-NOTICES.txt.
 
 Start
 -----

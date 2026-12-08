@@ -25,9 +25,15 @@
   published tests), M or L.
 - **Faster starts after a settings change**: the frame cap, even pacing, the DLSS model and other
   play switches no longer invalidate the list of pipelines already on disk.
-- **Runtime on larp `37fa8a2`**: 21 more larp fixes (held queue waits keep their fence, ray-traced
-  index buffers sized from every block, sampler records in view heaps, and others). 1054 of 1054
-  tests pass.
+- **Runtime brought up to date** (base `06c7b85`): held queue waits keep their fence, ray-traced
+  index buffers sized from every block, the world LOD scale held at what `lod_scale` asks (it was
+  ignored about 40 s into a session), a pipeline cache file written by another worker read as a hit,
+  less scratch memory in buffer ranges and copy-backs, and others. 1077 of 1077 tests pass.
+- **NonbigR's own name** everywhere a player sees it; everyone whose work is in the build is named
+  in the README's Third party section and THIRD-PARTY-NOTICES.txt. The runtime's source patch moved
+  to `patches/nonbigr-runtime-current` (with BASE.txt).
+- Tried and dropped: a faster mip-tail untiling from an open upstream branch, measured 2-4 % slower
+  on full-size texture levels on the test PC.
 - **Runtime moved to larp's newest main** (`f288cf6`): 180 larp commits newer than 0.6.0's base
   (performance: empty command lists not submitted, repeated state skipped, the frame interval
   reused; fixes: sparse unmaps, barrier scopes, wave32 lanes, DLSS frame generation reprojection
