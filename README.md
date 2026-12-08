@@ -443,7 +443,8 @@ Everything here runs without the game.
 | ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12 passed, 0 failed (2026-12-07) |
 | Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13 passed, 0 failed (2026-12-07) |
 | Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14 passed, 0 failed (2026-12-07) |
-| Shader census (your game files) | [docs/TESTING.md](docs/TESTING.md) | ✅ 25,694 of 25,694 validated (2026-12-01) |
+| Shader census (your game files) | [docs/TESTING.md](docs/TESTING.md) | ✅ 25,694 of 25,694 validated with mesh linking on the earlier VIctory-based runtime (2026-12-01) |
+| Shader census on NonbigR's larp-based runtime, programs one by one | `nonbigr-runtime.exe translate --validate <game>\shaders.rpf` | 26,084 of 26,084 translated; 25,540 validated on their own (2026-12-08, `fbcdad9`, 166 s). The other 544: mesh output over 32,768 (71, mostly the ped decal wraps), signatures checked only as linked pairs (80), resources not tracked (195) and a few others; in game the linked pairs are what is made, and all 88,516 listed pipelines were made with none failing (2026-12-07) |
 
 ---
 
