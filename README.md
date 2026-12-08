@@ -55,7 +55,7 @@
 - **Crash after loading a save**: Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH).
 - **Pipelines made ahead (no stutter)**: 2026-12-07: all 88,516 listed pipelines made on the first start (the upstream pipeline lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed).
 - **Reflections**: Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked.
-- **Portable ZIP release (no launcher)**: 2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from the upstream Windows package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept).
+- **Portable ZIP release (no launcher)**: 2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from the upstream Windows package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept). 2026-12-08: NonbigR-0.6.1-windows.zip released (runtime f37bcd9, 267 entries, 126 MiB): its files checked for personal paths, saves and game files (none), extracted whole to a folder path with spaces and an accented letter. Still not played from a clean PC.
 - **Characters' heads**: Done. Seen in game 2026-12-07 on NonbigR's runtime (the owner's recorded play, 25 frames looked at): faces in the intro cutscene's close-ups and the characters in the truck and on the boat drawn whole, no broken or stretched heads. Earlier fix: upstream 78978f86 in 0.4.1.
 - **Hardware ray tracing (DXR 1.1)**: Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count).
 - **Character effects (decals, spatter, fire)**: Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them.
@@ -84,9 +84,9 @@ on a guess.
 
 | | |
 |---|---|
-| 🎮 **Latest release** | [0.6.0](https://github.com/LowBacon/NonbigR/releases/latest): one portable ZIP |
+| 🎮 **Latest release** | [0.6.1](https://github.com/LowBacon/NonbigR/releases/latest): one portable ZIP, runtime `f37bcd9` |
 | 📊 **Measured** | **30.0 fps** median at the 30 cap, **32.9** at the 60 cap, 13 minutes with no crash (RTX 4070 Ti, 1440p, DLSS balanced, ray-traced shadows at their lowest) |
-| 🧪 **Next build** | 213 more upstream runtime commits, output sized to your monitor, **draw later** instead of 1-2 s freezes, DLSS frame generation 2x for 60 on screen, DLSS model K. 1081 of 1081 tests pass. **First run, 2026-12-08:** 45 minutes, no crash, the game held at 30.0 (median) with frame generation showing 60 on a 60 Hz monitor, no stall over 0.5 s in the world. No one was playing: the character stood still |
+| 🆕 **New in 0.6.1** | 213 more upstream runtime commits, output sized to your monitor, **draw later** instead of 1-2 s freezes, DLSS frame generation 2x for 60 on screen, DLSS model K, faster draw binding. 1087 of 1087 tests pass. Played on the test PC: 45 minutes standing with frame generation (held 30, 60 on screen), about 75 minutes of the owner's own play, no crash |
 
 <details>
 <summary><b>Latest measurements</b> (test PC, 2026-12-08)</summary>
@@ -111,7 +111,7 @@ own play, five-second samples from the runtime's log.
   ray-traced shadows is worth about 6 fps. Heavy scenes still drop to 26-29, and lower while areas load.
 - **Stalls**: four of 1.1-1.7 s at the 30 cap, four over 0.5 s at the 60 cap. From the logs: about
   ten pipelines a session were first met in play and compiled while the whole frame waited. Draw
-  later, in the next build, is the fix.
+  later, in 0.6.1, is the fix.
 - **First start**: the game's ~88,500 pipelines are compiled once, about 30 minutes; 97 % of that is
   NVIDIA's driver, 2.5 % NonbigR's translator. Later starts load 60,775 in their first minute.
 - **Hold 30** (render size following the frame rate) was measured and taken out: each step froze
@@ -122,7 +122,7 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 </details>
 
 <details>
-<summary><b>In the next build</b> (first run 2026-12-08, standing in the world)</summary>
+<summary><b>New in 0.6.1</b> (2026-12-08)</summary>
 
 <br>
 
@@ -165,7 +165,7 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | | Component | State |
 |:-:|---|---|
 | 🟢 | **Runtime in 0.6.0** | Played: 30.0 fps median at the 30 cap with RT shadows lowest, 21.9 at the game's default |
-| 🟡 | **Next runtime** (draw later, frame generation, DLSS K) | 1087 of 1087 tests pass, in the test PC's play folder; played on the story save, measured in [PERFORMANCE.md](docs/PERFORMANCE.md) |
+| 🟢 | **0.6.1 runtime** (draw later, frame generation, DLSS K) | 1087 of 1087 tests pass; released as the ZIP; played on the story save, measured in [PERFORMANCE.md](docs/PERFORMANCE.md) |
 | 🟡 | **Portable ZIP** | Played from the same files on the test PC; not tried on a clean PC |
 | ✅ | **Pipelines made ahead**: 88,516 of 88,516 | Seen in game |
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
@@ -187,11 +187,11 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ### Next steps
 
-1. Play the next build at the monitor's own size (1920x1080, DLSS quality) with draw later on: frame rate, stalls (the log's `drawn_late_total`), the picture.
+1. Play 0.6.1 at the monitor's own size (1920x1080, DLSS quality) with draw later on: frame rate, stalls (the log's `drawn_late_total`), the picture.
 2. The ray-traced shadows' cost on the card, pass by pass, for a steady 30 where the card is the limit.
 3. The draw-binding build (`3d22e6a`) against `ec1f632` in game, with `tools/play-bench.ps1`.
 4. Mirrors, car paint and glass.
-5. The ZIP on a clean PC; then release 0.6.1.
+5. The 0.6.1 ZIP on a clean PC.
 
 ---
 
@@ -311,8 +311,8 @@ Full guide: [docs/user/TROUBLESHOOTING.md](docs/user/TROUBLESHOOTING.md).
   game's default ray tracing (median 21.9). The graphics card is the limit.
 - Holding 30 needs the ray-traced shadows below the console's own setting, so the picture is not
   yet 1:1 with the console.
-- A pipeline the game has never used can stall a frame once while it compiles (draw later, in the
-  next build, is meant to fix this).
+- A pipeline the game has never used can stall a frame once while it compiles (draw later, in
+  0.6.1, leaves that draw out until it is made instead).
 - Only NVIDIA cards are tested. Mirrors, car paint and glass are not checked. The ZIP has not been
   tried on a clean PC.
 
@@ -331,7 +331,8 @@ Direct3D 12 ([how it works](#how-it-works)).
 for your card, once. 97 % of that time is inside the driver.
 
 **Can I get 60 fps?** The game itself runs at 30-33 on the test PC. DLSS frame generation 2x (RTX 40
-and 50) can show 60+ on screen; it is in the next build and not measured yet.
+and 50) can show 60+ on screen: in 0.6.1 it held the game at 30 with 60 shown on a 60 Hz monitor
+(45 minutes, 2026-12-08), but in heavy scenes it costs the game 15-30 % of its own frames.
 
 **AMD or Intel?** They may run, but only NVIDIA is tested. FSR upscaling and FSR frame generation
 are in the F1 menu.

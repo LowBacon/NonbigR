@@ -1,22 +1,16 @@
 # Changelog
 
 
-## 0.6.0 - 2026-12-07: the portable ZIP
+## 0.6.1 - 2026-12-08: draw later, frame generation, output sized to the monitor
 
-- **Release is a ZIP now, no launcher.** `NonbigR-0.6.0-windows.zip`: NonbigR's runtime (larp
-  `5fda31e` renamed, plus NonbigR's commits up to `c415aa5`), its replacement shaders, DLSS / FSR /
-  D3D12 / Visual C++ runtime files as larp's package ships them, `Play-NonbigR.cmd`,
-  `HOW-TO-PLAY.txt`, licences and notices. The game is not in it. The launcher's 10 releases are
-  removed (tags kept).
-- **Play during the first compile** (`wait_at_menu = no`, the default): the game's input is no
-  longer held until every pipeline is made.
-- **30 fps cap by default** (`frame_rate = 30`) with even frame pacing.
-- **Measured** (RTX 4070 Ti, Ryzen 7 5800X3D, 2560x1440, DLSS): median 21.9 fps with the game's
-  ray tracing at its default, 30.0 at its lowest; GPU-bound. First-start compile about 30 min,
-  97 % of it in NVIDIA's driver. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Not a steady 30
-  yet: heavy scenes 26 to 29, dips while areas load.
-
-## Unreleased
+- **`NonbigR-0.6.1-windows.zip`**: NonbigR's runtime `f37bcd9` (19 commits on upstream `06c7b85`,
+  source in [patches/nonbigr-runtime-current](patches/nonbigr-runtime-current)), its replacement
+  shaders, DLSS / FSR / D3D12 / Visual C++ runtime files, `Play-NonbigR.cmd`, `HOW-TO-PLAY.txt`,
+  licences and notices. The game is not in it. 1087 of 1087 runtime tests pass.
+- **How far it was played** (test PC): the runtime of `b6144ea` in the owner's own play on the story
+  save (14 and 37 minutes, about 25 more), `19b8649` 45 minutes standing in the world, `f37bcd9`
+  itself four minutes in the world in the bench; no crash in any. The changes after `b6144ea`
+  (reverb on AVX2, faster draw binding) are measured offline only.
 
 - **Bench that cannot touch your data** (`tools/play-bench.ps1`): every run works on its own copy
   of the data folder with its own log (new `launch.ps1 -DataDir / -LogPath`), never starts while a
@@ -232,6 +226,21 @@ onbigr.toml` and passes on the runtime's exit code (2 when a file is missing, no
   `bench/measure-next.sh nonbigr` is prepared (0.5.0's runtime against it, alternating, its own home
   and cache), not run. Darner's own figures (RTX 5070, 1440p DLAA): 16.3-16.7 fps against 14.1; not
   measured on NonbigR's test PC; 30 fps not reached in any measured run.
+
+## 0.6.0 - 2026-12-07: the portable ZIP
+
+- **Release is a ZIP now, no launcher.** `NonbigR-0.6.0-windows.zip`: NonbigR's runtime (larp
+  `5fda31e` renamed, plus NonbigR's commits up to `c415aa5`), its replacement shaders, DLSS / FSR /
+  D3D12 / Visual C++ runtime files as larp's package ships them, `Play-NonbigR.cmd`,
+  `HOW-TO-PLAY.txt`, licences and notices. The game is not in it. The launcher's 10 releases are
+  removed (tags kept).
+- **Play during the first compile** (`wait_at_menu = no`, the default): the game's input is no
+  longer held until every pipeline is made.
+- **30 fps cap by default** (`frame_rate = 30`) with even frame pacing.
+- **Measured** (RTX 4070 Ti, Ryzen 7 5800X3D, 2560x1440, DLSS): median 21.9 fps with the game's
+  ray tracing at its default, 30.0 at its lowest; GPU-bound. First-start compile about 30 min,
+  97 % of it in NVIDIA's driver. See [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Not a steady 30
+  yet: heavy scenes 26 to 29, dips while areas load.
 
 ## 2026-12-03 - NonbigR 0.5.0: a redesigned launcher, a new runtime inside
 

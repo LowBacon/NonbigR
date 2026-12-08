@@ -67,7 +67,7 @@
       "weight": 5,
       "step": 3,
       "kind": "step",
-      "evidence": "2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from the upstream Windows package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept)."
+      "evidence": "2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from the upstream Windows package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept). 2026-12-08: NonbigR-0.6.1-windows.zip released (runtime f37bcd9, 267 entries, 126 MiB): its files checked for personal paths, saves and game files (none), extracted whole to a folder path with spaces and an accented letter. Still not played from a clean PC."
     },
     {
       "name": "Characters' heads",
