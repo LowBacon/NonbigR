@@ -1,0 +1,14 @@
+fbcdad9 F1 > Upscaling > DLSS model: K (NonbigR's default), M or L; pipeline wait 'late' reaches the runtime
+fe5d60c Warm manifest: NonbigR's play and menu switches are runtime-only
+33abbe9 Pipelines: draw later instead of holding the frame (NONBIGR_PIPELINE_WAIT_MS=late)
+cf24496 Italian: NonbigR's 44 new keys in English until translated, title NONBIGR
+8657cec NonbigR: the start line in the log names NonbigR and where it is built from
+22b9bb1 Upscaler mode: hold 30 taken out of the menu
+eed52cc NonbigR's own look and hold 30
+706c70f pipelines: a pace line each minute while pipelines wait (finished, per second, translator vs driver thread-seconds)
+77b50a2 pipelines: NONBIGR_PIPELINE_HOLD=0 lets the title past its menu while listed pipelines are made
+66f60ff F1 menu: 13 more settings (smoothness, memory, HDR, mouse camera)
+b4f88e5 NonbigR: keys, folders, credits (the hand-made part of the rename)
+b3e2837 NonbigR: larp renamed (tools/larp_to_nonbigr.py)
+1bb2dc3 Performance panel: PC, card and session rows, ray tracing, upscaler, frame generation (from MrEikka/jaxe)
+4caf4ff Frame pacing: LARP_EVEN_PACING=1, a frame begins at least one interval after the last, never sooner to catch up

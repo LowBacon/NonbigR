@@ -38,7 +38,7 @@
 |---|---|
 | **Latest release** | [0.6.0](https://github.com/LowBacon/NonbigR/releases/latest): one portable ZIP, no launcher |
 | **Measured** (RTX 4070 Ti, 1440p, DLSS balanced, RT shadows lowest) | **30.0 fps** median at the 30 cap, **32.9** at the 60 cap; 13 minutes with no crash |
-| **In the next build** | Runtime on larp's newest main (180 more fixes), DLSS frame generation 2x for 60+ on screen: built and tested (1025 of 1025), **not played yet** |
+| **In the next build** | Runtime on larp's newest main (200 more fixes), DLSS frame generation 2x for 60+ on screen, **draw later** instead of 1-2 s freezes when a new pipeline compiles, DLSS model K (faster): built and tested (1054 of 1054), **not played yet** |
 | **Playable build** | **91 %** by the [progress board](#current-status) |
 | **Help and news** | [Discord](https://discord.gg/g6FZ9XwW8j) · [Fluxer](https://fluxer.gg/Z36ZMTp9) |
 
@@ -106,7 +106,7 @@ Back up the `data\` folder (your saves and settings) before trying a new version
 
 | Key | What it does |
 |---|---|
-| **F1** (or F10) | Settings: display, controls, upscaling (DLSS / FSR), frames, quality, shadows, textures, water, memory, HUD. Kept in `data\`. |
+| **F1** (or F10) | Settings: display, controls, upscaling (DLSS / FSR, DLSS model), frames (frame generation, draw later, pacing), quality, shadows, textures, water, memory, HUD. Kept in `data\`. |
 | **F3** (or F9) | Performance panel (small, medium, off): fps coloured against 30, frame time, the share of the last minute held at 30, 1 % and 0.1 % lows, a graph of the last frames, CPU, GPU, RAM, VRAM, ray tracing, upscaler, pipelines. |
 | **F7** | First person. |
 
@@ -188,11 +188,23 @@ rendering 1488x832), the owner's own play, five-second samples from the runtime'
 - **First start:** the game's ~88,500 pipelines are compiled once, about 30 minutes; 97 % of that
   time is in NVIDIA's driver, 2.5 % in NonbigR's translator. Later starts load 60,775 in their
   first minute. A pipeline the game has never used can still stall a frame once.
-- **Runtime moved to larp's newest main** (`f288cf6`, 2026-12-08): 180 larp fixes since the
+- **Runtime moved to larp's newest main** (`37fa8a2`, 2026-12-08): 201 larp fixes since the
   old base, among them empty command lists not submitted, repeated fixed-function state skipped,
-  the frame interval reused, sparse unmaps, barrier scopes, a wave32 lane fix and DLSS frame
-  generation's reprojection and history resets. NonbigR's commits are on top; 1025 of 1025 tests
-  pass. **Not played yet**, so no frame rate is claimed for it.
+  the frame interval reused, sparse unmaps, barrier scopes, a wave32 lane fix, DLSS frame
+  generation's reprojection and history resets, held queue waits keeping their fence, and
+  ray-traced index buffers sized from every block. NonbigR's commits are on top; 1054 of 1054
+  tests pass. **Not played yet**, so no frame rate is claimed for it.
+- **The 1-2 s stalls explained** (from the sessions' logs): about ten pipelines per session were
+  met for the first time in play and compiled while the whole frame waited. New in F1 → Frames →
+  Pipeline wait per frame: **draw later**, which leaves that one draw out until a worker has made
+  its pipeline and lets the frame go on (compute and bake work still wait). On in the test PC's
+  play folder; **not seen in game yet**.
+- **DLSS model K by default** (F1 → Upscaling → DLSS model): 2-7 % faster than M on RTX 40 cards
+  at the quality and balanced sizes in published tests, nearly as sharp there. M is one choice
+  away.
+- **Faster starts after a settings change:** changing the frame cap, even pacing, the DLSS model
+  and other play switches no longer throws away the list that lets a start pass over the
+  ~60,000 pipelines already on disk.
 - **Frame generation on in the play folder** (F1 → Picture: frame generation 2x, DLSS, NVIDIA
   Reflex on). The card draws the game's frames as before; DLSS puts one generated picture between
   each two, so the screen can show about twice the game's rate (60+ from a 30-33 fps game) with a
@@ -238,7 +250,7 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | ✅ | Characters' heads | `████████████████████` **100 %** (done) | 4 |
 | 🟢 | Hardware ray tracing (DXR 1.1) | `████████████████░░░░` **80 %** (seen in game) | 4 |
 | 🟡 | Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70.4 %** (50 of 71) | 3 |
-| ✅ | Runtime tests | `████████████████████` **100 %** (1,025 of 1,025) | 3 |
+| ✅ | Runtime tests | `████████████████████` **100 %** (1,054 of 1,054) | 3 |
 | ✅ | Mouth animation | `████████████████████` **100 %** (done) | 3 |
 | ✅ | F1 settings kept across restarts | `████████████████████` **100 %** (done) | 2 |
 | ✅ | Tool tests | `████████████████████` **100 %** (129 of 129) | 2 |
@@ -252,14 +264,14 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 - **GPU failure: host command list did not close (0x80070057)**: Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none.
 - **GPU device removed mid-game (0x887A0005)**: Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. Seen in game 2026-12-08: with the heap raised to 2048 MiB (nv-profile, the owner's Administrator approval), the next session ran 7 minutes (past the 5-7 minutes where both earlier ones crashed) and was closed normally, no crash logged. A longer session will confirm it.
 - **Crash after loading a save**: Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH).
-- **White screen while driving**: Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive.
+- **White screen while driving**: Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. 2026-12-08: in the owner's 13-minute session (larp-based runtime) the runtime's warning for a title view slot past the host heap ('a title slot past its end') never fired: the game used no slot past the 606,782 the NVIDIA heap leaves it, so the heap cap did not cut anything there.
 - **Pipelines made ahead (no stutter)**: 2026-12-07: all 88,516 listed pipelines made on the first start (larp's lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed).
 - **Reflections**: Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked.
 - **Portable ZIP release (no launcher)**: 2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from larp's package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept).
 - **Characters' heads**: Done. Seen in game 2026-12-07 on the larp-based runtime (the owner's recorded play, 25 frames looked at): faces in the intro cutscene's close-ups and the characters in the truck and on the boat drawn whole, no broken or stretched heads. Earlier fix: upstream 78978f86 in 0.4.1.
 - **Hardware ray tracing (DXR 1.1)**: Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count).
 - **Character effects (decals, spatter, fire)**: Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them.
-- **Runtime tests**: cargo test --release --workspace (2026-12-08) on NonbigR's runtime b1eb4e9: larp main f288cf6 + NonbigR's 11 commits: 1025 passed, 0 failed. Ignored by design: 49 (GPU benchmarks and machine-specific checks).
+- **Runtime tests**: cargo test --release --workspace (2026-12-08) on NonbigR's runtime fbcdad9: larp main 37fa8a2 + NonbigR's 14 commits: 1054 passed, 0 failed (nonbigr-gpu 431, nonbigr-hle 303, nonbigr-runtime 75, nonbigr-game 64, nonbigr-shader 61, other crates 120: formats 53, core 32, loader 20, pe 10, pipeline 4, sources 1). Ignored by design: 50 (GPU benchmarks and machine-specific checks).
 - **Mouth animation**: Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04.
 - **F1 settings kept across restarts**: Done. Seen in game 2026-12-07: the play folder's data\7952987A\settings.ini, written by the F1 menu in an earlier run (DLSS, balanced, sharpening 1), was read at the next start and put in at the title's first settings apply (logs\play.log: '11 of 103 options set ... ours put in').
 - **Tool tests**: 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed.
@@ -272,11 +284,11 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | | Component | State |
 |---|---|---|
 | 🟢 | **NonbigR's runtime** on larp `5fda31e` (0.6.0) | Played on the test PC (2026-12-07/08): median 30.0 fps at the 30 cap with the ray-traced shadows at their lowest (32.9 at the 60 cap), 21.9 at the game's default |
-| 🟡 | **NonbigR's runtime on larp main `f288cf6`** (180 larp fixes newer), with DLSS frame generation 2x on | Built, 1025 of 1025 tests pass, in the play folder; not played yet |
+| 🟡 | **NonbigR's runtime on larp main `37fa8a2`** (201 larp fixes newer), with DLSS frame generation 2x, draw later and DLSS model K | Built, 1054 of 1054 tests pass, in the play folder; not played yet |
 | 🟡 | **Portable ZIP** (`NonbigR-0.6.0-windows.zip`) | Played from the same files on the test PC; not yet tried on a clean PC |
 | ✅ | **Pipelines made ahead**: 88,516 of 88,516 on the first start | Done, seen in game |
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
-| ✅ | **Tests**: runtime 1025 of 1025 at `b1eb4e9` (on larp main); ZIP tool 12 of 12 | All passing, 0 failed (2026-12-08) |
+| ✅ | **Tests**: runtime 1054 of 1054 at `fbcdad9` (on larp main); ZIP tool 12 of 12 | All passing, 0 failed (2026-12-08) |
 | ✅ | **No game files shipped**, the game reaches only this PC (loopback) | Done |
 | ✅ | **Crash after loading a save**, **black or late textures**, **mouth animation**, **characters' heads**, **GPU failure 0x80070057** | Done, seen in game |
 | ✅ | **F1 settings kept across restarts** | Done: written by F1 in one run, read and put in at the next start (2026-12-07) |
@@ -310,8 +322,8 @@ Full list: [CHANGELOG.md](CHANGELOG.md).
 
 ## Roadmap
 
-1. Play the runtime on larp main with DLSS frame generation 2x: frame rate shown and drawn, stalls, picture.
-2. Find the 1-2 s stalls that have no log line, and the cost of the ray-traced shadows on the card.
+1. Play the runtime on larp main with DLSS frame generation 2x and draw later: frame rate shown and drawn, stalls (the pace line's `drawn_late_total`), picture.
+2. The cost of the ray-traced shadows on the card, pass by pass (`NONBIGR_CARD_TIMES`).
 3. A steady 30 where the graphics card is the limit: the ray-traced shadows' cost, render size.
 4. Fewer first-use pipeline stalls in play.
 5. Check reflections on mirrors, car paint and glass.
@@ -335,7 +347,7 @@ NonbigR is that runtime, shipped as **one portable ZIP**:
 
 | Part | What it is |
 |---|---|
-| **`nonbigr-runtime.exe`** | NonbigR's runtime: [larp](https://github.com/gamingwithhomie/larp) main at `f288cf6` (2026-12-07, 180 commits newer than the base of 0.6.0's runtime) renamed, plus NonbigR's [11 commits](patches/nonbigr-runtime-larp/README.md): even frame pacing and the bigger performance panel (from larp-amd), 13 more F1 settings, play during the first compile, a compile pace line, and NonbigR's own look for the F1 menu, the F3 panel and the window title. Source and the exact changes: [patches/nonbigr-runtime-larp](patches/nonbigr-runtime-larp/README.md). |
+| **`nonbigr-runtime.exe`** | NonbigR's runtime: [larp](https://github.com/gamingwithhomie/larp) main at `37fa8a2` (2026-12-08, 201 commits newer than the base of 0.6.0's runtime) renamed, plus NonbigR's [14 commits](patches/nonbigr-runtime-larp/README.md): even frame pacing and the bigger performance panel (from larp-amd), 13 more F1 settings, play during the first compile, a compile pace line, draw later instead of compile freezes, the DLSS model row, and NonbigR's own look for the F1 menu, the F3 panel and the window title. Source and the exact changes: [patches/nonbigr-runtime-larp](patches/nonbigr-runtime-larp/README.md). |
 | **`Play-NonbigR.cmd`** | Starts the game as a Series X (`Play-NonbigR-SeriesS.cmd`: as a Series S, for cards with 8 GB or less), with what `options.ini` says: 30 fps cap, streaming budget, whether to wait at the menu while shaders compile. |
 | **In the ZIP too** | The runtime's replacement shaders, NVIDIA DLSS, AMD FSR, the Direct3D 12 Agility SDK and the Visual C++ runtime files (as larp's Windows package ships them), [HOW-TO-PLAY.txt](packaging/play/HOW-TO-PLAY.txt), licences and notices. |
 
@@ -403,8 +415,8 @@ You need Rust (stable, `x86_64-pc-windows-msvc`), the Visual Studio 2022 Build T
 ```powershell
 git clone https://github.com/gamingwithhomie/larp
 cd larp
-git checkout f288cf6
-git apply ..\NonbigR\patches\nonbigr-runtime-larp\nonbigr-runtime-on-larp-f288cf6.patch
+git checkout 37fa8a2
+git apply ..\NonbigR\patches\nonbigr-runtime-larp\nonbigr-runtime-on-larp-37fa8a2.patch
 cargo build --release -p nonbigr-runtime
 # -> target\release\nonbigr-runtime.exe
 ```
@@ -427,7 +439,7 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| **NonbigR's runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1025 of 1025 passed, 0 failed, 49 ignored by design (GPU benchmarks, machine-specific checks) at `b1eb4e9`, larp main `f288cf6` + NonbigR's 11 commits (2026-12-08) |
+| **NonbigR's runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1054 of 1054 passed, 0 failed, 50 ignored by design (GPU benchmarks, machine-specific checks) at `fbcdad9`, larp main `37fa8a2` + NonbigR's 14 commits (2026-12-08) |
 | ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12 passed, 0 failed (2026-12-07) |
 | Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13 passed, 0 failed (2026-12-07) |
 | Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14 passed, 0 failed (2026-12-07) |

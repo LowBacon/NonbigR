@@ -18,6 +18,16 @@
 
 ## Unreleased
 
+- **Draw later** (F1 → Frames → Pipeline wait per frame): a pipeline met for the first time in
+  play no longer holds the whole frame 1-2 s while it compiles; that draw is left out until it is
+  made. The cause of the stalls of the 2026-12-08 sessions, found in their logs. Not seen in game.
+- **DLSS model** row (F1 → Upscaling): K by default (2-7 % faster than M on RTX 40 cards in
+  published tests), M or L.
+- **Faster starts after a settings change**: the frame cap, even pacing, the DLSS model and other
+  play switches no longer invalidate the list of pipelines already on disk.
+- **Runtime on larp `37fa8a2`**: 21 more larp fixes (held queue waits keep their fence, ray-traced
+  index buffers sized from every block, sampler records in view heaps, and others). 1054 of 1054
+  tests pass.
 - **Runtime moved to larp's newest main** (`f288cf6`): 180 larp commits newer than 0.6.0's base
   (performance: empty command lists not submitted, repeated state skipped, the frame interval
   reused; fixes: sparse unmaps, barrier scopes, wave32 lanes, DLSS frame generation reprojection

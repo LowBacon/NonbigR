@@ -23,15 +23,15 @@ zip, and NonbigR downloads nothing.
 
 4. Double-click Play-NonbigR.cmd (Play-NonbigR-SeriesS.cmd for cards with 8 GB or less).
 
-THE FIRST START IS SLOW, ONCE. The game's ~50,000 shader pipelines are compiled by your graphics
+THE FIRST START IS SLOW, ONCE. The game's ~88,500 shader pipelines are compiled by your graphics
 driver: measured about 30 minutes on a Ryzen 7 5800X3D + RTX 4070 Ti. You can play during it
 (stutters), or leave it at the menu. A counter shows at the top. Every later start loads them
 from the cache in about a minute. A new NonbigR version or a new graphics driver compiles again.
 
 In the game
 -----------
-F1 (or F10)  settings: display, upscaling (DLSS / FSR), frames, quality, shadows, textures,
-             water, memory, controls, HUD.
+F1 (or F10)  settings: display, upscaling (DLSS / FSR, DLSS model), frames (frame generation,
+             draw later, pacing), quality, shadows, textures, water, memory, controls, HUD.
 F3 (or F9)   performance panel: fps, frame time, 1 % lows, CPU, GPU, RAM, VRAM.
 F7           first person.
 
@@ -42,8 +42,15 @@ median of 21.9 fps; ray tracing at its lowest gave a median of 30.0. To set it: 
 the four "RT ... shadows" rows to their lowest, and "Ray-tracing structure quality" to low.
 options.ini caps the game at 30 fps (frame_rate = 30) with even frame pacing.
 
-Not reached yet: a steady 30 everywhere. Heavy scenes still drop to the mid 20s, and a pipeline
-the game has never used before can stall a frame once while it compiles.
+Over 60 on screen (RTX 40 and 50 cards): F1 > Frames > Frame generation > 2x, generator DLSS,
+and NVIDIA Reflex on. DLSS adds one picture between each two of the game's, with a little more
+input delay. Not measured in game yet.
+
+Fewer freezes: F1 > Frames > Pipeline wait per frame > draw later. A place or effect seen for
+the first time no longer holds the picture 1-2 s while its pipeline compiles; that one object
+shows a moment later instead. Taken at the next start. Not seen in game yet.
+
+Not reached yet: a steady 30 everywhere. Heavy scenes still drop to the mid 20s.
 
 Problems
 --------
