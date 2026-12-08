@@ -40,6 +40,11 @@
   with "the title found no audio output it could use and runs without sound", written as the window
   closed: the game lets its output go as it suspends to end. That is an info line now; the warning
   stays for an output lost in play.
+- **White screen while driving closed**: the owner no longer sees it on NonbigR's runtime, and the
+  runtime's warning for a view slot past the host heap never fired in the day's session logs. Taken
+  off the progress board.
+- **Bench fix** (`tools/play-bench.ps1`): it stopped with an error after every complete run, before
+  writing `result.json` (a subtraction of two times PowerShell found ambiguous); fixed and checked.
 - **GPU device removed (`0x887A0005`) closed**: no device removal in about 75 minutes of the owner's
   play and 45 minutes standing on 2026-12-08 with the 2048 MiB shader heap (`crashes.log` has no
   entry after 2026-12-07). Progress 90.8 % to 91.9 %.

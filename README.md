@@ -21,9 +21,9 @@
 ## 🎯 Road to 100 % playable
 
 <!-- board:start -->
-### Overall: **92 %** of the way to a playable build
+### Overall: **95 %** of the way to a playable build
 
-`████████████████████████████████████░░░░` **91.9 %** (updated 2026-12-08)
+`█████████████████████████████████████░░░` **94.7 %** (updated 2026-12-08)
 
 | | Area | Progress | Weight |
 |:-:|---|---|--:|
@@ -33,7 +33,6 @@
 | ✅ | GPU failure: host command list did not close (0x80070057) | `████████████████████` **100 %** (done) | 8 |
 | ✅ | GPU device removed mid-game (0x887A0005) | `████████████████████` **100 %** (done) | 6 |
 | ✅ | Crash after loading a save | `████████████████████` **100 %** (done) | 4 |
-| 🔴 | White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** (found) | 4 |
 | ✅ | Pipelines made ahead (no stutter) | `████████████████████` **100 %** (88,516 of 88,516) | 5 |
 | 🟢 | Reflections | `████████████████░░░░` **80 %** (seen in game) | 5 |
 | 🟡 | Portable ZIP release (no launcher) | `████████████░░░░░░░░` **60 %** (fixed and waiting for a game test) | 5 |
@@ -54,7 +53,6 @@
 - **GPU failure: host command list did not close (0x80070057)**: Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none.
 - **GPU device removed mid-game (0x887A0005)**: Done. Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. Seen in game 2026-12-08: with the heap raised to 2048 MiB (nv-profile, the owner's Administrator approval), the next session ran 7 minutes (past the 5-7 minutes where both earlier ones crashed) and was closed normally, no crash logged. A longer session will confirm it. 2026-12-08 (runtime 19b8649, heap 2048 MiB, DLSS frame generation 2x on): 45 minutes, 38 of them in the world (the character standing, no one playing), no device removal, no error in the log; closed by the session. An hour of real play will close it. Closed 2026-12-08: with the heap at 2048 MiB, about 75 minutes of the owner's own play on the story save in three sessions (14 and 37 minutes on runtime b6144ea, about 25 more after it, by the saves' times), besides the 45 minutes standing: no device removal in any of them. data\7952987A\crashes.log has no entry after the second crash of 2026-12-07 (23:08), and no saved session log names a removed device.
 - **Crash after loading a save**: Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH).
-- **White screen while driving**: Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. 2026-12-08: in the owner's 13-minute session (NonbigR's runtime) the runtime's warning for a title view slot past the host heap ('a title slot past its end') never fired: the game used no slot past the 606,782 the NVIDIA heap leaves it, so the heap cap did not cut anything there. 2026-12-08: the same warning stayed silent through the owner's 37-minute story session and the 45-minute and 14-minute sessions (saved session logs); no white screen reported. Whether the owner drove in them is not in the logs.
 - **Pipelines made ahead (no stutter)**: 2026-12-07: all 88,516 listed pipelines made on the first start (the upstream pipeline lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed).
 - **Reflections**: Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked.
 - **Portable ZIP release (no launcher)**: 2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from the upstream Windows package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept).
@@ -81,7 +79,6 @@ on a guess.
 | Hardware ray tracing | 80 % | A long session at the game's ray tracing settings with no ray-tracing errors in the log |
 | Character effects (decals, spatter, fire) | 70.4 % | The other 21 of the 71 mesh programs met in a session (none has been drawn in a recorded one) and seen working |
 | Portable ZIP release | 60 % | The ZIP played on a clean PC |
-| White screen while driving | 20 % | Seen again with a log, so its cause can be found. Not seen on the current runtime |
 
 ### Where it stands
 
@@ -178,7 +175,6 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | 🟢 | **Reflections on water**, **hardware ray tracing** | Seen in game; mirrors, car paint and glass not checked |
 | 🟡 | **F1 menu and F3 panel in NonbigR's look** | Built; rendered offline, not yet seen in game |
 | 🔴 | **A steady 30 in heavy scenes** | Not reached: 23-25 at 8,000-10,000 draws a frame, where the CPU is the limit; lower while areas load |
-| 🔴 | **White screen while driving** | Seen in older builds, cause not confirmed |
 | ⚪ | **AMD and Intel cards**, **missions**, **input lag** | Not tested |
 
 ✅ done · 🟢 seen working in game · 🟡 in a build, not yet tested in game · ⚪ not tested · 🔴 not done

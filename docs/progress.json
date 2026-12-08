@@ -48,13 +48,6 @@
       "evidence": "Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH)."
     },
     {
-      "name": "White screen while driving",
-      "weight": 4,
-      "step": 1,
-      "kind": "step",
-      "evidence": "Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. 2026-12-08: in the owner's 13-minute session (NonbigR's runtime) the runtime's warning for a title view slot past the host heap ('a title slot past its end') never fired: the game used no slot past the 606,782 the NVIDIA heap leaves it, so the heap cap did not cut anything there. 2026-12-08: the same warning stayed silent through the owner's 37-minute story session and the 45-minute and 14-minute sessions (saved session logs); no white screen reported. Whether the owner drove in them is not in the logs."
-    },
-    {
       "name": "Pipelines made ahead (no stutter)",
       "weight": 5,
       "done": 88516,

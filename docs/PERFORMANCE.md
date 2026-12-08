@@ -88,6 +88,30 @@ game's own work still decides the heavy scenes.
   takes (slots past 606,782 read a null view; the warning for a slot actually used past it never
   fired); "a wait for a memory value was not met at a present" (10 at the menu, the queue runs on).
 
+### The A/B of `f37bcd9` and `ec1f632` that did not finish (2026-12-08, evening)
+
+Four alternating `tools/play-bench.ps1` runs were started on copies of the story save; the owner
+asked for the game closed during the second, so there is no A/B figure. What the first run
+(`f37bcd9`) still shows:
+
+- **Its figures do not count**: the F1 menu was used during the measured window (its picture shows
+  the menu open, *Reflection quality* changed). Median 29.5 fps at about 6,100 draws; outside the
+  stalls below, 30.8-31.4 fps at 6,500 draws, the card 90-91 % busy.
+- **A setting that "resets" costs a 1-4 s freeze each time it changes**: the upscaler went the title's
+  own, DLSS, FSR, DLSS in 45 s, and each change made the title rebuild its renderer: frames of 3.6 s
+  (to FSR), 1.1 s (back to DLSS) and 2.9 s (the *Reflection quality* change, DLSS made again). Making
+  the DLSS feature itself took 0.8 s of each; the rest is the title's own rebuild. Not a cost of play:
+  only of changing such a setting.
+- **After *Reflection quality* high** (the menu's *Untested* page) the runtime logged 35 errors that a
+  read of title memory met a buffer the GPU owns (`regions`), none before the menu changes began and none in any
+  other session of the day: that setting stays untested.
+- **The submitting thread mostly waits**: in the 175,000-sample profile it is busy 0.36 of a core,
+  most of it in Windows and the NVIDIA driver; the runtime's own work there (copies of title memory,
+  the copy plan) is about a tenth of it. The frame line's "ms preparing" counts the driver's and
+  Windows' time in that path too.
+- **The bench stopped after each complete run** before writing its result (a PowerShell error);
+  fixed in `tools/play-bench.ps1`. Run it with nobody at the PC: an input changes what is measured.
+
 
 ## 2026-12-07: ray tracing at its lowest, the owner's play
 

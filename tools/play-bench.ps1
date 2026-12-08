@@ -178,7 +178,7 @@ for ($n = 1; $n -le $Trials; $n++) {
     $r = [ordered]@{
         label = $Label; trial = $n; status = $status; settings = $Set; folder = $run
         world_utc = if ($t0) { $t0.ToString('o') } else { $null }
-        measured_seconds = if ($t0 -and $t1) { [int]($t1 - $from).TotalSeconds } else { 0 }
+        measured_seconds = if ($t0 -and $t1) { [int]([datetime]$t1).Subtract([datetime]$from).TotalSeconds } else { 0 }
         samples = $fps.Count
         fps_median = Median $fps; fps_lowest_sample = if ($fps) { ($fps | Measure-Object -Minimum).Minimum } else { $null }
         draws_median = Median $draws; preparing_ms_median = Median $prep

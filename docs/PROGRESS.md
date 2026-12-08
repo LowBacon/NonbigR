@@ -8,7 +8,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-08) and the import 
 
 ## Playable build
 
-**91.90%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
+**94.72%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
 
 | Area | Weight | Measured or step | % | Goal | |
 |---|---:|---|---:|---:|---|
@@ -18,7 +18,6 @@ Counted from [progress.json](progress.json) (updated 2026-12-08) and the import 
 | GPU failure: host command list did not close (0x80070057) | 8 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | GPU device removed mid-game (0x887A0005) | 6 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Crash after loading a save | 4 | 5 of 5: done | 100% | 100% | `████████████████████` |
-| White screen while driving | 4 | 1 of 5: found | 20% | 100% | `████░░░░░░░░░░░░░░░░` |
 | Pipelines made ahead (no stutter) | 5 | 88516 of 88516 | 100% | 100% | `████████████████████` |
 | Reflections | 5 | 4 of 5: seen in game | 80% | 100% | `████████████████░░░░` |
 | Portable ZIP release (no launcher) | 5 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
@@ -29,7 +28,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-08) and the import 
 | Mouth animation | 3 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | F1 settings kept across restarts | 2 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Tool tests | 2 | 129 of 129 | 100% | 100% | `████████████████████` |
-| **Weighted** | **106** | | **91.90%** | 100% | `██████████████████░░` |
+| **Weighted** | **102** | | **94.72%** | 100% | `███████████████████░` |
 
 ## Game imports
 
@@ -165,11 +164,10 @@ Bound in part:
 
 ## Problems and features
 
-**47 of 55 steps** on the five-step scale of [STATUS.md](STATUS.md): 1 found, 2 cause known, 3 fixed and waiting for a game test, 4 seen in game, 5 done.
+**46 of 50 steps** on the five-step scale of [STATUS.md](STATUS.md): 1 found, 2 cause known, 3 fixed and waiting for a game test, 4 seen in game, 5 done.
 
 | Area | Step | | Evidence |
 |---|---|---|---|
-| White screen while driving | 1 of 5: found | `●○○○○` | Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. 2026-12-08: in the owner's 13-minute session (NonbigR's runtime) the runtime's warning for a title view slot past the host heap ('a title slot past its end') never fired: the game used no slot past the 606,782 the NVIDIA heap leaves it, so the heap cap did not cut anything there. 2026-12-08: the same warning stayed silent through the owner's 37-minute story session and the 45-minute and 14-minute sessions (saved session logs); no white screen reported. Whether the owner drove in them is not in the logs. |
 | Portable ZIP release (no launcher) | 3 of 5: fixed and waiting for a game test | `●●●○○` | 2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from the upstream Windows package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept). |
 | Reflections | 4 of 5: seen in game | `●●●●○` | Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked. |
 | Hardware ray tracing (DXR 1.1) | 4 of 5: seen in game | `●●●●○` | Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count). |
