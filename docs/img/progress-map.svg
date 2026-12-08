@@ -343,7 +343,7 @@
 <rect x="352" y="864" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
 <text x="491" y="875" fill="#c9d1d9" text-anchor="end">3/5 fixed and waiting for a game test</text>
 </g>
-<g><title>Reflections: step 4 of 5 (seen in game). Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked.</title>
+<g><title>Reflections: step 4 of 5 (seen in game). Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked. 2026-12-08, frames of the owner's video looked at again: car paint takes the sky's highlights and the shading of its shape (a white sedan, an SUV); a G-class SUV's rear window is drawn solid black with no reflection in two frames, which may be the car's tint or a missing reflection (not yet compared with the console). Mirrors not seen.</title>
 <text x="4" y="895" stroke="#0d1117" stroke-width="3" paint-order="stroke">Reflections</text>
 <rect x="284" y="884" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
 <rect x="301" y="884" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>

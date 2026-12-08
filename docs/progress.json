@@ -60,7 +60,7 @@
       "weight": 5,
       "step": 4,
       "kind": "step",
-      "evidence": "Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked."
+      "evidence": "Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked. 2026-12-08, frames of the owner's video looked at again: car paint takes the sky's highlights and the shading of its shape (a white sedan, an SUV); a G-class SUV's rear window is drawn solid black with no reflection in two frames, which may be the car's tint or a missing reflection (not yet compared with the console). Mirrors not seen."
     },
     {
       "name": "Portable ZIP release (no launcher)",
@@ -89,7 +89,7 @@
       "done": 50,
       "total": 71,
       "kind": "measured",
-      "evidence": "Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them."
+      "evidence": "Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them. Checked again 2026-12-08 against the play folder's record of every pipeline the game has created (created-pipelines.bin; 88,663 pipelines listed from it at the next start): the same 50, none of the other 21."
     },
     {
       "name": "Runtime tests",
