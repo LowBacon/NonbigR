@@ -1,6 +1,19 @@
 # Changelog
 
 
+## Unreleased
+
+- **Fix for screen-space reflections on water, boats and glass resolving in 4x4 squares**
+  (NVIDIA): the shader translator rounds a reciprocal correctly where a rounding reads it soon
+  after. Taken from upstream with its author; not yet looked at in game here; credited in
+  [THIRD-PARTY-NOTICES.txt](packaging/play/THIRD-PARTY-NOTICES.txt). The translated shaders change,
+  so the first start after updating compiles its pipelines again (like a first start).
+- **Credits**: everyone whose work is in the runtime is named in THIRD-PARTY-NOTICES.txt; the README
+  points there.
+- **Second A/B of `f37bcd9` and `ec1f632`**: one hands-off run each before it was stopped; the
+  scenes differed (32 % more draws in one), so no build is shown faster or slower
+  ([PERFORMANCE.md](docs/PERFORMANCE.md)).
+
 ## 0.6.1 - 2026-12-08: draw later, frame generation, output sized to the monitor
 
 - **`NonbigR-0.6.1-windows.zip`**: NonbigR's runtime `f37bcd9` (19 commits on upstream `06c7b85`,

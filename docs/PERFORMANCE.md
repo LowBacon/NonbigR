@@ -113,6 +113,28 @@ asked for the game closed during the second, so there is no A/B figure. What the
   fixed in `tools/play-bench.ps1`. Run it with nobody at the PC: an input changes what is measured.
 
 
+### The second A/B of `f37bcd9` and `ec1f632`, hands off (2026-12-08, evening)
+
+Planned as four alternating `tools/play-bench.ps1` runs on copies of the story save, then a
+10-minute run at the game's own ray-tracing settings. The owner stopped it after the second run,
+so each build has one run and there is no ray-tracing run. Nobody touched the PC during the two
+runs; both finished with no error in their logs.
+
+| Build | Median fps | Draws | ms preparing | p99 frame | Longest | Frames over 50 / 100 ms | VRAM |
+|---|---|---|---|---|---|---|---|
+| `f37bcd9` | 22.9 | 8,875 | 11.45 | 54.2 ms | 449.6 ms | 405 / 2 | 8,370 MB |
+| `ec1f632` | 26.75 | 6,722 | 7.3 | 48.6 ms | 79.5 ms | 255 / 0 | 8,260 MB |
+
+- **No A/B figure**: the `f37bcd9` run drew 32 % more per frame, so the two saw different scenes
+  (the story save's world does not come up the same way each start). With one run each the gap
+  is the scene, not shown to be the build. Calling `f37bcd9` slower, or faster, would be a guess.
+- **Per draw** the preparing time was 1.29 µs (`f37bcd9`) and 1.09 µs (`ec1f632`); that time
+  counts the NVIDIA driver's and Windows' work in the submit path too, and it is one run each.
+- **The 449.6 ms frame** of the `f37bcd9` run is one frame in the measured window. The runtime's
+  line for the whole session, start and loading included: `f37bcd9` 30.4 fps mean, 1 % low 7.2,
+  longest 1,827 ms; `ec1f632` 37.8 fps mean, 1 % low 9.5, longest 1,810 ms. Those count the
+  menus and loading too, so they compare no better than the table.
+
 ## 2026-12-07: ray tracing at its lowest, the owner's play
 
 Same runtime, PC and DLSS as below; the title's ray-tracing settings at the lowest they go

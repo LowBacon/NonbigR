@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | NonbigR's 19 commits in order |
+| [COMMITS.txt](COMMITS.txt) | NonbigR's 21 commits in order (two taken from upstream with their authors) |
 
 Build:
 
@@ -40,6 +40,8 @@ cargo build --release -p nonbigr-runtime
 | `ec1f632` | **Benchmark figures**: the 5-second line of times between presents counts frames over 33.3, 50 and 100 ms, and once a minute a line gives the session's mean fps, 1% and 0.1% lows and longest frame. **Reverb on AVX2**: the title's convolution reverb (its audio thread, the busiest it has) runs eight lanes wide with the same samples bit for bit; offline 8 % faster at 8 partitions, 28 % at 32, 49 % at 64. |
 | `3d22e6a` | **Faster draw binding**: the heap pass finds the bound ranges a change meets by start order instead of testing every one (about 30 % of the bind's time in the 2026-12-08 profile); offline 2x to over 1,000x faster, the same results by a randomized test. A draw's list of entries viewed by their bytes' place reuses one buffer. |
 | `f37bcd9` | **No false audio warning at exit**: every close of the window logged that the title found no audio output (it lets its output go as it suspends to end); while the title is being ended that is an info line now, and the warning stays for an output lost in play. |
+| `5f48898` | From upstream (Pavan Rikhi): the readback seqlock concurrency test waits for an uncontested result, so it no longer fails now and then on a busy machine. Test only. |
+| `bf69300` | From upstream (Dr.Jumbled): **screen-space reflections on water, boats and glass no longer resolve in 4x4 squares** on NVIDIA; the shader translator rounds a reciprocal correctly where a rounding reads it soon after. The translated shaders change, so the first start after it compiles pipelines again. Not yet looked at in game here. |
 
 ## Tried and not taken
 
@@ -51,8 +53,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `f37bcd9` (2026-12-08, RTX 4070 Ti, Rust 1.98.1):
-**1087 passed, 0 failed**, 51 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `bf69300` (2026-12-08, RTX 4070 Ti, Rust 1.98.1):
+**1090 passed, 0 failed**, 51 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the
