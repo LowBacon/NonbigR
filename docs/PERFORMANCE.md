@@ -7,6 +7,46 @@ what limits the frame rate. Every run, including the ones that didn't help, is i
 [PERFORMANCE_OPTIMIZATION.md](PERFORMANCE_OPTIMIZATION.md).
 
 
+## 2026-12-08: where a heavy scene's time goes (story save, runtime `b6144ea`)
+
+The owner's own play on the story save, 56 minutes, RT at its lowest, DLSS balanced (1488x832 to
+2560x1440). Frame generation was off for the first 42 minutes and on (2x) after. Five-second
+samples, grouped by draws a frame so busy and quiet places compare fairly:
+
+| Draws a frame | fps, frame generation off | fps, frame generation on (the title's own frames) |
+|---|---|---|
+| 4,000 | 35.3 (45 samples) | 24.1 (5) |
+| 5,000 | 29.5 (32) | 24.6 (30) |
+| 7,000 | 25.7 (73) | 21.5 (43) |
+| 8,000 | 24.5 (73) | 20.4 (22) |
+| 10,000 | 24.4 (61) | 17.2 (9) |
+
+- **The frame rate follows the number of draws.** Under 5,000 draws it is 30 to 38; at 8,000 to
+  10,000 it is 23 to 25.
+- **The CPU is the limit, not the card.** Reflex never had to hold a frame back (0.0 ms of sleeps
+  in every line), and the card was 65 to 88 % busy.
+- **Frame generation costs the title 15 to 30 % of its own frames on this CPU.** The generated
+  frames come on top, but the game itself runs slower and the dips go deeper.
+- **Hitches:** 41 of about 670 five-second lines had a frame over 100 ms (longest 462 ms). The
+  card's memory was at 10.1 to 10.2 GB of a 10.8 to 11.0 GB budget the whole time.
+
+Where the CPU went, measured from outside the process (thread cycle counts and 175,000 samples of
+every thread over 12 s, at 7,000 draws): 12.0 cores busy of the 16 threads, on 8 physical cores.
+
+| Who | Cores |
+|---|---|
+| The game's own code (job workers, about 7 threads at 0.4 each, plus the audio thread at 0.8 to 0.9) | most of it |
+| Going to sleep and waking between jobs (samples inside wait calls on threads that were busy by their cycle count) | a large share of the workers' time |
+| NVIDIA's driver (`nvwgf2umx`) | about 0.4 |
+| NVIDIA's shader compiler (`nvgpucomp64`), in bursts | up to 0.9, idle between bursts |
+| The runtime: draw binding and descriptor staging | about 0.35 |
+| The runtime: audio (convolution reverb and Opus decoding, on the game's audio thread) | about 0.13 |
+
+The runtime's own work is under a tenth of the total, so no change inside it alone can lift the
+heavy scenes to 30. What lowers the game's work is fewer draws: the title's *Object detail
+distance* (`object_detail_distance`, F1, applies at once) is the setting to measure next.
+
+
 ## 2026-12-07: ray tracing at its lowest, the owner's play
 
 Same runtime, PC and DLSS as below; the title's ray-tracing settings at the lowest they go
