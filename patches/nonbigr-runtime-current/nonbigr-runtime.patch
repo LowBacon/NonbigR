@@ -17197,13 +17197,25 @@ index e6a1dca..2437cd6 100644
      /// passes it over unless the commit guard clears retention.
      #[test]
 diff --git a/crates/larp-gpu/src/pipeline/manifest.rs b/crates/nonbigr-gpu/src/pipeline/manifest.rs
-similarity index 85%
+similarity index 77%
 rename from crates/larp-gpu/src/pipeline/manifest.rs
 rename to crates/nonbigr-gpu/src/pipeline/manifest.rs
-index 394cd01..f0f72b0 100644
+index 394cd01..cca78d7 100644
 --- a/crates/larp-gpu/src/pipeline/manifest.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/manifest.rs
-@@ -23,11 +23,11 @@
+@@ -6,8 +6,9 @@
+ //!
+ //! A blob's name is a hash of the host description, which follows from the
+ //! title pipeline's key only for one build of everything between them: the
+-//! executable (translator, root signatures, the host's description of the
+-//! state), the translation's settings ([`translation_settings`]), the
++//! sources that make it ([`description_sources`]: the translator, root
++//! signatures, the host's description of the state; not the whole
++//! executable, so a build that changes only other code keeps the file), the translation's settings ([`translation_settings`]), the
+ //! shader replacements, the driver, the static samplers' places
+ //! (`super::samplers`), the host's D3D12 runtime and the environment's
+ //! switches. The file holds a hash of all of them ([`Parts`]); a file of
+@@ -23,11 +24,11 @@
  //! whole, to a temporary name renamed over it, by whoever saves the list of
  //! creations (`super::blobs::save_created`), when something changed.
  //!
@@ -17217,7 +17229,7 @@ index 394cd01..f0f72b0 100644
  
  use std::collections::HashMap;
  use std::ffi::{OsStr, OsString};
-@@ -48,27 +48,43 @@ const RECORD: usize = 32;
+@@ -48,27 +49,43 @@ const RECORD: usize = 32;
  
  /// Variables of these names change nothing a blob's name follows from:
  /// runtime knobs, logging and this switch itself.
@@ -17279,7 +17291,7 @@ index 394cd01..f0f72b0 100644
  #[derive(Clone, Copy, Debug, PartialEq, Eq)]
  pub(crate) enum Mode {
      Off,
-@@ -76,13 +92,13 @@ pub(crate) enum Mode {
+@@ -76,13 +93,13 @@ pub(crate) enum Mode {
      Verify,
  }
  
@@ -17297,7 +17309,13 @@ index 394cd01..f0f72b0 100644
          Some("0" | "off" | "false" | "no") => Mode::Off,
          Some("verify") => Mode::Verify,
          _ => Mode::On,
-@@ -148,9 +164,9 @@ pub(crate) fn load() {
+@@ -143,14 +160,14 @@ fn state(loaded: &Loaded) -> std::sync::MutexGuard<'_, State> {
+ 
+ /// Reads the manifest of this build, if it is on (`make::listed`, before
+ /// the listed pipelines are queued; until then every pipeline is made as
+-/// without one). Hashes the executable, on the calling thread.
++/// without one).
+ pub(crate) fn load() {
      if MANIFEST.get().is_some() {
          return;
      }
@@ -17309,7 +17327,7 @@ index 394cd01..f0f72b0 100644
          return;
      }
      let Some(dir) = super::blobs::entries_dir() else {
-@@ -246,7 +262,7 @@ pub(crate) fn verified(key: &str, expected: &str, actual: Option<&str>) -> bool
+@@ -246,7 +263,7 @@ pub(crate) fn verified(key: &str, expected: &str, actual: Option<&str>) -> bool
              pipeline = key,
              expected,
              actual = actual.unwrap_or("none"),
@@ -17318,7 +17336,20 @@ index 394cd01..f0f72b0 100644
          );
      }
      false
-@@ -379,7 +395,7 @@ struct Parts {
+@@ -361,9 +378,9 @@ fn to_hex(bytes: &[u8; 16]) -> String {
+ struct Parts {
+     /// The blobs' folder (adapter, driver and PIX mode, or vkd3d-proton's host).
+     dir: Vec<u8>,
+-    /// The executable's hash: the translator, the host's description of a
+-    /// pipeline and every other compiled part.
+-    exe: [u8; 32],
++    /// The hash of the sources a description follows from
++    /// ([`description_sources`]) and of the package version.
++    sources: [u8; 32],
+     /// The translation's settings ([`translation_settings`]); its sources
+     /// and the package version are in [`Parts::exe`].
+     translation: [u8; 32],
+@@ -379,7 +396,7 @@ struct Parts {
      samplers: &'static [u8],
      /// The loaded D3D12 runtime's modules: path, size and time.
      modules: [Vec<u8>; 2],
@@ -17327,7 +17358,38 @@ index 394cd01..f0f72b0 100644
      env: Vec<(Vec<u8>, Vec<u8>)>,
  }
  
-@@ -441,12 +457,12 @@ fn identity_now(dir: &Path) -> Option<[u8; IDENTITY]> {
+@@ -392,7 +409,7 @@ impl Parts {
+         };
+         part(VERSION);
+         part(&self.dir);
+-        part(&self.exe);
++        part(&self.sources);
+         part(&self.translation);
+         part(&[u8::from(self.diagnostics)]);
+         part(&self.replacements);
+@@ -413,19 +430,12 @@ impl Parts {
+     }
+ }
+ 
+-/// This run's identity, `None` (no manifest) if the executable cannot be read.
++/// This run's identity.
+ fn identity_now(dir: &Path) -> Option<[u8; IDENTITY]> {
+-    let exe = match exe_hash() {
+-        Ok(exe) => exe,
+-        Err(e) => {
+-            tracing::warn!(error = %e, "pipeline warm manifest: off, the executable cannot be read");
+-            return None;
+-        }
+-    };
+     let host = crate::host::host();
+     let parts = Parts {
+         dir: dir.as_os_str().as_encoded_bytes().to_vec(),
+-        exe,
++        sources: sources_hash(),
+         translation: translation_settings(),
+         diagnostics: cfg!(feature = "diagnostics"),
+         replacements: crate::shader_replace::identity(),
+@@ -441,29 +451,28 @@ fn identity_now(dir: &Path) -> Option<[u8; IDENTITY]> {
  
  /// The settings a translation runs with, as the shader cache's identity
  /// takes them in: `build` in `crate::shader_cache` hashes the translator's
@@ -17342,8 +17404,9 @@ index 394cd01..f0f72b0 100644
 +/// (`nonbigr_shader::SWITCHES`) and the clean-up passes (`shader_opt`). This
  /// hashes the same settings, by the same accessors, the switches by name
  /// whatever their prefix, so none is left to [`blob_env`]; the sources, that
- /// file and the package version are in the executable's hash
-@@ -454,16 +470,16 @@ fn identity_now(dir: &Path) -> Option<[u8; IDENTITY]> {
+-/// file and the package version are in the executable's hash
+-/// ([`Parts::exe`]). Not `build`'s hash itself: that file is left as it is.
++/// file and the package version are in [`Parts::sources`]. Not `build`'s hash itself: that file is left as it is.
  /// An input added to `build` is to be added here.
  fn translation_settings() -> [u8; 32] {
      let mut hash = blake3::Hasher::new();
@@ -17367,7 +17430,61 @@ index 394cd01..f0f72b0 100644
          hash.update(&(name.len() as u64).to_le_bytes());
          hash.update(name.as_bytes());
          match std::env::var_os(name) {
-@@ -527,7 +543,7 @@ fn module(name: &str) -> Vec<u8> {
+@@ -481,11 +490,48 @@ fn translation_settings() -> [u8; 32] {
+     *hash.finalize().as_bytes()
+ }
+ 
+-fn exe_hash() -> io::Result<[u8; 32]> {
+-    let file = File::open(std::env::current_exe()?)?;
+-    let mut hash = blake3::Hasher::new();
+-    hash.update_reader(file)?;
+-    Ok(*hash.finalize().as_bytes())
++/// The sources a pipeline's host description, and so its blob's name, follow
++/// from, compiled in: the translator (`nonbigr_shader::sources`, as the shader
++/// cache's identity takes them) and this crate's files between a title
++/// pipeline's key and `super::blobs::name` (the description of the state,
++/// root signatures, static samplers, formats, ray tracing's heap layouts,
++/// rectangles' and quads' classes, the translations' encoding, the shader
++/// replacements). Until 2026-12-08 the whole executable's hash stood here,
++/// and every build, even one that changed only audio, threw the file away:
++/// the next start described all ~88,000 listed pipelines again behind a
++/// black screen. A file left out here is at worst a listed pipeline passed
++/// over under a stale name: it is then described and made when a draw first
++/// asks for it (`Warm::Skip` is only for pipelines made for their blob), a
++/// late draw, never another pipeline's blob.
++fn description_sources() -> [&'static str; 13] {
++    [
++        include_str!("../pipeline.rs"),
++        include_str!("host.rs"),
++        include_str!("blobs.rs"),
++        include_str!("samplers.rs"),
++        include_str!("manifest.rs"),
++        include_str!("../root.rs"),
++        include_str!("../resource.rs"),
++        include_str!("../rt.rs"),
++        include_str!("../cardzones.rs"),
++        include_str!("../draw.rs"),
++        include_str!("../shader_cache.rs"),
++        include_str!("../shader_replace.rs"),
++        env!("CARGO_PKG_VERSION"),
++    ]
++}
++
++/// [`description_sources`] with the translator's, hashed once.
++fn sources_hash() -> [u8; 32] {
++    static HASH: OnceLock<[u8; 32]> = OnceLock::new();
++    *HASH.get_or_init(|| {
++        let mut hash = blake3::Hasher::new();
++        for source in nonbigr_shader::sources().iter().copied().chain(description_sources()) {
++            hash.update(&(source.len() as u64).to_le_bytes());
++            hash.update(source.as_bytes());
++        }
++        *hash.finalize().as_bytes()
++    })
+ }
+ 
+ /// The loaded module `name`: its path, size and modification time, or that
+@@ -527,7 +573,7 @@ fn module(name: &str) -> Vec<u8> {
  /// Whether the variable `key` may change what a pipeline is described as.
  fn affects_blobs(key: &OsStr) -> bool {
      let key = key.to_string_lossy().to_ascii_uppercase();
@@ -17376,7 +17493,16 @@ index 394cd01..f0f72b0 100644
          && !RUNTIME_ONLY.contains(&key.as_str())
          && !RUNTIME_ONLY_PREFIXES.iter().any(|prefix| key.starts_with(prefix))
  }
-@@ -557,7 +573,7 @@ mod tests {
+@@ -549,7 +595,7 @@ mod tests {
+     fn parts() -> Parts {
+         Parts {
+             dir: b"C:/cache/pipelines/blobs-windows-v1-x".to_vec(),
+-            exe: [1; 32],
++            sources: [1; 32],
+             translation: [2; 32],
+             diagnostics: false,
+             replacements: [3; 32],
+@@ -557,7 +603,7 @@ mod tests {
              blackwell: false,
              samplers: b"title places",
              modules: [b"d3d12.dll: C:/w/d3d12.dll".to_vec(), b"D3D12Core.dll: not loaded".to_vec()],
@@ -17385,7 +17511,16 @@ index 394cd01..f0f72b0 100644
          }
      }
  
-@@ -581,7 +597,7 @@ mod tests {
+@@ -566,7 +612,7 @@ mod tests {
+         type Flip = fn(&mut Parts);
+         let flips: [(&str, Flip); 15] = [
+             ("dir", |p| p.dir.push(b'2')),
+-            ("exe", |p| p.exe[31] ^= 1),
++            ("sources", |p| p.sources[31] ^= 1),
+             ("translation settings", |p| p.translation[0] ^= 1),
+             ("diagnostics", |p| p.diagnostics = true),
+             ("replacements", |p| p.replacements[5] ^= 1),
+@@ -581,7 +627,7 @@ mod tests {
              ("env value", |p| p.env[0].1 = b"2".to_vec()),
              ("env added", |p| p.env.push((b"VKD3D_CONFIG".to_vec(), b"fault".to_vec()))),
              // Length prefixes: moving a byte between parts is a change.
@@ -17394,7 +17529,7 @@ index 394cd01..f0f72b0 100644
          ];
          let base = parts().identity();
          assert_eq!(base, parts().identity(), "deterministic");
-@@ -596,22 +612,22 @@ mod tests {
+@@ -596,22 +642,22 @@ mod tests {
      #[test]
      fn the_environment_leaves_out_runtime_knobs() {
          let vars = [
@@ -17424,7 +17559,7 @@ index 394cd01..f0f72b0 100644
              let mut recording = base.clone();
              recording.env.extend(blob_env([(OsString::from(key), OsString::from(value))].into_iter()));
              let entries = decode(&bytes, &recording.identity())
-@@ -620,12 +636,33 @@ mod tests {
+@@ -620,12 +666,33 @@ mod tests {
          }
      }
  
@@ -17459,7 +17594,7 @@ index 394cd01..f0f72b0 100644
          for input in inputs {
              assert!(affects_blobs(OsStr::new(input)), "{input} is left out of the identity");
              assert!(!RUNTIME_ONLY.contains(&input), "{input} is listed as runtime-only");
-@@ -671,7 +708,7 @@ mod tests {
+@@ -671,7 +738,7 @@ mod tests {
  
          // Written whole and read back.
          let nonce = std::time::UNIX_EPOCH.elapsed().unwrap_or_default().as_nanos();
@@ -17468,6 +17603,29 @@ index 394cd01..f0f72b0 100644
          std::fs::create_dir_all(&dir).unwrap();
          let path = dir.join(FILE);
          write_whole(&path, &bytes).unwrap();
+@@ -766,3 +833,22 @@ mod tests {
+         }
+     }
+ }
++
++#[cfg(test)]
++mod sources_tests {
++    use super::*;
++
++    #[test]
++    fn the_identity_takes_the_description_sources_not_the_executable() {
++        let sources = description_sources();
++        assert!(sources.iter().all(|s| !s.is_empty()));
++        // The state's description and blob names are among them.
++        assert!(sources.iter().any(|s| s.contains("pub(crate) fn name(kind: &str")));
++        assert!(sources.iter().any(|s| s.contains("fn description_sources()")));
++        // Hashed once, the same each call.
++        assert_eq!(sources_hash(), sources_hash());
++        let mut other = blake3::Hasher::new();
++        other.update(b"other");
++        assert_ne!(sources_hash(), *other.finalize().as_bytes());
++    }
++}
 diff --git a/crates/larp-gpu/src/pipeline/samplers.rs b/crates/nonbigr-gpu/src/pipeline/samplers.rs
 similarity index 99%
 rename from crates/larp-gpu/src/pipeline/samplers.rs

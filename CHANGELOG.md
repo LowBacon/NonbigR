@@ -8,6 +8,11 @@
   after. Taken from upstream with its author; not yet looked at in game here; credited in
   [THIRD-PARTY-NOTICES.txt](packaging/play/THIRD-PARTY-NOTICES.txt). The translated shaders change,
   so the first start after updating compiles its pipelines again (like a first start).
+- **Faster starts after an update** (runtime `87c5986`): the list that lets a start skip pipelines
+  already made was tied to the whole exe, so any new build made the next start remake all ~88,000
+  pipelines behind a black screen (about an hour on 2026-12-08). It now follows only the code that
+  shapes a pipeline; updates that change other code keep it. An update that changes the shader
+  translator (like the reflection fix) still remakes them once.
 - **Less work on the game's own threads** (runtime `c0d8e33`, from upstream's open pull requests,
   with their authors): the fed heap through 8 shards instead of one lock; the game's Opus decode and
   reverb on worker threads instead of its audio thread (`NONBIGR_AUDIO_ASYNC=0` turns that off);
