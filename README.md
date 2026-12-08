@@ -21,9 +21,9 @@
 ## 🎯 Road to 100 % playable
 
 <!-- board:start -->
-### Overall: **91 %** of the way to a playable build
+### Overall: **92 %** of the way to a playable build
 
-`████████████████████████████████████░░░░` **90.8 %** (updated 2026-12-08)
+`████████████████████████████████████░░░░` **91.9 %** (updated 2026-12-08)
 
 | | Area | Progress | Weight |
 |:-:|---|---|--:|
@@ -31,7 +31,7 @@
 | ✅ | Shader programs pass Microsoft's validator | `████████████████████` **100 %** (25,694 of 25,694) | 12 |
 | ✅ | Black or late textures | `████████████████████` **100 %** (done) | 6 |
 | ✅ | GPU failure: host command list did not close (0x80070057) | `████████████████████` **100 %** (done) | 8 |
-| 🟢 | GPU device removed mid-game (0x887A0005) | `████████████████░░░░` **80 %** (seen in game) | 6 |
+| ✅ | GPU device removed mid-game (0x887A0005) | `████████████████████` **100 %** (done) | 6 |
 | ✅ | Crash after loading a save | `████████████████████` **100 %** (done) | 4 |
 | 🔴 | White screen while driving | `████░░░░░░░░░░░░░░░░` **20 %** (found) | 4 |
 | ✅ | Pipelines made ahead (no stutter) | `████████████████████` **100 %** (88,516 of 88,516) | 5 |
@@ -40,7 +40,7 @@
 | ✅ | Characters' heads | `████████████████████` **100 %** (done) | 4 |
 | 🟢 | Hardware ray tracing (DXR 1.1) | `████████████████░░░░` **80 %** (seen in game) | 4 |
 | 🟡 | Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70.4 %** (50 of 71) | 3 |
-| ✅ | Runtime tests | `████████████████████` **100 %** (1,085 of 1,085) | 3 |
+| ✅ | Runtime tests | `████████████████████` **100 %** (1,087 of 1,087) | 3 |
 | ✅ | Mouth animation | `████████████████████` **100 %** (done) | 3 |
 | ✅ | F1 settings kept across restarts | `████████████████████` **100 %** (done) | 2 |
 | ✅ | Tool tests | `████████████████████` **100 %** (129 of 129) | 2 |
@@ -48,20 +48,20 @@
 <details>
 <summary><b>Evidence for each area</b> (what was measured or seen, and when)</summary>
 
-- **World frame rate (goal 30 fps)**: 2026-12-07, NonbigR's runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5. 2026-12-08, runtime 19b8649 with DLSS frame generation 2x on a 60 Hz monitor: the game held at 30 (frame generation shows 60): median 30.0, mean 29.8, 435 of 460 five-second samples at 29.5 or more, lowest 20.8, over 38 minutes standing in the world (not counted here: no one was playing). No stall over 0.5 s in the world. The session also showed the output made at 2560x1440 on a 1920x1080 monitor (fixed in b6144ea).
+- **World frame rate (goal 30 fps)**: 2026-12-07, NonbigR's runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5. 2026-12-08, runtime 19b8649 with DLSS frame generation 2x on a 60 Hz monitor: the game held at 30 (frame generation shows 60): median 30.0, mean 29.8, 435 of 460 five-second samples at 29.5 or more, lowest 20.8, over 38 minutes standing in the world (not counted here: no one was playing). No stall over 0.5 s in the world. The session also showed the output made at 2560x1440 on a 1920x1080 monitor (fixed in b6144ea). 2026-12-08, the owner's own play on the story save (runtime b6144ea, 60 cap, RT at its lowest, DLSS balanced, frame generation off): the frame rate follows the draws a frame, 35.3 fps at 4,000, 29.5 at 5,000, 25.7 at 7,000, 24.4 at 10,000; the CPU is the limit there (Reflex never held a frame back, the card 65 to 88 % busy), and the runtime's own work is under a tenth of it (docs/PERFORMANCE.md). The counted figure, at 4,000 to 5,500 draws, stands.
 - **Shader programs pass Microsoft's validator**: Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game.
 - **Black or late textures**: Done. Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Seen in game by the player (reported 2026-12-04): no black textures in their own play test.
 - **GPU failure: host command list did not close (0x80070057)**: Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none.
-- **GPU device removed mid-game (0x887A0005)**: Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. Seen in game 2026-12-08: with the heap raised to 2048 MiB (nv-profile, the owner's Administrator approval), the next session ran 7 minutes (past the 5-7 minutes where both earlier ones crashed) and was closed normally, no crash logged. A longer session will confirm it. 2026-12-08 (runtime 19b8649, heap 2048 MiB, DLSS frame generation 2x on): 45 minutes, 38 of them in the world (the character standing, no one playing), no device removal, no error in the log; closed by the session. An hour of real play will close it.
+- **GPU device removed mid-game (0x887A0005)**: Done. Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. Seen in game 2026-12-08: with the heap raised to 2048 MiB (nv-profile, the owner's Administrator approval), the next session ran 7 minutes (past the 5-7 minutes where both earlier ones crashed) and was closed normally, no crash logged. A longer session will confirm it. 2026-12-08 (runtime 19b8649, heap 2048 MiB, DLSS frame generation 2x on): 45 minutes, 38 of them in the world (the character standing, no one playing), no device removal, no error in the log; closed by the session. An hour of real play will close it. Closed 2026-12-08: with the heap at 2048 MiB, about 75 minutes of the owner's own play on the story save in three sessions (14 and 37 minutes on runtime b6144ea, about 25 more after it, by the saves' times), besides the 45 minutes standing: no device removal in any of them. data\7952987A\crashes.log has no entry after the second crash of 2026-12-07 (23:08), and no saved session log names a removed device.
 - **Crash after loading a save**: Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH).
-- **White screen while driving**: Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. 2026-12-08: in the owner's 13-minute session (NonbigR's runtime) the runtime's warning for a title view slot past the host heap ('a title slot past its end') never fired: the game used no slot past the 606,782 the NVIDIA heap leaves it, so the heap cap did not cut anything there.
+- **White screen while driving**: Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. 2026-12-08: in the owner's 13-minute session (NonbigR's runtime) the runtime's warning for a title view slot past the host heap ('a title slot past its end') never fired: the game used no slot past the 606,782 the NVIDIA heap leaves it, so the heap cap did not cut anything there. 2026-12-08: the same warning stayed silent through the owner's 37-minute story session and the 45-minute and 14-minute sessions (saved session logs); no white screen reported. Whether the owner drove in them is not in the logs.
 - **Pipelines made ahead (no stutter)**: 2026-12-07: all 88,516 listed pipelines made on the first start (the upstream pipeline lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed).
 - **Reflections**: Seen in game 2026-12-07 (the owner's video, ray tracing at its lowest, DLSS balanced): water reflects the sky and the sun's glints, wakes and foam drawn; no broken or blocky reflection in the 35 frames looked at. Mirrors, car paint and glass not yet checked.
 - **Portable ZIP release (no launcher)**: 2026-12-07: NonbigR-0.6.0-windows.zip, made by tools/assemble_play.py: the runtime, its replacement shaders, DLSS/FSR/D3D12/VC runtime from the upstream Windows package, Play-NonbigR.cmd, options.ini (30 fps cap), HOW-TO-PLAY.txt, licences. Played from the same files' folder on the test PC; the ZIP itself not yet tried on a clean PC. The launcher is no longer released (its 10 releases removed; tags kept).
 - **Characters' heads**: Done. Seen in game 2026-12-07 on NonbigR's runtime (the owner's recorded play, 25 frames looked at): faces in the intro cutscene's close-ups and the characters in the truck and on the boat drawn whole, no broken or stretched heads. Earlier fix: upstream 78978f86 in 0.4.1.
 - **Hardware ray tracing (DXR 1.1)**: Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count).
 - **Character effects (decals, spatter, fire)**: Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them.
-- **Runtime tests**: cargo test --release --workspace (2026-12-08) on NonbigR's runtime 3d22e6a (upstream base 06c7b85, NonbigR's 18 commits): 1087 passed, 0 failed (nonbigr-gpu 444, nonbigr-hle 311, nonbigr-runtime 84, nonbigr-game 64, nonbigr-shader 58, other crates 126: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, sources 1). Ignored by design: 51 (GPU benchmarks and machine-specific checks).
+- **Runtime tests**: cargo test --release --workspace (2026-12-08) on NonbigR's runtime f37bcd9 (upstream base 06c7b85, NonbigR's 19 commits): 1087 passed, 0 failed (nonbigr-gpu 444, nonbigr-hle 311, nonbigr-runtime 84, nonbigr-game 64, nonbigr-shader 58, other crates 126: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, sources 1). Ignored by design: 51 (GPU benchmarks and machine-specific checks).
 - **Mouth animation**: Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04.
 - **F1 settings kept across restarts**: Done. Seen in game 2026-12-07: the play folder's data\7952987A\settings.ini, written by the F1 menu in an earlier run (DLSS, balanced, sharpening 1), was read at the next start and put in at the title's first settings apply (logs\play.log: '11 of 103 options set ... ours put in').
 - **Tool tests**: 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed.
@@ -76,8 +76,7 @@ on a guess.
 
 | Area | Now | What gets it to 100 % |
 |---|--:|---|
-| World frame rate (goal 30 fps) | 97.7 % | A steady 30 in heavy scenes. Next try: the next build, with draw later and DLSS model K |
-| GPU device removed (`0x887A0005`) | 80 % | An hour of real play with no device removal at the 2048 MiB shader heap (45 minutes standing in the world passed on 2026-12-08) |
+| World frame rate (goal 30 fps) | 97.7 % | A steady 30 in heavy scenes, where the CPU is the limit (23-25 fps at 8,000-10,000 draws a frame). Next: fewer draws there (*Object detail distance*, to measure) and the lighter draw binding of `3d22e6a` |
 | Reflections | 80 % | Mirrors, car paint and glass checked in game |
 | Hardware ray tracing | 80 % | A long session at the game's ray tracing settings with no ray-tracing errors in the log |
 | Character effects (decals, spatter, fire) | 70.4 % | The other 21 of the 71 mesh programs met in a session (none has been drawn in a recorded one) and seen working |
@@ -140,7 +139,9 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
   looking them up in start order instead of testing every one; 2x to over 1,000x faster offline, the
   same results. Not yet seen in game.
 - **Benchmark figures and a safe bench**: 1% and 0.1% lows and counts of frames over 33.3/50/100 ms in
-  the log; `tools/play-bench.ps1` measures a setting on its own copy of your data, never on it.
+  the log (seen in game 2026-12-08); `tools/play-bench.ps1` measures a setting on its own copy of your
+  data, never on it.
+- **No false sound warning at exit**: closing the game no longer logs that it found no audio output.
 - **Draw later** (F1 → Frames → Pipeline wait per frame): a draw whose pipeline is met for the first
   time in play is left out until a worker has made it, and the frame goes on, instead of the whole
   picture freezing 1-2 s. Compute and bake work still wait, and everything waits during a first start.
@@ -173,10 +174,10 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 | ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
 | ✅ | **Crash after loading a save**, **black or late textures**, **mouth animation**, **characters' heads**, **GPU failure `0x80070057`**, **F1 settings kept** | Seen in game |
 | ✅ | **No game files shipped**; the game reaches only this PC | Done |
-| 🟢 | **GPU device removed (`0x887A0005`)** | Two crashes at the 512 MiB default heap; at 2048 MiB the next session closed normally. The play script checks the heap at every start |
+| ✅ | **GPU device removed (`0x887A0005`)** | Two crashes at the 512 MiB default heap; at 2048 MiB none in about 75 minutes of play and 45 standing (2026-12-08). The play script checks the heap at every start |
 | 🟢 | **Reflections on water**, **hardware ray tracing** | Seen in game; mirrors, car paint and glass not checked |
 | 🟡 | **F1 menu and F3 panel in NonbigR's look** | Built; rendered offline, not yet seen in game |
-| 🔴 | **A steady 30 in heavy scenes** | Not reached: 26-29, lower while areas load |
+| 🔴 | **A steady 30 in heavy scenes** | Not reached: 23-25 at 8,000-10,000 draws a frame, where the CPU is the limit; lower while areas load |
 | 🔴 | **White screen while driving** | Seen in older builds, cause not confirmed |
 | ⚪ | **AMD and Intel cards**, **missions**, **input lag** | Not tested |
 
@@ -192,7 +193,7 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 1. Play the next build at the monitor's own size (1920x1080, DLSS quality) with draw later on: frame rate, stalls (the log's `drawn_late_total`), the picture.
 2. The ray-traced shadows' cost on the card, pass by pass, for a steady 30 where the card is the limit.
-3. A session of an hour or more, to close out `0x887A0005`.
+3. The draw-binding build (`3d22e6a`) against `ec1f632` in game, with `tools/play-bench.ps1`.
 4. Mirrors, car paint and glass.
 5. The ZIP on a clean PC; then release 0.6.1.
 
@@ -450,7 +451,7 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| **The runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1087 of 1087, 0 failed, 51 ignored by design (GPU benchmarks, machine-specific checks), `3d22e6a`, 2026-12-08 |
+| **The runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1087 of 1087, 0 failed, 51 ignored by design (GPU benchmarks, machine-specific checks), `f37bcd9`, 2026-12-08 |
 | ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12, 2026-12-08 |
 | Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13, 2026-12-07 |
 | Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14, 2026-12-07 |

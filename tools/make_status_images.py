@@ -12,8 +12,8 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'im
 # (file, label, value, colour)
 BADGES = [
     ('badge-shaders.svg', 'DXIL validator', '25,694 / 25,694 (100 %)', '#2e9e4f'),
-    ('badge-fps.svg', 'world fps', '13.7-20.5 median, goal 30', '#d9822b'),
-    ('badge-fsr.svg', 'AMD FSR', '3.1.6 (earlier runtime)', '#7cb342'),
+    ('badge-fps.svg', 'world fps', '24-35 by scene (2026-12-08), goal 30', '#d9822b'),
+    ('badge-fsr.svg', 'AMD FSR', '3.1.6', '#7cb342'),
     ('badge-raytracing.svg', 'ray tracing', 'experimental', '#d9822b'),
     ('badge-tested.svg', 'tested on', 'RTX 4070 Ti · 32 GB', '#555'),
 ]

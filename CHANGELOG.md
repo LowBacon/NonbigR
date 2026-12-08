@@ -25,7 +25,8 @@
 - **Frame-time figures for benchmarks**: the 5-second line of times between presents now counts the
   frames over 33.3, 50 and 100 ms, and once a minute a line gives the whole session: mean fps, 1% and
   0.1% lows (the mean of the slowest frames, as the F9 panel takes them), longest frame and the
-  same counts. Not yet seen in game.
+  same counts. Seen in game 2026-12-08 (runtime `ec1f632`, a two-minute run at the menu): both
+  lines written as designed.
 - **Reverb on AVX2**: the game's convolution reverb (on its busiest thread, the audio one) runs eight
   lanes wide where the CPU has AVX2, with the same samples bit for bit. Offline: 8 % faster at 8
   partitions, 28 % at 32, 49 % at 64 (relative to the reference in the same run). Not yet seen in game.
@@ -35,6 +36,13 @@
   1,000x faster depending on how many ranges are watched and changed, with the same results (checked
   by a randomized test). The list of entries a draw views by their bytes' place reuses one buffer
   instead of a new one each draw. Not yet seen in game.
+- **No false sound warning at exit** (runtime `f37bcd9`): every saved session log of 2026-12-08 ended
+  with "the title found no audio output it could use and runs without sound", written as the window
+  closed: the game lets its output go as it suspends to end. That is an info line now; the warning
+  stays for an output lost in play.
+- **GPU device removed (`0x887A0005`) closed**: no device removal in about 75 minutes of the owner's
+  play and 45 minutes standing on 2026-12-08 with the 2048 MiB shader heap (`crashes.log` has no
+  entry after 2026-12-07). Progress 90.8 % to 91.9 %.
 
 - **Output sized to the monitor**: with resolution at `default` the game made every frame at
   its own 3840x2160 and shrank it to fit; now the largest 16:9 size that fits the primary monitor

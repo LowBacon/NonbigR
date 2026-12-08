@@ -69,6 +69,25 @@ A randomized test (400 rounds) checks that both ways find the same ranges. Not y
 game: by the profile above this can give back at most part of the runtime's 0.35 cores, and the
 game's own work still decides the heavy scenes.
 
+### What the latest logs add (2026-12-08, all saved session logs of the day)
+
+- **Start, warm cache** (runtime `ec1f632`, a two-minute run at the menu): the 88,663 pipelines of
+  earlier runs were queued in 1.3 s and made in about 25 s (84,974 waiting at the first 5-second line,
+  none 20 s later; 1,482 a second over the minute). 8 of the run's 10 frames over 100 ms fell in those
+  25 s; the other two (203 and 244 ms) at screen changes with one draw a frame. At the menu the frame
+  rate then held at the 60 cap (59.6-60.0).
+- **The new figures work in game**: the 5-second line counted frames over 33.3, 50 and 100 ms, and the
+  minute line gave "3,437 frames, 56.6 fps on average; 1% low 7.9 fps (126.5 ms), 0.1% low 1.6 fps
+  (630.8 ms), longest 992 ms". The lows there are the start's: for a play figure, skip the first
+  minute (`tools/play-bench.ps1 -SkipSeconds`).
+- **No device removal** in any session of the day at the 2048 MiB shader heap (about 75 minutes of
+  play, 45 standing); `0x887A0005` is closed.
+- **Indirect executions dropped**: two in the 37-minute story session (one per signature, a mesh
+  dispatch and an indexed draw), none in the others: too rare to show in the frame figures.
+- **Warnings left as they are**: the title's view heap is larger than the 1,000,000 views an NVIDIA heap
+  takes (slots past 606,782 read a null view; the warning for a slot actually used past it never
+  fired); "a wait for a memory value was not met at a present" (10 at the menu, the queue runs on).
+
 
 ## 2026-12-07: ray tracing at its lowest, the owner's play
 

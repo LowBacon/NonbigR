@@ -16,3 +16,4 @@ b6144ea Resolution left at default fits the monitor instead of the title's 3840x
 af1b57c docs: NONBIGR_RESOLUTION_FIT
 ec1f632 Benchmark frame-time figures; the convolution reverb on AVX2
 3d22e6a Heap pass: find the bound ranges a change meets by start order
+f37bcd9 Audio: no false "no audio output" warning as the title ends
