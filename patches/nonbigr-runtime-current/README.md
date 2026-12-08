@@ -52,7 +52,7 @@ cargo build --release -p nonbigr-runtime
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the
-ray-traced shadows at their lowest, 32.9 at the 60 cap ([README](../../README.md#where-things-stand)).
+ray-traced shadows at their lowest, 32.9 at the 60 cap ([README](../../README.md#where-it-stands)).
 **This runtime is not played yet**; no figure is claimed for it.
 
 ## Playing it

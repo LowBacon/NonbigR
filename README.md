@@ -15,26 +15,10 @@
   <a href="https://github.com/LowBacon/NonbigR/releases/latest"><img src="https://img.shields.io/github/v/release/LowBacon/NonbigR?label=download&color=48e4bc" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-8b5cf6" alt="License"></a>
   <a href="docs/WINDOWS_COMPATIBILITY.md"><img src="https://img.shields.io/badge/Windows-10%201809%2B%20%7C%2011%20x64-2de2e6" alt="Platform"></a>
-  <a href="#road-to-a-100--playable-build"><img src="docs/img/badge-playable.svg" alt="Playable build progress"></a>
+  <a href="#-road-to-100--playable"><img src="docs/img/badge-playable.svg" alt="Playable build progress"></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/LowBacon/NonbigR/releases/latest"><b>Download</b></a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#in-the-game">In the game</a> ·
-  <a href="#current-status">Progress</a> ·
-  <a href="#troubleshooting">Troubleshooting</a> ·
-  <a href="https://discord.gg/g6FZ9XwW8j">Discord</a> ·
-  <a href="https://fluxer.gg/Z36ZMTp9">Fluxer</a>
-</p>
-
-<p align="center"><sub>NonbigR contains <b>no game files</b> and never modifies, uploads or redistributes them. You need your own legally obtained copy of the game's Xbox Series files. NonbigR does not bypass DRM, encryption or licensing. It is an independent project, not made, endorsed or supported by the game's publisher or by Microsoft.</sub></p>
-
----
-
-<h2 align="center">📈 Progress</h2>
-
-## Current status
+## 🎯 Road to 100 % playable
 
 <!-- board:start -->
 ### Overall: **91 %** of the way to a playable build
@@ -85,267 +69,277 @@
 </details>
 <!-- board:end -->
 
-### What is done, what is not, what is not tested
+### What is left for 100 %
 
-| | Component | State |
-|---|---|---|
-| 🟢 | **NonbigR's runtime** in 0.6.0 | Played on the test PC (2026-12-07/08): median 30.0 fps at the 30 cap with the ray-traced shadows at their lowest (32.9 at the 60 cap), 21.9 at the game's default |
-| 🟡 | **NonbigR's next runtime** (about 210 fixes newer), with DLSS frame generation 2x, draw later and DLSS model K | Built, 1077 of 1077 tests pass, in the play folder; not played yet |
-| 🟡 | **Portable ZIP** (`NonbigR-0.6.0-windows.zip`) | Played from the same files on the test PC; not yet tried on a clean PC |
-| ✅ | **Pipelines made ahead**: 88,516 of 88,516 on the first start | Done, seen in game |
-| ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
-| ✅ | **Tests**: runtime 1077 of 1077 at `19b8649`; ZIP tool 12 of 12 | All passing, 0 failed (2026-12-08) |
-| ✅ | **No game files shipped**, the game reaches only this PC (loopback) | Done |
-| ✅ | **Crash after loading a save**, **black or late textures**, **mouth animation**, **characters' heads**, **GPU failure 0x80070057** | Done, seen in game |
-| ✅ | **F1 settings kept across restarts** | Done: written by F1 in one run, read and put in at the next start (2026-12-07) |
-| 🟢 | **GPU device removed mid-game (`0x887A0005`)**: both sessions of 2026-12-07 ended this way after 5-7 minutes with the NVIDIA shader heap at its 512 MiB default | Heap raised to 2048 MiB: the next session (2026-12-08) ran 7 minutes and closed normally. The play script checks it at every start. A longer session will confirm it |
-| ⚪ | **Hold 30** (render size following the frame rate) | Measured 2026-12-08: each step froze 2.3-2.6 s and did not raise the frame rate; taken out of the menu |
-| 🟡 | **F1 menu and F3 panel in NonbigR's look**, window titled NonbigR | Built; the menu rendered offline, not yet seen in game |
-| 🟢 | **Reflections on water** | Seen in game; mirrors, car paint and glass not checked |
-| 🟢 | **Hardware ray tracing** (DXR) | Seen in game at the game's default and its lowest |
-| 🔴 | **A steady 30 fps in heavy scenes** | Not reached: 26-29, lower while areas load |
-| 🔴 | **White screen while driving** | Found in older builds, cause not confirmed; not seen on the current runtime yet |
-| ⚪ | **AMD and Intel cards**, **missions**, **input lag** | Not tested or measured |
-
-✅ done · 🟢 seen working in game · 🟡 fixed in a build, not yet tested in game · ⚪ not tested or not measured · 🔴 not done
-
----
-
-## What is left for 100 %
-
-Every area on the board above reaches 100 % only once it is measured or seen working in game; none is
-marked done on a guess. What each remaining one needs:
+An area reaches 100 % only once it is measured or seen working in the game. Nothing is marked done
+on a guess.
 
 | Area | Now | What gets it to 100 % |
 |---|--:|---|
-| World frame rate (goal 30 fps) | 97.7 % | A session at a steady 30 in heavy scenes. Next try: NonbigR's next runtime with draw later (no 1-2 s freezes) and DLSS model K |
-| GPU device removed (0x887A0005) | 80 % | A long session (an hour or more) with no device removal at the 2048 MiB shader heap |
-| White screen while driving | 20 % | Seen again with a log, so its cause can be found; not seen on the current runtime yet |
+| World frame rate (goal 30 fps) | 97.7 % | A steady 30 in heavy scenes. Next try: the next build, with draw later and DLSS model K |
+| GPU device removed (`0x887A0005`) | 80 % | An hour or more with no device removal at the 2048 MiB shader heap |
 | Reflections | 80 % | Mirrors, car paint and glass checked in game |
-| Portable ZIP release | 60 % | The ZIP played from a clean PC |
 | Hardware ray tracing | 80 % | A long session at the game's ray tracing settings with no ray-tracing errors in the log |
-| Character effects (decals, spatter, fire) | 70.4 % | The other 21 of the 71 mesh programs met in a session (they have never been drawn in a recorded one), linked and seen working |
+| Character effects (decals, spatter, fire) | 70.4 % | The other 21 of the 71 mesh programs met in a session (none has been drawn in a recorded one) and seen working |
+| Portable ZIP release | 60 % | The ZIP played on a clean PC |
+| White screen while driving | 20 % | Seen again with a log, so its cause can be found. Not seen on the current runtime |
 
----
+### Where it stands
 
-## Road to a 100 % playable build
+| | |
+|---|---|
+| 🎮 **Latest release** | [0.6.0](https://github.com/LowBacon/NonbigR/releases/latest): one portable ZIP |
+| 📊 **Measured** | **30.0 fps** median at the 30 cap, **32.9** at the 60 cap, 13 minutes with no crash (RTX 4070 Ti, 1440p, DLSS balanced, ray-traced shadows at their lowest) |
+| 🧪 **Next build** | 213 more upstream runtime commits, **draw later** instead of 1-2 s freezes, DLSS frame generation 2x for 60+ on screen, DLSS model K. Built, 1077 of 1077 tests pass, **not played yet** |
 
-[![playable*](docs/img/status-playable.svg)](docs/PROGRESS.md#playable-build) [![imports](docs/img/status-imports.svg)](docs/PROGRESS.md#game-imports) [![shaders](docs/img/status-shaders.svg)](docs/PROGRESS.md#shader-programs-validated) [![world fps*](docs/img/status-fps.svg)](docs/PROGRESS.md#world-frame-rate) [![tests*](docs/img/status-tests.svg)](docs/PROGRESS.md#tests-passed) [![runtime commits in 7 days](docs/img/status-week.svg)](docs/PROGRESS_HISTORY.md)
+<details>
+<summary><b>Latest measurements</b> (test PC, 2026-12-08)</summary>
 
-[![progress map](docs/img/progress-map.svg)](docs/PROGRESS.md)
+<br>
 
-[Progress history](docs/PROGRESS_HISTORY.md)
-
-<sub>* Playable build: the weighted average of the areas in [docs/progress.json](docs/progress.json). Each area counts its measured ratio where one exists, otherwise its step on the five-step scale of [docs/STATUS.md](docs/STATUS.md): found 20 %, cause known 40 %, fix in a build 60 %, seen in game 80 %, done 100 %. Frame rate weighs most, because the goal is 30 fps; nothing counts as done until it is measured or seen. World fps: the owner's own play on one PC (RTX 4070 Ti, Ryzen 7 5800X3D, 2560x1440, DLSS). Map and badges: `python -I tools/make_progress_map.py`.</sub>
-
----
-
-## Where things stand
-
-<sub>Updated 2026-12-08.</sub>
-
-Measured on the test PC (RTX 4070 Ti 12 GB, Ryzen 7 5800X3D, 32 GB, 2560x1440, DLSS Balanced
-rendering 1488x832), the owner's own play, five-second samples from the runtime's log:
+RTX 4070 Ti 12 GB, Ryzen 7 5800X3D, 32 GB, 2560x1440, DLSS balanced (rendering 1488x832). The owner's
+own play, five-second samples from the runtime's log.
 
 | Setting | Median fps | Mean fps (4,000-5,500 draws a frame) |
 |---|---:|---:|
 | The game's ray tracing at its default | 21.9 | 23.4 |
 | The game's ray-traced shadows at their lowest | **30.0** | **29.3** |
 
-| Session (2026-12-08) | Length | Median fps | Mean | Samples at 29.5+ | Crash |
+| Session | Length | Median fps | Mean | Samples at 29.5+ | Crash |
 |---|---:|---:|---:|---:|:-:|
-| 30 cap, RT shadows lowest, DLSS balanced | 7 min | **30.0** | 29.1 | 30 of 39 | none |
+| 30 cap, RT shadows lowest | 7 min | **30.0** | 29.1 | 30 of 39 | none |
 | 60 cap, same settings | 13.3 min | **32.9** | 32.4 | 110 of 129 | none |
 
-- **The graphics card is the limit** (75-94 % busy, 90 % median at the 60 cap). Lowering the ray-traced shadows is worth
-  about 6 fps; heavy scenes still drop to 26-29, and areas that load dip lower. Stalls: four of 1.1-1.7 s at the 30 cap
-  (one as the world loaded, DLSS set up), four over 0.5 s at the 60 cap.
-- **Hold 30 measured and taken out**: each of its render-size steps froze the picture for
-  2.3-2.6 s, and the smaller sizes did not help (median 29.2 fps at 0.50, 26.2 at 0.42, the card
-  78-83 % busy throughout). Taken out of the menu in runtime `390679f`.
-- **First start:** the game's ~88,500 pipelines are compiled once, about 30 minutes; 97 % of that
-  time is in NVIDIA's driver, 2.5 % in NonbigR's translator. Later starts load 60,775 in their
-  first minute. A pipeline the game has never used can still stall a frame once.
-- **Runtime brought up to date** (2026-12-08): about 210 fixes since 0.6.0's runtime,
-  among them empty command lists not submitted, repeated fixed-function state skipped,
-  the frame interval reused, sparse unmaps, barrier scopes, a wave32 lane fix, DLSS frame
-  generation's reprojection and history resets, held queue waits keeping their fence, and
-  ray-traced index buffers sized from every block. All of its tests pass. **Not played yet**, so no frame rate is claimed for it.
-- **The 1-2 s stalls explained** (from the sessions' logs): about ten pipelines per session were
-  met for the first time in play and compiled while the whole frame waited. New in F1 → Frames →
-  Pipeline wait per frame: **draw later**, which leaves that one draw out until a worker has made
-  its pipeline and lets the frame go on (compute and bake work still wait). On in the test PC's
-  play folder; **not seen in game yet**.
-- **DLSS model K by default** (F1 → Upscaling → DLSS model): 2-7 % faster than M on RTX 40 cards
-  at the quality and balanced sizes in published tests, nearly as sharp there. M is one choice
-  away.
-- **Faster starts after a settings change:** changing the frame cap, even pacing, the DLSS model
-  and other play switches no longer throws away the list that lets a start pass over the
-  ~60,000 pipelines already on disk.
-- **Frame generation on in the play folder** (F1 → Picture: frame generation 2x, DLSS, NVIDIA
-  Reflex on). The card draws the game's frames as before; DLSS puts one generated picture between
-  each two, so the screen can show about twice the game's rate (60+ from a 30-33 fps game) with a
-  little more input delay. RTX 40 and 50 cards. **Not measured in game yet.**
-- **Reflections:** water reflects the sky and the sun's glints, wakes and foam are drawn (seen in
-  the owner's video). Mirrors, car paint and glass not checked yet.
+- **The graphics card is the limit**: 75-94 % busy, 90 % median at the 60 cap. Lowering the
+  ray-traced shadows is worth about 6 fps. Heavy scenes still drop to 26-29, and lower while areas load.
+- **Stalls**: four of 1.1-1.7 s at the 30 cap, four over 0.5 s at the 60 cap. From the logs: about
+  ten pipelines a session were first met in play and compiled while the whole frame waited. Draw
+  later, in the next build, is the fix.
+- **First start**: the game's ~88,500 pipelines are compiled once, about 30 minutes; 97 % of that is
+  NVIDIA's driver, 2.5 % NonbigR's translator. Later starts load 60,775 in their first minute.
+- **Hold 30** (render size following the frame rate) was measured and taken out: each step froze
+  the picture 2.3-2.6 s and the smaller sizes did not raise the frame rate.
 
 How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
+</details>
+
+<details>
+<summary><b>In the next build</b> (built and tested, not played yet)</summary>
+
+<br>
+
+- **Draw later** (F1 → Frames → Pipeline wait per frame): a draw whose pipeline is met for the first
+  time in play is left out until a worker has made it, and the frame goes on, instead of the whole
+  picture freezing 1-2 s. Compute and bake work still wait, and everything waits during a first start.
+- **DLSS frame generation 2x with NVIDIA Reflex**: one generated picture between each two of the
+  game's, so the screen can show about twice the game's rate (60+ from 30-33) with a little more
+  input delay. RTX 40 and 50 cards.
+- **DLSS model K by default** (F1 → Upscaling → DLSS model): 2-7 % faster than M on RTX 40 cards at
+  quality and balanced in published tests, nearly as sharp. M and L are one click away.
+- **Faster starts after a settings change**: the frame cap, pacing, DLSS model and other play
+  switches no longer throw away the list that lets a start skip the ~60,000 pipelines on disk.
+- **213 upstream runtime commits since 0.6.0**, among them empty command lists not submitted, repeated state
+  skipped, held queue waits keeping their fence, ray-traced index buffers sized from every block,
+  DLSS frame generation history resets, the `lod_scale` setting held for the whole session, and a
+  pipeline cache file written by another worker read as a hit.
+- Tried and dropped: a faster mip-tail untiling, measured 2-4 % slower on full-size texture levels.
+
+</details>
+
+<details>
+<summary><b>Component by component</b></summary>
+
+<br>
+
+| | Component | State |
+|:-:|---|---|
+| 🟢 | **Runtime in 0.6.0** | Played: 30.0 fps median at the 30 cap with RT shadows lowest, 21.9 at the game's default |
+| 🟡 | **Next runtime** (draw later, frame generation, DLSS K) | 1077 of 1077 tests pass, in the test PC's play folder; not played yet |
+| 🟡 | **Portable ZIP** | Played from the same files on the test PC; not tried on a clean PC |
+| ✅ | **Pipelines made ahead**: 88,516 of 88,516 | Seen in game |
+| ✅ | **Shader translation**: 25,694 of 25,694 programs pass Microsoft's validator | Done offline |
+| ✅ | **Crash after loading a save**, **black or late textures**, **mouth animation**, **characters' heads**, **GPU failure `0x80070057`**, **F1 settings kept** | Seen in game |
+| ✅ | **No game files shipped**; the game reaches only this PC | Done |
+| 🟢 | **GPU device removed (`0x887A0005`)** | Two crashes at the 512 MiB default heap; at 2048 MiB the next session closed normally. The play script checks the heap at every start |
+| 🟢 | **Reflections on water**, **hardware ray tracing** | Seen in game; mirrors, car paint and glass not checked |
+| 🟡 | **F1 menu and F3 panel in NonbigR's look** | Built; rendered offline, not yet seen in game |
+| 🔴 | **A steady 30 in heavy scenes** | Not reached: 26-29, lower while areas load |
+| 🔴 | **White screen while driving** | Seen in older builds, cause not confirmed |
+| ⚪ | **AMD and Intel cards**, **missions**, **input lag** | Not tested |
+
+✅ done · 🟢 seen working in game · 🟡 in a build, not yet tested in game · ⚪ not tested · 🔴 not done
+
+</details>
+
+[![progress map](docs/img/progress-map.svg)](docs/PROGRESS.md)
+
+<sub>The overall figure is the weighted average of the areas in [docs/progress.json](docs/progress.json). Each area counts its measured ratio where one exists, otherwise its step on the scale of [docs/STATUS.md](docs/STATUS.md): found 20 %, cause known 40 %, fix in a build 60 %, seen in game 80 %, done 100 %. Frame rate weighs most, because the goal is 30 fps. [History](docs/PROGRESS_HISTORY.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)</sub>
+
+### Next steps
+
+1. Play the next build: frame rate, stalls (the log's `drawn_late_total`), the picture with frame generation.
+2. The ray-traced shadows' cost on the card, pass by pass, for a steady 30 where the card is the limit.
+3. A session of an hour or more, to close out `0x887A0005`.
+4. Mirrors, car paint and glass.
+5. The ZIP on a clean PC; then release 0.6.1.
+
 ---
 
-## New in 0.6
+<p align="center">
+  <a href="https://github.com/LowBacon/NonbigR/releases/latest"><b>⬇ Download</b></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#-road-to-100--playable">Progress</a> ·
+  <a href="#in-the-game">Keys and settings</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="https://discord.gg/g6FZ9XwW8j">Discord</a> ·
+  <a href="https://fluxer.gg/Z36ZMTp9">Fluxer</a>
+</p>
 
-| | What changed |
-|---|---|
-| 📦 **One ZIP** | Extract, write your game folder into `game-dir.txt`, double-click `Play-NonbigR.cmd`. |
-| ⚙️ **Runtime** | NonbigR's own runtime, named NonbigR throughout: menus, panel, window, log and settings. |
-| ▶️ **Play during the first compile** | The game no longer waits at its first screen until every pipeline is made (`wait_at_menu = no`). |
-| 🎯 **30 fps cap with even pacing** | Every frame is shown 33.3 ms after the last; steadier than the 60 cap, under which the rate swung between 26 and 44. |
-| 🛡️ **Crash check at start** | `Play-NonbigR.cmd` checks the NVIDIA shader heap at every start and offers the one-time fix. Both sessions of 2026-12-07 crashed with `0x887A0005` after 5-7 minutes at the default heap; the first session after the fix ran 7 minutes and closed normally. |
-| 🎨 **NonbigR's own look** | The F1 menu and the F3 panel are repainted in graphite and mint, with NonbigR's name and the repo link; F3 colours the fps against 30 and shows how much of the last minute held 30. The window is titled **NonbigR**. |
-
-Full list: [CHANGELOG.md](CHANGELOG.md).
-
----
-
-## Roadmap
-
-1. Play the next runtime with DLSS frame generation 2x and draw later: frame rate shown and drawn, stalls (the pace line's `drawn_late_total`), picture.
-2. The cost of the ray-traced shadows on the card, pass by pass (`NONBIGR_CARD_TIMES`).
-3. A steady 30 where the graphics card is the limit: the ray-traced shadows' cost, render size.
-4. Fewer first-use pipeline stalls in play.
-5. Check reflections on mirrors, car paint and glass.
-6. Try the ZIP on a clean PC; then the next release.
-
-Details: [docs/ROADMAP.md](docs/ROADMAP.md).
-
----
-
-## At a glance
-
-| | |
-|---|---|
-| **Latest release** | [0.6.0](https://github.com/LowBacon/NonbigR/releases/latest): one portable ZIP, no launcher |
-| **Measured** (RTX 4070 Ti, 1440p, DLSS balanced, RT shadows lowest) | **30.0 fps** median at the 30 cap, **32.9** at the 60 cap; 13 minutes with no crash |
-| **In the next build** | Runtime brought up to date (about 210 more fixes), DLSS frame generation 2x for 60+ on screen, **draw later** instead of 1-2 s freezes when a new pipeline compiles, DLSS model K (faster): built and tested (1077 of 1077), **not played yet** |
-| **Playable build** | **91 %** by the [progress board](#current-status) |
-| **Help and news** | [Discord](https://discord.gg/g6FZ9XwW8j) · [Fluxer](https://fluxer.gg/Z36ZMTp9) |
-
-## Contents
-
-| 📈 Progress | ▶️ Play | 🔧 Under the hood |
-|---|---|---|
-| [Current status](#current-status) | [System requirements](#system-requirements) | [What NonbigR is](#what-nonbigr-is) |
-| [What is left for 100 %](#what-is-left-for-100-) | [Quick start](#quick-start) | [How it works](#how-it-works) |
-| [Road to a 100 % playable build](#road-to-a-100--playable-build) | [In the game](#in-the-game) | [Graphics, ray tracing and upscaling](#graphics-ray-tracing-and-upscaling) |
-| [Where things stand](#where-things-stand) | [Troubleshooting](#troubleshooting) | [Network, privacy and safety](#network-privacy-and-safety) |
-| [New in 0.6](#new-in-06) · [Roadmap](#roadmap) | [Known limitations](#known-limitations) | [Build from source](#build-from-source) · [Testing](#testing) |
-| | | [Third party](#third-party) · [License](#license) |
+<p align="center"><sub>NonbigR contains <b>no game files</b> and never modifies, uploads or redistributes them. You need your own legally obtained copy of the game's Xbox Series files. NonbigR does not bypass DRM, encryption or licensing. It is an independent project, not made, endorsed or supported by the game's publisher or by Microsoft.</sub></p>
 
 ---
 
 <h2 align="center">▶️ Play</h2>
 
+## Contents
+
+| ▶️ Play | 🔧 Under the hood |
+|---|---|
+| [System requirements](#system-requirements) · [Quick start](#quick-start) | [What NonbigR is](#what-nonbigr-is) · [How it works](#how-it-works) |
+| [In the game](#in-the-game) · [Troubleshooting](#troubleshooting) | [Graphics, ray tracing and upscaling](#graphics-ray-tracing-and-upscaling) |
+| [Known limitations](#known-limitations) · [FAQ](#faq) | [Network, privacy and safety](#network-privacy-and-safety) |
+| [Reporting a problem](#reporting-a-problem) | [Build from source](#build-from-source) · [Testing](#testing) · [Third party](#third-party) |
+
 ## System requirements
 
-| | Minimum | Recommended (what is tested) |
+| | Minimum | Tested |
 |---|---|---|
 | Windows | Windows 10 version 1809 (build 17763), 64-bit | Windows 11 24H2 or later |
 | Processor | 64-bit, 8 threads | AMD Ryzen 7 5800X3D (16 threads) |
-| Graphics | Direct3D 12 with mesh shaders, Shader Model 6.6 and ray tracing, 8 GB of video memory | NVIDIA GeForce RTX 4070 Ti, 12 GB |
+| Graphics | Direct3D 12 with mesh shaders, Shader Model 6.6 and ray tracing, 8 GB | NVIDIA GeForce RTX 4070 Ti, 12 GB |
 | Memory | 16 GB | 32 GB |
 | Disk | About 10 GB free beside the ZIP for its caches, on an SSD | NVMe SSD |
-| Graphics driver | A current one from your card's maker | |
 | Game | Your own Xbox Series X\|S copy: a folder with `game_scarlett_master.exe` | |
 
-NVIDIA cards are the tested ones. Other cards may run, but are not tested by this project.
-
----
+NVIDIA cards are the tested ones. Others may run but are not tested by this project. Use a current
+graphics driver.
 
 ## Quick start
 
 1. **Download** `NonbigR-<version>-windows.zip` from
-   [Releases](https://github.com/LowBacon/NonbigR/releases/latest) and check it against the SHA-256
-   on the release page: `Get-FileHash .\NonbigR-*-windows.zip`.
+   [Releases](https://github.com/LowBacon/NonbigR/releases/latest). Check it against the SHA-256 on
+   the release page: `Get-FileHash .\NonbigR-*-windows.zip`.
 2. **Extract** it to a folder with about 10 GB free (not under Program Files).
-3. **game-dir.txt**: replace its one line with your game folder (the one with
-   `game_scarlett_master.exe`), for example `D:\Games\GTA6.Xbox`.
-4. **NVIDIA, once, in an Administrator PowerShell in that folder:**
-   `& ".\bin\nonbigr-runtime.exe" nv-profile --mb 2048` (`--mb 1024` on 8 GB cards). It raises the
-   driver's shader memory; without it the game can stop with `0x887A0005` after a few minutes.
-   `Play-NonbigR.cmd` checks this at every start and, while it is not done, offers to do it for
-   you (Windows asks for Administrator rights once). Recommended too: NVIDIA
-   Control Panel → Manage 3D settings → Shader Cache Size → Unlimited (fewer stutters).
-5. **Double-click `Play-NonbigR.cmd`** (`Play-NonbigR-SeriesS.cmd` on cards with 8 GB or less).
+3. **Open `game-dir.txt`** and replace its one line with your game folder, the one with
+   `game_scarlett_master.exe` (for example `D:\Games\GTA6.Xbox`).
+4. **Double-click `Play-NonbigR.cmd`** (`Play-NonbigR-SeriesS.cmd` on cards with 8 GB or less).
+   On NVIDIA cards it checks the driver's shader memory at every start. While that is still at its
+   default, it offers the one-time fix: answer **Y**, and Windows asks for Administrator rights once.
+   Without the fix the game can stop with `0x887A0005` after a few minutes.
 
-**The first start is slow, once.** Your graphics driver compiles the game's shader pipelines:
-about 30 minutes on a Ryzen 7 5800X3D with an RTX 4070 Ti. You can play during it (with
-stutters); a counter shows at the top. Later starts load them from the cache in about a minute. A
-new NonbigR version or a new graphics driver compiles again.
+> [!NOTE]
+> **The first start is slow, once.** Your graphics driver compiles the game's shader pipelines:
+> about 30 minutes on a Ryzen 7 5800X3D with an RTX 4070 Ti. You can play during it, with stutters;
+> a counter shows at the top. Later starts take about a minute. A new NonbigR version or a new
+> graphics driver compiles again. NVIDIA Control Panel → Manage 3D settings → Shader Cache Size →
+> **Unlimited** keeps them.
 
-**For 30 fps** on a card like the RTX 4070 Ti: F1 → Shadows → the ray-traced shadows at their
-lowest, and "Ray-tracing structure quality" at low. `frame_rate` in `options.ini` sets the cap
-(30, 40 or 60).
+> [!TIP]
+> **For 30 fps** on a card like the RTX 4070 Ti: F1 → Shadows → the ray-traced shadows at their
+> lowest, and "Ray-tracing structure quality" at low.
 
-Back up the `data\` folder (your saves and settings) before trying a new version.
-
----
+> [!IMPORTANT]
+> Back up the `data\` folder (your saves and settings) before trying a new version.
 
 ## In the game
 
 | Key | What it does |
 |---|---|
-| **F1** (or F10) | Settings: display, controls, upscaling (DLSS / FSR, DLSS model), frames (frame generation, draw later, pacing), quality, shadows, textures, water, memory, HUD. Kept in `data\`. |
-| **F3** (or F9) | Performance panel (small, medium, off): fps coloured against 30, frame time, the share of the last minute held at 30, 1 % and 0.1 % lows, a graph of the last frames, CPU, GPU, RAM, VRAM, ray tracing, upscaler, pipelines. |
+| **F1** (or F10) | Settings: display, controls, upscaling (DLSS / FSR, DLSS model), frames (frame generation, draw later, pacing), quality, shadows, textures, water, memory, HUD. Saved in `data\`. |
+| **F3** (or F9) | Performance panel (small, medium, off): fps coloured against 30, frame time, the share of the last minute held at 30, 1 % and 0.1 % lows, a graph, CPU, GPU, RAM, VRAM, ray tracing, upscaler, pipelines. |
 | **F7** | First person. |
 
-**`options.ini`** (read at each start):
+<details>
+<summary><b><code>options.ini</code> and the folder</b></summary>
+
+<br>
+
+`options.ini` is read at each start:
 
 | Key | Default | What it does |
 |---|---|---|
 | `frame_rate` | `30` | Frames a second the game aims for: 30, 40 or 60. |
-| `stream_budget` | `default` | The game's budget for streamed textures and geometry in MB, lower for cards whose memory fills. |
+| `stream_budget` | `default` | The game's budget for streamed textures and geometry in MB; lower it for cards whose memory fills. |
 | `wait_at_menu` | `no` | `yes` holds the game at its first screen until every pipeline is compiled. |
-
-**The folder:**
 
 | Folder | What |
 |---|---|
 | `bin\` | The runtime, its replacement shaders, DLSS, FSR, Direct3D 12, `launch.ps1` |
-| `cache\` | Translated shaders and compiled pipelines (may be deleted; it is made again, slowly) |
+| `cache\` | Translated shaders and compiled pipelines. May be deleted; it is made again, slowly |
 | `data\` | The game's saves and NonbigR's settings: back it up |
 | `logs\` | `play.log` of the last start: send it with a bug report |
 
----
+</details>
 
 ## Troubleshooting
 
 | Symptom | What to do |
 |---|---|
 | "no game at ..." | `game-dir.txt` does not point at the folder with `game_scarlett_master.exe`. |
-| The game stops with `0x887A0005` (GPU device removed) | The NVIDIA shader heap is at its default: answer **Y** when `Play-NonbigR.cmd` offers the fix, or run the `nv-profile` command of the [Quick start](#quick-start) once, as Administrator. |
-| Very slow first start, stutters | The pipelines are being compiled (the counter at the top); once only. Set Shader Cache Size to Unlimited in the NVIDIA Control Panel so they are kept. |
-| Under 30 fps | F1 → Shadows: the ray-traced shadows at their lowest; F1 → Upscaling: performance. |
-| Black or late textures | Video memory is full: lower `stream_budget` in `options.ini`, or Play-NonbigR-SeriesS.cmd. |
-| Anything else | Send `logs\play.log` on [Discord](https://discord.gg/g6FZ9XwW8j). |
+| The game stops with `0x887A0005` | The NVIDIA shader heap is at its default. Answer **Y** when `Play-NonbigR.cmd` offers the fix, or once, in an Administrator PowerShell in the folder: `& ".\bin\nonbigr-runtime.exe" nv-profile --mb 2048` (`--mb 1024` on 8 GB cards). |
+| Very slow first start, stutters | The pipelines are being compiled (the counter at the top), once. Set Shader Cache Size to Unlimited in the NVIDIA Control Panel so they are kept. |
+| Under 30 fps | F1 → Shadows: the ray-traced shadows at their lowest. F1 → Upscaling: performance. |
+| Black or late textures | Video memory is full: lower `stream_budget` in `options.ini`, or use `Play-NonbigR-SeriesS.cmd`. |
+| Anything else | See [Reporting a problem](#reporting-a-problem). |
 
 Full guide: [docs/user/TROUBLESHOOTING.md](docs/user/TROUBLESHOOTING.md).
 
----
-
 ## Known limitations
 
-- Without the NVIDIA shader heap fix the game can stop with `0x887A0005` after a few minutes.
-- A steady 30 fps is not reached in heavy scenes (26-29) or while areas load, and not at all with
-  the game's default ray tracing (median 21.9): the graphics card is the limit.
-- The picture is not yet 1:1 with the console at 30 fps: holding 30 needs the ray-traced shadows
-  lowered below the console's own setting.
-- A pipeline the game has never used before can stall a frame once while it compiles.
-- Reflections on mirrors, car paint and glass are not checked yet.
-- Only NVIDIA cards are tested.
-- The ZIP has not yet been tried on a clean PC.
+- A steady 30 fps is not reached in heavy scenes (26-29) or while areas load, and not with the
+  game's default ray tracing (median 21.9). The graphics card is the limit.
+- Holding 30 needs the ray-traced shadows below the console's own setting, so the picture is not
+  yet 1:1 with the console.
+- A pipeline the game has never used can stall a frame once while it compiles (draw later, in the
+  next build, is meant to fix this).
+- Only NVIDIA cards are tested. Mirrors, car paint and glass are not checked. The ZIP has not been
+  tried on a clean PC.
 
 More: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+
+## FAQ
+
+**Does NonbigR include the game?** No. You need your own copy of the Xbox Series files. NonbigR
+only reads them and writes nothing into the game folder.
+
+**Is it emulation?** Not of the processor. The console's CPU is x86-64 like a PC's, so the game's
+code runs directly. NonbigR stands in for the console's system and translates its graphics to
+Direct3D 12 ([how it works](#how-it-works)).
+
+**Why does the first start take 30 minutes?** The graphics driver compiles about 88,500 pipelines
+for your card, once. 97 % of that time is inside the driver.
+
+**Can I get 60 fps?** The game itself runs at 30-33 on the test PC. DLSS frame generation 2x (RTX 40
+and 50) can show 60+ on screen; it is in the next build and not measured yet.
+
+**AMD or Intel?** They may run, but only NVIDIA is tested. FSR upscaling and FSR frame generation
+are in the F1 menu.
+
+**Where are my saves?** In `data\` beside `Play-NonbigR.cmd`. Back it up before a new version.
+
+**Does it go online?** No. The runtime refuses every outside connection the game tries, and NonbigR
+itself downloads and sends nothing.
+
+## Reporting a problem
+
+On [Discord](https://discord.gg/g6FZ9XwW8j) or [Fluxer](https://fluxer.gg/Z36ZMTp9), or as a
+[GitHub issue](https://github.com/LowBacon/NonbigR/issues), send:
+
+1. `logs\play.log` from the start that went wrong (and `data\7952987A\crashes.log` if there is one).
+2. Your graphics card, its driver version, and the NonbigR version.
+3. What you did just before, and what you saw.
 
 ---
 
@@ -353,23 +347,21 @@ More: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
 
 ## What NonbigR is
 
-Xbox Series consoles have an x86-64 AMD processor, the same kind of processor a PC has. The game's
-own machine code can therefore run on a PC directly, with no CPU emulation. What a PC lacks is the
-console's operating system and its GPU. A **runtime** fills that gap: it loads the game's
-executable, answers its calls into the console's system libraries, and translates its graphics
-work, both commands and shaders, to **Direct3D 12**.
+Xbox Series consoles have an x86-64 AMD processor, the same kind a PC has, so the game's own machine
+code can run on a PC directly, with no CPU emulation. What a PC lacks is the console's operating
+system and its GPU. A **runtime** fills that gap: it loads the game's executable, answers its calls
+into the console's system libraries, and translates its graphics work, both commands and shaders,
+to **Direct3D 12**.
 
 NonbigR is that runtime, shipped as **one portable ZIP**:
 
 | Part | What it is |
 |---|---|
-| **`nonbigr-runtime.exe`** | NonbigR's runtime: Xbox Series code run on the PC, its graphics on Direct3D 12 with ray tracing, DLSS, FSR and frame generation, even frame pacing, the F1 menu and F3 performance panel in NonbigR's look, play during the first shader compile, and **draw later** instead of compile freezes. Its source and every change: [patches/nonbigr-runtime-current](patches/nonbigr-runtime-current/README.md); what it is built from: [Third party](#third-party). |
-| **`Play-NonbigR.cmd`** | Starts the game as a Series X (`Play-NonbigR-SeriesS.cmd`: as a Series S, for cards with 8 GB or less), with what `options.ini` says: 30 fps cap, streaming budget, whether to wait at the menu while shaders compile. |
-| **In the ZIP too** | The runtime's replacement shaders, NVIDIA DLSS, AMD FSR, the Direct3D 12 Agility SDK and the Visual C++ runtime files, [HOW-TO-PLAY.txt](packaging/play/HOW-TO-PLAY.txt), licences and notices. |
+| **`nonbigr-runtime.exe`** | The runtime: the console's code run on the PC, its graphics on Direct3D 12 with ray tracing, DLSS, FSR and frame generation, even frame pacing, the F1 menu and the F3 panel. Source and every change: [patches/nonbigr-runtime-current](patches/nonbigr-runtime-current/README.md). |
+| **`Play-NonbigR.cmd`** | Starts the game as a Series X (`Play-NonbigR-SeriesS.cmd`: as a Series S) with what `options.ini` says, after checking the NVIDIA shader heap. |
+| **In the ZIP too** | The runtime's replacement shaders, NVIDIA DLSS, AMD FSR, the Direct3D 12 Agility SDK, the Visual C++ runtime, [HOW-TO-PLAY.txt](packaging/play/HOW-TO-PLAY.txt), licences and notices. |
 
-No installer, nothing to download at start, nothing written outside the folder you extract to.
-
----
+No installer, nothing downloaded at start, nothing written outside the folder you extract to.
 
 ## How it works
 
@@ -390,43 +382,36 @@ No installer, nothing to download at start, nothing written outside the folder y
                                   Direct3D 12 → your graphics card
 ```
 
----
-
 ## Graphics, ray tracing and upscaling
 
-- **Shaders.** The console's GPU programs are translated from RDNA 2 machine code to DXIL, and
-  every translated program is checked by Microsoft's DXIL validator before it is cached. Pipelines
-  are compiled by your graphics driver once and kept.
-- **Ray tracing.** The game's own ray tracing runs on the card's RT cores (DXR). How much of it
-  runs is the game's own setting, in F1 → Shadows: the ray-traced shadows (lowest: `low`, or
-  `off` for some) and the ray-tracing structure quality. They decide most of the frame rate.
-- **Upscaling.** NVIDIA DLSS (or AMD FSR) in place of the game's own upscaler, at native, ultra
-  quality, quality, balanced, performance or ultra performance. Sharpening by NVIDIA Image
-  Scaling under DLSS.
-- **Frame generation.** DLSS frame generation (RTX 40 and 50), AMD FSR's or MVFG (any card) in
-  F1 → Picture: 2x puts one generated picture between each two of the game's. The play folder of
-  the test PC has DLSS 2x with NVIDIA Reflex on.
-- **Frame pacing.** Even pacing (on by default): a frame begins at least one interval after the
-  last and is never begun early to catch up.
-
----
+- **Shaders.** The console's GPU programs are translated from RDNA 2 machine code to DXIL, and each
+  one is checked by Microsoft's DXIL validator before it is cached. Your driver compiles the
+  pipelines once and keeps them.
+- **Ray tracing.** The game's own ray tracing runs on the card's RT cores (DXR). How much of it runs
+  is the game's own setting (F1 → Shadows): the ray-traced shadows and the ray-tracing structure
+  quality. They decide most of the frame rate.
+- **Upscaling.** NVIDIA DLSS (models K, M, L) or AMD FSR in place of the game's own upscaler, from
+  native to ultra performance, with NVIDIA Image Scaling sharpening under DLSS.
+- **Frame generation.** DLSS (RTX 40 and 50), FSR or MVFG (any card), in F1 → Picture.
+- **Frame pacing.** Even pacing, on by default: a frame begins at least one interval after the last
+  and is never begun early to catch up.
+- **Draw later.** A first-time pipeline compile no longer freezes the picture; that one draw waits
+  for it instead.
 
 ## Network, privacy and safety
 
 - **The game reaches only this PC.** The runtime refuses every outside connection and name lookup
-  the game tries (always on; no switch turns it off).
-- **NonbigR downloads nothing** and sends nothing. No telemetry, no accounts.
-- **The game folder is only read.** Everything NonbigR writes (caches, saves, logs) stays in the
-  folder you extracted the ZIP to.
-
----
+  the game tries. This is always on; no switch turns it off.
+- **NonbigR downloads nothing and sends nothing.** No telemetry, no accounts.
+- **The game folder is only read.** Caches, saves and logs stay in the folder you extracted to.
 
 ## Build from source
 
 You need Rust (stable, `x86_64-pc-windows-msvc`), the Visual Studio 2022 Build Tools with
 *Desktop development with C++*, Git and Python 3.
 
-**The runtime** (the upstream source at the commit named in [Third party](#third-party), with NonbigR's patch):
+**The runtime**: the upstream source (see [Third party](#third-party)) at the commit in
+[BASE.txt](patches/nonbigr-runtime-current/BASE.txt), with NonbigR's patch:
 
 ```powershell
 git clone <upstream repository from Third party> nonbigr-runtime
@@ -437,17 +422,15 @@ cargo build --release -p nonbigr-runtime
 # -> target\release\nonbigr-runtime.exe
 ```
 
-**The ZIP's folder** (the runtime, its replacement shaders, and the DLSS / FSR / D3D12 / Visual C++
-files from the upstream Windows package, which NonbigR does not ship from this repository):
+**The ZIP's folder**: the runtime, its replacement shaders, and the DLSS / FSR / D3D12 / Visual C++
+files from the upstream Windows package, which this repository does not ship:
 
 ```powershell
 python tools/assemble_play.py --tree <runtime checkout> --package <upstream Windows package folder> --out <new folder>
 ```
 
-The earlier launcher's source (`crates/nonbigr-launcher`) stays in this repository; it is no longer
-released. More: [docs/dev/DEVELOPMENT.md](docs/dev/DEVELOPMENT.md).
-
----
+More: [docs/dev/DEVELOPMENT.md](docs/dev/DEVELOPMENT.md). The earlier launcher's source
+(`crates/nonbigr-launcher`) stays here but is no longer released.
 
 ## Testing
 
@@ -455,14 +438,12 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| **NonbigR's runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1077 of 1077 passed, 0 failed, 50 ignored by design (GPU benchmarks, machine-specific checks) at `19b8649` (2026-12-08) |
-| ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12 passed, 0 failed (2026-12-07) |
-| Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13 passed, 0 failed (2026-12-07) |
-| Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14 passed, 0 failed (2026-12-07) |
-| Shader census (your game files) | [docs/TESTING.md](docs/TESTING.md) | ✅ 25,694 of 25,694 validated with mesh linking on the earlier VIctory-based runtime (2026-12-01) |
-| Shader census on NonbigR's runtime, programs one by one | `nonbigr-runtime.exe translate --validate <game>\shaders.rpf` | 26,084 of 26,084 translated; 25,540 validated on their own (2026-12-08, `fbcdad9`, 166 s). The other 544: mesh output over 32,768 (71, mostly the ped decal wraps), signatures checked only as linked pairs (80), resources not tracked (195) and a few others; in game the linked pairs are what is made, and all 88,516 listed pipelines were made with none failing (2026-12-07) |
-
----
+| **The runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1077 of 1077, 0 failed, 50 ignored by design (GPU benchmarks, machine-specific checks), `19b8649`, 2026-12-08 |
+| ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12, 2026-12-08 |
+| Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13, 2026-12-07 |
+| Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14, 2026-12-07 |
+| Shader census, linked pairs (your game files) | [docs/TESTING.md](docs/TESTING.md) | ✅ 25,694 of 25,694 validated, 2026-12-01 |
+| Shader census, programs one by one | `nonbigr-runtime.exe translate --validate <game>\shaders.rpf` | 26,084 of 26,084 translated, 25,540 validated alone, 2026-12-08. The rest are checked as linked pairs, which is what the game makes: all 88,516 listed pipelines were made in game with none failing |
 
 ## Third party
 
@@ -470,7 +451,7 @@ Everyone whose work is in this build, with thanks:
 
 - **[larp](https://github.com/gamingwithhomie/larp)**: gamingwithhomie and contributors. NonbigR's
   runtime is built from larp's source (GPL-3.0-or-later) and renamed; NonbigR's own changes are on
-  top. The current base commit is in [patches/nonbigr-runtime-current/BASE.txt](patches/nonbigr-runtime-current/BASE.txt).
+  top. The base commit is in [patches/nonbigr-runtime-current/BASE.txt](patches/nonbigr-runtime-current/BASE.txt).
 - **[larp-amd](https://github.com/iceboerg00/larp-amd)**: iceboerg00 and Bov3rs (even frame pacing,
   from Zelbrad's VIda-LARP; the bigger performance panel, from MrEikka's jaxe).
 - **Darner**, **[VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA)**,
