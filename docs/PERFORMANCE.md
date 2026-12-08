@@ -337,3 +337,24 @@ Please include:
 
 The per-second frame lines are in the log (`fps`, `ms/frame`), and `tools/victory_logstats.py`
 summarizes them.
+
+### Measuring a setting or a build: `tools/play-bench.ps1`
+
+It starts the play folder's game on a copy of its data, presses Enter until the world draws, stands
+still for `-WorldSeconds` (240) and measures them after the first `-SkipSeconds` (60). Settings are
+changed only in the copy (`-Set object_detail_distance=0.75`). The play folder's `data\` and
+`logs\` are never written; it will not start while a game runs. Without `-Yes` it only prints the plan.
+
+```powershell
+powershell -File tools\play-bench.ps1 -Label base -Trials 2 -Yes
+powershell -File tools\play-bench.ps1 -Label odd075 -Set object_detail_distance=0.75 -Trials 2 -Yes
+```
+
+Each run has its own folder (`bench\play\<label>-<time>-t<n>-<id>`) with `run.log`, `bench.log`,
+`result.json`, `summary.txt` and pictures; the label's summary gives the median of the complete runs.
+Compare labels run in the same sitting, two runs each: differences under about 1 fps are noise.
+
+Lines in the runtime's log that a benchmark reads: the 5-second `fps, ms/frame (... ms preparing
+...), N draws/frame`; `times between presents ... 99th, longest; over 33.3 ms, over 50 ms, over 100
+ms` (frames that missed 30, 20 and 10 fps in those 5 seconds); and once a minute `frames since the
+start: ... 1% low ..., 0.1% low ..., longest ...`.

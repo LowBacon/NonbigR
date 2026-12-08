@@ -14,3 +14,4 @@ f1094dc Italian: NonbigR's 44 new keys in English until translated, title NONBIG
 19b8649 F1 > Upscaling > DLSS model: K (NonbigR's default), M or L; pipeline wait 'late' reaches the runtime
 b6144ea Resolution left at default fits the monitor instead of the title's 3840x2160
 af1b57c docs: NONBIGR_RESOLUTION_FIT
+ec1f632 Benchmark frame-time figures; the convolution reverb on AVX2

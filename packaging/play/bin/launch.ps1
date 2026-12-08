@@ -7,7 +7,9 @@
 # options.ini, both in this folder, at each launch. The shader cache, the game's saves and
 # settings and the log stay here too: cache\, data\, logs\play.log (written anew each launch).
 # Nothing is downloaded. The game's own folder is only read.
-param([switch]$Intro, [switch]$SeriesS)
+# -DataDir and -LogPath (tools/play-bench.ps1) put the saves and settings and the log elsewhere,
+# so a bench run works on its own copy and never on data\ or logs\play.log.
+param([switch]$Intro, [switch]$SeriesS, [string]$DataDir, [string]$LogPath)
 $ErrorActionPreference = 'Stop'
 $bin = $PSScriptRoot
 $here = Split-Path -Parent $bin
@@ -43,7 +45,7 @@ if ($opt['stream_budget'] -notmatch '^(default|[1-9][0-9]{0,6})$') {
 # Only these switches: none taken over from the shell this is started in.
 Get-ChildItem env:NONBIGR_*, env:LARP_* -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item "env:$($_.Name)" }
 $env:NONBIGR_CACHE_DIR = Join-Path $here 'cache'
-$env:NONBIGR_DATA_DIR = Join-Path $here 'data'
+$env:NONBIGR_DATA_DIR = if ($DataDir) { $DataDir } else { Join-Path $here 'data' }
 $env:NONBIGR_FRAME_RATE = $opt['frame_rate']
 if ($opt['wait_at_menu'] -eq 'no') { $env:NONBIGR_PIPELINE_HOLD = '0' }
 $env:NONBIGR_DLSS_PATH = Join-Path $bin 'dlss'
@@ -83,7 +85,7 @@ if ($heap -match '512 MiB') {
 
 $logs = Join-Path $here 'logs'
 New-Item -ItemType Directory -Force $env:NONBIGR_CACHE_DIR, $env:NONBIGR_DATA_DIR, $logs | Out-Null
-$log = Join-Path $logs 'play.log'
+$log = if ($LogPath) { $LogPath } else { Join-Path $logs 'play.log' }
 Set-Location $here
 $args_ = @('run', "`"$title`"", '--execute')
 if ($SeriesS) { $args_ += @('--console', 'series-s') }

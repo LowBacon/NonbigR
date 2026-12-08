@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | NonbigR's 16 commits in order |
+| [COMMITS.txt](COMMITS.txt) | NonbigR's 17 commits in order |
 
 Build:
 
@@ -37,6 +37,7 @@ cargo build --release -p nonbigr-runtime
 | `92e735c` | Faster starts after a settings change: the frame cap, pacing, DLSS preset and other play switches no longer throw away the warm manifest that lets a start pass over ~60,000 pipelines on disk. Translator switches still do (tested). |
 | `19b8649` | **F1 > Upscaling > DLSS model**: K (default), M or L. K runs 2-7 % faster than M on RTX 40 cards at quality and balanced in published tests (GameGPU on an RTX 4070 Ti, TechSpot, Wccftech). |
 | `b6144ea` | **Output sized to the monitor**: resolution left at `default` uses the largest 16:9 size that fits the primary monitor instead of the game's 3840x2160 (the test PC had been making 2560x1440 for a 1920x1080 monitor). `NONBIGR_RESOLUTION_FIT=0` keeps the game's own. |
+| `ec1f632` | **Benchmark figures**: the 5-second line of times between presents counts frames over 33.3, 50 and 100 ms, and once a minute a line gives the session's mean fps, 1% and 0.1% lows and longest frame. **Reverb on AVX2**: the title's convolution reverb (its audio thread, the busiest it has) runs eight lanes wide with the same samples bit for bit; offline 8 % faster at 8 partitions, 28 % at 32, 49 % at 64. |
 
 ## Tried and not taken
 
@@ -48,8 +49,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `b6144ea` (2026-12-08, RTX 4070 Ti, Rust 1.98.1):
-**1081 passed, 0 failed**, 50 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `ec1f632` (2026-12-08, RTX 4070 Ti, Rust 1.98.1):
+**1085 passed, 0 failed**, 50 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

@@ -18,6 +18,18 @@
 
 ## Unreleased
 
+- **Bench that cannot touch your data** (`tools/play-bench.ps1`): every run works on its own copy
+  of the data folder with its own log (new `launch.ps1 -DataDir / -LogPath`), never starts while a
+  game is running, writes `result.json` and `summary.txt` whole, and a reader of its files cannot
+  stall it (the 2026-12-08 A/B stopped on a log file a watcher held open). Dry run without `-Yes`.
+- **Frame-time figures for benchmarks**: the 5-second line of times between presents now counts the
+  frames over 33.3, 50 and 100 ms, and once a minute a line gives the whole session: mean fps, 1% and
+  0.1% lows (the mean of the slowest frames, as the F9 panel takes them), longest frame and the
+  same counts. Not yet seen in game.
+- **Reverb on AVX2**: the game's convolution reverb (on its busiest thread, the audio one) runs eight
+  lanes wide where the CPU has AVX2, with the same samples bit for bit. Offline: 8 % faster at 8
+  partitions, 28 % at 32, 49 % at 64 (relative to the reference in the same run). Not yet seen in game.
+
 - **Output sized to the monitor**: with resolution at `default` the game made every frame at
   its own 3840x2160 and shrank it to fit; now the largest 16:9 size that fits the primary monitor
   is used (the file keeps `default`). Found in the test PC's session of 2026-12-08: 2560x1440 on a

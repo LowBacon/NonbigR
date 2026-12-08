@@ -10446,10 +10446,10 @@ similarity index 100%
 rename from crates/larp-gpu/src/heaps.rs
 rename to crates/nonbigr-gpu/src/heaps.rs
 diff --git a/crates/larp-gpu/src/host.rs b/crates/nonbigr-gpu/src/host.rs
-similarity index 98%
+similarity index 97%
 rename from crates/larp-gpu/src/host.rs
 rename to crates/nonbigr-gpu/src/host.rs
-index 36df1bc..eebf5c2 100644
+index 36df1bc..1e4e0fb 100644
 --- a/crates/larp-gpu/src/host.rs
 +++ b/crates/nonbigr-gpu/src/host.rs
 @@ -113,7 +113,7 @@ pub(crate) struct Host {
@@ -11333,8 +11333,206 @@ index 36df1bc..eebf5c2 100644
          }
      }
  
-@@ -14771,7 +14771,7 @@ impl Meter {
-             self.intervals.push((now - before).as_micros().min(u128::from(u32::MAX)) as u32);
+@@ -14686,9 +14686,158 @@ impl Headline {
+     }
+ }
+ 
++/// Times between presents (microseconds) above which a frame counts as
++/// missing 30, 20 and 10 fps: the hitch counts of the logged lines.
++const HITCH_US: [u32; 3] = [33_333, 50_000, 100_000];
++/// The session's line is logged with every this many times-between-presents
++/// lines (those come every fifth second: once a minute).
++const TALLY_LINE_EVERY: u32 = 12;
++/// The tally's buckets: a quarter millisecond each up to a second; longer
++/// times are kept as they are (few).
++const TALLY_BUCKET_US: u32 = 250;
++const TALLY_BUCKETS: usize = 4000;
++
++/// Every time between presents since the start, bucketed: the session's
++/// mean, its 1% and 0.1% lows (the mean of the slowest hundredth and
++/// thousandth of frames, as the F9 panel takes them) and how many frames
++/// missed 30, 20 and 10 fps. Counted at each present in constant time; a
++/// benchmark compares two of its lines or the last before the end.
++struct FrameTally {
++    buckets: Vec<u32>,
++    /// Times of a second or more, in microseconds.
++    long: Vec<u32>,
++    frames: u64,
++    sum_us: u64,
++    hitches: [u64; 3],
++}
++
++impl FrameTally {
++    fn new() -> Self {
++        FrameTally { buckets: vec![0; TALLY_BUCKETS], long: Vec::new(), frames: 0, sum_us: 0, hitches: [0; 3] }
++    }
++
++    fn add(&mut self, us: u32) {
++        self.frames += 1;
++        self.sum_us += u64::from(us);
++        for (count, limit) in self.hitches.iter_mut().zip(HITCH_US) {
++            *count += u64::from(us > limit);
++        }
++        match self.buckets.get_mut((us / TALLY_BUCKET_US) as usize) {
++            Some(bucket) => *bucket += 1,
++            None => self.long.push(us),
++        }
++    }
++
++    /// The mean of the slowest `k` frames in milliseconds, a bucket's frames
++    /// taken at its middle.
++    fn slowest_mean_ms(&self, k: u64) -> f64 {
++        let mut long = self.long.clone();
++        long.sort_unstable_by(|a, b| b.cmp(a));
++        let (mut left, mut sum) = (k, 0f64);
++        for &us in &long {
++            if left == 0 {
++                break;
++            }
++            sum += f64::from(us);
++            left -= 1;
++        }
++        for (i, &count) in self.buckets.iter().enumerate().rev() {
++            if left == 0 {
++                break;
++            }
++            let take = u64::from(count).min(left);
++            sum += take as f64 * (i as f64 + 0.5) * f64::from(TALLY_BUCKET_US);
++            left -= take;
++        }
++        sum / k as f64 / 1e3
++    }
++
++    /// The session's figures: frames, mean fps, 1% low and 0.1% low (ms),
++    /// longest (ms) and the hitch counts; none before 100 frames.
++    fn figures(&self) -> Option<(u64, f64, f64, f64, f64, [u64; 3])> {
++        if self.frames < 100 {
++            return None;
++        }
++        let fps = self.frames as f64 * 1e6 / self.sum_us.max(1) as f64;
++        let low1 = self.slowest_mean_ms(self.frames.div_ceil(100));
++        let low01 = self.slowest_mean_ms(self.frames.div_ceil(1000));
++        Some((self.frames, fps, low1, low01, self.slowest_mean_ms(1), self.hitches))
++    }
++
++    fn log(&self) {
++        if let Some((frames, fps, low1, low01, longest, [h33, h50, h100])) = self.figures() {
++            tracing::info!(
++                "frames since the start: {frames}, {fps:.1} fps on average; 1% low {:.1} fps ({low1:.1} ms), 0.1% low \
++                 {:.1} fps ({low01:.1} ms), longest {longest:.0} ms; over 33.3 ms {h33}, over 50 ms {h50}, over 100 ms \
++                 {h100}",
++                1e3 / low1,
++                1e3 / low01,
++            );
++        }
++    }
++}
++
++#[cfg(test)]
++mod frame_tally_tests {
++    use super::*;
++
++    #[test]
++    fn lows_and_hitches_of_a_known_run() {
++        let mut t = FrameTally::new();
++        assert!(t.figures().is_none());
++        // 990 frames of 30 ms, 9 of 60 ms and one of 1.5 s.
++        for _ in 0..990 {
++            t.add(30_000);
++        }
++        for _ in 0..9 {
++            t.add(60_000);
++        }
++        t.add(1_500_000);
++        let (frames, fps, low1, low01, longest, hitches) = t.figures().unwrap();
++        assert_eq!(frames, 1000);
++        let mean_s = (990.0 * 0.030 + 9.0 * 0.060 + 1.5) / 1000.0;
++        assert!((fps - 1.0 / mean_s).abs() < 1e-9);
++        // The slowest 10: the 1.5 s one and nine of 60 ms (bucket middle 60.125).
++        assert!((low1 - (1500.0 + 9.0 * 60.125) / 10.0).abs() < 1e-9, "{low1}");
++        assert!((low01 - 1500.0).abs() < 1e-9);
++        assert!((longest - 1500.0).abs() < 1e-9);
++        assert_eq!(hitches, [10, 10, 1]);
++    }
++
++    #[test]
++    fn a_hitch_is_a_time_over_the_limit_not_at_it() {
++        let mut t = FrameTally::new();
++        for us in [33_333, 33_334, 50_000, 50_001, 100_000, 100_001] {
++            t.add(us);
++        }
++        assert_eq!(t.hitches, [5, 3, 1]);
++    }
++
++    #[test]
++    fn the_slowest_are_taken_from_the_top_bucket_down() {
++        let mut t = FrameTally::new();
++        for _ in 0..50 {
++            t.add(10_000);
++        }
++        for _ in 0..50 {
++            t.add(40_000);
++        }
++        // One percent of 100 frames is one frame: a 40 ms one, at its bucket's middle.
++        let (_, _, low1, ..) = t.figures().unwrap();
++        assert!((low1 - 40.125).abs() < 1e-9, "{low1}");
++        assert!((t.slowest_mean_ms(60) - (50.0 * 40.125 + 10.0 * 10.125) / 60.0).abs() < 1e-9);
++    }
++}
++
+ /// The frame rate, shown in the window's caption every second and logged
+ /// every few seconds.
+ struct Meter {
++    /// Every time between presents since the start, for the session's
++    /// lows and hitch counts ([`FrameTally`]).
++    tally: FrameTally,
++    /// The times-between-presents lines logged; every
++    /// [`TALLY_LINE_EVERY`]th also logs the session's line.
++    interval_lines: u32,
+     since: std::time::Instant,
+     frames: u32,
+     /// The frames presented since the last logged line: what the counters
+@@ -14713,6 +14862,8 @@ impl Meter {
+     fn new() -> Self {
+         let now = std::time::Instant::now();
+         Meter {
++            tally: FrameTally::new(),
++            interval_lines: 0,
+             since: now,
+             frames: 0,
+             line_frames: 0,
+@@ -14741,9 +14892,11 @@ impl Meter {
+             let at = |sorted: &[u32], share: f64| {
+                 f64::from(sorted[((sorted.len() - 1) as f64 * share).round() as usize]) / 1e3
+             };
++            let [over_33, over_50, over_100] = HITCH_US.map(|limit| times.iter().filter(|&&t| t > limit).count());
+             tracing::info!(
+                 "times between presents over {} frames: shortest {:.1} ms, median {:.1}, 95th percentile {:.1}, 99th \
+-                 {:.1}, longest {:.1}; change from one to the next: median {:.1} ms, 95th percentile {:.1}, largest {:.1}",
++                 {:.1}, longest {:.1}; change from one to the next: median {:.1} ms, 95th percentile {:.1}, largest {:.1}; \
++                 over 33.3 ms {over_33}, over 50 ms {over_50}, over 100 ms {over_100}",
+                 times.len(),
+                 at(&times, 0.0),
+                 at(&times, 0.5),
+@@ -14757,6 +14910,10 @@ impl Meter {
+         }
+         times.clear();
+         self.intervals = times;
++        self.interval_lines += 1;
++        if self.interval_lines % TALLY_LINE_EVERY == 0 {
++            self.tally.log();
++        }
+     }
+ 
+     /// Counts a presented frame.
+@@ -14768,10 +14925,12 @@ impl Meter {
+     /// to be tested without depending on how long the test machine takes.
+     fn frame_at(&mut self, hwnd: HWND, now: std::time::Instant) {
+         if let Some(before) = self.presented.replace(now) {
+-            self.intervals.push((now - before).as_micros().min(u128::from(u32::MAX)) as u32);
++            let us = (now - before).as_micros().min(u128::from(u32::MAX)) as u32;
++            self.intervals.push(us);
++            self.tally.add(us);
          }
          #[cfg(feature = "diagnostics")]
 -        tracing::trace!(target: "larp_gpu::frame", token = crate::frame::current(), "present: counted");
@@ -11342,7 +11540,7 @@ index 36df1bc..eebf5c2 100644
          #[cfg(feature = "diagnostics")]
          crate::copystat::presented();
          self.frames += 1;
-@@ -15069,6 +15069,17 @@ impl Meter {
+@@ -15069,6 +15228,17 @@ impl Meter {
              // Of every second since the last line, not the last one alone.
              let (fps, ms, [cpu, gpu, copy_ms, copy_mb, back_ms, back_mb, draws, dropped, indirect], busy) =
                  std::mem::take(&mut self.headline).figures();
@@ -11360,7 +11558,7 @@ index 36df1bc..eebf5c2 100644
              tracing::info!(
                  "{fps:.1} fps, {ms:.1} ms/frame ({cpu:.1} ms preparing: copies {copy_ms:.1} ms {copy_mb:.1} MB; {gpu:.1} ms \
                   on the GPU; {back_ms:.1} ms copying back {back_mb:.1} MB), {draws:.0} draws/frame; dropped per frame: \
-@@ -15109,9 +15120,15 @@ impl Meter {
+@@ -15109,9 +15279,15 @@ impl Meter {
              buffer.truncate(n.max(0) as usize);
              self.caption = Some(buffer);
          }
@@ -11379,7 +11577,7 @@ index 36df1bc..eebf5c2 100644
          text.push(0);
          // Setting the text waits for the window's thread (a title thread,
          // which may not pump for a while), so a thread of ours does it and
-@@ -15121,7 +15138,7 @@ impl Meter {
+@@ -15121,7 +15297,7 @@ impl Meter {
          *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some((hwnd.0 as usize, text));
          SETTER.call_once(|| {
              let _ = std::thread::Builder::new()
@@ -11388,7 +11586,7 @@ index 36df1bc..eebf5c2 100644
                  .spawn(|| {
                      loop {
                          let next = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take();
-@@ -15139,10 +15156,10 @@ impl Meter {
+@@ -15139,10 +15315,10 @@ impl Meter {
  }
  
  /// The release this executable was built as, for the window's caption and the log: what
@@ -11401,7 +11599,7 @@ index 36df1bc..eebf5c2 100644
          Some(name) if !name.trim().is_empty() => name.trim(),
          _ => "dev",
      }
-@@ -15306,7 +15323,7 @@ mod meter_tests {
+@@ -15306,7 +15482,7 @@ mod meter_tests {
              CreateWindowExW(
                  WINDOW_EX_STYLE(0),
                  windows::core::w!("STATIC"),
@@ -11410,7 +11608,7 @@ index 36df1bc..eebf5c2 100644
                  WINDOW_STYLE(0),
                  0,
                  0,
-@@ -15339,7 +15356,7 @@ mod meter_tests {
+@@ -15339,7 +15515,7 @@ mod meter_tests {
      }
  
      /// Set, to the test's name, in the process [`alone`] starts.
@@ -11419,7 +11617,7 @@ index 36df1bc..eebf5c2 100644
  
      /// Runs `body` as the only test of a process of its own: the test
      /// binary started again for the test `name` of this module, so that no
-@@ -15548,7 +15565,7 @@ mod meter_tests {
+@@ -15548,7 +15724,7 @@ mod meter_tests {
  
      /// Set in the process [`a_debug_second_leaves_the_host_uncreated`]
      /// starts again for itself.
@@ -11428,7 +11626,7 @@ index 36df1bc..eebf5c2 100644
  
      /// A logged second at debug level, with the card's times asked for,
      /// creates no host device: its lines read the card's figures only from
-@@ -15570,7 +15587,7 @@ mod meter_tests {
+@@ -15570,7 +15746,7 @@ mod meter_tests {
              // The second was logged at debug level, with the card's times.
              let lines = texts(&lines.lock().unwrap());
              line(&lines, "indirect mesh dispatches: ");
@@ -11437,7 +11635,7 @@ index 36df1bc..eebf5c2 100644
              assert!(budget.starts_with("; the card's budget: "), "{budget}");
              assert!(
                  HOST.get().is_none(),
-@@ -15585,7 +15602,7 @@ mod meter_tests {
+@@ -15585,7 +15761,7 @@ mod meter_tests {
                  "--test-threads=1",
              ])
              .env(UNCREATED_CHILD, "1")
@@ -11446,7 +11644,7 @@ index 36df1bc..eebf5c2 100644
              .output()
              .expect("the test binary started again");
          let said = format!(
-@@ -16963,7 +16980,7 @@ impl Host {
+@@ -16963,7 +17139,7 @@ impl Host {
          over: &[std::sync::Arc<crate::resource::HostTexture>],
          frame: u64,
      ) -> Option<bool> {
@@ -11455,7 +11653,7 @@ index 36df1bc..eebf5c2 100644
          let texture = &shown.texture;
          // SAFETY: a live resource.
          let desc = unsafe { texture.GetDesc() };
-@@ -16990,7 +17007,7 @@ impl Host {
+@@ -16990,7 +17166,7 @@ impl Host {
              .collect();
          let own = (desc.Width as u32, desc.Height);
          let (width, height) = crate::output_mode::for_planes(own, over.iter().map(|p| (p.2, p.3)));
@@ -11464,7 +11662,7 @@ index 36df1bc..eebf5c2 100644
              static FIRST: std::sync::Once = std::sync::Once::new();
              FIRST.call_once(|| println!("resolution     title presented a {}x{} primary plane", own.0, own.1));
          }
-@@ -17081,7 +17098,7 @@ impl Host {
+@@ -17081,7 +17257,7 @@ impl Host {
          let read_now = crate::capture::wanted(frame) || crate::capture::listed(frame);
          let laid: Vec<crate::dlssfg::Over> = over.iter().map(|plane| (plane.0, plane.1)).collect();
          // Streamline's frame generation (`crate::slfg`): the swap chain is
@@ -11473,7 +11671,7 @@ index 36df1bc..eebf5c2 100644
          let streamline = crate::slfg::live();
          if !streamline
              && crate::dlssfg::present(self, &p.swap_chain, shown, &laid, [own.0, own.1], [width, height], format, read_now)
-@@ -17202,7 +17219,7 @@ impl Host {
+@@ -17202,7 +17378,7 @@ impl Host {
                  crate::capture::save_read_back(frame, &buffer, &footprint);
              }
              {
@@ -11482,7 +11680,7 @@ index 36df1bc..eebf5c2 100644
                  let called = std::time::Instant::now();
                  if streamline {
                      crate::slfg::before_present(crate::reflex::presenting(), [width, height]);
-@@ -17247,7 +17264,7 @@ impl Host {
+@@ -17247,7 +17423,7 @@ impl Host {
                      std::mem::size_of::<windows::core::BOOL>() as u32,
                  )
              });
@@ -11491,7 +11689,7 @@ index 36df1bc..eebf5c2 100644
                  .ok()
                  .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"));
              // Also disable ALLOW_TEARING automatically if swap chain exceeds monitor resolution
-@@ -17343,10 +17360,10 @@ impl Host {
+@@ -17343,10 +17519,10 @@ impl Host {
                  tracing::warn!(error = %e, "window: DXGI still handles Alt+Enter (its full-screen state shows nothing)");
              }
              SHOWN_IN.store(hwnd.0 as usize, Ordering::Release);
@@ -11504,7 +11702,7 @@ index 36df1bc..eebf5c2 100644
                  .or_else(|_| std::env::var("DARNER_DISPLAY_MODE"))
                  .unwrap_or_default()
                  .trim()
-@@ -17654,6 +17671,19 @@ impl Host {
+@@ -17654,6 +17830,19 @@ impl Host {
          })
      }
  
@@ -11524,7 +11722,7 @@ index 36df1bc..eebf5c2 100644
      /// Both of the system's memory groups for this process, in bytes: for
      /// the card's own memory and then for the PC's memory shared with the
      /// card, the budget, the use, what could still be reserved and what
-@@ -17795,7 +17825,7 @@ impl Host {
+@@ -17795,7 +17984,7 @@ impl Host {
  
      /// [`Host::card_mapped_buffer`], with `uav` one shaders may also write
      /// (unordered access). Uses `D3D12_HEAP_TYPE_GPU_UPLOAD` when advertised,
@@ -11533,7 +11731,7 @@ index 36df1bc..eebf5c2 100644
      /// discrete NVIDIA cards whose BAR1 exceeds 256 MiB (e.g. RTX 20 Turing
      /// with expanded BAR1 or Windows 10 / pre-24H2 RTX 30/40/50 with ReBAR).
      pub(crate) fn card_mapped_buffer_as(
-@@ -18113,7 +18143,7 @@ impl Host {
+@@ -18113,7 +18302,7 @@ impl Host {
  
  /// For adapters without device-removed data (the software one): the last
  /// commands each list of the failed submission noted (with
@@ -11542,7 +11740,7 @@ index 36df1bc..eebf5c2 100644
  fn last_notes(runs: &[&HostList]) -> String {
      let mut text = String::new();
      for (i, r) in runs.iter().enumerate() {
-@@ -18205,7 +18235,7 @@ pub(crate) fn transition(
+@@ -18205,7 +18394,7 @@ pub(crate) fn transition(
  fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
      let (sender, receiver) = std::sync::mpsc::channel();
      std::thread::Builder::new()
@@ -11551,7 +11749,7 @@ index 36df1bc..eebf5c2 100644
          .spawn(move || {
              let made = make_window(width, height);
              let ok = made.is_ok();
-@@ -18221,7 +18251,7 @@ fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
+@@ -18221,7 +18410,7 @@ fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
      Ok(HWND(hwnd as *mut _))
  }
  
@@ -11560,7 +11758,7 @@ index 36df1bc..eebf5c2 100644
  /// consume Win32 messages delivered to the host presenter window.
  pub type WindowMessageHandler = fn(*mut std::ffi::c_void, u32, usize, isize) -> bool;
  
-@@ -18290,7 +18320,7 @@ extern "system" fn window_proc(
+@@ -18290,7 +18479,7 @@ extern "system" fn window_proc(
      unsafe { DefWindowProcW(hwnd, message, wparam, lparam) }
  }
  
@@ -11569,7 +11767,7 @@ index 36df1bc..eebf5c2 100644
  /// ours), before anything else sees `message`: true if it is Alt+Enter in
  /// the window the picture is shown in, which then goes no further. The key
  /// switches that window between how it was and a borderless window over
-@@ -18303,7 +18333,7 @@ extern "system" fn window_proc(
+@@ -18303,7 +18492,7 @@ extern "system" fn window_proc(
  const WM_APP_BORDERLESS: u32 = 0x8000 + 0x4C;
  
  /// What the layer does after Alt+Enter switched the shown window, given
@@ -11578,7 +11776,7 @@ index 36df1bc..eebf5c2 100644
  /// menu's row shows it and the next start opens in it). Only the key calls
  /// it: the menu's own switch ([`set_borderless`]) and the start's do not.
  static ON_ALT_ENTER: OnceLock<fn(bool)> = OnceLock::new();
-@@ -18427,10 +18457,10 @@ static WINDOWED: Mutex<Option<Windowed>> = Mutex::new(None);
+@@ -18427,10 +18616,10 @@ static WINDOWED: Mutex<Option<Windowed>> = Mutex::new(None);
  /// monitor ([`Borderless::stays_short`]).
  #[derive(Clone, Copy)]
  struct Borderless {
@@ -11592,7 +11790,7 @@ index 36df1bc..eebf5c2 100644
      composed: bool,
      /// Running under Wine ([`on_wine`]).
      wine: bool,
-@@ -18486,9 +18516,9 @@ fn switch_borderless(hwnd: HWND) {
+@@ -18486,9 +18675,9 @@ fn switch_borderless(hwnd: HWND) {
          SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style & !edges);
          let m = monitor.rcMonitor;
          // Only trim 1px off borderless height when the swap chain exceeds the monitor's
@@ -11604,7 +11802,7 @@ index 36df1bc..eebf5c2 100644
          // Never under Wine, where the trim stops the window counting as full-screen
          // ([`Borderless::stays_short`]); the three switches are then ignored.
          let env_on = |name: &str| {
-@@ -18497,10 +18527,10 @@ fn switch_borderless(hwnd: HWND) {
+@@ -18497,10 +18686,10 @@ fn switch_borderless(hwnd: HWND) {
                  .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"))
          };
          let composed = OVERSIZED_SWAPCHAIN.load(Ordering::Relaxed)
@@ -11618,7 +11816,7 @@ index 36df1bc..eebf5c2 100644
              composed,
              wine: on_wine(),
          }
-@@ -18729,7 +18759,7 @@ mod presenter_window_proc_tests {
+@@ -18729,7 +18918,7 @@ mod presenter_window_proc_tests {
  }
  
  fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
@@ -11627,7 +11825,7 @@ index 36df1bc..eebf5c2 100644
      // SAFETY: registers our class once and creates a window of it.
      unsafe {
          let instance = GetModuleHandleW(None)?;
-@@ -18752,7 +18782,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
+@@ -18752,7 +18941,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
          CreateWindowExW(
              WINDOW_EX_STYLE(0),
              CLASS,
@@ -11636,7 +11834,7 @@ index 36df1bc..eebf5c2 100644
              WS_OVERLAPPEDWINDOW | WS_VISIBLE,
              CW_USEDEFAULT,
              CW_USEDEFAULT,
-@@ -18954,11 +18984,11 @@ pub(crate) mod wait_test_support;
+@@ -18954,11 +19143,11 @@ pub(crate) mod wait_test_support;
  mod switch_tests {
      /// Set in the process [`child`] starts, to what that process expects
      /// the switches to read as: `on` or `off`.
@@ -11650,7 +11848,7 @@ index 36df1bc..eebf5c2 100644
  
      /// Starts this test binary again for this test, with every switch set to
      /// `value`, and returns what it printed if it passed.
-@@ -18996,12 +19026,12 @@ mod switch_tests {
+@@ -18996,12 +19185,12 @@ mod switch_tests {
      fn set_switches_read_by_their_words() {
          match std::env::var(EXPECT).as_deref() {
              Ok("on") => {
@@ -11667,7 +11865,7 @@ index 36df1bc..eebf5c2 100644
              }
              Ok(other) => panic!("{EXPECT} is {other:?}"),
              Err(_) => {
-@@ -19021,10 +19051,10 @@ mod switch_tests {
+@@ -19021,10 +19210,10 @@ mod switch_tests {
  #[cfg(test)]
  mod timing_switch_tests {
      /// Set in the process [`child`] starts, to what that process expects
@@ -11681,7 +11879,7 @@ index 36df1bc..eebf5c2 100644
      /// set to `value` (the switch is read once per process, so each value is
      /// tried in a process of its own), and returns what it printed if it
      /// did not pass.
-@@ -19036,7 +19066,7 @@ mod timing_switch_tests {
+@@ -19036,7 +19225,7 @@ mod timing_switch_tests {
                  "--test-threads=1",
              ])
              .env(EXPECT, expect)
@@ -11690,7 +11888,7 @@ index 36df1bc..eebf5c2 100644
              .output()
              .expect("the test binary started again");
          let said = format!(
-@@ -19052,7 +19082,7 @@ mod timing_switch_tests {
+@@ -19052,7 +19241,7 @@ mod timing_switch_tests {
          }
      }
  
@@ -18991,13 +19189,125 @@ index a92113a..69a995b 100644
              tracing::info!("audio DSP: CPU convolution reverb disabled; passing dry input through");
          }
 diff --git a/crates/larp-hle/src/modules/dsp/convolution.rs b/crates/nonbigr-hle/src/modules/dsp/convolution.rs
-similarity index 100%
+similarity index 92%
 rename from crates/larp-hle/src/modules/dsp/convolution.rs
 rename to crates/nonbigr-hle/src/modules/dsp/convolution.rs
+index a3d4c31..7eb56f9 100644
+--- a/crates/larp-hle/src/modules/dsp/convolution.rs
++++ b/crates/nonbigr-hle/src/modules/dsp/convolution.rs
+@@ -80,7 +80,27 @@ impl ConvolutionState {
+         })
+     }
+ 
++    /// One block: the AVX2 build of [`Self::process_body`] where the CPU
++    /// has it (the same operations in the same order, eight lanes wide, so
++    /// the same samples), the baseline build otherwise.
+     pub(super) fn process(&mut self, input: &[f32], output: &mut [f32], gains: [f32; 2]) {
++        #[cfg(target_arch = "x86_64")]
++        if std::is_x86_feature_detected!("avx2") {
++            // SAFETY: the CPU has AVX2, checked just above.
++            unsafe { self.process_avx2(input, output, gains) };
++            return;
++        }
++        self.process_body(input, output, gains);
++    }
++
++    #[cfg(target_arch = "x86_64")]
++    #[target_feature(enable = "avx2")]
++    unsafe fn process_avx2(&mut self, input: &[f32], output: &mut [f32], gains: [f32; 2]) {
++        self.process_body(input, output, gains);
++    }
++
++    #[inline(always)]
++    fn process_body(&mut self, input: &[f32], output: &mut [f32], gains: [f32; 2]) {
+         let input: &[f32; BLOCK_SIZE] = input[..BLOCK_SIZE].try_into().unwrap();
+         let output: &mut [f32; BLOCK_SIZE] = (&mut output[..BLOCK_SIZE]).try_into().unwrap();
+ 
+@@ -131,6 +151,35 @@ mod tests {
+     use std::sync::OnceLock;
+ 
+     use super::*;
++
++    #[test]
++    fn the_avx2_build_gives_the_baseline_builds_samples() {
++        #[cfg(target_arch = "x86_64")]
++        {
++            if !std::is_x86_feature_detected!("avx2") {
++                return;
++            }
++            let mut rng = 0x1234_5678_9ABC_DEF0_u64;
++            for partitions in [1usize, 3, 32] {
++                let ir = make_random_ir(partitions, 0xA5A5 + partitions as u64);
++                let desc = test_desc(CONVOLUTION, BLOCK_SIZE as u32, 1, &ir);
++                let mut wide = ConvolutionState::from_desc(&desc).unwrap();
++                let mut base = ConvolutionState::from_desc(&desc).unwrap();
++                for block in 0..(partitions + 4) {
++                    let input: Vec<f32> = (0..BLOCK_SIZE).map(|_| next_rand_f32(&mut rng)).collect();
++                    let (mut a, mut b) = ([0.0f32; BLOCK_SIZE], [0.0f32; BLOCK_SIZE]);
++                    let gains = [0.3, 0.9];
++                    // SAFETY: AVX2 checked above.
++                    unsafe { wide.process_avx2(&input, &mut a, gains) };
++                    base.process_body(&input, &mut b, gains);
++                    assert!(
++                        a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()),
++                        "partitions {partitions}, block {block}: the two builds differ"
++                    );
++                }
++            }
++        }
++    }
+     use crate::modules::dsp::test_desc;
+ 
+     #[test]
 diff --git a/crates/larp-hle/src/modules/dsp/fft.rs b/crates/nonbigr-hle/src/modules/dsp/fft.rs
-similarity index 100%
+similarity index 99%
 rename from crates/larp-hle/src/modules/dsp/fft.rs
 rename to crates/nonbigr-hle/src/modules/dsp/fft.rs
+index 5637e8b..972c0b0 100644
+--- a/crates/larp-hle/src/modules/dsp/fft.rs
++++ b/crates/nonbigr-hle/src/modules/dsp/fft.rs
+@@ -106,7 +106,7 @@ pub(super) fn fft_plan() -> &'static FftPlan {
+ /// into `z[j] = x[2j] + i * x[2j + 1]` in 10-bit bit-reversed order, with
+ /// stage-0 (`half = 1`) butterflies pre-applied by duplicating each sample into
+ /// its paired odd slot (`z[j + CFFT_HALF] == 0`).
+-#[inline]
++#[inline(always)]
+ pub(super) fn pack_zero_padded_input(
+     input: &[f32; super::BLOCK_SIZE],
+     dst: &mut Spectrum,
+@@ -123,7 +123,7 @@ pub(super) fn pack_zero_padded_input(
+     }
+ }
+ 
+-#[inline]
++#[inline(always)]
+ pub(super) fn bit_reverse_swap(buf: &mut Spectrum, plan: &FftPlan) {
+     for &(i, j) in &plan.swap_pairs {
+         buf.re.swap(i as usize, j as usize);
+@@ -169,6 +169,7 @@ fn butterfly_block(
+ /// In-place 1024-point radix-2 DIT FFT on bit-reversed SoA buffers (unnormalized).
+ /// When `SKIP_STAGE0` is true, the caller already folded stage 0 during zero-padded
+ /// input packing.
++#[inline(always)]
+ pub(super) fn fft1024<const INVERSE: bool, const SKIP_STAGE0: bool>(
+     buf: &mut Spectrum,
+     plan: &FftPlan,
+@@ -227,6 +228,7 @@ pub(super) fn fft1024<const INVERSE: bool, const SKIP_STAGE0: bool>(
+ /// Unpacks a 1024-point complex DFT of `z[n] = x[2n] + i * x[2n + 1]` into bins
+ /// `0..HALF_BINS` of the 2048-point real DFT (Nyquist is omitted, matching the
+ /// title's IR partition format).
++#[inline(always)]
+ pub(super) fn r2c_unpack(src: &Spectrum, dst: &mut Spectrum, plan: &FftPlan) {
+     dst.re[0] = src.re[0] + src.im[0];
+     dst.im[0] = 0.0;
+@@ -253,6 +255,7 @@ pub(super) fn r2c_unpack(src: &Spectrum, dst: &mut Spectrum, plan: &FftPlan) {
+ /// Packs conjugate-symmetric bins `0..HALF_BINS` (with Nyquist zeroed) in-place
+ /// into `2 * Z[k]` so an unnormalized 1024-point inverse FFT yields `2 * x[2n]`
+ /// in `re` and `2 * x[2n + 1]` in `im`, matching `IFFT_SCALE = 2.0 / FFT_SIZE`.
++#[inline(always)]
+ pub(super) fn c2r_pack(buf: &mut Spectrum, plan: &FftPlan) {
+     buf.im[0] = buf.re[0];
+     buf.re[CFFT_HALF] *= 2.0;
 diff --git a/crates/larp-hle/src/modules/dstorage.rs b/crates/nonbigr-hle/src/modules/dstorage.rs
 similarity index 96%
 rename from crates/larp-hle/src/modules/dstorage.rs
