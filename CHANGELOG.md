@@ -18,6 +18,13 @@
 
 ## Unreleased
 
+- **Output sized to the monitor**: with resolution at `default` the game made every frame at
+  its own 3840x2160 and shrank it to fit; now the largest 16:9 size that fits the primary monitor
+  is used (the file keeps `default`). Found in the test PC's session of 2026-12-08: 2560x1440 on a
+  1920x1080 monitor. `NONBIGR_RESOLUTION_FIT=0` keeps the game's own.
+- **First run of the next runtime** (2026-12-08, `19b8649`): 45 minutes, no crash, the game held at
+  30.0 fps median with DLSS frame generation 2x on a 60 Hz monitor, no stall over 0.5 s in the
+  world. The character stood still; nobody played.
 - **Draw later** (F1 → Frames → Pipeline wait per frame): a pipeline met for the first time in
   play no longer holds the whole frame 1-2 s while it compiles; that draw is left out until it is
   made. The cause of the stalls of the 2026-12-08 sessions, found in their logs. Not seen in game.

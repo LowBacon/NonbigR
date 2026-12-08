@@ -48,11 +48,11 @@
 <details>
 <summary><b>Evidence for each area</b> (what was measured or seen, and when)</summary>
 
-- **World frame rate (goal 30 fps)**: 2026-12-07, NonbigR's runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5.
+- **World frame rate (goal 30 fps)**: 2026-12-07, NonbigR's runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5. 2026-12-08, runtime 19b8649 with DLSS frame generation 2x on a 60 Hz monitor: the game held at 30 (frame generation shows 60): median 30.0, mean 29.8, 435 of 460 five-second samples at 29.5 or more, lowest 20.8, over 38 minutes standing in the world (not counted here: no one was playing). No stall over 0.5 s in the world. The session also showed the output made at 2560x1440 on a 1920x1080 monitor (fixed in b6144ea).
 - **Shader programs pass Microsoft's validator**: Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game.
 - **Black or late textures**: Done. Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Seen in game by the player (reported 2026-12-04): no black textures in their own play test.
 - **GPU failure: host command list did not close (0x80070057)**: Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none.
-- **GPU device removed mid-game (0x887A0005)**: Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. Seen in game 2026-12-08: with the heap raised to 2048 MiB (nv-profile, the owner's Administrator approval), the next session ran 7 minutes (past the 5-7 minutes where both earlier ones crashed) and was closed normally, no crash logged. A longer session will confirm it.
+- **GPU device removed mid-game (0x887A0005)**: Found 2026-12-07: both of the owner's sessions that evening ended with 'host GPU device removed' (0x887A0005) after 5-7 minutes, at 25-27 fps and 5,000-6,800 draws (data\7952987A\crashes.log, logs\play.log). At start the runtime's advisor said the NVIDIA shader heap was at the driver's default 512 MiB, and nonbigr-runtime.exe nv-profile confirmed it: the one-time fix had not been applied on this PC. Fix in a build: Play-NonbigR.cmd now checks the heap at each start and offers the fix (nv-profile --mb 2048, through Windows' Administrator prompt). Waiting for a game test with the heap raised. Seen in game 2026-12-08: with the heap raised to 2048 MiB (nv-profile, the owner's Administrator approval), the next session ran 7 minutes (past the 5-7 minutes where both earlier ones crashed) and was closed normally, no crash logged. A longer session will confirm it. 2026-12-08 (runtime 19b8649, heap 2048 MiB, DLSS frame generation 2x on): 45 minutes, 38 of them in the world (the character standing, no one playing), no device removal, no error in the log; closed by the session. An hour of real play will close it.
 - **Crash after loading a save**: Done. Fixed in 0.3.0. On 2026-12-01 and 12-02, 32 hands-free bench runs loaded the frozen save and ran their full time in the world with no crash reported (bench/runs). Of the runs that stopped early, none crashed after a load: two ended when the title suspended itself, one stopped while loading with an experimental switch on (NEW_BATCH).
 - **White screen while driving**: Two hypotheses, neither confirmed: the descriptor heap cap (the game asks for 1,245,184 view slots, NVIDIA cards allow 1,000,000; the runtime logs 'title slot past the host heap' the first time a view past its share is used), or DLSS history after a bad frame. No bench log shows the heap message; none of them is a drive. 2026-12-08: in the owner's 13-minute session (NonbigR's runtime) the runtime's warning for a title view slot past the host heap ('a title slot past its end') never fired: the game used no slot past the 606,782 the NVIDIA heap leaves it, so the heap cap did not cut anything there.
 - **Pipelines made ahead (no stutter)**: 2026-12-07: all 88,516 listed pipelines made on the first start (the upstream pipeline lists reused), about 30 minutes; measured: the NVIDIA driver takes 97 % of the workers' time, the translator 2.5 %. The next start loaded 60,775 in its first minute. In play one pipeline the game had not used before stalled a frame for 1.9 s (loaded from its blob, the driver's own cache missed).
@@ -77,7 +77,7 @@ on a guess.
 | Area | Now | What gets it to 100 % |
 |---|--:|---|
 | World frame rate (goal 30 fps) | 97.7 % | A steady 30 in heavy scenes. Next try: the next build, with draw later and DLSS model K |
-| GPU device removed (`0x887A0005`) | 80 % | An hour or more with no device removal at the 2048 MiB shader heap |
+| GPU device removed (`0x887A0005`) | 80 % | An hour of real play with no device removal at the 2048 MiB shader heap (45 minutes standing in the world passed on 2026-12-08) |
 | Reflections | 80 % | Mirrors, car paint and glass checked in game |
 | Hardware ray tracing | 80 % | A long session at the game's ray tracing settings with no ray-tracing errors in the log |
 | Character effects (decals, spatter, fire) | 70.4 % | The other 21 of the 71 mesh programs met in a session (none has been drawn in a recorded one) and seen working |
@@ -90,14 +90,14 @@ on a guess.
 |---|---|
 | 🎮 **Latest release** | [0.6.0](https://github.com/LowBacon/NonbigR/releases/latest): one portable ZIP |
 | 📊 **Measured** | **30.0 fps** median at the 30 cap, **32.9** at the 60 cap, 13 minutes with no crash (RTX 4070 Ti, 1440p, DLSS balanced, ray-traced shadows at their lowest) |
-| 🧪 **Next build** | 213 more upstream runtime commits, **draw later** instead of 1-2 s freezes, DLSS frame generation 2x for 60+ on screen, DLSS model K. Built, 1077 of 1077 tests pass, **not played yet** |
+| 🧪 **Next build** | 213 more upstream runtime commits, output sized to your monitor, **draw later** instead of 1-2 s freezes, DLSS frame generation 2x for 60 on screen, DLSS model K. 1081 of 1081 tests pass. **First run, 2026-12-08:** 45 minutes, no crash, the game held at 30.0 (median) with frame generation showing 60 on a 60 Hz monitor, no stall over 0.5 s in the world. No one was playing: the character stood still |
 
 <details>
 <summary><b>Latest measurements</b> (test PC, 2026-12-08)</summary>
 
 <br>
 
-RTX 4070 Ti 12 GB, Ryzen 7 5800X3D, 32 GB, 2560x1440, DLSS balanced (rendering 1488x832). The owner's
+RTX 4070 Ti 12 GB, Ryzen 7 5800X3D, 32 GB, output 2560x1440 (shrunk to the 1920x1080 monitor, found 2026-12-08), DLSS balanced (rendering 1488x832). The owner's
 own play, five-second samples from the runtime's log.
 
 | Setting | Median fps | Mean fps (4,000-5,500 draws a frame) |
@@ -109,6 +109,7 @@ own play, five-second samples from the runtime's log.
 |---|---:|---:|---:|---:|:-:|
 | 30 cap, RT shadows lowest | 7 min | **30.0** | 29.1 | 30 of 39 | none |
 | 60 cap, same settings | 13.3 min | **32.9** | 32.4 | 110 of 129 | none |
+| Next build, frame generation 2x on a 60 Hz monitor, standing still | 38 min | **30.0** (held) | 29.8 | 435 of 460 | none |
 
 - **The graphics card is the limit**: 75-94 % busy, 90 % median at the 60 cap. Lowering the
   ray-traced shadows is worth about 6 fps. Heavy scenes still drop to 26-29, and lower while areas load.
@@ -125,10 +126,11 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 </details>
 
 <details>
-<summary><b>In the next build</b> (built and tested, not played yet)</summary>
+<summary><b>In the next build</b> (first run 2026-12-08, standing in the world)</summary>
 
 <br>
 
+- **Output sized to your monitor**: with resolution at `default` the game used its own 3840x2160 and every frame was shrunk to fit a smaller screen. Now it uses the largest 16:9 size that fits the monitor (1920x1080 on a 1080p screen). The test PC had been making 2560x1440 for a 1920x1080 monitor: 78 % more pixels than it shows. `NONBIGR_RESOLUTION_FIT=0` keeps the game's own.
 - **Draw later** (F1 → Frames → Pipeline wait per frame): a draw whose pipeline is met for the first
   time in play is left out until a worker has made it, and the frame goes on, instead of the whole
   picture freezing 1-2 s. Compute and bake work still wait, and everything waits during a first start.
@@ -178,7 +180,7 @@ How it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ### Next steps
 
-1. Play the next build: frame rate, stalls (the log's `drawn_late_total`), the picture with frame generation.
+1. Play the next build at the monitor's own size (1920x1080, DLSS quality) with draw later on: frame rate, stalls (the log's `drawn_late_total`), the picture.
 2. The ray-traced shadows' cost on the card, pass by pass, for a steady 30 where the card is the limit.
 3. A session of an hour or more, to close out `0x887A0005`.
 4. Mirrors, car paint and glass.
@@ -438,7 +440,7 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| **The runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1077 of 1077, 0 failed, 50 ignored by design (GPU benchmarks, machine-specific checks), `19b8649`, 2026-12-08 |
+| **The runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1081 of 1081, 0 failed, 50 ignored by design (GPU benchmarks, machine-specific checks), `b6144ea`, 2026-12-08 |
 | ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12, 2026-12-08 |
 | Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13, 2026-12-07 |
 | Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14, 2026-12-07 |

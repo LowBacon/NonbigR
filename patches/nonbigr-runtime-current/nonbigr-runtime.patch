@@ -15255,7 +15255,7 @@ diff --git a/crates/larp-gpu/src/pipeline/manifest.rs b/crates/nonbigr-gpu/src/p
 similarity index 85%
 rename from crates/larp-gpu/src/pipeline/manifest.rs
 rename to crates/nonbigr-gpu/src/pipeline/manifest.rs
-index 394cd01..8d77ecb 100644
+index 394cd01..f0f72b0 100644
 --- a/crates/larp-gpu/src/pipeline/manifest.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/manifest.rs
 @@ -23,11 +23,11 @@
@@ -15272,7 +15272,7 @@ index 394cd01..8d77ecb 100644
  
  use std::collections::HashMap;
  use std::ffi::{OsStr, OsString};
-@@ -48,27 +48,42 @@ const RECORD: usize = 32;
+@@ -48,27 +48,43 @@ const RECORD: usize = 32;
  
  /// Variables of these names change nothing a blob's name follows from:
  /// runtime knobs, logging and this switch itself.
@@ -15292,7 +15292,7 @@ index 394cd01..8d77ecb 100644
 -    "LARP_TRACY_FINE",
 -    "LARP_TRACY_WAIT",
 -    "LARP_WARM_MANIFEST",
-+const RUNTIME_ONLY: [&str; 25] = [
++const RUNTIME_ONLY: [&str; 26] = [
 +    // NonbigR: switches of its play folder and F1 menu read only by the
 +    // frame clock, the upscaler, input and files, never by the translator
 +    // or a pipeline's description; changing one in F1 or options.ini kept
@@ -15308,6 +15308,7 @@ index 394cd01..8d77ecb 100644
 +    "NONBIGR_DATA_DIR",
 +    "NONBIGR_PIPELINE_HOLD",
 +    "NONBIGR_REFLEX",
++    "NONBIGR_RESOLUTION_FIT",
 +    "NONBIGR_PRELOAD",
 +    "NONBIGR_KEEP_GRAPHICS_PIPELINES",
 +    "NONBIGR_KEEP_DRAWN_PIPELINES",
@@ -15333,7 +15334,7 @@ index 394cd01..8d77ecb 100644
  #[derive(Clone, Copy, Debug, PartialEq, Eq)]
  pub(crate) enum Mode {
      Off,
-@@ -76,13 +91,13 @@ pub(crate) enum Mode {
+@@ -76,13 +92,13 @@ pub(crate) enum Mode {
      Verify,
  }
  
@@ -15351,7 +15352,7 @@ index 394cd01..8d77ecb 100644
          Some("0" | "off" | "false" | "no") => Mode::Off,
          Some("verify") => Mode::Verify,
          _ => Mode::On,
-@@ -148,9 +163,9 @@ pub(crate) fn load() {
+@@ -148,9 +164,9 @@ pub(crate) fn load() {
      if MANIFEST.get().is_some() {
          return;
      }
@@ -15363,7 +15364,7 @@ index 394cd01..8d77ecb 100644
          return;
      }
      let Some(dir) = super::blobs::entries_dir() else {
-@@ -246,7 +261,7 @@ pub(crate) fn verified(key: &str, expected: &str, actual: Option<&str>) -> bool
+@@ -246,7 +262,7 @@ pub(crate) fn verified(key: &str, expected: &str, actual: Option<&str>) -> bool
              pipeline = key,
              expected,
              actual = actual.unwrap_or("none"),
@@ -15372,7 +15373,7 @@ index 394cd01..8d77ecb 100644
          );
      }
      false
-@@ -379,7 +394,7 @@ struct Parts {
+@@ -379,7 +395,7 @@ struct Parts {
      samplers: &'static [u8],
      /// The loaded D3D12 runtime's modules: path, size and time.
      modules: [Vec<u8>; 2],
@@ -15381,7 +15382,7 @@ index 394cd01..8d77ecb 100644
      env: Vec<(Vec<u8>, Vec<u8>)>,
  }
  
-@@ -441,12 +456,12 @@ fn identity_now(dir: &Path) -> Option<[u8; IDENTITY]> {
+@@ -441,12 +457,12 @@ fn identity_now(dir: &Path) -> Option<[u8; IDENTITY]> {
  
  /// The settings a translation runs with, as the shader cache's identity
  /// takes them in: `build` in `crate::shader_cache` hashes the translator's
@@ -15397,7 +15398,7 @@ index 394cd01..8d77ecb 100644
  /// hashes the same settings, by the same accessors, the switches by name
  /// whatever their prefix, so none is left to [`blob_env`]; the sources, that
  /// file and the package version are in the executable's hash
-@@ -454,16 +469,16 @@ fn identity_now(dir: &Path) -> Option<[u8; IDENTITY]> {
+@@ -454,16 +470,16 @@ fn identity_now(dir: &Path) -> Option<[u8; IDENTITY]> {
  /// An input added to `build` is to be added here.
  fn translation_settings() -> [u8; 32] {
      let mut hash = blake3::Hasher::new();
@@ -15421,7 +15422,7 @@ index 394cd01..8d77ecb 100644
          hash.update(&(name.len() as u64).to_le_bytes());
          hash.update(name.as_bytes());
          match std::env::var_os(name) {
-@@ -527,7 +542,7 @@ fn module(name: &str) -> Vec<u8> {
+@@ -527,7 +543,7 @@ fn module(name: &str) -> Vec<u8> {
  /// Whether the variable `key` may change what a pipeline is described as.
  fn affects_blobs(key: &OsStr) -> bool {
      let key = key.to_string_lossy().to_ascii_uppercase();
@@ -15430,7 +15431,7 @@ index 394cd01..8d77ecb 100644
          && !RUNTIME_ONLY.contains(&key.as_str())
          && !RUNTIME_ONLY_PREFIXES.iter().any(|prefix| key.starts_with(prefix))
  }
-@@ -557,7 +572,7 @@ mod tests {
+@@ -557,7 +573,7 @@ mod tests {
              blackwell: false,
              samplers: b"title places",
              modules: [b"d3d12.dll: C:/w/d3d12.dll".to_vec(), b"D3D12Core.dll: not loaded".to_vec()],
@@ -15439,7 +15440,7 @@ index 394cd01..8d77ecb 100644
          }
      }
  
-@@ -581,7 +596,7 @@ mod tests {
+@@ -581,7 +597,7 @@ mod tests {
              ("env value", |p| p.env[0].1 = b"2".to_vec()),
              ("env added", |p| p.env.push((b"VKD3D_CONFIG".to_vec(), b"fault".to_vec()))),
              // Length prefixes: moving a byte between parts is a change.
@@ -15448,7 +15449,7 @@ index 394cd01..8d77ecb 100644
          ];
          let base = parts().identity();
          assert_eq!(base, parts().identity(), "deterministic");
-@@ -596,22 +611,22 @@ mod tests {
+@@ -596,22 +612,22 @@ mod tests {
      #[test]
      fn the_environment_leaves_out_runtime_knobs() {
          let vars = [
@@ -15478,7 +15479,7 @@ index 394cd01..8d77ecb 100644
              let mut recording = base.clone();
              recording.env.extend(blob_env([(OsString::from(key), OsString::from(value))].into_iter()));
              let entries = decode(&bytes, &recording.identity())
-@@ -620,12 +635,33 @@ mod tests {
+@@ -620,12 +636,33 @@ mod tests {
          }
      }
  
@@ -15513,7 +15514,7 @@ index 394cd01..8d77ecb 100644
          for input in inputs {
              assert!(affects_blobs(OsStr::new(input)), "{input} is left out of the identity");
              assert!(!RUNTIME_ONLY.contains(&input), "{input} is listed as runtime-only");
-@@ -671,7 +707,7 @@ mod tests {
+@@ -671,7 +708,7 @@ mod tests {
  
          // Written whole and read back.
          let nonce = std::time::UNIX_EPOCH.elapsed().unwrap_or_default().as_nanos();
@@ -22060,10 +22061,10 @@ similarity index 100%
 rename from crates/larp-hle/src/runtime.rs
 rename to crates/nonbigr-hle/src/runtime.rs
 diff --git a/crates/larp-hle/src/settings.rs b/crates/nonbigr-hle/src/settings.rs
-similarity index 92%
+similarity index 85%
 rename from crates/larp-hle/src/settings.rs
 rename to crates/nonbigr-hle/src/settings.rs
-index 4cd2de8..2d1649b 100644
+index 4cd2de8..97ba7fd 100644
 --- a/crates/larp-hle/src/settings.rs
 +++ b/crates/nonbigr-hle/src/settings.rs
 @@ -1,4 +1,4 @@
@@ -22266,7 +22267,91 @@ index 4cd2de8..2d1649b 100644
  pub const LAYER_KEYS: &[&str] = &["pipeline_cache_dir", "keep_graphics_pipelines"];
  
  /// The value of one of the layer's own keys ([`LAYER_KEYS`]) in the
-@@ -490,8 +490,8 @@ mod layer_tests {
+@@ -484,14 +484,92 @@ fn layer_value_in(text: &str, key: &str) -> Option<String> {
+     value
+ }
+ 
++/// The largest 16:9 output size of `sizes` that fits a `mw` x `mh`
++/// monitor, when the title's own (the first, 3840x2160) does not: its index.
++/// Ultrawide sizes are left to be asked for by hand (they place the HUD
++/// another way). `None` for a monitor that takes 3840x2160 or none of them.
++fn fit_to_monitor(sizes: impl Iterator<Item = (u32, u32)>, mw: u32, mh: u32) -> Option<usize> {
++    let sizes: Vec<(u32, u32)> = sizes.collect();
++    let (tw, th) = *sizes.first()?;
++    if tw <= mw && th <= mh {
++        return None;
++    }
++    sizes
++        .iter()
++        .enumerate()
++        .filter(|(_, (w, h))| w * 9 == h * 16 && *w <= mw && *h <= mh)
++        .max_by_key(|(_, (w, h))| w * h)
++        .map(|(i, _)| i)
++}
++
++/// The primary monitor's size in its own pixels, whatever DPI awareness the
++/// process declared.
++#[cfg(windows)]
++fn primary_monitor_size() -> Option<(u32, u32)> {
++    #[link(name = "user32")]
++    unsafe extern "system" {
++        fn GetSystemMetrics(index: i32) -> i32;
++        fn SetThreadDpiAwarenessContext(context: isize) -> isize;
++    }
++    /// `DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2`.
++    const PER_MONITOR: isize = -4;
++    // SAFETY: plain user32 calls; the thread's DPI awareness is put back.
++    let (w, h) = unsafe {
++        let was = SetThreadDpiAwarenessContext(PER_MONITOR);
++        let size = (GetSystemMetrics(0), GetSystemMetrics(1));
++        if was != 0 {
++            SetThreadDpiAwarenessContext(was);
++        }
++        size
++    };
++    (w > 0 && h > 0).then_some((w as u32, h as u32))
++}
++
++#[cfg(not(windows))]
++fn primary_monitor_size() -> Option<(u32, u32)> {
++    None
++}
++
++#[cfg(test)]
++mod fit_tests {
++    use super::fit_to_monitor;
++
++    const SIZES: [(u32, u32); 7] =
++        [(3840, 2160), (5120, 1440), (3440, 1440), (2560, 1440), (1920, 1080), (1664, 936), (1280, 720)];
++
++    #[test]
++    fn a_1080p_monitor_gets_1920x1080() {
++        assert_eq!(fit_to_monitor(SIZES.into_iter(), 1920, 1080), Some(4));
++    }
++
++    #[test]
++    fn a_1440p_monitor_gets_2560x1440_not_an_ultrawide_size() {
++        assert_eq!(fit_to_monitor(SIZES.into_iter(), 2560, 1440), Some(3));
++        assert_eq!(fit_to_monitor(SIZES.into_iter(), 3440, 1440), Some(3));
++    }
++
++    #[test]
++    fn a_4k_monitor_keeps_the_titles_own() {
++        assert_eq!(fit_to_monitor(SIZES.into_iter(), 3840, 2160), None);
++        assert_eq!(fit_to_monitor(SIZES.into_iter(), 7680, 4320), None);
++    }
++
++    #[test]
++    fn odd_monitors_get_the_largest_that_fits_or_none() {
++        assert_eq!(fit_to_monitor(SIZES.into_iter(), 1920, 1200), Some(4));
++        assert_eq!(fit_to_monitor(SIZES.into_iter(), 1366, 768), Some(6));
++        assert_eq!(fit_to_monitor(SIZES.into_iter(), 1024, 600), None);
++    }
++}
++
+ #[cfg(test)]
+ mod layer_tests {
+     use super::{LAYER_KEYS, SETTINGS, file, layer_value, layer_value_in, menu_value};
  
      #[test]
      fn a_layer_key_is_read_as_written_whatever_its_section() {
@@ -22277,7 +22362,7 @@ index 4cd2de8..2d1649b 100644
      }
  
      #[test]
-@@ -507,7 +507,7 @@ mod layer_tests {
+@@ -507,7 +585,7 @@ mod layer_tests {
      /// that is not UTF-8 is taken as not written.
      #[test]
      fn a_settings_file_that_is_not_utf8_is_read() {
@@ -22286,7 +22371,7 @@ index 4cd2de8..2d1649b 100644
          std::fs::create_dir_all(&dir).expect("a scratch folder");
          let settings = dir.join("settings.ini");
          let utf16 = |text: &str| {
-@@ -578,7 +578,7 @@ fn save(path: &Path, text: &str) -> std::io::Result<()> {
+@@ -578,7 +656,7 @@ fn save(path: &Path, text: &str) -> std::io::Result<()> {
  /// if there is none, and says in the log what it changes. Call before the
  /// title runs.
  /// Returns the explicitly requested output resolution `(width, height)` from
@@ -22295,7 +22380,7 @@ index 4cd2de8..2d1649b 100644
  pub fn requested_resolution() -> Option<(u32, u32)> {
      let guard = state();
      let s = guard.as_ref()?;
-@@ -652,7 +652,7 @@ pub fn load(path: PathBuf) {
+@@ -652,7 +730,7 @@ pub fn load(path: PathBuf) {
          );
      }
      for e in file.entries() {
@@ -22304,7 +22389,45 @@ index 4cd2de8..2d1649b 100644
          if LAYER_KEYS.contains(&e.key) {
              continue;
          }
-@@ -718,7 +718,7 @@ pub fn load(path: PathBuf) {
+@@ -677,12 +755,37 @@ pub fn load(path: PathBuf) {
+             ),
+         }
+     }
++    // NonbigR: the output size left at default fits the monitor. The title's own is 3840x2160,
++    // and on a smaller monitor every frame (DLSS's output, the post effects, frame generation)
++    // was made at that size and shrunk to show: on the test PC's 1920x1080 monitor, 2560x1440
++    // set by hand still made 78 % more pixels than the screen has. NONBIGR_RESOLUTION_FIT=0
++    // keeps the title's own.
++    let mut fitted = None;
++    if std::env::var("NONBIGR_RESOLUTION_FIT").as_deref() != Ok("0") {
++        if let Some(o) = opts.iter_mut().find(|o| matches!(o.def.target, Target::OutputSize { .. })) {
++            if o.env.is_none() && o.wanted.is_none() {
++                if let Some((mw, mh)) = primary_monitor_size() {
++                    if let Some(i) = fit_to_monitor(o.def.choices.iter().map(|c| size_of(c.value)), mw, mh) {
++                        o.wanted = Some(i);
++                        fitted = Some((mw, mh));
++                    }
++                }
++            }
++        }
++    }
+     for o in &mut opts {
+         o.running = o.wanted;
+         if o.def.target != Target::Language || o.written().is_some() {
+             ours(o.def.target, o.written());
+         }
+     }
++    // Run at the fitted size, but leave the file's value at default: the menu writes what the
++    // file says, and another monitor next time is fitted again.
++    if fitted.is_some() {
++        if let Some(o) = opts.iter_mut().find(|o| matches!(o.def.target, Target::OutputSize { .. })) {
++            o.wanted = None;
++        }
++    }
+     let set: Vec<String> = opts
+         .iter()
+         .filter(|o| o.wanted.is_some())
+@@ -718,11 +821,14 @@ pub fn load(path: PathBuf) {
      for o in opts.iter().filter(|o| matches!(o.def.target, Target::OutputSize { .. })) {
          if let Some(value) = o.written() {
              let (width, height) = size_of(value);
@@ -22313,7 +22436,15 @@ index 4cd2de8..2d1649b 100644
          }
          let given = match (&o.env, o.running) {
              (Some((_, v)), _) => format!("{} from {}", o.number(*v), o.def.env.unwrap_or_default()),
-@@ -736,16 +736,16 @@ pub fn load(path: PathBuf) {
+-            (None, Some(i)) => format!("{} from {}", o.def.choices[i].text, path.display()),
++            (None, Some(i)) => match fitted {
++                Some((mw, mh)) => format!("{}, the largest that fits the {mw}x{mh} monitor ({} says default)", o.def.choices[i].text, path.display()),
++                None => format!("{} from {}", o.def.choices[i].text, path.display()),
++            },
+             (None, None) => "the title's own, its saved setting".to_owned(),
+         };
+         println!("resolution     the title's output size this run: {given}");
+@@ -736,16 +842,16 @@ pub fn load(path: PathBuf) {
          live: false,
          applied: false,
      });
@@ -22333,7 +22464,7 @@ index 4cd2de8..2d1649b 100644
  fn alt_enter_switched(borderless: bool) {
      if let Some(s) = state().as_mut() {
          extra::alt_enter_switched(s, borderless);
-@@ -763,7 +763,7 @@ pub fn hooked(manager: &'static SettingsManager, live: bool) {
+@@ -763,7 +869,7 @@ pub fn hooked(manager: &'static SettingsManager, live: bool) {
      #[cfg(feature = "diagnostics")]
      if live {
          let _ = count::TABLE.set(manager);
@@ -22342,7 +22473,7 @@ index 4cd2de8..2d1649b 100644
      }
  }
  
-@@ -775,7 +775,7 @@ pub fn live() -> bool {
+@@ -775,7 +881,7 @@ pub fn live() -> bool {
  }
  
  /// Where the title keeps its world LOD scale, in the image
@@ -22351,7 +22482,7 @@ index 4cd2de8..2d1649b 100644
  pub fn lod_scale_at(at: usize) {
      LOD_SCALE_AT.store(at, Ordering::Relaxed);
  }
-@@ -848,7 +848,7 @@ mod count {
+@@ -848,7 +954,7 @@ mod count {
      use std::sync::OnceLock;
      use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
  
@@ -22360,7 +22491,7 @@ index 4cd2de8..2d1649b 100644
  
      /// The manager's offsets, read at every entry without the state's lock.
      pub(super) static TABLE: OnceLock<&'static SettingsManager> = OnceLock::new();
-@@ -1006,8 +1006,8 @@ unsafe fn put(block: *mut u8, target: Target, v: f64) {
+@@ -1006,8 +1112,8 @@ unsafe fn put(block: *mut u8, target: Target, v: f64) {
                  // HUD/menus scale properly and match the patched UI memory pool (Issues #7, #14).
                  if (w, h) != (3840, 2160) {
                      write(block, 0x638, Kind::Bool, 1.0);
@@ -22371,7 +22502,7 @@ index 4cd2de8..2d1649b 100644
                      } else {
                          None
                      };
-@@ -1070,9 +1070,9 @@ pub unsafe fn applying(block: *mut u8) {
+@@ -1070,9 +1176,9 @@ pub unsafe fn applying(block: *mut u8) {
                          o.number(was)
                      ));
                  }
@@ -22383,7 +22514,7 @@ index 4cd2de8..2d1649b 100644
                      );
                  }
              }
-@@ -1115,7 +1115,7 @@ pub unsafe fn updating(manager: usize) {
+@@ -1115,7 +1221,7 @@ pub unsafe fn updating(manager: usize) {
  /// for and before this one's update can be queued, so the set races with
  /// no update, and its answer then has the pending flag the set raised:
  /// the update commits the change in the same frame. A change of the
@@ -22392,7 +22523,7 @@ index 4cd2de8..2d1649b 100644
  ///
  /// The frame's ask is also where the world LOD scale is held
  /// ([`lod_scale_once`]): before any return, so a frame that hands nothing
-@@ -1218,7 +1218,7 @@ mod tests {
+@@ -1218,7 +1324,7 @@ mod tests {
      use std::path::PathBuf;
      use std::sync::atomic::Ordering;
  
@@ -22401,7 +22532,7 @@ index 4cd2de8..2d1649b 100644
  
      use super::{
          Opt, Pick, State, applying, env, file, get, legacy_ui_size, lod_hold, lod_say, menu,
-@@ -1334,7 +1334,7 @@ mod tests {
+@@ -1334,7 +1440,7 @@ mod tests {
      /// `upscaler_mode` read from a variable of its own, so no other test
      /// or the user's environment can race it.
      fn scale_from_env(value: &str) -> Option<(String, f64)> {
@@ -25521,10 +25652,10 @@ index 1b317f6..4ecd7be 100644
  
  The ignored test exercises the actual `Lanes::submit` implementation using actual
 diff --git a/docs/environment-variables.md b/docs/environment-variables.md
-index 58c2f3d..f615ff1 100644
+index 58c2f3d..1a2ec86 100644
 --- a/docs/environment-variables.md
 +++ b/docs/environment-variables.md
-@@ -2,174 +2,175 @@
+@@ -2,174 +2,176 @@
  
  ---
  
@@ -25651,6 +25782,7 @@ index 58c2f3d..f615ff1 100644
 -| `LARP_PERF_OVERLAY` | `mini` or `small` (small panel); `1`, `medium` or any other value (medium panel); `0`, `off` or blank (no panel) | off | Shows the performance panel (frame rate/time and the layer's counters) from the start; `F9` toggles it in game. Case and surrounding spaces are ignored. Set, it fixes the `F10` menu's start panel row. |
 -| `LARP_STRETCH` | `0`, `1` | `0` (off) | `1` stretches the picture to the window instead of keeping its aspect with black letter/pillar-box bars on non-16:9 windows. |
 +| `NONBIGR_RESOLUTION` | `<WxH>`, `4k`/`2160p`, `1440p`, `1080p`, `936p`, `720p` | title default | Selects the output size at startup (`3840x2160`, `2560x1440`, `1920x1080`, `1664x936`, `1280x720`; lowers Series X VRAM usage below 4K while auto-patching the UI pool). On retail build 1.0.2.1, `3440x1440` and `5120x1440` enable native ultrawide output. `NONBIGR_NATIVE_OUTPUT` and `NONBIGR_NATIVE_SIZE` take precedence, in that order. |
++| `NONBIGR_RESOLUTION_FIT` | `0`, `1` | `1` | With resolution at `default` (no `NONBIGR_RESOLUTION`, `NONBIGR_NATIVE_*` or `settings.ini` value), the output is the largest 16:9 size that fits the primary monitor instead of the title's 3840x2160, which a smaller monitor showed shrunk. `0` keeps the title's own. |
 +| `NONBIGR_DISPLAY_MODE` | `windowed`, `borderless` (`fullscreen`/`exclusive`/`borderless-fullscreen` also accepted, all as borderless) | `windowed` | Enters borderless — a frameless window covering its monitor — at startup. `fullscreen` is not a separate exclusive mode: it posts the same borderless switch as `borderless`. |
 +| `NONBIGR_FRAME_RATE` | `30`, `40`, `60`, or `<1..1000>` | unset (title's own) | Frame-rate cap the title aims for (the frame interval it asks for and the least step of its game clock). Wins over `settings.ini`. |
 +| `NONBIGR_NO_TEARING` | `1`, `on`, `true` | unset (off) | Disables `DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING` and `DXGI_PRESENT_ALLOW_TEARING` even when the OS/driver supports them. Use when focused borderless/direct-flip presentation shows a tear band; leave unset when relying on VRR. Does not change the frame-rate cap. |
