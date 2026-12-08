@@ -29,3 +29,6 @@ b95c4c0 fix(gpu): reserve the local placement budget atomically (pull request 72
 ee0f956 sparse: the graphics queue goes behind the copies sent so far before it maps or unmaps tiles of the pieces' buffers (issue 698)
 c0d8e33 byteviews: a buffer view whose byte range does not fit 64 bits is made null
 87c5986 pipelines: the warm manifest survives a build that does not change descriptions
+4ab3e07 mods: Kerosene's hotkeys are moved off NonbigR's keys before it loads
+d3f7708 gameinput: the log says once whether the title reads the keyboard itself
+c33218b perf(gpu/descriptor): lock-free buffer_slot_freed fast-path and fix sampler fill_null

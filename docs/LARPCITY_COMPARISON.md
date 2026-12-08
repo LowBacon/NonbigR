@@ -43,6 +43,8 @@ threads**, not ones that speed up the submit thread alone.
 | `ee0f956` | larp-amd issue 698 fix | The graphics queue waits for copies already sent before it maps or unmaps tiles of their buffers. | A tile-mapping ordering race; vendor-neutral. | Tests pass. |
 | `c0d8e33` | larp-amd PR 189 (ending3729), the overflow part | A buffer view whose byte offset, size or end does not fit 64 bits is made a null view instead of wrapping into another range. | A wrapped range is a wrong read or a device fault. | 3 new tests here. |
 
+Later the same day: `c33218b`, upstream PR 3667 (ZerefDragnee1l): a freed descriptor slot that held no buffer view no longer takes the heap's buffer lock; tests pass. Upstream PR 3753 (copies coalesced by filling pads and small gaps; 6,057 to 4,392 fed-heap copies a frame in its author's run) does not apply on the sharded feed of PR 3859; left until its author rebases it.
+
 Already in NonbigR's base, so not needed: larp-amd PR 726 (retire a descriptor before its slot is
 reused) is a port of an upstream fix NonbigR already has.
 
