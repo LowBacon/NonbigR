@@ -351,7 +351,7 @@
 <rect x="352" y="884" width="14" height="14" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/>
 <text x="491" y="895" fill="#c9d1d9" text-anchor="end">4/5 seen in game</text>
 </g>
-<g><title>Hardware ray tracing (DXR 1.1): step 4 of 5 (seen in game). Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count).</title>
+<g><title>Hardware ray tracing (DXR 1.1): step 4 of 5 (seen in game). Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count). 2026-12-09, runtime 3be1c81 (not yet seen in game): three guards after MiniXS f8cf6cc (Androtim, found by the tester Sott): an inline ray whose start distance is below 0 (undefined in DXR) or whose direction has length 0 is skipped, and the structure build reads no vertex of a geometry with none (it read past the buffer).</title>
 <text x="4" y="915" stroke="#0d1117" stroke-width="3" paint-order="stroke">Hardware ray tracing</text>
 <rect x="284" y="904" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>
 <rect x="301" y="904" width="14" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/>

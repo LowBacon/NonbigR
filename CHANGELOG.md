@@ -3,6 +3,12 @@
 
 ## Unreleased
 
+- **Runtime `3be1c81`: ray-tracing guards** (1232 of 1232 tests pass; **not yet seen in game**). A ray
+  traced from a negative start distance, which DXR leaves undefined, or with a zero-length direction is
+  skipped. The ray-tracing structure build no longer reads past an empty vertex buffer. After MiniXS
+  `f8cf6cc` (Androtim), found by the tester Sott. Reviewed the same day: victory-bogdy's ray-tracing
+  and memory fixes are open larp pull requests about speed (#3700, #3568, #3569, #3629, #3043), kept
+  for the speed work that comes after the picture.
 - **Runtime `b6ededf`: the 71 character effect shaders made for their pixel shader** (1232 of 1232 tests
   pass; **not yet seen in game**). Ped decals, spatter and fire use mesh shaders whose outputs pass
   D3D12's 32 KiB limit (66 values a vertex for 128 vertices). Drivers take them, but Microsoft's

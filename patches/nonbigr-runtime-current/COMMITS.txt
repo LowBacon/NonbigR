@@ -97,3 +97,4 @@ f2b85d5 Shader signatures as the validator writes them: 81 more programs pass
 86baff1 XApuConnect: a processing kind outside XApuProcessType is an invalid argument
 0762adb registry_dump example: the HLE registry and host allow-list as lines
 b6ededf Mesh link: oversized mesh programs made for their pixel program
+3be1c81 Ray tracing: no ray with a negative start or no direction, no read past an empty vertex buffer

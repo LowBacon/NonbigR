@@ -4,10 +4,11 @@
 
 [![progress history](img/progress-history.svg)](img/progress-history.svg)
 
-The playable-build figure at each change of [progress.json](progress.json), read from its git history. Every version is computed the same way, from its own areas and weights. Last 7 days: +21.76 points; last day: -4.44. The map and the tables of today: [PROGRESS.md](PROGRESS.md).
+The playable-build figure at each change of [progress.json](progress.json), read from its git history. Every version is computed the same way, from its own areas and weights. Last 7 days: +22.66 points; last day: -3.54. The map and the tables of today: [PROGRESS.md](PROGRESS.md).
 
 | Date | Commit | Playable* | World fps counted | Steps reached | Areas |
 |---|---|---:|---:|---:|---:|
+| 2026-12-09 19:49 | `13c8a6b` | 91.18% | 24.8 of 30 | 46 of 50 | 16 |
 | 2026-12-09 19:44 | `dcd3a69` | 90.27% | 24.8 of 30 | 46 of 50 | 16 |
 | 2026-12-09 17:18 | `06a3946` | 90.27% | 24.8 of 30 | 46 of 50 | 16 |
 | 2026-12-09 16:08 | `c40fe41` | 90.31% | 24.8 of 30 | 46 of 50 | 16 |

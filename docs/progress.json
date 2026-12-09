@@ -81,7 +81,7 @@
       "weight": 4,
       "step": 4,
       "kind": "step",
-      "evidence": "Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count)."
+      "evidence": "Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count). 2026-12-09, runtime 3be1c81 (not yet seen in game): three guards after MiniXS f8cf6cc (Androtim, found by the tester Sott): an inline ray whose start distance is below 0 (undefined in DXR) or whose direction has length 0 is skipped, and the structure build reads no vertex of a geometry with none (it read past the buffer)."
     },
     {
       "name": "Character effects (decals, spatter, fire)",
@@ -97,7 +97,7 @@
       "done": 1232,
       "total": 1232,
       "kind": "measured",
-      "evidence": "cargo test --release --workspace (2026-12-09) on NonbigR's runtime b6ededf (upstream base 06c7b85, 99 commits on it, most of them other projects' work taken with their authors, named in THIRD-PARTY-NOTICES.txt): 1232 passed, 0 failed (nonbigr-gpu 514, nonbigr-hle 328, nonbigr-runtime 94, nonbigr-shader 101, nonbigr-game 64, other crates 131: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, idle LDS reads 2, sources 2, SSR pre-passes 1, tiled shadows 1). Ignored by design: 56 (GPU benchmarks and machine-specific checks)."
+      "evidence": "cargo test --release --workspace (2026-12-09) on NonbigR's runtime 3be1c81 (upstream base 06c7b85, 100 commits on it, most of them other projects' work taken with their authors, named in THIRD-PARTY-NOTICES.txt): 1232 passed, 0 failed (nonbigr-gpu 514, nonbigr-hle 328, nonbigr-runtime 94, nonbigr-shader 101, nonbigr-game 64, other crates 131: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, idle LDS reads 2, sources 2, SSR pre-passes 1, tiled shadows 1). Ignored by design: 56 (GPU benchmarks and machine-specific checks)."
     },
     {
       "name": "Mouth animation",

@@ -47,7 +47,9 @@ Later the same day: `c33218b`, upstream PR 3667 (ZerefDragnee1l): a freed descri
 
 **2026-12-09, runtime `826b283`** (1163 of 1163 tests pass; not yet measured in game): upstream PRs 4042 (ReBAR staging), 3740 (two compilers in play), 3045 (detile off the title's placing thread), 3863 (list translation on threads of the runtime's own, `list_threads` in options.ini, off by default), 3571 (upload heap reuse), 4059 (SSR pre-passes for paint and glass), and from upstream main #4031's two fixes, #2206, #2586, #3951, #3986, #2811 and #4434. Upstream PR 4063 (stream pool headroom) only acts on a stream budget set by hand; not taken. The tracker at portwatch-vi.xyz was checked the same day: of its public projects still online, none claims more than NonbigR's measured 30 fps median; larp and larp-amd remain the bases worth taking from.
 
-**2026-12-09, last: runtime `b6ededf`**: the oversized character effect mesh shaders made for their pixel shader (after VIctory `8fdfef0e` by mikey); see the patch README. 1232 of 1232 tests pass.
+**2026-12-09, last: runtime `3be1c81`**: ray-tracing guards after MiniXS `f8cf6cc` (Androtim, tester Sott). 1232 of 1232 tests pass.
+
+**2026-12-09, then: runtime `b6ededf`**: the oversized character effect mesh shaders made for their pixel shader (after VIctory `8fdfef0e` by mikey); see the patch README. 1232 of 1232 tests pass.
 
 **2026-12-09, then: runtime `0762adb`**: NonbigR's own fixes on top (shader signatures as the validator writes them, `rpcrt4.dll`'s `UuidCreate`, `XApuConnect`'s refusals); see the patch README. 1228 of 1228 tests pass.
 

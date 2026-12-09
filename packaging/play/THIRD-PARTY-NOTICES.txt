@@ -29,7 +29,9 @@ bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
     distance hold (BeegSchmooze, #3582); readback copy barriers (Juliano Laranjeira, #2259);
     and from larp-amd: the atomic placement budget
     (TibixDev, #727), tile mapping behind sent copies, and the buffer view overflow checks
-    (ending3729, #189).
+    (ending3729, #189). Also: oversized mesh shaders made for their pixel shader (mikey,
+    VIctory 8fdfef0e), and ray-tracing guards against a negative ray start, a zero-length
+    direction and an empty vertex buffer (Androtim's MiniXS f8cf6cc, found by the tester Sott).
     GPL-3.0-or-later, see LICENSE-GPL-3.0.txt. Source and the exact changes:
     https://github.com/LowBacon/NonbigR/tree/main/patches/nonbigr-runtime-current
 

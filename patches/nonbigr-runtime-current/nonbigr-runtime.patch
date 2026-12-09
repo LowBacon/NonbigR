@@ -28965,7 +28965,7 @@ diff --git a/crates/larp-gpu/src/rt.rs b/crates/nonbigr-gpu/src/rt.rs
 similarity index 98%
 rename from crates/larp-gpu/src/rt.rs
 rename to crates/nonbigr-gpu/src/rt.rs
-index b7991cd..8c498a0 100644
+index b7991cd..fa48b7c 100644
 --- a/crates/larp-gpu/src/rt.rs
 +++ b/crates/nonbigr-gpu/src/rt.rs
 @@ -59,7 +59,7 @@
@@ -29164,7 +29164,17 @@ index b7991cd..8c498a0 100644
              );
              l.list.SetComputeRootUnorderedAccessView(6, array_gpu);
              // The array may be written again in place: after any dispatch on this list that
-@@ -4299,7 +4312,7 @@ fn with<K, V, R>(m: &Mutex<Option<HashMap<K, V>>>, f: impl FnOnce(&mut HashMap<K
+@@ -4014,6 +4027,9 @@ float snorm16(uint h) { return max(float(asint(h << 16u) >> 16) / 32767.0, -1.0)
+ float unorm8(uint b) { return float(b) / 255.0; }
+ float snorm8(uint b) { return max(float(asint(b << 24u) >> 24) / 127.0, -1.0); }
+ float3 vertex(uint v) {
++    // No vertices: nothing to read (`vertices - 1u` would wrap past the
++    // buffer). After MiniXS f8cf6cc (Androtim, tester Sott).
++    if (vertices == 0u) return float3(0.0, 0.0, 0.0);
+     uint a = vbias + stride * min(v, vertices - 1u);
+     if (format == 6u) return asfloat(vb.Load3(a));
+     if (format == 10u) return f16tof32(uint3(half_at(a), half_at(a + 2u), half_at(a + 4u)));
+@@ -4299,7 +4315,7 @@ fn with<K, V, R>(m: &Mutex<Option<HashMap<K, V>>>, f: impl FnOnce(&mut HashMap<K
  /// instance found.
  #[cfg(feature = "diagnostics")]
  fn samples(counts: *mut u32, program: usize, hash: u64, n: usize, k: usize, label: &str) -> Vec<String> {
@@ -29173,7 +29183,7 @@ index b7991cd..8c498a0 100644
      if n as u32 >= SAMPLE_SITES {
          return Vec::new();
      }
-@@ -4826,7 +4839,7 @@ pub(crate) fn report(frames: f64) {
+@@ -4826,7 +4842,7 @@ pub(crate) fn report(frames: f64) {
      }
      let delta: Vec<u32> = now.iter().zip(last.iter()).map(|(n, l)| n.wrapping_sub(*l)).collect();
      *last = now;
@@ -29182,7 +29192,7 @@ index b7991cd..8c498a0 100644
      let leaves: Vec<u64> = LEAVES[0].iter().map(|v| v.swap(0, Ordering::Relaxed)).collect();
      let all: Vec<u64> = LEAVES[1].iter().map(|v| v.load(Ordering::Relaxed)).collect();
      let lp = |k: usize| format!("{:.1} ({})", leaves[k] as f64 / frames, all[k]);
-@@ -5048,10 +5061,10 @@ pub(crate) fn report(frames: f64) {
+@@ -5048,10 +5064,10 @@ pub(crate) fn report(frames: f64) {
      let mut programs = Vec::new();
      let mut examples: Vec<String> = Vec::new();
      for (k, n) in pc.iter().enumerate() {
@@ -29196,7 +29206,7 @@ index b7991cd..8c498a0 100644
              if h != hash {
                  continue;
              }
-@@ -5059,11 +5072,11 @@ pub(crate) fn report(frames: f64) {
+@@ -5059,11 +5075,11 @@ pub(crate) fn report(frames: f64) {
              let label = format!("site {} of {of} (E {entry:#x})", site + 1);
              let cell = |i: usize| delta.get(4 * s + i).copied().unwrap_or(0);
              // (a site without a candidate body counts nothing)
@@ -51419,6 +51429,28 @@ index 322fcda..2c68341 100644
                          if (!_17723)
                          {
                              uint _17780 = min(asuint(asfloat(_54.Load<uint>((min((((_108 + 416u) >> 5u) << 2u), 2147483584u) >> 2u) * 4 + 0))), NULL_SLOT);
+diff --git a/shaders/replace/0873f80dd84a3c5c.compute.hlsl b/shaders/replace/0873f80dd84a3c5c.compute.hlsl
+index 14c5b9e..3e4b1db 100644
+--- a/shaders/replace/0873f80dd84a3c5c.compute.hlsl
++++ b/shaders/replace/0873f80dd84a3c5c.compute.hlsl
+@@ -416,7 +416,7 @@ void comp_main()
+                 {
+                     _50[(countbits((WaveGetLaneIndex() >= 32u) ? 4294967295u : ((1u << (WaveGetLaneIndex() & 31u)) - 1u)) << 2u) >> 2u] = 4294967295u;
+                     bool _1359;
+-                    if (((((((_1148 <= _1149) && (!(isnan(_876) || isnan(_876)))) && (!(isnan(_879) || isnan(_879)))) && (!(isnan(_880) || isnan(_880)))) && (!(isnan(_1177) || isnan(_1177)))) && (!(isnan(_1178) || isnan(_1178)))) && (!(isnan(_1179) || isnan(_1179))))
++                    if ((((((((0.0f <= _1148) && (_1148 <= _1149)) && (!(isnan(_876) || isnan(_876)))) && (!(isnan(_879) || isnan(_879)))) && (!(isnan(_880) || isnan(_880)))) && (!(isnan(_1177) || isnan(_1177)))) && (!(isnan(_1178) || isnan(_1178)))) && (!(isnan(_1179) || isnan(_1179))))
+                     {
+                         RayDesc _6ident = {float3(_876, _879, _880), _1148, float3(_1177, _1178, _1179), _1149};
+                         // One of sites 2, 3 (not told apart: the same structure view 1, flags RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES, mask 0x40).
+@@ -463,7 +463,7 @@ void comp_main()
+                 {
+                     uint _1190 = (countbits((WaveGetLaneIndex() >= 32u) ? 4294967295u : ((1u << (WaveGetLaneIndex() & 31u)) - 1u)) << 2u) >> 2u;
+                     _50[_1190] = 4294967295u;
+-                    bool _1223 = ((((((_1148 <= _1149) && (!(isnan(_876) || isnan(_876)))) && (!(isnan(_879) || isnan(_879)))) && (!(isnan(_880) || isnan(_880)))) && (!(isnan(_1177) || isnan(_1177)))) && (!(isnan(_1178) || isnan(_1178)))) && (!(isnan(_1179) || isnan(_1179)));
++                    bool _1223 = (((((((0.0f <= _1148) && (_1148 <= _1149)) && (!(isnan(_876) || isnan(_876)))) && (!(isnan(_879) || isnan(_879)))) && (!(isnan(_880) || isnan(_880)))) && (!(isnan(_1177) || isnan(_1177)))) && (!(isnan(_1178) || isnan(_1178)))) && (!(isnan(_1179) || isnan(_1179)));
+                     bool _1234;
+                     if (_1223)
+                     {
 diff --git a/shaders/replace/08e50a381bf0a55d.compute.hlsl b/shaders/replace/08e50a381bf0a55d.compute.hlsl
 index 89fd798..0f3b23e 100644
 --- a/shaders/replace/08e50a381bf0a55d.compute.hlsl
@@ -51642,6 +51674,27 @@ index 3116b23..3af1671 100644
          // table_lists), and each shift of such an entry's slot, before its first use.
          uint tl_255_0 = table_lists.Load(((_255 >> 5u) << 2u));
          uint tl_255_480 = table_lists.Load((((_255 + 480u) >> 5u) << 2u));
+diff --git a/shaders/replace/32ed072b9f845048.compute.hlsl b/shaders/replace/32ed072b9f845048.compute.hlsl
+index c773597..1d4621c 100644
+--- a/shaders/replace/32ed072b9f845048.compute.hlsl
++++ b/shaders/replace/32ed072b9f845048.compute.hlsl
+@@ -108,13 +108,14 @@ void comp_main()
+         float _199 = _198.x;
+         float2 _201 = spvUnpackHalf2x16(asuint(_188.y));
+         float _202 = _201.x;
+-        float _204 = rsqrt(mad(_202, _202, mad(_199, _199, mad(_195, _195, 0.0f))));
++        float _204_len = mad(_202, _202, mad(_199, _199, mad(_195, _195, 0.0f)));
++        float _204 = (_204_len > 0.0f) ? rsqrt(_204_len) : 0.0f;
+         float _205 = mad(_204, _199, 0.0f);
+         float _206 = mad(_204, _195, 0.0f);
+         float _207 = mad(_204, _202, 0.0f);
+         bool _251;
+         float _253;
+-        if (((((((0.0f <= _157) && (!(isnan(_146) || isnan(_146)))) && (!(isnan(_147) || isnan(_147)))) && (!(isnan(_148) || isnan(_148)))) && (!(isnan(_205) || isnan(_205)))) && (!(isnan(_206) || isnan(_206)))) && (!(isnan(_207) || isnan(_207))))
++        if ((((((((0.0f <= _157) && (_204 > 0.0f)) && (!(isnan(_146) || isnan(_146)))) && (!(isnan(_147) || isnan(_147)))) && (!(isnan(_148) || isnan(_148)))) && (!(isnan(_205) || isnan(_205)))) && (!(isnan(_206) || isnan(_206)))) && (!(isnan(_207) || isnan(_207))))
+         {
+             RayDesc _1ident = {float3(_146, _147, _148), 0.0f, float3(_205, _206, _207), _157};
+             // Site 1 (console entry 0x170): structure view 0, flags RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_CULL_BACK_FACING_TRIANGLES, mask 0xd5.
 diff --git a/shaders/replace/3592426e3e9142d8.compute.hlsl b/shaders/replace/3592426e3e9142d8.compute.hlsl
 index b7dc69e..3e30059 100644
 --- a/shaders/replace/3592426e3e9142d8.compute.hlsl
