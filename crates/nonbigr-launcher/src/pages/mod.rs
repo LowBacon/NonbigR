@@ -187,6 +187,7 @@ fn step_look(s: &Step) -> (&'static str, Color32) {
 /// What a click on the Play page asks for, done once the page is drawn.
 enum HomeAction {
     Next(NextStep),
+    ChooseCache,
     StopGame,
     Page(Page),
 }
@@ -419,10 +420,23 @@ impl App {
                 }
                 ui.add_space(10.0);
                 ui.add(egui::Label::new(RichText::new(next.hint()).font(style::semibold(14.0)).color(style::highlight())).wrap());
-                ui.add_space(12.0);
+                // Where the shader cache goes, chosen before a start (it grows to several GB).
+                let cache = self.config.folders_for(self.config.preset).1.to_string();
+                let free = system::free_space(Path::new(&cache)).map(system::gb).unwrap_or_else(|| "?".into());
+                ui.add_space(6.0);
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(format!("Shader cache: {cache}  ·  {free} free on its drive")).size(12.5).color(style::soft()),
+                    )
+                    .truncate(),
+                );
+                ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     if style::pill(ui, "Change game folder", false).clicked() {
                         action = Some(HomeAction::Next(NextStep::ChooseFolder));
+                    }
+                    if style::pill(ui, "Cache folder", false).on_hover_text("Where the shader and pipeline cache goes").clicked() {
+                        action = Some(HomeAction::ChooseCache);
                     }
                     if style::pill(ui, "Library", false).clicked() {
                         action = Some(HomeAction::Page(Page::Library));
@@ -547,6 +561,22 @@ impl App {
                 }
             }
             Some(HomeAction::Next(NextStep::Play)) => self.play(),
+            Some(HomeAction::ChooseCache) => {
+                let preset = self.config.preset;
+                let now = self.config.folders_for(preset).1.to_string();
+                if let Some(dir) = system::pick_folder("Where the shader and pipeline cache goes", &now)
+                    && dir != now
+                {
+                    *self.config.cache_dir_mut(preset) = dir.clone();
+                    self.save_config();
+                    self.deps = crate::deps::check(&self.config, &self.sys);
+                    self.cache_stats.measured = false;
+                    self.message = format!(
+                        "The shader cache goes to {dir} from the next start. The old folder ({now}) is kept: \
+                         move its files there to skip preparing again, or delete it to free its space."
+                    );
+                }
+            }
             Some(HomeAction::StopGame) => {
                 if let Some(job) = &mut self.job {
                     job.stop();

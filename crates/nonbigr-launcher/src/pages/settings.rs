@@ -406,20 +406,29 @@ impl App {
     fn folders(&mut self, ui: &mut egui::Ui, c: &mut Changes) {
         style::card(ui, |ui| {
             style::heading(ui, "Runtimes and folders");
-            for (label, value) in [
-                ("Runtime (NonbigR-Runtime.exe)", &mut self.config.runtime_exe),
-                ("Classic runtime (optional)", &mut self.config.classic_exe),
-                ("Shader and pipeline cache", &mut self.config.cache_dir),
-                ("Saves and settings", &mut self.config.data_dir),
-                ("Classic cache", &mut self.config.classic_cache_dir),
-                ("Classic saves", &mut self.config.classic_data_dir),
-                ("Logs", &mut self.config.logs_dir),
-                ("AMD FidelityFX DLLs (FSR 3.1)", &mut self.config.ffx_dir),
-                ("NVIDIA Streamline (DLSS)", &mut self.config.streamline_dir),
-                ("Runtime source (for the Build Manager)", &mut self.config.source_dir),
+            note(
+                ui,
+                "The shader and pipeline cache grows to several GB: put it on a drive with room (Browse...). \
+                 A new cache folder starts empty, so the next start prepares the shaders again; files moved \
+                 there from the old folder are used as they are.",
+            );
+            ui.add_space(4.0);
+            // (label, value, whether it is a folder: the runtimes are files)
+            for (label, value, folder) in [
+                ("Runtime (NonbigR-Runtime.exe)", &mut self.config.runtime_exe, false),
+                ("Classic runtime (optional)", &mut self.config.classic_exe, false),
+                ("Shader and pipeline cache", &mut self.config.cache_dir, true),
+                ("Saves and settings", &mut self.config.data_dir, true),
+                ("Classic cache", &mut self.config.classic_cache_dir, true),
+                ("Classic saves", &mut self.config.classic_data_dir, true),
+                ("Logs", &mut self.config.logs_dir, true),
+                ("AMD FidelityFX DLLs (FSR 3.1)", &mut self.config.ffx_dir, true),
+                ("NVIDIA Streamline (DLSS)", &mut self.config.streamline_dir, true),
+                ("Runtime source (for the Build Manager)", &mut self.config.source_dir, true),
             ] {
                 note(ui, label);
-                if style::path_field(ui, value) {
+                let changed = if folder { style::folder_field(ui, value, label) } else { style::path_field(ui, value) };
+                if changed {
                     c.settings = true;
                     c.folders = true;
                 }

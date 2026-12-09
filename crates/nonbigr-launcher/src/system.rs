@@ -146,6 +146,59 @@ pub fn free_space(path: &Path) -> Option<u64> {
     (ok != 0).then_some(free)
 }
 
+/// A folder chosen in Windows' own folder dialog, which opens at `start` (or the nearest
+/// folder above it that exists); None if the player cancels. Modal: returns when the dialog
+/// closes.
+pub fn pick_folder(title: &str, start: &str) -> Option<String> {
+    use windows_sys::Win32::Foundation::{HWND, LPARAM};
+    use windows_sys::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoTaskMemFree};
+    use windows_sys::Win32::UI::Shell::{
+        BFFM_INITIALIZED, BFFM_SETSELECTIONW, BIF_NEWDIALOGSTYLE, BIF_RETURNONLYFSDIRS, BROWSEINFOW, SHBrowseForFolderW,
+        SHGetPathFromIDListW,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SendMessageW};
+
+    /// Selects the start folder once the dialog is open (`data`: its wide path).
+    unsafe extern "system" fn opened(hwnd: HWND, msg: u32, _: LPARAM, data: LPARAM) -> i32 {
+        if msg == BFFM_INITIALIZED && data != 0 {
+            // SAFETY: the dialog's own window; `data` points at a wide path alive for the call.
+            unsafe { SendMessageW(hwnd, BFFM_SETSELECTIONW, 1, data) };
+        }
+        0
+    }
+
+    let start = Path::new(start).ancestors().find(|p| p.is_dir()).map(|p| wide(&p.display().to_string()));
+    let title = wide(title);
+    let mut name = [0u16; 260];
+    let info = BROWSEINFOW {
+        // SAFETY: no arguments; the launcher's window is in front when its button is pressed.
+        hwndOwner: unsafe { GetForegroundWindow() },
+        pszDisplayName: name.as_mut_ptr(),
+        lpszTitle: title.as_ptr(),
+        ulFlags: BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE,
+        lpfn: Some(opened),
+        lParam: start.as_ref().map_or(0, |w| w.as_ptr() as LPARAM),
+        ..Default::default()
+    };
+    // SAFETY: the dialog needs COM on this thread (already there: S_FALSE, kept); `info`
+    // and the buffers it names live until the dialog returns; the list it returns is freed.
+    unsafe {
+        let _ = CoInitializeEx(std::ptr::null(), COINIT_APARTMENTTHREADED as u32);
+        let list = SHBrowseForFolderW(&info);
+        if list.is_null() {
+            return None;
+        }
+        let mut path = [0u16; 32768];
+        let ok = SHGetPathFromIDListW(list, path.as_mut_ptr());
+        CoTaskMemFree(list as *const _);
+        if ok == 0 {
+            return None;
+        }
+        let len = path.iter().position(|&c| c == 0).unwrap_or(path.len());
+        Some(String::from_utf16_lossy(&path[..len]))
+    }
+}
+
 /// `%SystemRoot%\System32`.
 pub fn system32() -> std::path::PathBuf {
     std::path::PathBuf::from(std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into())).join("System32")

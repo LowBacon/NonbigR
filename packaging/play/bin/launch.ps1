@@ -22,13 +22,15 @@ if (-not (Test-Path $title)) { throw "no game at ${title}: fix game-dir.txt" }
 
 # options.ini: `key = value` lines, `;` starts a comment. A key left out keeps the value below.
 $ini = Join-Path $here 'options.ini'
-$opt = @{ frame_rate = '30'; stream_budget = 'default'; wait_at_menu = 'no'; list_threads = 'off' }
+$opt = @{ frame_rate = '30'; stream_budget = 'default'; wait_at_menu = 'no'; list_threads = 'off'; cache_folder = 'default' }
 if (Test-Path $ini) {
     foreach ($line in Get-Content $ini) {
         $t = ($line -replace '[;#].*$', '').Trim()
         if (-not $t) { continue }
-        $k, $v = $t -split '=', 2 | ForEach-Object { $_.Trim().ToLowerInvariant() }
+        $k, $v = $t -split '=', 2 | ForEach-Object { $_.Trim() }
+        $k = $k.ToLowerInvariant()
         if ($null -eq $v -or -not $opt.ContainsKey($k)) { throw "${ini}: not an option: $line" }
+        if ($k -ne 'cache_folder') { $v = $v.ToLowerInvariant() }
         $opt[$k] = $v
     }
 }
@@ -41,13 +43,18 @@ if ($opt['wait_at_menu'] -notin 'yes', 'no') {
 if ($opt['list_threads'] -notin 'off', 'on', 'auto') {
     throw "${ini}: list_threads is off, on or auto, not $($opt['list_threads'])"
 }
+$cache = if ($opt['cache_folder'] -ieq 'default') { Join-Path $here 'cache' } else { $opt['cache_folder'] }
+if ($cache -notmatch '^[A-Za-z]:[\\/]') {
+    throw "${ini}: cache_folder is default or a full folder path (as D:\NonbigR-cache), not $($opt['cache_folder'])"
+}
+New-Item -ItemType Directory -Force -Path $cache -ErrorAction Stop | Out-Null
 if ($opt['stream_budget'] -notmatch '^(default|[1-9][0-9]{0,6})$') {
     throw "${ini}: stream_budget is default or a number of MB (as 2000), not $($opt['stream_budget'])"
 }
 
 # Only these switches: none taken over from the shell this is started in.
 Get-ChildItem env:NONBIGR_*, env:LARP_* -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item "env:$($_.Name)" }
-$env:NONBIGR_CACHE_DIR = Join-Path $here 'cache'
+$env:NONBIGR_CACHE_DIR = $cache
 $env:NONBIGR_DATA_DIR = if ($DataDir) { $DataDir } else { Join-Path $here 'data' }
 $env:NONBIGR_FRAME_RATE = $opt['frame_rate']
 if ($opt['wait_at_menu'] -eq 'no') { $env:NONBIGR_PIPELINE_HOLD = '0' }
@@ -98,7 +105,7 @@ $args_ += '--'
 if (-not $Intro) { $args_ += '-skipToIIS' }
 Write-Host "NonbigR runtime (github.com/LowBacon/NonbigR)"
 Write-Host "game: $title, as an Xbox Series $(if ($SeriesS) { 'S' } else { 'X' })"
-Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu']), list threads $($opt['list_threads'])"
+Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu']), list threads $($opt['list_threads']), cache $cache"
 Write-Host "in the game: F1 = settings (even pacing, compile threads, HDR... under Frames, Memory, Display), F3 = performance panel"
 Write-Host "log:  $log"
 $p = Start-Process -FilePath $exe -ArgumentList $args_ -NoNewWindow -PassThru `

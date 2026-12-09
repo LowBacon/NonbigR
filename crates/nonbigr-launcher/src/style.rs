@@ -1286,6 +1286,32 @@ pub fn path_field(ui: &mut Ui, value: &mut String) -> bool {
     response.lost_focus() || (response.changed() && !response.has_focus())
 }
 
+/// A folder path to type, with a Browse button that opens Windows' folder dialog
+/// (`title` above its tree). True when the path changed.
+pub fn folder_field(ui: &mut Ui, value: &mut String, title: &str) -> bool {
+    ui.horizontal(|ui| {
+        let browse = 104.0;
+        let response = ui.add(
+            egui::TextEdit::singleline(value)
+                .desired_width((ui.available_width() - browse).max(120.0))
+                .margin(Vec2::new(12.0, 8.0))
+                .hint_text("C:\\..."),
+        );
+        let typed = response.lost_focus() || (response.changed() && !response.has_focus());
+        let picked = pill(ui, "Browse...", false).clicked() && {
+            match crate::system::pick_folder(title, value) {
+                Some(p) => {
+                    *value = p;
+                    true
+                }
+                None => false,
+            }
+        };
+        typed || picked
+    })
+    .inner
+}
+
 /// The fallback mark: a striped sunset disc in the theme's colours.
 pub fn mark(painter: &egui::Painter, center: Pos2, r: f32) {
     let (a1, a3, w) = (accent(), accent3(), warm());

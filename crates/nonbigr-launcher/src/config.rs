@@ -271,6 +271,11 @@ impl Config {
         }
     }
 
+    /// The shader cache folder of `preset`, to change it.
+    pub fn cache_dir_mut(&mut self, preset: Preset) -> &mut String {
+        if preset.classic() { &mut self.classic_cache_dir } else { &mut self.cache_dir }
+    }
+
     /// Problems a run would meet, said plainly (empty: none).
     pub fn problems(&self) -> Vec<String> {
         let mut out = Vec::new();

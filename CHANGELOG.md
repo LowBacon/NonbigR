@@ -3,6 +3,18 @@
 
 ## Unreleased
 
+- **Launcher: choose where the shader cache goes.** The cache grows to several GB, and the launcher's
+  default folder is on the system drive. The Play page now shows the cache folder and the free space on
+  its drive, with a **Cache folder** button that opens Windows' folder dialog; every folder in Settings
+  has a **Browse...** button. The play folder's `options.ini` gets the same choice: `cache_folder =
+  default` (beside it, as before) or a full path such as `D:\NonbigR-cache`. A new folder starts empty,
+  so the next start prepares the shaders again.
+- **Runtime `1ca6ebe`: fewer graphics API calls a draw** (1235 of 1235 tests pass; **not yet measured
+  in game**). Port of larp #3043 by lixonik: indirect draws reuse the pipeline they already found and
+  borrow their argument buffer and command signature instead of copying them, and root views take an
+  offset the buffer copy already holds instead of asking the driver. The tester measured indirect draws'
+  CPU time from 6.11 to 5.64 ms a frame. Our frame rate is limited by CPU work per draw (21.5 fps above
+  10,000 draws a frame, the card 76 % busy), so this goes where our frames are lost.
 - **Runtime `3be1c81`: ray-tracing guards** (1232 of 1232 tests pass; **not yet seen in game**). A ray
   traced from a negative start distance, which DXR leaves undefined, or with a zero-length direction is
   skipped. The ray-tracing structure build no longer reads past an empty vertex buffer. After MiniXS
