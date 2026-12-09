@@ -3,10 +3,11 @@
 
 ## Unreleased
 
-- **Runtime `d33b5d3`: less CPU per draw** (1214 of 1214 tests pass; **not yet measured in game**). The
+- **Runtime `04ed925`: less CPU per draw** (1214 of 1214 tests pass; **not yet measured in game**). The
   owner's 40-minute play on 2026-12-09 showed fps falling with draws a frame (30 under 3,000, about 20 at
-  8,000-10,000) while the card was not busy. Two upstream PRs that cut that cost are in: descriptor tables
-  placed from a slab of the list's own (no lock each), and texture read transitions noted once per list.
+  8,000-10,000) while the card was not busy. Three upstream PRs that cut that cost are in: descriptor tables
+  placed from a slab of the list's own (no lock each), texture read transitions noted once per list, and
+  the draw's pipeline kept between draws instead of looked up each time.
   Also 12 merged upstream fixes: two shader optimizer passes, typed buffer checks, ray TMin, frame
   generation, DirectStorage and dialog guards.
 - **Runtime `826b283`: 29 more commits of upstream work for the game's CPU-bound threads, stutter, loading

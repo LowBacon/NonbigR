@@ -78,3 +78,4 @@ dbc4399 fix(hle/xgameui): guard null GWLP_USERDATA and negative text length in d
 217cc10 fix(hle/dstorage): drain store queue and disable writes on failed open (#3292)
 904fd77 perf(gpu): inline 4-byte TableSlab bump allocator in draw::State
 d33b5d3 perf(gpu): deduplicate and batch read-only texture SHADER_READ transitions per list
+04ed925 perf(gpu): cache draw::State pipeline and use RwLock<FastSet> in rt walks

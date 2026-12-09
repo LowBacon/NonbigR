@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 80 commits in order (eleven taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 81 commits in order (eleven taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -66,6 +66,7 @@ cargo build --release -p nonbigr-runtime
 | `826b283` | From upstream PR 3571 (Ming): upload arenas sized to divide the 128 MiB heap, and one `CreateHeap` at a time on the slow path (no 2-3 duplicate heaps 30 ms apart). |
 | `9f0e1c3` ... `217cc10` | From upstream main: the shader cache key without test-only code (gamingwithhomie); a vertex range bounded in 64 bits (amazedturnip); typed buffer formats checked against the card, negative ray TMin clamped, and two shader optimizer passes, CFG simplification and float bitcast folding (ExzoTikStyle, #4179, #3586, #3758, #3883); Streamline and DLSS frame generation fixes and a warning when a stream budget starves streaming (gamingwithhomie, Dr.Jumbled, #3838, #4418, #4414); a guarded dialog and a DirectStorage store that stops writing after a failed open (Logan, #3307, #3292). |
 | `904fd77`, `d33b5d3` | From upstream PRs 4212 and 4241 (Neptune): **a descriptor table placed from a 64 KiB slab of the list's own instead of one locked scratch allocation each** (2x faster, 1,111x fewer locks in its author's benchmark), and repeated read-only texture transitions in a list noted once and sent as one batch. NonbigR's 2026-12-09 play log shows fps falling as draws rise with the card not busy, which is this cost. |
+| `04ed925` | From upstream PR 4176 (Mrppkk): a draw state keeps the host pipeline it last looked up until the list sets another, instead of looking it up at every draw; the ray-tracing walk sets are read under a shared lock. |
 
 ## Tried and not taken
 
@@ -77,7 +78,7 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `d33b5d3` (2026-12-09, RTX 4070 Ti, Rust 1.98.1):
+`cargo test --release --workspace` at `04ed925` (2026-12-09, RTX 4070 Ti, Rust 1.98.1):
 **1214 passed, 0 failed**, 56 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
