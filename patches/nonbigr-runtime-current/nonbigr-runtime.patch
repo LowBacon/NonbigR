@@ -6150,10 +6150,10 @@ index 8b6f913..2cc4333 100644
      patch("the contexts' slot mask", s.context_slots.rva, s.context_slots.old, &with_last(&s.context_slots, &[((1u32 << threads) - 1) as u8]))?;
      detour("frame_run_render_phases", s.run_phases, run_phases as *const () as usize, &RUN_PHASES)?;
 diff --git a/apps/larp/src/translate.rs b/apps/nonbigr-runtime/src/translate.rs
-similarity index 96%
+similarity index 80%
 rename from apps/larp/src/translate.rs
 rename to apps/nonbigr-runtime/src/translate.rs
-index e451064..71b8e36 100644
+index e451064..2b45fe5 100644
 --- a/apps/larp/src/translate.rs
 +++ b/apps/nonbigr-runtime/src/translate.rs
 @@ -7,16 +7,16 @@ use std::sync::Mutex;
@@ -6205,7 +6205,172 @@ index e451064..71b8e36 100644
                          }
                          let mut t = Tally {
                              list,
-@@ -332,7 +332,7 @@ fn translate(
+@@ -315,6 +315,164 @@ pub fn run(
+     for (reason, (n, example)) in failed {
+         println!("  {n:>7}  {reason}  (e.g. {example})");
+     }
++    // `NONBIGR_PAIRS=~mesh+~pixel,...` (or `@file` of them): oversized mesh
++    // programs linked to the pixel programs they are drawn with, as the
++    // runtime makes them (`nonbigr_gpu::pipeline::host::linked_pair`).
++    if let Ok(pairs) = std::env::var("NONBIGR_PAIRS") {
++        let pairs = match pairs.strip_prefix('@') {
++            Some(file) => std::fs::read_to_string(file)?,
++            None => pairs,
++        };
++        let pairs: Vec<(String, String)> = pairs
++            .split([',', '\n', '\r', ' '])
++            .filter_map(|p| p.split_once('+'))
++            .map(|(m, p)| (m.trim_start_matches('~').to_owned(), p.trim_start_matches('~').to_owned()))
++            .collect();
++        link_pairs(&paths, &pairs, validate.then_some(dll.as_deref()), pipelines, list)?;
++    }
++    Ok(())
++}
++
++/// The offline check of [`run`]'s `NONBIGR_PAIRS`: each pair's containers
++/// (by `~code8`) found in `paths`, the pixel program linked
++/// ([`emit::link_pixel`]), the mesh program linked to it
++/// ([`emit::link_mesh`]), both validated and made into a pipeline if asked.
++fn link_pairs(
++    paths: &[PathBuf],
++    pairs: &[(String, String)],
++    validator: Option<Option<&Path>>,
++    pipelines: bool,
++    list: bool,
++) -> Result<()> {
++    let wanted: HashSet<&str> = pairs.iter().flat_map(|(m, p)| [m.as_str(), p.as_str()]).collect();
++    let mut found: BTreeMap<String, Vec<u8>> = BTreeMap::new();
++    for root in paths {
++        for entry in walkdir::WalkDir::new(root).into_iter().filter_map(Result::ok) {
++            if !entry.file_type().is_file() || entry.metadata().map_or(0, |m| m.len()) > MAX_FILE {
++                continue;
++            }
++            let Ok(data) = std::fs::read(entry.path()) else { continue };
++            for source in sources(&data) {
++                let Some(bytes) = source.bytes() else { continue };
++                let Ok(c) = Container::parse(&bytes) else { continue };
++                let Some(dxil) = c.part(FourCC::DXIL).map(|p| p.data) else { continue };
++                let code8 = blake3::hash(dxil).to_hex()[..8].to_owned();
++                if wanted.contains(code8.as_str()) && !found.contains_key(&code8) {
++                    found.insert(code8, bytes.to_vec());
++                }
++            }
++        }
++    }
++    let mut v = match validator {
++        Some(dll) => Some(Validator::load(dll).map_err(anyhow::Error::msg)?),
++        None => None,
++    };
++    let host = if pipelines { Some(Host::new().map_err(anyhow::Error::msg)?) } else { None };
++    let (mut oversized, mut linked, mut validated, mut made, mut quads) = (0, 0, 0, 0, 0);
++    let mut failed: BTreeMap<String, usize> = BTreeMap::new();
++    let mut fail = |what: String, pair: &str| {
++        if list {
++            println!("~{pair}  {what}");
++        }
++        *failed.entry(what).or_default() += 1;
++    };
++    for (m, p) in pairs {
++        let pair = format!("{m}+~{p}");
++        // `-`: no pixel program (a pipeline that writes depth alone).
++        let ps_source = if p == "-" { Some(None) } else { found.get(p).map(Some) };
++        let (Some(ms_source), Some(ps_source)) = (found.get(m), ps_source) else {
++            fail("not found in the files given".into(), &pair);
++            continue;
++        };
++        let whole = match emit::translate(ms_source) {
++            Ok(s) => s,
++            Err(e) => {
++                fail(format!("mesh program: {e}"), &pair);
++                continue;
++            }
++        };
++        if !emit::mesh_requires_link(&whole.dxil).unwrap_or(false) {
++            fail("within the limit as translated: not linked".into(), &pair);
++            continue;
++        }
++        oversized += 1;
++        let (mut ms, ps) = match ps_source
++            .map(|ps| emit::link_pixel(ps, false))
++            .transpose()
++            .and_then(|ps| Ok((emit::link_mesh(ms_source, ps.as_ref().map(|p| &p.dxil[..]))?, ps)))
++        {
++            Ok(pair) => pair,
++            Err(e) => {
++                fail(format!("link: {e}"), &pair);
++                continue;
++            }
++        };
++        linked += 1;
++        if let Some(v) = v.as_mut() {
++            let mut ps = ps.clone();
++            let pixel = ps.as_mut().map_or(Ok(()), |ps| v.validate(&mut ps.dxil));
++            match pixel.and_then(|()| v.validate(&mut ms.dxil)) {
++                Ok(()) => validated += 1,
++                Err(text) => {
++                    let first = text.lines().find(|l| l.contains("error")).unwrap_or("").to_owned();
++                    fail(format!("validator: {first}"), &pair);
++                    continue;
++                }
++            }
++        }
++        if let Some(h) = &host {
++            let stub;
++            let ps = match &ps {
++                Some(ps) => ps,
++                None => {
++                    stub = host::stub_ps();
++                    &stub
++                }
++            };
++            match h.mesh_pipeline(&ms, ps) {
++                Ok(_) => made += 1,
++                Err(e) => {
++                    fail(format!("pipeline: {e}"), &pair);
++                    continue;
++                }
++            }
++        }
++        // The quad mask variant of the pixel program, linked as the runtime
++        // links it for a quad mask pipeline.
++        if let Some(ps) = ps_source {
++            let quad = emit::link_pixel(ps, true).map_err(|e| e.to_string()).and_then(|mut ps| {
++                let mut ms = emit::link_mesh(ms_source, Some(&ps.dxil[..])).map_err(|e| e.to_string())?;
++                if let Some(v) = v.as_mut() {
++                    v.validate(&mut ps.dxil)?;
++                    v.validate(&mut ms.dxil)?;
++                }
++                match &host {
++                    Some(h) => h.mesh_pipeline(&ms, &ps).map(drop),
++                    None => Ok(()),
++                }
++            });
++            match quad {
++                Ok(()) => quads += 1,
++                Err(e) => {
++                    let first = e.lines().find(|l| l.contains("error")).unwrap_or(e.lines().next().unwrap_or("")).to_owned();
++                    fail(format!("quad mask variant: {first}"), &pair);
++                    continue;
++                }
++            }
++        }
++        if list {
++            println!("~{pair}  linked");
++        }
++    }
++    let programs: HashSet<&str> = pairs.iter().map(|(m, _)| m.as_str()).collect();
++    println!(
++        "mesh links   {} pairs ({} mesh programs): {oversized} oversized, {linked} linked, {validated} validated, {made} pipelines; quad mask variants {quads} of those with a pixel program",
++        pairs.len(),
++        programs.len()
++    );
++    for (reason, n) in failed {
++        println!("  {n:>7}  {reason}");
++    }
+     Ok(())
+ }
+ 
+@@ -332,7 +490,7 @@ fn translate(
      // The hash a run's log names the shader by (`hash=` in "first bind",
      // "shader does not translate", "host pipeline refused").
      let hash = blake3::hash(&bytes).to_hex()[..16].to_owned();
@@ -6214,7 +6379,7 @@ index e451064..71b8e36 100644
      let example = || format!("{}{} #{hash}", path.display(), source.label());
      t.containers += 1;
      let Ok(container) = Container::parse(&bytes) else {
-@@ -375,7 +375,7 @@ fn translate_programs(
+@@ -375,7 +533,7 @@ fn translate_programs(
          let mut first = Tally { list: t.list, ..Tally::default() };
          let emitted = translate_program(container, hash, &p, example, &mut first, checks);
          let quads = || {
@@ -6223,7 +6388,7 @@ index e451064..71b8e36 100644
          };
          if emitted || !quads() {
              t.merge(first);
-@@ -409,10 +409,10 @@ fn translate_program(
+@@ -409,10 +567,10 @@ fn translate_program(
      t: &mut Tally,
      checks: &mut Checks,
  ) -> bool {
@@ -6236,7 +6401,7 @@ index e451064..71b8e36 100644
          Ok(program) => {
              // Listed structure walks as host ray queries, as the layer translates them.
              let program = emit::sites::substituted(container, p, &program).unwrap_or(program);
-@@ -574,9 +574,9 @@ fn check(
+@@ -574,9 +732,9 @@ fn check(
      if t.list && shader.root_srvs.contains(&emit::SLOT_SHIFTS) {
          t.lines.push(format!("{}  adds raw view shifts (t253)", label()));
      }
@@ -6248,7 +6413,7 @@ index e451064..71b8e36 100644
      {
          let name: String = label()
              .chars()
-@@ -620,7 +620,7 @@ fn check(
+@@ -620,7 +778,7 @@ fn check(
                  .find(|l| l.contains("error"))
                  .unwrap_or(text.lines().next().unwrap_or(""))
                  .to_owned();
@@ -6257,7 +6422,7 @@ index e451064..71b8e36 100644
                  let n = t
                      .failed
                      .get(&format!("validator: {first}"))
-@@ -773,7 +773,7 @@ fn tally_resources(p: &NativeProgram, r: &resource::Resources, t: &mut Tally) {
+@@ -773,7 +931,7 @@ fn tally_resources(p: &NativeProgram, r: &resource::Resources, t: &mut Tally) {
          .filter(|u| u.root == RootType::ImmediateSampler)
          .count();
      let samplers_match = !values.is_empty() && values.len() <= immediate;
@@ -6266,7 +6431,7 @@ index e451064..71b8e36 100644
          if u.root == RootType::ImmediateSampler {
              samplers_match
          } else {
-@@ -821,8 +821,8 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+@@ -821,8 +979,8 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
      m.lock().unwrap_or_else(|e| e.into_inner())
  }
  
@@ -25771,10 +25936,10 @@ similarity index 100%
 rename from crates/larp-gpu/src/pipeline/created/tests.rs
 rename to crates/nonbigr-gpu/src/pipeline/created/tests.rs
 diff --git a/crates/larp-gpu/src/pipeline/host.rs b/crates/nonbigr-gpu/src/pipeline/host.rs
-similarity index 97%
+similarity index 93%
 rename from crates/larp-gpu/src/pipeline/host.rs
 rename to crates/nonbigr-gpu/src/pipeline/host.rs
-index c97e8d8..21b300d 100644
+index c97e8d8..251efa7 100644
 --- a/crates/larp-gpu/src/pipeline/host.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/host.rs
 @@ -1,7 +1,7 @@
@@ -25908,7 +26073,38 @@ index c97e8d8..21b300d 100644
                      };
                      if tabled {
                          ranges.push(Box::new(D3D12_DESCRIPTOR_RANGE1 {
-@@ -967,7 +967,7 @@ impl HostPipeline {
+@@ -924,12 +924,28 @@ impl HostPipeline {
+         let sample_mask = if quad { u32::MAX } else { g.sample_mask };
+         let state = if quad { format!("{} quad mask", g.describe()) } else { g.describe() };
+         if mesh.is_some() {
++            // A mesh program whose outputs pass D3D12's 32 KiB is made again
++            // for this pixel program (`linked_pair`); as translated if that
++            // cannot be done.
++            // (Not the quad mask stage of a pipeline with no pixel program:
++            // it reads the position alone, which the link keeps.)
++            let pixel = find("pixel").map(|ps| (&**ps, quad));
++            let linked = linked_pair(&stages[0].0, pixel, dxil(0), shaders);
++            let (ms, ps) = match &linked {
++                Some((ms, ps)) => (bytecode(&ms.dxil), ps.as_ref().map_or_else(|| code(1), |ps| bytecode(&ps.dxil))),
++                None => (code(0), code(1)),
++            };
++            let ms_bytes = linked.as_ref().map_or_else(|| dxil(0), |(ms, _)| &ms.dxil[..]);
++            let ps_bytes = match &linked {
++                Some((_, Some(ps))) => &ps.dxil[..],
++                _ => dxil(1),
++            };
+             // "triangles": the stream names its topology (`mesh_pipeline`).
+-            let name = super::blobs::name("mesh triangles", &root_blob, &[dxil(0), dxil(1)], &state);
++            let name = super::blobs::name("mesh triangles", &root_blob, &[ms_bytes, ps_bytes], &state);
+             // Before the host compiles it: a crash in the driver's compiler
+             // leaves this line without the "made" line after it.
+             tracing::trace!(?shaders, "host pipeline: creating");
+-            let pso = match mesh_pipeline(&host.device, &root, code(0), code(1), g, sample_mask, depth_bounds, &name) {
++            let pso = match mesh_pipeline(&host.device, &root, ms, ps, g, sample_mask, depth_bounds, &name) {
+                 Ok(pso) => pso,
+                 // Its blob is on disk: not made now (`super::blobs::unless_on_disk`).
+                 Err(_) if super::blobs::passed_over() => return None,
+@@ -967,7 +983,7 @@ impl HostPipeline {
          if g.topology.0 == RECTANGLES {
              let ps = stages.get(1).and_then(|&(s, _, quad)| translation(s, quad));
              let vs = &stages[0].0.translated()?.host.dxil;
@@ -25917,7 +26113,63 @@ index c97e8d8..21b300d 100644
                  Ok(gs) => rect_gs = Some(gs),
                  Err(e) => tracing::warn!(error = %e, ?shaders, "rectangle geometry stage: not made, the draws fall back"),
              }
-@@ -1528,7 +1528,7 @@ mod cache_tests {
+@@ -1346,6 +1362,55 @@ fn mesh_pipeline(
+     }
+ }
+ 
++/// D3D12's description of shader code held in `bytes`.
++fn bytecode(bytes: &[u8]) -> D3D12_SHADER_BYTECODE {
++    D3D12_SHADER_BYTECODE {
++        pShaderBytecode: bytes.as_ptr().cast(),
++        BytecodeLength: bytes.len(),
++    }
++}
++
++/// A mesh pipeline's mesh program made for its pixel program, when the mesh
++/// program's outputs pass D3D12's 32 KiB even at the lane count (the title's
++/// character effects; `nonbigr_shader::emit::mesh_requires_link`): the mesh
++/// program keeps only the outputs the pixel program reads, and the pixel
++/// program (if any; `bool`: its quad mask variant) declares only those it
++/// reads. `None` for every other
++/// mesh program, with `NONBIGR_MESH_LINK=0`, or if the pair cannot be linked
++/// (logged; the pipeline is then made of the programs as translated, which
++/// drivers take). After VIctory 8fdfef0e (mikey).
++fn linked_pair(
++    mesh: &Shader,
++    pixel: Option<(&Shader, bool)>,
++    mesh_dxil: &[u8],
++    shaders: &[Arc<Shader>],
++) -> Option<(nonbigr_shader::emit::HostShader, Option<nonbigr_shader::emit::HostShader>)> {
++    use nonbigr_shader::emit;
++    if !emit::mesh_link_enabled() || !emit::mesh_requires_link(mesh_dxil).unwrap_or(false) {
++        return None;
++    }
++    let pixel = match pixel {
++        Some((ps, quad)) => match crate::shader_cache::linked_pixel(&ps.container, quad) {
++            Ok(ps) => Some(ps),
++            Err(error) => {
++                tracing::warn!(%error, ?shaders, "mesh link: the pixel program does not link, made as translated");
++                return None;
++            }
++        },
++        None => None,
++    };
++    match crate::shader_cache::linked_mesh(&mesh.container, pixel.as_ref().map(|p| &p.dxil[..])) {
++        Ok(ms) => {
++            tracing::debug!(?shaders, "mesh link: made for its pixel program");
++            Some((ms, pixel))
++        }
++        Err(error) => {
++            tracing::warn!(%error, ?shaders, "mesh link: the mesh program does not link, made as translated");
++            None
++        }
++    }
++}
++
+ /// The bytes of a stage's shader code, borrowed from its translation (none
+ /// for an absent stage): what [`HostPipeline::new`]'s `code` points the
+ /// description at.
+@@ -1528,7 +1593,7 @@ mod cache_tests {
          let warp: IDXGIAdapter = unsafe { CreateDXGIFactory1::<IDXGIFactory4>().expect("factory").EnumWarpAdapter() }
              .expect("WARP");
          let warp = device(Some(&warp.cast().expect("IUnknown")));
@@ -29070,10 +29322,10 @@ similarity index 100%
 rename from crates/larp-gpu/src/sampler.rs
 rename to crates/nonbigr-gpu/src/sampler.rs
 diff --git a/crates/larp-gpu/src/shader_cache.rs b/crates/nonbigr-gpu/src/shader_cache.rs
-similarity index 85%
+similarity index 76%
 rename from crates/larp-gpu/src/shader_cache.rs
 rename to crates/nonbigr-gpu/src/shader_cache.rs
-index 97f99ca..97d7518 100644
+index 97f99ca..614f8d1 100644
 --- a/crates/larp-gpu/src/shader_cache.rs
 +++ b/crates/nonbigr-gpu/src/shader_cache.rs
 @@ -2,11 +2,11 @@
@@ -29171,7 +29423,7 @@ index 97f99ca..97d7518 100644
          *hash.finalize().as_bytes()
      })
  }
-@@ -94,15 +96,15 @@ fn build() -> &'static [u8; 32] {
+@@ -94,18 +96,63 @@ fn build() -> &'static [u8; 32] {
  /// The translation of a console shader container, from the cache when
  /// there is one.
  pub(crate) fn host_shader(container: &[u8]) -> Result<HostShader, String> {
@@ -29190,7 +29442,55 @@ index 97f99ca..97d7518 100644
      translation(container, "shader-quad-mask.dxil", translate)
  }
  
-@@ -116,9 +118,9 @@ fn translation(
++/// A pixel program's translation declaring only the inputs it reads
++/// (`nonbigr_shader::emit::link_pixel`; `quad`: its quad mask variant), what
++/// an oversized mesh program is linked to; from the cache when there is one.
++pub(crate) fn linked_pixel(container: &[u8], quad: bool) -> Result<HostShader, String> {
++    let id = if quad { "shader-linked-pixel-quad-mask.dxil" } else { "shader-linked-pixel.dxil" };
++    let translate = |_: &[u8]| nonbigr_shader::emit::link_pixel(container, quad).map_err(|e| e.to_string());
++    translation_keyed(container, &[], id, translate)
++}
++
++/// An oversized mesh program's translation made for the pixel program whose
++/// linked translation is `pixel` ([`linked_pixel`]; `None`: no pixel
++/// program), `nonbigr_shader::emit::link_mesh`. Kept in the cache by the mesh
++/// program's container and the pixel translation.
++pub(crate) fn linked_mesh(container: &[u8], pixel: Option<&[u8]>) -> Result<HostShader, String> {
++    let translate = |_: &[u8]| nonbigr_shader::emit::link_mesh(container, pixel).map_err(|e| e.to_string());
++    translation_keyed(container, pixel.unwrap_or_default(), "shader-linked-mesh.dxil", translate)
++}
++
++/// [`translation`] of a variant that depends on `extra` bytes as well as the
++/// container: the entry is keyed by both (and the length of `extra`), and
++/// `translate` makes it from what it holds, not from its argument.
++fn translation_keyed(
++    container: &[u8],
++    extra: &[u8],
++    id: &'static str,
++    translate: impl Fn(&[u8]) -> Result<HostShader, String> + Send + Sync,
++) -> Result<HostShader, String> {
++    match CACHE.get() {
++        Some(cache) => {
++            let keyed = [container, extra, &(extra.len() as u64).to_le_bytes()[..]].concat();
++            cached(
++                cache,
++                id,
++                build(),
++                nonbigr_shader::emit::host_uses_wave32(),
++                nonbigr_shader::emit::differs_by_diagnostics(container),
++                &nonbigr_shader::emit::rules_for(container),
++                &keyed,
++                translate,
++            )
++        }
++        None => translate(container),
++    }
++}
++
+ fn translation(
+     container: &[u8],
+     id: &'static str,
+@@ -116,9 +163,9 @@ fn translation(
              cache,
              id,
              build(),
@@ -29203,7 +29503,7 @@ index 97f99ca..97d7518 100644
              container,
              translate,
          ),
-@@ -147,7 +149,7 @@ impl<F: Fn(&[u8]) -> Result<HostShader, String> + Send + Sync> Converter for Tra
+@@ -147,7 +194,7 @@ impl<F: Fn(&[u8]) -> Result<HostShader, String> + Send + Sync> Converter for Tra
      fn convert(&self, input: &[u8]) -> anyhow::Result<Vec<u8>> {
          self.ran.store(true, Ordering::Relaxed);
          let shader = (self.translate)(&input[KEYED..]).map_err(anyhow::Error::msg)?;
@@ -29212,7 +29512,7 @@ index 97f99ca..97d7518 100644
          Ok(encode(&shader))
      }
  }
-@@ -158,10 +160,10 @@ const KEYED: usize = 32 + 1 + 1 + 32;
+@@ -158,10 +205,10 @@ const KEYED: usize = 32 + 1 + 1 + 32;
  
  /// `diagnostics`: whether this build's translation of the container is one a
  /// build without the diagnostics feature does not make
@@ -29225,7 +29525,7 @@ index 97f99ca..97d7518 100644
  fn cached(
      cache: &Cache,
      id: &'static str,
-@@ -184,7 +186,7 @@ fn cached(
+@@ -184,7 +231,7 @@ fn cached(
              .get_or_convert(&converter, &input)
              .map_err(|e| format!("{e:#}"))?;
          let read = {
@@ -29234,7 +29534,7 @@ index 97f99ca..97d7518 100644
              std::fs::read(&path).ok().and_then(|b| decode(&b))
          };
          if let Some(shader) = read {
-@@ -419,21 +421,21 @@ fn decode(bytes: &[u8]) -> Option<HostShader> {
+@@ -419,21 +466,21 @@ fn decode(bytes: &[u8]) -> Option<HostShader> {
  }
  
  #[cfg(test)]
@@ -39291,13 +39591,86 @@ similarity index 100%
 rename from crates/larp-shader/src/emit/alike.rs
 rename to crates/nonbigr-shader/src/emit/alike.rs
 diff --git a/crates/larp-shader/src/emit/bitcode.rs b/crates/nonbigr-shader/src/emit/bitcode.rs
-similarity index 98%
+similarity index 92%
 rename from crates/larp-shader/src/emit/bitcode.rs
 rename to crates/nonbigr-shader/src/emit/bitcode.rs
-index 4dbf263..8e3fc0f 100644
+index 4dbf263..e783e2c 100644
 --- a/crates/larp-shader/src/emit/bitcode.rs
 +++ b/crates/nonbigr-shader/src/emit/bitcode.rs
-@@ -452,6 +452,25 @@ impl Module {
+@@ -299,6 +299,72 @@ pub(crate) struct Module {
+ }
+ 
+ impl Module {
++    /// After a link left signature elements out (`super::mesh_link`): each
++    /// signature operation names its element's new index, and stores to an
++    /// element or component left out are dropped. `vertices`, `prims`,
++    /// `inputs`: by old index, the new index and width, `None` if left out.
++    /// A load of an input left out is an error (its value has users).
++    /// After VIctory 8fdfef0e (mikey).
++    pub(super) fn link_signature_ops(
++        &mut self,
++        vertices: &[Option<(u32, u8)>],
++        prims: &[Option<(u32, u8)>],
++        inputs: &[Option<(u32, u8)>],
++    ) -> Result<(), &'static str> {
++        let mut removed = vec![false; self.insts.len()];
++        for id in 0..self.insts.len() {
++            let Op::Call(f, args) = &self.insts[id].op else { continue };
++            let name = &self.funcs[*f as usize].name;
++            let (map, load) = if name.starts_with("dx.op.storeVertexOutput.") {
++                (vertices, false)
++            } else if name.starts_with("dx.op.storePrimitiveOutput.") {
++                (prims, false)
++            } else if name.starts_with("dx.op.loadInput.") || name.starts_with("dx.op.attributeAtVertex.") {
++                (inputs, true)
++            } else {
++                continue;
++            };
++            let (Some(old), Some(column)) = (
++                args.get(1).and_then(|&a| self.int_value(a)),
++                args.get(3).and_then(|&a| self.int_value(a)),
++            ) else {
++                return Err("a signature operation with a computed element or column");
++            };
++            match map.get(old as usize) {
++                Some(&Some((new, width))) if column < i64::from(width) => {
++                    let new = self.i32(new);
++                    if let Op::Call(_, args) = &mut self.insts[id].op {
++                        args[1] = new;
++                    }
++                }
++                _ if load => return Err("a read of an input the link left out"),
++                _ => removed[id] = true,
++            }
++        }
++        for block in &mut self.blocks {
++            block.body.retain(|&id| !removed[id as usize]);
++        }
++        Ok(())
++    }
++
++    /// (element, column) of each signature store and load left in the
++    /// program, in order: for the link's tests.
++    #[cfg(test)]
++    pub(super) fn signature_ops(&self) -> Vec<(i64, i64)> {
++        self.blocks
++            .iter()
++            .flat_map(|b| &b.body)
++            .filter_map(|&id| {
++                let Op::Call(f, args) = &self.insts[id as usize].op else { return None };
++                let name = &self.funcs[*f as usize].name;
++                let signature = ["dx.op.storeVertexOutput.", "dx.op.storePrimitiveOutput.", "dx.op.loadInput."]
++                    .iter()
++                    .any(|p| name.starts_with(p));
++                signature.then(|| (self.int_value(args[1]).unwrap_or(-1), self.int_value(args[3]).unwrap_or(-1)))
++            })
++            .collect()
++    }
++
+     fn ty(&mut self, def: TypeDef) -> Ty {
+         if let Some(&t) = self.type_ids.get(&def) {
+             return Ty(t);
+@@ -452,6 +518,25 @@ impl Module {
          })
      }
  
@@ -43583,7 +43956,7 @@ diff --git a/crates/larp-shader/src/emit/lower.rs b/crates/nonbigr-shader/src/em
 similarity index 95%
 rename from crates/larp-shader/src/emit/lower.rs
 rename to crates/nonbigr-shader/src/emit/lower.rs
-index 15802cc..ce55708 100644
+index 15802cc..0cbecd7 100644
 --- a/crates/larp-shader/src/emit/lower.rs
 +++ b/crates/nonbigr-shader/src/emit/lower.rs
 @@ -61,6 +61,10 @@ pub(crate) struct Lowered {
@@ -43680,7 +44053,17 @@ index 15802cc..ce55708 100644
          }
      }
  
-@@ -3824,13 +3881,17 @@ impl<'a> Lower<'a> {
+@@ -3813,6 +3870,9 @@ impl<'a> Lower<'a> {
+         if LANE_PAIRS.get() {
+             self.s.pair_lanes(MEETING_MODE).map_err(|w| unsupported(0, w))?;
+         }
++        // An oversized mesh program's link to its pixel program, before the
++        // signatures and code are written (`super::mesh_link`).
++        super::mesh_link::apply(&mut self.s).map_err(|w| unsupported(0, w))?;
+         let user_data = self.user_reads.values().copied().collect();
+         self.s.samplers = self.samplers.len() as u32;
+         let root_cbvs = self.s.root_cbvs.iter().map(|r| r.0).collect();
+@@ -3824,13 +3884,17 @@ impl<'a> Lower<'a> {
          let typed_buffer_accesses = self.s.m.typed_buffer_accesses()
              .map(|(name, props, mask)| (name.to_owned(), props, mask))
              .collect();
@@ -43699,7 +44082,7 @@ index 15802cc..ce55708 100644
              wave_size,
              cmp_samplers,
              root_cbvs,
-@@ -4269,6 +4330,22 @@ impl<'a> Lower<'a> {
+@@ -4269,6 +4333,22 @@ impl<'a> Lower<'a> {
          };
          let entry = self.s.entry;
          let row = self.s.m.i32(index / 4);
@@ -43722,7 +44105,7 @@ index 15802cc..ce55708 100644
          let r = self.s.op(
              entry,
              "cbufferLoadLegacy.i32",
-@@ -5034,6 +5111,119 @@ impl<'a> Lower<'a> {
+@@ -5034,6 +5114,119 @@ impl<'a> Lower<'a> {
          )
      }
  
@@ -43842,7 +44225,7 @@ index 15802cc..ce55708 100644
      /// `f` narrowed to an f16 in the low bits as the console's 16-bit float results are:
      /// rounded as MODE's field for them says at this point ([`round16`]), toward zero
      /// where the program set that (the title does around its 16-bit interpolation), else
-@@ -6610,7 +6800,7 @@ impl<'a> Lower<'a> {
+@@ -6610,7 +6803,7 @@ impl<'a> Lower<'a> {
          Ok(q)
      }
  
@@ -43851,7 +44234,7 @@ index 15802cc..ce55708 100644
      /// shader: a helper lane takes its own value instead.
      ///
      /// On the console, whole-quad mode puts helper lanes in EXEC, so a waterfall loop (read the
-@@ -10696,10 +10886,25 @@ impl<'a> Lower<'a> {
+@@ -10696,10 +10889,25 @@ impl<'a> Lower<'a> {
                  float(self, r)
              }
              "v_rcp_f32" | "v_rcp_iflag_f32" => {
@@ -43878,7 +44261,7 @@ index 15802cc..ce55708 100644
                  float(self, r)
              }
              "v_rsq_f32" | "v_sqrt_f32" | "v_log_f32" | "v_exp_f32" | "v_fract_f32"
-@@ -13377,6 +13582,16 @@ impl<'a> Lower<'a> {
+@@ -13377,6 +13585,16 @@ impl<'a> Lower<'a> {
                      // length of 0 gives minus infinity, which the sampler
                      // clamps to level 0.
                      let lod = self.unary(23, texels);
@@ -43895,7 +44278,7 @@ index 15802cc..ce55708 100644
                      args.extend(&os);
                      args.push(lod);
                      Some(("sampleLevel.f32", 62))
-@@ -15369,6 +15584,126 @@ fn is_int_only_consumer(u: &Inst, regs: &[Reg]) -> bool {
+@@ -15369,6 +15587,126 @@ fn is_int_only_consumer(u: &Inst, regs: &[Reg]) -> bool {
      }
  }
  
@@ -44022,7 +44405,7 @@ index 15802cc..ce55708 100644
  #[cfg(test)]
  mod int_image_load_tests {
      use crate::native::{
-@@ -15441,6 +15776,10 @@ mod int_image_load_tests {
+@@ -15441,6 +15779,10 @@ mod int_image_load_tests {
      }
  
      fn emit_image_load_cs_with(load: [u32; 2], body: &[u32]) -> Vec<u8> {
@@ -44033,7 +44416,7 @@ index 15802cc..ce55708 100644
          // s0..s3: root constants -> v1..v4 (v1,v2 = 2D coords, v3 = mip/aux, v4 = aux2)
          // s4: UAV output table -> s[8:11]
          // s6: SRV image table  -> s[16:23]
-@@ -15518,7 +15857,7 @@ mod int_image_load_tests {
+@@ -15518,7 +15860,7 @@ mod int_image_load_tests {
          let res = resource::track(&p, &native.layout, native.stage, Some(&st))
              .expect("resource::track");
          let stage_io = io::raise(&p, &native).expect("io::raise");
@@ -44042,7 +44425,7 @@ index 15802cc..ce55708 100644
              native: &native,
              p: &p,
              st: &st,
-@@ -15529,8 +15868,166 @@ mod int_image_load_tests {
+@@ -15529,8 +15871,166 @@ mod int_image_load_tests {
              prims: Vec::new(),
              mesh_stride: 0,
          })
@@ -44211,7 +44594,7 @@ index 15802cc..ce55708 100644
      }
  
      fn emit_image_load_cs(body: &[u32]) -> Vec<u8> {
-@@ -15615,6 +16112,45 @@ mod int_image_load_tests {
+@@ -15615,6 +16115,45 @@ mod int_image_load_tests {
          }
      }
  
@@ -44257,7 +44640,7 @@ index 15802cc..ce55708 100644
      /// Extract symbol and named-struct strings from a DXIL bitcode stream
      /// ([`dxil_records`]).
      fn dxil_names(dxil: &[u8]) -> Vec<String> {
-@@ -15929,3 +16465,115 @@ mod walked_tests {
+@@ -15929,3 +16468,115 @@ mod walked_tests {
          assert!(!walked.first(Value(1), &[(0, false)]));
      }
  }
@@ -44392,14 +44775,288 @@ diff --git a/crates/larp-shader/src/emit/made.rs b/crates/nonbigr-shader/src/emi
 similarity index 100%
 rename from crates/larp-shader/src/emit/made.rs
 rename to crates/nonbigr-shader/src/emit/made.rs
+diff --git a/crates/nonbigr-shader/src/emit/mesh_link.rs b/crates/nonbigr-shader/src/emit/mesh_link.rs
+new file mode 100644
+index 0000000..3a30f3a
+--- /dev/null
++++ b/crates/nonbigr-shader/src/emit/mesh_link.rs
+@@ -0,0 +1,259 @@
++//! Mesh programs whose outputs pass D3D12's 32 KiB even at the lane count
++//! (the title's character effects: ped decals, spatter, fire) are made again
++//! for the pixel program they are drawn with: the outputs that program never
++//! reads are left out, and the pixel program declares only the inputs it
++//! reads. Both keep the console's registers, so the pair still links.
++//!
++//! After VIctory 8fdfef0e (mikey), "Link oversized mesh signatures to their
++//! pixel consumers"; here on by default (`NONBIGR_MESH_LINK=0` turns it
++//! off), only for programs that need it, and a program whose linked form
++//! cannot be made keeps its whole form.
++use super::{
++    HostShader,
++    container::{self, SigElement},
++    shader::Shader,
++};
++use crate::dxbc::u32_at;
++use crate::{Container, FourCC, ShaderError};
++
++/// Whether oversized mesh programs are linked to their pixel programs
++/// (`NONBIGR_MESH_LINK`, on unless `0`).
++pub fn mesh_link_enabled() -> bool {
++    std::env::var_os("NONBIGR_MESH_LINK").is_none_or(|v| v != "0")
++}
++
++/// Whether a translated mesh program's outputs pass D3D12's limit
++/// ([`container::MESH_OUTPUT_LIMIT`]), as the validator measures them from
++/// its signatures and its `PSV0` maxima: such a program is linked to its
++/// pixel program before a pipeline is made of it.
++pub fn mesh_requires_link(dxil: &[u8]) -> Result<bool, ShaderError> {
++    let c = Container::parse(dxil)?;
++    let Some(psv) = c.part(FourCC::PSV0) else {
++        return Ok(false);
++    };
++    // The runtime info's size, then (mesh) group shared bytes, view-dependent
++    // bytes, payload bytes, and the vertex and primitive maxima as u16s.
++    let limits = u32_at(psv.data, 16)?;
++    let bytes = |tag, limit: u32| -> Result<u64, ShaderError> {
++        let Some(part) = c.part(tag) else {
++            return Ok(0);
++        };
++        let data = part.data;
++        let count = u32_at(data, 0)? as usize;
++        let start = u32_at(data, 4)? as usize;
++        let rows = data
++            .get(start..)
++            .and_then(|s| s.get(..count.checked_mul(32)?))
++            .ok_or(ShaderError::Malformed("truncated mesh signature"))?;
++        let scalars: u64 = rows.chunks_exact(32).map(|r| u64::from(r[24].count_ones())).sum();
++        Ok(4 * scalars * u64::from(limit).next_multiple_of(32))
++    };
++    Ok(bytes(FourCC::OSG1, limits & 0xffff)? + bytes(FourCC::PSG1, limits >> 16)? > container::MESH_OUTPUT_LIMIT)
++}
++
++/// The mesh program of `source` (its console container) made for the pixel
++/// program whose linked translation is `pixel` ([`link_pixel`]; `None` for a
++/// pipeline with no pixel program): only the outputs that program reads.
++/// An error if even those pass the limit.
++pub fn link_mesh(source: &[u8], pixel: Option<&[u8]>) -> Result<HostShader, ShaderError> {
++    let mut inputs = Vec::new();
++    if let Some(pixel) = pixel {
++        let c = Container::parse(pixel)?;
++        if let Some(part) = c.part(FourCC::ISG1) {
++            inputs = super::signature(part.data)?;
++            let base = u32_at(part.data, 4)? as usize;
++            for (i, input) in inputs.iter_mut().enumerate() {
++                let read = *part
++                    .data
++                    .get(base + i * 32 + 25)
++                    .ok_or(ShaderError::Malformed("truncated pixel signature"))?;
++                input.usage = read >> input.col;
++            }
++        }
++    }
++    let linked = scoped_translate(source, Link::Mesh(inputs))?;
++    if mesh_requires_link(&linked.dxil)? {
++        return Err(ShaderError::Unsupported {
++            offset: 0,
++            what: "the outputs its pixel program reads pass the 32 KiB mesh limit",
++        });
++    }
++    Ok(linked)
++}
++
++/// The pixel program of `source` declaring only the inputs it reads, each
++/// cut to the components up to the last it reads: the form an oversized
++/// mesh program is linked to. `quad`: its quad mask variant.
++pub fn link_pixel(source: &[u8], quad: bool) -> Result<HostShader, ShaderError> {
++    if quad {
++        super::lower::with_quad_mask(|| scoped_translate(source, Link::Pixel))
++    } else {
++        scoped_translate(source, Link::Pixel)
++    }
++}
++
++enum Link {
++    Pixel,
++    /// The inputs of the pixel program, each with the components it reads.
++    Mesh(Vec<SigElement>),
++}
++
++// Lowering may retry with another control-flow form: the link holds across
++// those attempts, and the caller's is put back after.
++thread_local! {
++    static LINK: std::cell::RefCell<Option<Link>> = const { std::cell::RefCell::new(None) };
++}
++
++fn scoped_translate(source: &[u8], link: Link) -> Result<HostShader, ShaderError> {
++    struct Restore(Option<Link>);
++    impl Drop for Restore {
++        fn drop(&mut self) {
++            LINK.set(self.0.take());
++        }
++    }
++    let _restore = Restore(LINK.replace(Some(link)));
++    super::translate(source)
++}
++
++/// Applies the link in force to a lowered program, before its DXIL is
++/// written. An error leaves the program unusable (the translation fails,
++/// and its caller keeps the whole form).
++pub(super) fn apply(shader: &mut Shader) -> Result<(), &'static str> {
++    LINK.with_borrow(|link| match link {
++        None => Ok(()),
++        Some(Link::Pixel) if shader.pixel => {
++            let mut map = Vec::with_capacity(shader.inputs.len());
++            let mut next = 0;
++            shader.inputs.retain_mut(|i| {
++                if i.kind == 0 {
++                    i.cols = i.cols.min((8 - i.usage.leading_zeros()) as u8);
++                }
++                let keep = i.cols != 0;
++                map.push(keep.then_some((next, i.cols)));
++                next += u32::from(keep);
++                keep
++            });
++            shader.m.link_signature_ops(&[], &[], &map)
++        }
++        Some(Link::Mesh(inputs)) if shader.mesh.is_some() => {
++            let vertex = prune(&mut shader.outputs, inputs);
++            let primitive = prune(&mut shader.prims, inputs);
++            shader.m.link_signature_ops(&vertex, &primitive, &[])
++        }
++        Some(_) => Ok(()),
++    })
++}
++
++/// Cuts each generic output to the components up to the last that `inputs`
++/// read of it (none: left out); system values stay. An input is the output
++/// of the same semantic, and its components are counted from the register's
++/// first (an element may start past it). The new index and width of each
++/// output, `None` for one left out.
++fn prune(outputs: &mut Vec<SigElement>, inputs: &[SigElement]) -> Vec<Option<(u32, u8)>> {
++    let mut map = Vec::with_capacity(outputs.len());
++    let mut next = 0;
++    outputs.retain_mut(|o| {
++        if o.kind == 0 {
++            let read = inputs
++                .iter()
++                .filter(|i| i.kind == 0 && i.index == o.index && i.name.eq_ignore_ascii_case(&o.name))
++                .fold(0u8, |a, i| a | ((i.usage & 0xf) << (i.col & 3)));
++            let used = read >> (o.col & 3);
++            o.cols = o.cols.min((8 - used.leading_zeros()) as u8);
++            o.usage &= ((1u16 << o.cols) - 1) as u8;
++        }
++        let keep = o.cols != 0;
++        map.push(keep.then_some((next, o.cols)));
++        next += u32::from(keep);
++        keep
++    });
++    map
++}
++
++#[cfg(test)]
++mod tests {
++    use super::prune;
++    use crate::emit::container::SigElement;
++
++    fn element(name: &str, index: u32, kind: u8, cols: u8, usage: u8) -> SigElement {
++        SigElement {
++            name: name.into(),
++            index,
++            kind,
++            comp: 9,
++            interp: 0,
++            row: Some(index),
++            col: 0,
++            cols,
++            usage,
++            half: false,
++        }
++    }
++
++    /// Outputs the pixel program does not read are left out, the rest cut
++    /// to the last component it reads; positions stay whatever it reads.
++    #[test]
++    fn outputs_follow_what_the_pixel_program_reads() {
++        let mut outputs = vec![
++            element("SV_Position", 0, 3, 4, 0xf),
++            element("TEXCOORD", 0, 0, 4, 0xf),
++            element("TEXCOORD", 1, 0, 4, 0xf),
++            element("texcoord", 2, 0, 4, 0xf),
++        ];
++        let inputs = [
++            element("SV_Position", 0, 3, 4, 0),
++            element("TEXCOORD", 0, 0, 4, 0b0011),
++            element("TEXCOORD", 2, 0, 4, 0b0100),
++        ];
++        let map = prune(&mut outputs, &inputs);
++        assert_eq!(map, [Some((0, 4)), Some((1, 2)), None, Some((2, 3))]);
++        let kept: Vec<_> = outputs.iter().map(|o| (o.name.as_str(), o.index, o.cols, o.usage)).collect();
++        assert_eq!(kept, [("SV_Position", 0, 4, 0xf), ("TEXCOORD", 0, 2, 0b11), ("texcoord", 2, 3, 0b111)]);
++    }
++
++    /// An input's components count from the register's first: a pixel input
++    /// starting at the third component that reads it marks the output's
++    /// third component read.
++    #[test]
++    fn reads_count_from_the_register() {
++        let mut outputs = vec![element("TEXCOORD", 3, 0, 4, 0xf)];
++        let mut input = element("TEXCOORD", 3, 0, 2, 0b01);
++        input.col = 2;
++        let map = prune(&mut outputs, &[input]);
++        assert_eq!(map, [Some((0, 3))]);
++        assert_eq!((outputs[0].cols, outputs[0].usage), (3, 0b111));
++    }
++
++    /// Stores to outputs left out, or to components cut off, are dropped;
++    /// the others name their output's new index. A read of an input the link
++    /// left out is refused, not dropped (its value has users).
++    #[test]
++    fn signature_operations_follow_the_link() {
++        use crate::emit::{bitcode::Attr, shader::Shader};
++        let mut s = Shader::new(false);
++        let (b, void) = (s.entry, s.t.void);
++        for (id, col) in [(0u32, 0u8), (1, 1), (1, 3), (2, 0)] {
++            let args = [s.m.i32(id), s.m.i32(0), s.m.i8(col), s.m.f32(0), s.m.i32(0)];
++            s.op(b, "storeVertexOutput.f32", Attr::NoUnwind, void, 171, &args);
++        }
++        s.m.link_signature_ops(&[None, Some((0, 2)), Some((1, 4))], &[], &[]).unwrap();
++        assert_eq!(s.m.signature_ops(), [(0, 1), (1, 0)]);
++
++        let mut s = Shader::new(true);
++        let (b, f32) = (s.entry, s.t.f32);
++        let args = [s.m.i32(1), s.m.i32(0), s.m.i8(0), s.m.undef(s.t.i32)];
++        s.op(b, "loadInput.f32", Attr::ReadNone, f32, 4, &args);
++        assert!(s.m.link_signature_ops(&[], &[], &[Some((0, 4)), None]).is_err());
++        s.m.link_signature_ops(&[], &[], &[None, Some((0, 1))]).unwrap();
++        assert_eq!(s.m.signature_ops(), [(0, 0)]);
++    }
++
++    /// With no pixel program every generic output goes.
++    #[test]
++    fn no_pixel_program_keeps_system_values_only() {
++        let mut outputs = vec![element("SV_Position", 0, 3, 4, 0xf), element("COLOR", 0, 0, 4, 0xf)];
++        let map = prune(&mut outputs, &[]);
++        assert_eq!(map, [Some((0, 4)), None]);
++        assert_eq!(outputs.len(), 1);
++    }
++}
 diff --git a/crates/larp-shader/src/emit/mod.rs b/crates/nonbigr-shader/src/emit/mod.rs
 similarity index 97%
 rename from crates/larp-shader/src/emit/mod.rs
 rename to crates/nonbigr-shader/src/emit/mod.rs
-index 819215e..69acd2e 100644
+index 819215e..b4baed6 100644
 --- a/crates/larp-shader/src/emit/mod.rs
 +++ b/crates/nonbigr-shader/src/emit/mod.rs
-@@ -123,11 +123,11 @@ use crate::native::{HwStage, NativeProgram, RootType};
+@@ -110,6 +110,8 @@ mod counted;
+ pub mod host;
+ mod lower;
+ mod made;
++mod mesh_link;
++pub use mesh_link::{link_mesh, link_pixel, mesh_link_enabled, mesh_requires_link};
+ mod own_bits;
+ mod rect;
+ mod sampler;
+@@ -123,11 +125,11 @@ use crate::native::{HwStage, NativeProgram, RootType};
  use crate::{ShaderError, io, ir, resource, structure};
  
  pub use sampler::StaticSampler;
@@ -44413,7 +45070,7 @@ index 819215e..69acd2e 100644
      USER_VIEW_ADDRESS, USER_VIEW_BIAS, VIEW_INTEGER, VIEW_SIGNED, VIEW_STRIDE_BITS, heap_view_slot, set_view_heap_limit, set_view_title_limit, view_heap_limit, view_title_limit,
  };
  pub use shader::{LOOP_REPORT_ENTRIES, loop_report_read, loop_report_slot};
-@@ -138,17 +138,17 @@ pub const DEFAULT_LOOP_LIMIT: u32 = lower::LOOP_LIMIT;
+@@ -138,17 +140,17 @@ pub const DEFAULT_LOOP_LIMIT: u32 = lower::LOOP_LIMIT;
  /// The iteration count after which a translated loop is left, per lane and
  /// per entry into the loop: [`DEFAULT_LOOP_LIMIT`].
  ///
@@ -44434,7 +45091,7 @@ index 819215e..69acd2e 100644
          } else {
              lower::LOOP_LIMIT
          }
-@@ -156,11 +156,11 @@ pub fn loop_limit() -> u32 {
+@@ -156,11 +158,11 @@ pub fn loop_limit() -> u32 {
  }
  
  /// Whether a lane stopped by the iteration limit ([`loop_limit`]) says so:
@@ -44448,7 +45105,7 @@ index 819215e..69acd2e 100644
  /// program whose loop ends at the limit and not by its own test: a
  /// translation that does not end (a value two host waves do not share), or
  /// a count read from data the host has not got. The store changes the
-@@ -170,7 +170,7 @@ pub fn loop_limit() -> u32 {
+@@ -170,7 +172,7 @@ pub fn loop_limit() -> u32 {
  pub fn loop_report() -> bool {
      static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
      *ON.get_or_init(|| {
@@ -44457,7 +45114,7 @@ index 819215e..69acd2e 100644
      })
  }
  
-@@ -178,7 +178,7 @@ pub fn loop_report() -> bool {
+@@ -178,7 +180,7 @@ pub fn loop_report() -> bool {
  /// written (`bitcode::opt`): a set of that module's pass bits. Every pass
  /// is exact, so the switch is for telling a translator fault from a
  /// clean-up fault, and for measuring what the clean-up is worth.
@@ -44466,7 +45123,7 @@ index 819215e..69acd2e 100644
  /// - unset: every pass.
  /// - `0`: none (the module as the lowering made it).
  /// - a number (decimal or `0x` hex): those passes; 1 dead code, 2 constants
-@@ -189,14 +189,14 @@ pub fn loop_report() -> bool {
+@@ -189,14 +191,14 @@ pub fn loop_report() -> bool {
  ///   64 one read for one place of a buffer the program cannot change,
  ///   over the blocks above it.
  ///
@@ -44484,7 +45141,7 @@ index 819215e..69acd2e 100644
  /// unreadable.
  fn parse_shader_opt(value: Option<&str>) -> u32 {
      let parsed = value
-@@ -208,7 +208,7 @@ fn parse_shader_opt(value: Option<&str>) -> u32 {
+@@ -208,7 +210,7 @@ fn parse_shader_opt(value: Option<&str>) -> u32 {
      parsed.map_or(bitcode::opt::ALL, |n| n & bitcode::opt::ALL)
  }
  
@@ -44493,7 +45150,7 @@ index 819215e..69acd2e 100644
  /// unreadable or 0.
  fn parse_loop_limit(value: Option<&str>) -> u32 {
      let parsed = value
-@@ -327,7 +327,7 @@ pub struct UserData {
+@@ -327,7 +329,7 @@ pub struct UserData {
  /// Translates the vertex, pixel, compute or mesh program of a console
  /// shader container.
  pub fn translate(container: &[u8]) -> Result<HostShader, ShaderError> {
@@ -44502,7 +45159,7 @@ index 819215e..69acd2e 100644
      let c = Container::parse(container)?;
      let native = translated_program(&c)?;
      let p = crate::spill::build(&native)?;
-@@ -516,7 +516,7 @@ pub fn emit(
+@@ -516,7 +518,7 @@ pub fn emit(
      io: &io::Io,
      res: &resource::Resources,
  ) -> Result<HostShader, ShaderError> {
@@ -44511,7 +45168,7 @@ index 819215e..69acd2e 100644
      ir::with_gone(by_hash::stripped_gone(c), || {
          match emit_forms(c, native, p, st, io, res) {
              // A descriptor only measured: once more with eight-dword loads taken for 2D
-@@ -920,12 +920,12 @@ fn widen_with(
+@@ -920,12 +922,12 @@ fn widen_with(
  
  /// The bits of a corner's vertex index in a mesh primitive export. The hardware's export
  /// gives each corner ten bits: a 9-bit index and above it the corner's edge flag (bits 9,
@@ -45837,7 +46494,7 @@ diff --git a/crates/larp-shader/src/lib.rs b/crates/nonbigr-shader/src/lib.rs
 similarity index 91%
 rename from crates/larp-shader/src/lib.rs
 rename to crates/nonbigr-shader/src/lib.rs
-index 49e4b20..3fb1175 100644
+index 49e4b20..f6ecc95 100644
 --- a/crates/larp-shader/src/lib.rs
 +++ b/crates/nonbigr-shader/src/lib.rs
 @@ -38,7 +38,7 @@ pub enum ShaderError {
@@ -45857,7 +46514,15 @@ index 49e4b20..3fb1175 100644
          include_str!("emit/by_hash.rs"),
          include_str!("emit/container.rs"),
          include_str!("emit/counted.rs"),
-@@ -88,11 +87,11 @@ pub fn sources() -> &'static [&'static str] {
+@@ -64,6 +63,7 @@ pub fn sources() -> &'static [&'static str] {
+         include_str!("emit/lower.rs"),
+         include_str!("emit/lower/perm.rs"),
+         include_str!("emit/made.rs"),
++        include_str!("emit/mesh_link.rs"),
+         include_str!("emit/mod.rs"),
+         include_str!("emit/own_bits.rs"),
+         include_str!("emit/rect.rs"),
+@@ -88,11 +88,11 @@ pub fn sources() -> &'static [&'static str] {
      ]
  }
  
@@ -46576,10 +47241,10 @@ index 1b317f6..4ecd7be 100644
  
  The ignored test exercises the actual `Lanes::submit` implementation using actual
 diff --git a/docs/environment-variables.md b/docs/environment-variables.md
-index 58c2f3d..83be1c7 100644
+index 58c2f3d..3e64d7b 100644
 --- a/docs/environment-variables.md
 +++ b/docs/environment-variables.md
-@@ -2,174 +2,179 @@
+@@ -2,174 +2,181 @@
  
  ---
  
@@ -46886,6 +47551,8 @@ index 58c2f3d..83be1c7 100644
 +| `NONBIGR_SHADER_LOOP_LIMIT` | Positive 32-bit integer, decimal or `0x` hex | Per-stage limits | Diagnostics builds can override the translated loop iteration limit. Unset, invalid, `0` or `1048576` selects the stage defaults (128 for pixel, 256 for vertex or mesh, 4096 for compute). |
 +| `NONBIGR_LOOP_REPORT` | `1` to enable, `0` to disable | Off | In a diagnostics build, logs the shader hash and loop offset when a translated loop hits its iteration limit. Any set value other than the literal `0` enables it. |
 +| `NONBIGR_MESH_EDGE_FLAGS` | `1` to enable | Off | Reads each mesh primitive corner as a 9-bit vertex index plus an edge flag. By default all 10 bits form the index. |
++| `NONBIGR_MESH_LINK` | `0` to disable | On | A mesh program whose outputs pass D3D12's 32 KiB even at the lane count (the character effects: decals, spatter, fire) is made again for each pixel program it is drawn with, keeping only the outputs that program reads; the pixel program declares only the inputs it reads. A pair that cannot be linked is made as translated. After VIctory 8fdfef0e (mikey). |
++| `NONBIGR_PAIRS` | `~mesh+~pixel,...` or `@file` | Unset | `nonbigr-runtime.exe translate <path> [--validate] [--pipelines]`: also links each named pair of mesh and pixel programs (by the `~code8` hash `--list` prints) as the runtime does, and validates them or makes their pipelines. |
 +| `NONBIGR_DXIL` | Path to `dxil.dll` | Newest installed x64 Windows SDK validator, then DLL search path | Overrides the validator library used by `nonbigr-runtime.exe translate <path> --validate`. |
 +| `NONBIGR_SHADER_REPLACE` | `<folder>`, `0` | `bin\shader-replace` | Folder of replacement shaders; `0` runs every shader as translated (no folder needed). For bisecting `0x887A0005`. |
 +| `NONBIGR_NVIDIA_SHADOW_REPLACE` | `auto`, `1`/`o3`, `od`, `0` | `auto` | Controls `191ecaed66eea3b1` (`CS_ShadowRenderTiledCascades`) on Windows NVIDIA. `auto` uses `-O3` on Ada/Ampere/Turing (`#1201`) and selects the `nvidia-od` `-Od` sidecar on Blackwell `616.00..620.99` to avoid `ptxas` OOM (`#249`/`#1215`); `1`/`o3` forces `-O3`, `od` forces `-Od`, `0` skips the replacement. |

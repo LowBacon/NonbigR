@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 98 commits in order (eleven taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 99 commits in order (eleven taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -77,6 +77,7 @@ cargo build --release -p nonbigr-runtime
 | `8a37b7e` | `rpcrt4.dll` for the title's crash reporter: a pseudo module with `UuidCreate` alone (the layer refused the DLL; the rest is remote procedure calls, kept out). |
 | `86baff1` | `XApuConnect`: a processing kind outside `XApuProcessType` is E_INVALIDARG, not E_NOTIMPL (all three real kinds are implemented). |
 | `0762adb` | `registry_dump` example: the HLE registry and host allow-list, for the import audit. |
+| `b6ededf` | After VIctory `8fdfef0e` (mikey): **the 71 character effect mesh shaders made for their pixel shader**. Their outputs pass D3D12's 32 KiB (66 values a vertex for 128 vertices), which drivers take but the validator refuses. Such a shader is translated again keeping only the outputs its pixel shader reads, and the pixel shader declares only the inputs it reads (registers kept, so the pair still links). A pair that cannot be linked is drawn as before. `NONBIGR_MESH_LINK=0` turns it off; `NONBIGR_PAIRS` checks pairs offline with `translate`. |
 
 ## Tried and not taken
 
@@ -88,8 +89,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `0762adb` (2026-12-09, RTX 4070 Ti, Rust 1.98.1):
-**1228 passed, 0 failed**, 56 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `b6ededf` (2026-12-09, RTX 4070 Ti, Rust 1.98.1):
+**1232 passed, 0 failed**, 56 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

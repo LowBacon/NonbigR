@@ -24,7 +24,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-09) and the import 
 | Characters' heads | 4 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Hardware ray tracing (DXR 1.1) | 4 | 4 of 5: seen in game | 80% | 100% | `████████████████░░░░` |
 | Character effects (decals, spatter, fire) | 3 | 50 of 71 | 70.42% | 100% | `██████████████░░░░░░` |
-| Runtime tests | 3 | 1228 of 1228 | 100% | 100% | `████████████████████` |
+| Runtime tests | 3 | 1232 of 1232 | 100% | 100% | `████████████████████` |
 | Mouth animation | 3 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | F1 settings kept across restarts | 2 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Tool tests | 2 | 129 of 129 | 100% | 100% | `████████████████████` |
@@ -141,7 +141,7 @@ Bound in part:
 
 ## Tests passed
 
-**100%** (1357 of 1357 tests).
+**100%** (1361 of 1361 tests).
 
 | Part | Done | Of | % | |
 |---|---:|---:|---:|---|
@@ -149,11 +149,11 @@ Bound in part:
 | nonbigr-hle | 328 | 328 | 100% | `████████████████████` |
 | nonbigr-runtime | 94 | 94 | 100% | `████████████████████` |
 | nonbigr-game | 64 | 64 | 100% | `████████████████████` |
-| nonbigr-shader | 97 | 97 | 100% | `████████████████████` |
+| nonbigr-shader | 101 | 101 | 100% | `████████████████████` |
 | other crates | 131 | 131 | 100% | `████████████████████` |
 | Tool tests | 129 | 129 | 100% | `████████████████████` |
 
-*Runtime tests:* cargo test --release --workspace (2026-12-09) on NonbigR's runtime 0762adb (upstream base 06c7b85, 98 commits on it, most of them other projects' work taken with their authors, named in THIRD-PARTY-NOTICES.txt): 1228 passed, 0 failed (nonbigr-gpu 514, nonbigr-hle 328, nonbigr-runtime 94, nonbigr-shader 97, nonbigr-game 64, other crates 131: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, idle LDS reads 2, sources 2, SSR pre-passes 1, tiled shadows 1). Ignored by design: 56 (GPU benchmarks and machine-specific checks).
+*Runtime tests:* cargo test --release --workspace (2026-12-09) on NonbigR's runtime b6ededf (upstream base 06c7b85, 99 commits on it, most of them other projects' work taken with their authors, named in THIRD-PARTY-NOTICES.txt): 1232 passed, 0 failed (nonbigr-gpu 514, nonbigr-hle 328, nonbigr-runtime 94, nonbigr-shader 101, nonbigr-game 64, other crates 131: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, idle LDS reads 2, sources 2, SSR pre-passes 1, tiled shadows 1). Ignored by design: 56 (GPU benchmarks and machine-specific checks).
 
 *Tool tests:* 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed.
 

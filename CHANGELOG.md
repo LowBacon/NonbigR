@@ -3,6 +3,13 @@
 
 ## Unreleased
 
+- **Runtime `b6ededf`: the 71 character effect shaders made for their pixel shader** (1232 of 1232 tests
+  pass; **not yet seen in game**). Ped decals, spatter and fire use mesh shaders whose outputs pass
+  D3D12's 32 KiB limit (66 values a vertex for 128 vertices). Drivers take them, but Microsoft's
+  validator refuses them. The runtime now translates such a shader again for the pixel shader it is
+  drawn with, keeping only the outputs that pixel shader reads, and the pixel shader declares only the
+  inputs it reads. A pair that cannot be linked is logged and drawn as before. `NONBIGR_MESH_LINK=0`
+  turns it off. Ported from VIctory `8fdfef0e` by mikey. The offline check of every pair is being run.
 - **Runtime `0762adb`: shaders and imports checked again on the current runtime** (1228 of 1228 tests pass;
   **not yet seen in game**). Every vertex, pixel and compute shader of the game now passes Microsoft's
   validator on its own: 81 programs (water, character effects, foliage, mirror reflections) had their
