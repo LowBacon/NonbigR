@@ -21,13 +21,13 @@
 ## 🎯 Road to 100 % playable
 
 <!-- board:start -->
-### Overall: **95 %** of the way to a playable build
+### Overall: **90 %** of the way to a playable build
 
-`█████████████████████████████████████░░░` **94.7 %** (updated 2026-12-08)
+`████████████████████████████████████░░░░` **90.3 %** (updated 2026-12-09)
 
 | | Area | Progress | Weight |
 |:-:|---|---|--:|
-| 🟢 | World frame rate (goal 30 fps) | `███████████████████░` **97.7 %** (29.3 of 30) | 30 |
+| 🟢 | World frame rate (goal 30 fps) | `████████████████░░░░` **82.7 %** (24.8 of 30) | 30 |
 | ✅ | Shader programs pass Microsoft's validator | `████████████████████` **100 %** (25,694 of 25,694) | 12 |
 | ✅ | Black or late textures | `████████████████████` **100 %** (done) | 6 |
 | ✅ | GPU failure: host command list did not close (0x80070057) | `████████████████████` **100 %** (done) | 8 |
@@ -47,7 +47,7 @@
 <details>
 <summary><b>Evidence for each area</b> (what was measured or seen, and when)</summary>
 
-- **World frame rate (goal 30 fps)**: 2026-12-07, NonbigR's runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5. 2026-12-08, runtime 19b8649 with DLSS frame generation 2x on a 60 Hz monitor: the game held at 30 (frame generation shows 60): median 30.0, mean 29.8, 435 of 460 five-second samples at 29.5 or more, lowest 20.8, over 38 minutes standing in the world (not counted here: no one was playing). No stall over 0.5 s in the world. The session also showed the output made at 2560x1440 on a 1920x1080 monitor (fixed in b6144ea). 2026-12-08, the owner's own play on the story save (runtime b6144ea, 60 cap, RT at its lowest, DLSS balanced, frame generation off): the frame rate follows the draws a frame, 35.3 fps at 4,000, 29.5 at 5,000, 25.7 at 7,000, 24.4 at 10,000; the CPU is the limit there (Reflex never held a frame back, the card 65 to 88 % busy), and the runtime's own work is under a tenth of it (docs/PERFORMANCE.md). The counted figure, at 4,000 to 5,500 draws, stands.
+- **World frame rate (goal 30 fps)**: Counted since 2026-12-09: the owner's latest whole play session in the world, frames averaged, at the 30 cap (a stable 30 everywhere is the goal, so dense areas count too). 2026-12-09, runtime f37bcd9 with F7 left to mods, Kerosene loaded, RT at its lowest, RTX 4070 Ti, 2560x1440 DLSS: 57,758 frames over 40 minutes, 24.8 fps on average (the figure counted here), median 25.3 over 467 five-second samples, 153 of them at 29.5 or more; 1% low 10.1 fps. The frame rate follows the draws a frame: 29.5 under 2,000, 27.3 at 4,000-6,000 (27.8 in the 4,000-5,500 band counted before), 20.1 at 8,000-10,000, 16.9 at 12,000-14,000, while the card stays 43-76 % busy: the CPU is the limit, and the runtime's preparing time on the title's threads grows to about 14 ms a frame at 10,000 draws. Frames over 250 ms: 6 while the world loaded, 3 later. Runtime d33b5d3 takes upstream work against that cost; not yet measured in game. Before: 2026-12-07, NonbigR's runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5. 2026-12-08, runtime 19b8649 with DLSS frame generation 2x on a 60 Hz monitor: the game held at 30 (frame generation shows 60): median 30.0, mean 29.8, 435 of 460 five-second samples at 29.5 or more, lowest 20.8, over 38 minutes standing in the world (not counted here: no one was playing). No stall over 0.5 s in the world. The session also showed the output made at 2560x1440 on a 1920x1080 monitor (fixed in b6144ea). 2026-12-08, the owner's own play on the story save (runtime b6144ea, 60 cap, RT at its lowest, DLSS balanced, frame generation off): the frame rate follows the draws a frame, 35.3 fps at 4,000, 29.5 at 5,000, 25.7 at 7,000, 24.4 at 10,000; the CPU is the limit there (Reflex never held a frame back, the card 65 to 88 % busy), and the runtime's own work is under a tenth of it (docs/PERFORMANCE.md). The counted figure, at 4,000 to 5,500 draws, stands.
 - **Shader programs pass Microsoft's validator**: Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game.
 - **Black or late textures**: Done. Cause known (video memory full with frame generation). 0.4.1: gray stand-ins for every texture kind; Memory: Balanced. Seen in game by the player (reported 2026-12-04): no black textures in their own play test.
 - **GPU failure: host command list did not close (0x80070057)**: Done. Cause found 2026-12-01 with the D3D12 debug layer: a texture copy from BC3 into BC7, which D3D12 refuses; now copied through a buffer. The failure appears in one bench log only, the diagnostic run before the fix (13:01); the 17 complete runs after the fix (2026-12-01 13:33 to 2026-12-02) have none.
@@ -74,7 +74,7 @@ on a guess.
 
 | Area | Now | What gets it to 100 % |
 |---|--:|---|
-| World frame rate (goal 30 fps) | 97.7 % | A steady 30 in heavy scenes, where the CPU is the limit (23-25 fps at 8,000-10,000 draws a frame). Next: fewer draws there (*Object detail distance*, to measure) and the lighter draw binding of `3d22e6a` |
+| World frame rate (goal 30 fps) | 82.7 % | Counted over a whole play session since 2026-12-09 (24.8 fps average). A steady 30 in dense areas, where the CPU is the limit (about 20 fps at 8,000-10,000 draws a frame, the card not busy). Next: runtime `d33b5d3`'s lighter per-draw work and `list_threads`, measured in game |
 | Reflections | 80 % | Mirrors, car paint and glass checked in game |
 | Hardware ray tracing | 80 % | A long session at the game's ray tracing settings with no ray-tracing errors in the log |
 | Character effects (decals, spatter, fire) | 70.4 % | The other 21 of the 71 mesh programs met in a session (none has been drawn in a recorded one) and seen working |
@@ -106,6 +106,7 @@ own play, five-second samples from the runtime's log.
 | 30 cap, RT shadows lowest | 7 min | **30.0** | 29.1 | 30 of 39 | none |
 | 60 cap, same settings | 13.3 min | **32.9** | 32.4 | 110 of 129 | none |
 | Next build, frame generation 2x on a 60 Hz monitor, standing still | 38 min | **30.0** (held) | 29.8 | 435 of 460 | none |
+| 2026-12-09, `f37bcd9` + Kerosene, 30 cap, RT lowest, played across the map | 40 min | **25.3** | 24.8 | 153 of 467 | none |
 
 - **The graphics card is the limit**: 75-94 % busy, 90 % median at the 60 cap. Lowering the
   ray-traced shadows is worth about 6 fps. Heavy scenes still drop to 26-29, and lower while areas load.

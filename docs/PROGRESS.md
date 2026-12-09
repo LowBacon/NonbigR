@@ -2,17 +2,17 @@
 
 # Progress
 
-Counted from [progress.json](progress.json) (updated 2026-12-08) and the import tables of [COMPATIBILITY.md](COMPATIBILITY.md). Raw numbers: [progress.json](progress.json). How it changed: [PROGRESS_HISTORY.md](PROGRESS_HISTORY.md).
+Counted from [progress.json](progress.json) (updated 2026-12-09) and the import tables of [COMPATIBILITY.md](COMPATIBILITY.md). Raw numbers: [progress.json](progress.json). How it changed: [PROGRESS_HISTORY.md](PROGRESS_HISTORY.md).
 
 [![progress map](img/progress-map.svg)](img/progress-map.svg)
 
 ## Playable build
 
-**94.72%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
+**90.31%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
 
 | Area | Weight | Measured or step | % | Goal | |
 |---|---:|---|---:|---:|---|
-| World frame rate (goal 30 fps) | 30 | 29.3 of 30 | 97.67% | 100% | `████████████████████` |
+| World frame rate (goal 30 fps) | 30 | 24.8 of 30 | 82.67% | 100% | `█████████████████░░░` |
 | Shader programs pass Microsoft's validator | 12 | 25694 of 25694 | 100% | 100% | `████████████████████` |
 | Black or late textures | 6 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | GPU failure: host command list did not close (0x80070057) | 8 | 5 of 5: done | 100% | 100% | `████████████████████` |
@@ -28,7 +28,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-08) and the import 
 | Mouth animation | 3 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | F1 settings kept across restarts | 2 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Tool tests | 2 | 129 of 129 | 100% | 100% | `████████████████████` |
-| **Weighted** | **102** | | **94.72%** | 100% | `███████████████████░` |
+| **Weighted** | **102** | | **90.31%** | 100% | `██████████████████░░` |
 
 ## Game imports
 
@@ -128,9 +128,9 @@ Bound in part:
 
 ## World frame rate
 
-**97.67%** (29.3 of 30 fps).
+**82.67%** (24.8 of 30 fps).
 
-*World frame rate (goal 30 fps):* 2026-12-07, NonbigR's runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5. 2026-12-08, runtime 19b8649 with DLSS frame generation 2x on a 60 Hz monitor: the game held at 30 (frame generation shows 60): median 30.0, mean 29.8, 435 of 460 five-second samples at 29.5 or more, lowest 20.8, over 38 minutes standing in the world (not counted here: no one was playing). No stall over 0.5 s in the world. The session also showed the output made at 2560x1440 on a 1920x1080 monitor (fixed in b6144ea). 2026-12-08, the owner's own play on the story save (runtime b6144ea, 60 cap, RT at its lowest, DLSS balanced, frame generation off): the frame rate follows the draws a frame, 35.3 fps at 4,000, 29.5 at 5,000, 25.7 at 7,000, 24.4 at 10,000; the CPU is the limit there (Reflex never held a frame back, the card 65 to 88 % busy), and the runtime's own work is under a tenth of it (docs/PERFORMANCE.md). The counted figure, at 4,000 to 5,500 draws, stands.
+*World frame rate (goal 30 fps):* Counted since 2026-12-09: the owner's latest whole play session in the world, frames averaged, at the 30 cap (a stable 30 everywhere is the goal, so dense areas count too). 2026-12-09, runtime f37bcd9 with F7 left to mods, Kerosene loaded, RT at its lowest, RTX 4070 Ti, 2560x1440 DLSS: 57,758 frames over 40 minutes, 24.8 fps on average (the figure counted here), median 25.3 over 467 five-second samples, 153 of them at 29.5 or more; 1% low 10.1 fps. The frame rate follows the draws a frame: 29.5 under 2,000, 27.3 at 4,000-6,000 (27.8 in the 4,000-5,500 band counted before), 20.1 at 8,000-10,000, 16.9 at 12,000-14,000, while the card stays 43-76 % busy: the CPU is the limit, and the runtime's preparing time on the title's threads grows to about 14 ms a frame at 10,000 draws. Frames over 250 ms: 6 while the world loaded, 3 later. Runtime d33b5d3 takes upstream work against that cost; not yet measured in game. Before: 2026-12-07, NonbigR's runtime c415aa5, the owner's own play (no fixed route), RTX 4070 Ti, 2560x1440, DLSS 1488x832: with the title's ray tracing at its lowest, median 30.0 fps over 40 five-second world samples, 29.3 fps mean at 4,000 to 5,500 draws a frame (the figure counted here); with the title's default ray tracing, median 21.9 and 23.4 at the same draw count. The card is 75 to 94 % busy: GPU-bound. Not a steady 30: heavy scenes 26 to 29, dips to 10 to 16 while areas load. Earlier hands-free bench (2026-12-01, 0.4.4 runtime): 13.7 to 20.5. 2026-12-08, runtime 19b8649 with DLSS frame generation 2x on a 60 Hz monitor: the game held at 30 (frame generation shows 60): median 30.0, mean 29.8, 435 of 460 five-second samples at 29.5 or more, lowest 20.8, over 38 minutes standing in the world (not counted here: no one was playing). No stall over 0.5 s in the world. The session also showed the output made at 2560x1440 on a 1920x1080 monitor (fixed in b6144ea). 2026-12-08, the owner's own play on the story save (runtime b6144ea, 60 cap, RT at its lowest, DLSS balanced, frame generation off): the frame rate follows the draws a frame, 35.3 fps at 4,000, 29.5 at 5,000, 25.7 at 7,000, 24.4 at 10,000; the CPU is the limit there (Reflex never held a frame back, the card 65 to 88 % busy), and the runtime's own work is under a tenth of it (docs/PERFORMANCE.md). The counted figure, at 4,000 to 5,500 draws, stands.
 
 ## Character effects
 

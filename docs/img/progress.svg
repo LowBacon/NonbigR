@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="890" height="638" viewBox="0 0 890 638" role="img" aria-label="NonbigR: 95 % of the way to a playable build">
+<svg xmlns="http://www.w3.org/2000/svg" width="890" height="638" viewBox="0 0 890 638" role="img" aria-label="NonbigR: 90 % of the way to a playable build">
 <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ff3ea5"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
 <style>text{font-family:Segoe UI,Helvetica,Arial,sans-serif;font-size:13px;fill:#24292f}.t{font-size:17px;font-weight:700}.big{font-size:30px;font-weight:800}.n{fill:#57606a;font-size:11.5px}.p{font-weight:600}.w{fill:#57606a;font-size:11px}@media (prefers-color-scheme:dark){text{fill:#e6edf3}.n,.w{fill:#9198a1}.bg{fill:#30363d}}</style>
 <rect width="890" height="638" rx="10" fill="none" stroke="#d0d7de"/>
 <text x="18" y="32" class="t">Road to a 100 % playable build</text>
-<text x="872" y="32" class="n" text-anchor="end">updated 2026-12-08</text>
+<text x="872" y="32" class="n" text-anchor="end">updated 2026-12-09</text>
 <rect class="bg" x="18" y="48" width="740" height="26" rx="13" fill="#eaeef2"/>
-<rect x="18" y="48" width="700.9" height="26" rx="13" fill="url(#g)"/>
-<text x="872" y="72" class="big" text-anchor="end">95 %</text>
+<rect x="18" y="48" width="668.3" height="26" rx="13" fill="url(#g)"/>
+<text x="872" y="72" class="big" text-anchor="end">90 %</text>
 <text x="18" y="96" class="n">Weighted average of the areas below. Measured ratios where one exists; otherwise the step on docs/STATUS.md (20 % a step).</text>
 <text x="290" y="112" class="w" text-anchor="end">weight</text>
 <text x="18" y="132">World frame rate (goal 30 fps)</text>
 <text x="290" y="132" class="w" text-anchor="end">30</text>
 <rect class="bg" x="300" y="120" width="330" height="16" rx="5" fill="#eaeef2"/>
-<rect x="300" y="120" width="322.3" height="16" rx="5" fill="#7cb342"/>
-<text x="640" y="133" class="p">98 %</text>
-<text x="690" y="133" class="n">29.3 of 30</text>
+<rect x="300" y="120" width="272.8" height="16" rx="5" fill="#7cb342"/>
+<text x="640" y="133" class="p">83 %</text>
+<text x="690" y="133" class="n">24.8 of 30</text>
 <text x="18" y="162">Shader programs pass Microsoft's validator</text>
 <text x="290" y="162" class="w" text-anchor="end">12</text>
 <rect class="bg" x="300" y="150" width="330" height="16" rx="5" fill="#eaeef2"/>
@@ -86,7 +86,7 @@
 <rect class="bg" x="300" y="480" width="330" height="16" rx="5" fill="#eaeef2"/>
 <rect x="300" y="480" width="330.0" height="16" rx="5" fill="#2e9e4f"/>
 <text x="640" y="493" class="p">100 %</text>
-<text x="690" y="493" class="n">1,114 of 1,114</text>
+<text x="690" y="493" class="n">1,214 of 1,214</text>
 <text x="18" y="522">Mouth animation</text>
 <text x="290" y="522" class="w" text-anchor="end">3</text>
 <rect class="bg" x="300" y="510" width="330" height="16" rx="5" fill="#eaeef2"/>
