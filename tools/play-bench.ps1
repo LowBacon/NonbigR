@@ -17,7 +17,7 @@
 #
 # A run is "complete" when the world was drawn (2,000+ draws a frame three times in a row) and
 # measured for -WorldSeconds; the first -SkipSeconds of it are left out (streaming). Otherwise
-# "did-not-start", "no-world" (none in 25 min) or "ended" (the game went away). Only complete
+# "did-not-start", "no-world" (none in -NoWorldMinutes, 25 by default) or "ended" (the game went away). Only complete
 # runs count in the label's summary, which gives the median of the runs and every run's figures.
 param(
     [Parameter(Mandatory)][string]$Label,
@@ -25,6 +25,7 @@ param(
     [int]$Trials = 1,
     [int]$WorldSeconds = 240,
     [int]$SkipSeconds = 60,
+    [int]$NoWorldMinutes = 25,
     [string]$Play = 'E:\GTA\NonbigR-work\NonbigR-play',
     [string]$From,
     [string]$Out = 'E:\GTA\NonbigR-work\bench\play',
@@ -132,7 +133,7 @@ for ($n = 1; $n -le $Trials; $n++) {
         if (-not $t0) {
             if ($draws -gt 2000) { $world++ } else { $world = 0 }
             if ($world -ge 3) { $t0 = (Get-Date).ToUniversalTime(); Note $run 'in the world' }
-            elseif (((Get-Date) - $started).TotalMinutes -gt 25) { $status = 'no-world' }
+            elseif (((Get-Date) - $started).TotalMinutes -gt $NoWorldMinutes) { $status = 'no-world' }
             elseif ($g.MainWindowHandle -ne 0 -and (((Get-Date) - $started).TotalSeconds % 10) -lt 5) {
                 & powershell -NoProfile -ExecutionPolicy Bypass -File "$tools\press.ps1" nonbigr-runtime Enter | Out-Null
             }
@@ -151,7 +152,7 @@ for ($n = 1; $n -le $Trials; $n++) {
 
     # The run's figures from its own log, inside the measured window.
     $fps = @(); $draws = @(); $prep = @(); $p99 = @(); $longest = 0; $over = @(0, 0, 0); $vram = 0; $budget = 0; $tally = $null
-    $from = if ($t0) { $t0.AddSeconds($SkipSeconds) } else { $null }
+    $measureFrom = if ($t0) { $t0.AddSeconds($SkipSeconds) } else { $null }
     foreach ($f in @($log, "$log.err")) {
         if (-not (Test-Path $f)) { continue }
         $fs = [IO.File]::Open($f, 'Open', 'Read', 'ReadWrite, Delete')
@@ -161,7 +162,7 @@ for ($n = 1; $n -le $Trials; $n++) {
             if ($l -notmatch '^(\S+Z)\s') { continue }
             $ts = [datetime]::Parse($Matches[1], $null, 'RoundtripKind').ToUniversalTime()
             if ($l -match 'frames since the start: ') { $tally = $l.Substring($l.IndexOf('frames since')) }
-            if (-not $from -or $ts -lt $from -or $ts -gt $t1) { continue }
+            if (-not $measureFrom -or $ts -lt $measureFrom -or $ts -gt $t1) { continue }
             if ($l -match 'nonbigr_gpu::host: ([\d.]+) fps, [\d.]+ ms/frame \(([\d.]+) ms preparing.*?, (\d+) draws/frame') {
                 $fps += [double]$Matches[1]; $prep += [double]$Matches[2]; $draws += [double]$Matches[3]
             } elseif ($l -match 'times between presents over \d+ frames: .*?99th ([\d.]+), longest ([\d.]+)') {
@@ -178,7 +179,7 @@ for ($n = 1; $n -le $Trials; $n++) {
     $r = [ordered]@{
         label = $Label; trial = $n; status = $status; settings = $Set; folder = $run
         world_utc = if ($t0) { $t0.ToString('o') } else { $null }
-        measured_seconds = if ($t0 -and $t1) { [int]([datetime]$t1).Subtract([datetime]$from).TotalSeconds } else { 0 }
+        measured_seconds = if ($t0 -and $t1) { [int]([datetime]$t1).Subtract([datetime]$measureFrom).TotalSeconds } else { 0 }
         samples = $fps.Count
         fps_median = Median $fps; fps_lowest_sample = if ($fps) { ($fps | Measure-Object -Minimum).Minimum } else { $null }
         draws_median = Median $draws; preparing_ms_median = Median $prep
