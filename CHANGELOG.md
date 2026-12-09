@@ -9,6 +9,11 @@
   has a **Browse...** button. The play folder's `options.ini` gets the same choice: `cache_folder =
   default` (beside it, as before) or a full path such as `D:\NonbigR-cache`. A new folder starts empty,
   so the next start prepares the shaders again.
+- **Runtime `b64c915`: cheaper per-draw table setup** (1236 of 1236 tests pass; **not yet measured in
+  game**). Port of larp #3072 by muffincobra: at the end of each command list only the root slots that
+  list used are emptied, programs that take no table entry as a slot skip that scan, and whether a view
+  is of a texture is worked out once when the view is made instead of at every draw. The author's
+  profile put this per-draw setup at about 46 % of the recording threads' time in the city.
 - **Runtime `1ca6ebe`: fewer graphics API calls a draw** (1235 of 1235 tests pass; **not yet measured
   in game**). Port of larp #3043 by lixonik: indirect draws reuse the pipeline they already found and
   borrow their argument buffer and command signature instead of copying them, and root views take an

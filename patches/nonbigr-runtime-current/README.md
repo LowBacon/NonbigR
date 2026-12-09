@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 101 commits in order (twelve taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 102 commits in order (thirteen taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -78,6 +78,7 @@ cargo build --release -p nonbigr-runtime
 | `86baff1` | `XApuConnect`: a processing kind outside `XApuProcessType` is E_INVALIDARG, not E_NOTIMPL (all three real kinds are implemented). |
 | `0762adb` | `registry_dump` example: the HLE registry and host allow-list, for the import audit. |
 | `3be1c81` | After MiniXS `f8cf6cc` (Androtim, found by the tester Sott): **ray-tracing guards**. An inline ray whose start distance is below 0 (undefined in DXR) or whose direction has length 0 is skipped (replacements `0873f80dd84a3c5c`, `32ed072b9f845048`), and the structure build reads no vertex of a geometry with none (`vertices - 1u` wrapped and read past the buffer). |
+| `b64c915` | Upstream larp #3072 (muffincobra): **cheaper per-draw table setup**. A root slot notes when it is set or its list built, and the empty at a list's end skips the slots a list never touched (before: nine vectors emptied in every slot of both kinds at every list end); the scan for entries taken as a slot alone is skipped for programs that take none (most); whether a staged view is of a texture is found once when the view is made (views are never reassigned here) instead of for every entry. Tester's profile: the per-draw bind was about 46 % of the recording threads' time while walking in the city. Not yet measured here. |
 | `1ca6ebe` | Upstream larp #3043 (lixonik): **fewer graphics API calls a draw**. Indirect draws reuse the pipeline they already found and borrow the argument buffer and the thread's command signature instead of copying them (about 6,000 reference-count pairs a frame fewer in the tester's profile); four root-view paths take a buffer offset the copy already holds instead of asking the driver for the buffer's address (every copy is made with that address, checked for all six constructors); user data up to 64 words goes on the stack. Tester's figure: indirect draws' CPU time 6.11 to 5.64 ms a frame (Ryzen 9 5950X, RTX 5070). Not yet measured here. |
 | `b6ededf` | After VIctory `8fdfef0e` (mikey): **the 71 character effect mesh shaders made for their pixel shader**. Their outputs pass D3D12's 32 KiB (66 values a vertex for 128 vertices), which drivers take but the validator refuses. Such a shader is translated again keeping only the outputs its pixel shader reads, and the pixel shader declares only the inputs it reads (registers kept, so the pair still links). A pair that cannot be linked is drawn as before. `NONBIGR_MESH_LINK=0` turns it off; `NONBIGR_PAIRS` checks pairs offline with `translate`. |
 
@@ -91,8 +92,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `1ca6ebe` (2026-12-09, RTX 4070 Ti, Rust 1.98.1):
-**1235 passed, 0 failed**, 56 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `b64c915` (2026-12-09, RTX 4070 Ti, Rust 1.98.1):
+**1236 passed, 0 failed**, 56 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

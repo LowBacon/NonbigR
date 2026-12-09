@@ -99,3 +99,4 @@ f2b85d5 Shader signatures as the validator writes them: 81 more programs pass
 b6ededf Mesh link: oversized mesh programs made for their pixel program
 3be1c81 Ray tracing: no ray with a negative start or no direction, no read past an empty vertex buffer
 1ca6ebe Draws: no redundant COM calls or clones in ExecuteIndirect and bind
+b64c915 Draws: skip unused root slots at a list's end, and two per-bind lookups
