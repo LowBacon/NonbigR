@@ -64,3 +64,17 @@ b61178e perf(gpu): stop pipeline workers compiling the same new shader twice (#4
 5b74c5b fix(shader): run the SSR ray pre-passes wave-wide so paint and glass reflections stop showing 4x4 squares (#2935)
 20ede36 test(shader): move the SSR pre-pass rule test out of by_hash.rs into tests/
 826b283 fix(gpu/heaps): eliminate 128 MiB upload heap thrashing and serialize slow-path CreateHeap
+9f0e1c3 perf(shader-cache): keep test-only code and the package version out of the translator's key
+85387c8 fix(gpu): bound rectangles() vertex range in u64
+9250d45 fix(gpu): give Streamline frame generation the title's camera again (#3838)
+b5480ef fix(gpu): validate typed buffer formats against host D3D12 support (#4179)
+0e9ca73 fix(shader/rayquery): clamp negative TMin before ordering check and TraceRayInline (#3586)
+2e50d1a perf(shader/opt): add CFG simplification pass (branch pruning, coalescing, trampoline threading) (#3758)
+73b4bd4 fix(gpu): bring two frame generation fixes from v1.3.0 to main (Streamline bumper flicker #3838, missing-runtime message #4191) (#4420)
+334efc3 fix(gpu): give DLSS frame generation up when NGX refuses the feature at any size (#3280) (#4418)
+000b8d8 fix(gpu): warn once when a stream budget set at launch starves streaming (#4320) (#4414)
+b093751 perf(shader/opt): retype bitcast-only float phis and fold float bitcast selects (#3883)
+dbc4399 fix(hle/xgameui): guard null GWLP_USERDATA and negative text length in dialog (#3307)
+217cc10 fix(hle/dstorage): drain store queue and disable writes on failed open (#3292)
+904fd77 perf(gpu): inline 4-byte TableSlab bump allocator in draw::State
+d33b5d3 perf(gpu): deduplicate and batch read-only texture SHADER_READ transitions per list

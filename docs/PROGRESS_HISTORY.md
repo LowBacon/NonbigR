@@ -8,6 +8,7 @@ The playable-build figure at each change of [progress.json](progress.json), read
 
 | Date | Commit | Playable* | World fps counted | Steps reached | Areas |
 |---|---|---:|---:|---:|---:|
+| 2026-12-09 14:44 | `4487770` | 94.72% | 29.3 of 30 | 46 of 50 | 16 |
 | 2026-12-08 21:50 | `3721a39` | 94.72% | 29.3 of 30 | 46 of 50 | 16 |
 | 2026-12-08 19:53 | `9405594` | 94.72% | 29.3 of 30 | 46 of 50 | 16 |
 | 2026-12-08 19:40 | `0e71325` | 94.72% | 29.3 of 30 | 46 of 50 | 16 |

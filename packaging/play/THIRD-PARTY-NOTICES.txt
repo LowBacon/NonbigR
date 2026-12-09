@@ -18,7 +18,11 @@ bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
     tiled shadow edges, faster archive reads and no double shader compiles (Dr.Jumbled, #2206,
     #2586, #3951, #4434); incremental stage-table sweeps (Zeref, #3986); black and flickering
     objects on NVIDIA (cafeoh, #2811); SSR pre-passes for paint and glass (TallTeezSteez,
-    #4059); upload heap reuse (Ming, #3571); and from larp-amd: the atomic placement budget
+    #4059); upload heap reuse (Ming, #3571); typed buffer format checks, ray TMin clamping and
+    shader optimizer passes (ExzoTikStyle, #4179, #3586, #3758, #3883); frame generation
+    fixes (gamingwithhomie and Dr.Jumbled, #3838, #4418, #4414); a bounded vertex range
+    (amazedturnip); dialog and DirectStorage store guards (Logan, #3307, #3292); table slabs
+    and batched texture read transitions (Neptune, #4212, #4241); and from larp-amd: the atomic placement budget
     (TibixDev, #727), tile mapping behind sent copies, and the buffer view overflow checks
     (ending3729, #189).
     GPL-3.0-or-later, see LICENSE-GPL-3.0.txt. Source and the exact changes:

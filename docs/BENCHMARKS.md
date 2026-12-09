@@ -25,6 +25,7 @@ the logs' own lines are in [PERFORMANCE.md](PERFORMANCE.md); this page is the in
 | 2026-12-08 | `19b8649` | DLSS frame generation 2x, 60 Hz monitor | 45 min standing in the world (nobody played) | 30.0 | No crash |
 | 2026-12-08 | `f37bcd9` | as saved | `play-bench`, one run, hands off | 22.9 | 8,875 draws; p99 54.2 ms; longest 449.6 ms |
 | 2026-12-08 | `ec1f632` | as saved | `play-bench`, one run, hands off | 26.75 | 6,722 draws; p99 48.6 ms; longest 79.5 ms |
+| 2026-12-09 | `f37bcd9` + F7 removal | 30 cap, RT at its lowest, Kerosene loaded | owner's play, 40 min, 467 samples | 24.8 average | fps follows draws a frame: 29.5 under 2,000, 27.3 at 4-6k, 20.1 at 8-10k, 16.9 at 12-14k; the card 43-76 % busy throughout (CPU side); 1% low 10.1 fps; frames over 250 ms: 6 in the first minute, 3 later |
 
 The two `play-bench` runs saw different scenes (32 % apart in draws): **no A/B figure** comes from
 them. No run of `bf69300` or later yet.
@@ -42,6 +43,7 @@ them. No run of `bf69300` or later yet.
 
 | Date | Build | What | Result |
 |---|---|---|---|
+| 2026-12-09 | `d33b5d3` | `cargo test --release --workspace` | 1214 passed, 0 failed, 56 ignored |
 | 2026-12-09 | `826b283` | `cargo test --release --workspace` | 1163 passed, 0 failed, 54 ignored |
 | 2026-12-08 | `0b5769d` | `cargo test --release --workspace` | 1115 passed, 0 failed, 52 ignored |
 | 2026-12-08 | `c0d8e33` | `cargo test --release --workspace` | 1102 passed, 0 failed, 51 ignored |
