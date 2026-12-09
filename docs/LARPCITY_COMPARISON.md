@@ -45,6 +45,8 @@ threads**, not ones that speed up the submit thread alone.
 
 Later the same day: `c33218b`, upstream PR 3667 (ZerefDragnee1l): a freed descriptor slot that held no buffer view no longer takes the heap's buffer lock; tests pass. Upstream PR 3753 (copies coalesced by filling pads and small gaps; 6,057 to 4,392 fed-heap copies a frame in its author's run) does not apply on the sharded feed of PR 3859; left until its author rebases it.
 
+**2026-12-09, runtime `826b283`** (1163 of 1163 tests pass; not yet measured in game): upstream PRs 4042 (ReBAR staging), 3740 (two compilers in play), 3045 (detile off the title's placing thread), 3863 (list translation on threads of the runtime's own, `list_threads` in options.ini, off by default), 3571 (upload heap reuse), 4059 (SSR pre-passes for paint and glass), and from upstream main #4031's two fixes, #2206, #2586, #3951, #3986, #2811 and #4434. Upstream PR 4063 (stream pool headroom) only acts on a stream budget set by hand; not taken. The tracker at portwatch-vi.xyz was checked the same day: of its public projects still online, none claims more than NonbigR's measured 30 fps median; larp and larp-amd remain the bases worth taking from.
+
 Already in NonbigR's base, so not needed: larp-amd PR 726 (retire a descriptor before its slot is
 reused) is a port of an upstream fix NonbigR already has.
 
@@ -52,9 +54,9 @@ reused) is a port of an upstream fix NonbigR already has.
 
 | PR | What | Why not now |
 |---|---|---|
-| upstream 3740 | Background pipeline compilers cut to 2 once the world has loaded. | With *draw later* (NonbigR's default) a draw whose pipeline is not made is left out until it is; fewer compilers in play means it stays out longer (pop-in). A picture cost; needs an in-game A/B first. |
+| ~~upstream 3740~~ | Taken on 2026-12-09 (see below). | With *draw later* (NonbigR's default) a draw whose pipeline is not made is left out until it is; fewer compilers in play means it stays out longer (pop-in). A picture cost; needs an in-game A/B first. |
 | upstream 3770 | Release graphics pipelines no draw asked for in 10 minutes. | Saves memory NonbigR's test PC is not short of (8.3 of 10.5 GB in the bench); a released pipeline is a recompile freeze when it comes back. |
-| upstream 3863 | Command-list calls written down and translated by threads of the runtime's own. | 1,900 lines, off by default upstream; needs its own A/B. |
+| ~~upstream 3863~~ | Taken on 2026-12-09, off by default (see below). | 1,900 lines, off by default upstream; needs its own A/B. |
 | upstream 3713, 3751 | Better cores / highest priority for the threads that record lists. | The 5800X3D has one CCD of equal cores; nothing to prefer. Priority changes can starve the title's other threads. |
 | upstream 3656, 3600, 3670, 3825 | FP16 arithmetic lowered to native half. | Changes shader output (picture risk, every pipeline recompiles); console results are f32-exact in places. Needs picture comparison. |
 | upstream 3758, 3720, 3683, 3699, 3860 | Shader optimizer passes; shader / warm-manifest keys. | Change the translated shaders or the cache keys: every pipeline recompiles, and NonbigR's AGENTS rule keeps PSO blob scoping as it is. |

@@ -35,3 +35,32 @@ c33218b perf(gpu/descriptor): lock-free buffer_slot_freed fast-path and fix samp
 b70fb56 Input: F7 no longer switches first person
 124b5ee Locales: the first-person text no longer names F7
 0b5769d test(gameinput): F7 sends nothing of NonbigR's menu
+514b4f5 perf(gpu/staging): back staging upload arenas with GPU_UPLOAD ReBAR memory when available
+23d8151 perf(pipeline): cap active background compiler workers to 2 once world load finishes
+8440091 fix(pipeline): retire sleeping excess workers under QUEUE lock on PHASES_DONE and add condvar tests
+27a568b fix(pipeline): publish HOLD release under QUEUE lock with notify_all to prevent lost wakeups
+38a86a9 fix(pipeline): cap in-play workers independently of explicit startup override (launchers set PRELOAD_THREADS=high)
+b1e8044 perf(gpu): defer loaded-texture detile off the title's placing thread
+36365ce fix(gpu): land failed detiles, guard a job's publication, scale the snapshot budget
+3eaed9e fix(gpu): bind the snapshot budget to measured memory, all the way to zero
+0a190e6 fix(gpu): a no-upload detile is told sent at its landing, leaving no reader gap
+00984ce fix(gpu): pin deferred detile jobs to their record's Arc<Land> identity
+6743508 perf(gpu): list calls written down and translated by threads of ours (opt-in)
+c2f59a3 feat(gpu): NONBIGR_DEFER_LISTS=auto tries both ways and keeps the faster
+0192114 test(gpu): every list method is written down or kept on purpose
+0593687 refactor(gpu): the translating thread count is fixed, no NONBIGR_DEFER_THREADS
+d35cf50 docs: NONBIGR_DEFER_LISTS (0, 1, auto) and the plan for its default
+1683c3a perf(gpu): a lock per persistent global table while the title rewrites it
+8f5742a perf(gpu): 10 translating threads on CPUs with up to 12 logical ones
+66b420f fix(gpu): a deferred list's AllocateUpload never hands out null
+b2dcdd9 fix(gpu/draw): build a table's list whole when the list before is short of records
+cd56783 fix(gpu/draw): build a table's list whole when the list before has words or places of another size
+5f3fabf fix(gpu/pipeline): pass over stale NVIDIA static-sampler blobs with a generation tag (#2206)
+71e62a1 fix(shader): stair-stepped tiled shadow edges on 32-lane NVIDIA (ten shaders as lane pairs) (#2586)
+0cd3097 perf(dstorage): read archives about 4x faster by giving each worker a file handle of its own (#3951)
+7c09c63 perf(gpu): sweep descriptor stage tables incrementally outside submit lock (#3986)
+27babef fix(shader): fix black and flickering objects on NVIDIA (stale user data in mesh-shader pipelines, #433) (#2811)
+b61178e perf(gpu): stop pipeline workers compiling the same new shader twice (#4434)
+5b74c5b fix(shader): run the SSR ray pre-passes wave-wide so paint and glass reflections stop showing 4x4 squares (#2935)
+20ede36 test(shader): move the SSR pre-pass rule test out of by_hash.rs into tests/
+826b283 fix(gpu/heaps): eliminate 128 MiB upload heap thrashing and serialize slow-path CreateHeap

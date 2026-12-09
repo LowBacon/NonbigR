@@ -22,7 +22,7 @@ if (-not (Test-Path $title)) { throw "no game at ${title}: fix game-dir.txt" }
 
 # options.ini: `key = value` lines, `;` starts a comment. A key left out keeps the value below.
 $ini = Join-Path $here 'options.ini'
-$opt = @{ frame_rate = '30'; stream_budget = 'default'; wait_at_menu = 'no' }
+$opt = @{ frame_rate = '30'; stream_budget = 'default'; wait_at_menu = 'no'; list_threads = 'off' }
 if (Test-Path $ini) {
     foreach ($line in Get-Content $ini) {
         $t = ($line -replace '[;#].*$', '').Trim()
@@ -38,6 +38,9 @@ if ($opt['frame_rate'] -notin '30', '40', '60') {
 if ($opt['wait_at_menu'] -notin 'yes', 'no') {
     throw "${ini}: wait_at_menu is yes or no, not $($opt['wait_at_menu'])"
 }
+if ($opt['list_threads'] -notin 'off', 'on', 'auto') {
+    throw "${ini}: list_threads is off, on or auto, not $($opt['list_threads'])"
+}
 if ($opt['stream_budget'] -notmatch '^(default|[1-9][0-9]{0,6})$') {
     throw "${ini}: stream_budget is default or a number of MB (as 2000), not $($opt['stream_budget'])"
 }
@@ -48,6 +51,7 @@ $env:NONBIGR_CACHE_DIR = Join-Path $here 'cache'
 $env:NONBIGR_DATA_DIR = if ($DataDir) { $DataDir } else { Join-Path $here 'data' }
 $env:NONBIGR_FRAME_RATE = $opt['frame_rate']
 if ($opt['wait_at_menu'] -eq 'no') { $env:NONBIGR_PIPELINE_HOLD = '0' }
+$env:NONBIGR_DEFER_LISTS = @{ off = '0'; on = '1'; auto = 'auto' }[$opt['list_threads']]
 $env:NONBIGR_DLSS_PATH = Join-Path $bin 'dlss'
 $env:NONBIGR_FSR_PATH = Join-Path $bin 'fsr'
 $env:NONBIGR_DS_TRIGGERS = '1'
@@ -94,7 +98,7 @@ $args_ += '--'
 if (-not $Intro) { $args_ += '-skipToIIS' }
 Write-Host "NonbigR runtime (github.com/LowBacon/NonbigR)"
 Write-Host "game: $title, as an Xbox Series $(if ($SeriesS) { 'S' } else { 'X' })"
-Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu'])"
+Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu']), list threads $($opt['list_threads'])"
 Write-Host "in the game: F1 = settings (even pacing, compile threads, HDR... under Frames, Memory, Display), F3 = performance panel"
 Write-Host "log:  $log"
 $p = Start-Process -FilePath $exe -ArgumentList $args_ -NoNewWindow -PassThru `

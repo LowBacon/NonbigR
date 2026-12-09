@@ -3,6 +3,13 @@
 
 ## Unreleased
 
+- **Runtime `826b283`: 29 more commits of upstream work for the game's CPU-bound threads, stutter, loading
+  and the picture** (1163 of 1163 tests pass; **not yet measured in game**): at most 2 background
+  compilers in play, ReBAR staging, texture detile off the title's placing thread, archives read about
+  4x faster, no double shader compiles, upload heaps reused; car paint and glass reflections without 4x4
+  squares, tiled shadow edges and black or flickering objects fixed on NVIDIA; a panic after about 32
+  minutes fixed. List translation on threads of the runtime's own is in, off by default: `list_threads =
+  auto` in options.ini tries it. The translated shaders change, so the first start compiles again.
 - **F7 no longer switches first person** (runtime `b70fb56`): F7 is Kerosene's menu key, so
   opening that menu switched the view too. First person stays in F1 → Picture and in `settings.ini`.
   0.6.1 and 0.6.2-preview1 still switch it on F7.

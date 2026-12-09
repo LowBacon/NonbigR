@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 37 commits in order (eleven taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 66 commits in order (eleven taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -54,6 +54,16 @@ cargo build --release -p nonbigr-runtime
 | `4ab3e07`, `d3f7708` | Kerosene mod's hotkeys moved off NonbigR's keys before it loads; the log says once whether the title reads the keyboard itself. |
 | `c33218b` | From upstream PR 3667 (ZerefDragnee1l): a freed descriptor slot that held no buffer view skips the heap's buffer lock (a bit per slot says so); sampler heaps' null fill sized to the heap. |
 | `b70fb56`, `124b5ee`, `0b5769d` | **F7 is left to mods**: it no longer switches the first-person view (it is Kerosene's menu key, so opening that menu switched the view too); the first-person text of the eleven languages no longer names it; a test holds it. First person stays in F1 > Picture. |
+| `514b4f5` | From upstream PR 4042 (Rodri Mora): staging upload arenas in GPU_UPLOAD (ReBAR) memory where the card offers it, so the card stops reading them over PCIe (+7.7 % fps in its author's A/B). |
+| `23d8151`, `8440091`, `27a568b`, `38a86a9` | From upstream PR 3740 (larping-clanker): **at most 2 background pipeline compilers once the world has loaded** (was 8-12 on 16 threads), so they stop competing with the title's threads in play. |
+| `b1e8044` ... `00984ce` | From upstream PR 3045 (teki-glitch): streamed textures detiled on a thread of the runtime's own instead of the title's placing thread (0.3-1.5 ms per MB of a 30-80 MB driving burst), with a memory-bound budget. |
+| `6743508` ... `66b420f` | From upstream PR 3863 (Jonas G. Morsch, happyrain01): **list calls written down and translated by threads of the runtime's own** (`NONBIGR_DEFER_LISTS=0/1/auto`, off by default; `list_threads` in options.ini). Its testers: 15.5 to 36.6 fps on a CPU-bound PC. |
+| `b2dcdd9`, `cd56783` | From upstream (jfm1894): a descriptor table's list built whole when the list before does not fit it (a panic after about 32 minutes, #3844). |
+| `5f3fabf`, `71e62a1`, `0cd3097`, `b61178e` | From upstream (Dr.Jumbled): stale NVIDIA static-sampler blobs passed over (#2206); **stair-stepped tiled shadow edges** on 32-lane NVIDIA fixed (#2586); **archives read about 4x faster** (a file handle per DirectStorage worker, #3951); a new shader no longer compiled twice by two workers (#4434). |
+| `7c09c63` | From upstream PR 3986 (Zeref): descriptor stage tables swept a part at a time outside the submit lock. |
+| `27babef` | From upstream PR 2811 (cafeoh): **black and flickering objects on NVIDIA** (stale user data in mesh-shader pipelines, #433). |
+| `5b74c5b`, `20ede36` | From upstream PR 4059 (TallTeezSteez): the SSR ray pre-passes run wave-wide, so **car paint and glass reflections stop showing 4x4 squares** (#2935). |
+| `826b283` | From upstream PR 3571 (Ming): upload arenas sized to divide the 128 MiB heap, and one `CreateHeap` at a time on the slow path (no 2-3 duplicate heaps 30 ms apart). |
 
 ## Tried and not taken
 
@@ -65,8 +75,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `0b5769d` (2026-12-08, RTX 4070 Ti, Rust 1.98.1):
-**1115 passed, 0 failed**, 52 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `826b283` (2026-12-09, RTX 4070 Ti, Rust 1.98.1):
+**1163 passed, 0 failed**, 54 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

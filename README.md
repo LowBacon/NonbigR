@@ -39,7 +39,7 @@
 | ✅ | Characters' heads | `████████████████████` **100 %** (done) | 4 |
 | 🟢 | Hardware ray tracing (DXR 1.1) | `████████████████░░░░` **80 %** (seen in game) | 4 |
 | 🟡 | Character effects (decals, spatter, fire) | `██████████████░░░░░░` **70.4 %** (50 of 71) | 3 |
-| ✅ | Runtime tests | `████████████████████` **100 %** (1,115 of 1,115) | 3 |
+| ✅ | Runtime tests | `████████████████████` **100 %** (1,163 of 1,163) | 3 |
 | ✅ | Mouth animation | `████████████████████` **100 %** (done) | 3 |
 | ✅ | F1 settings kept across restarts | `████████████████████` **100 %** (done) | 2 |
 | ✅ | Tool tests | `████████████████████` **100 %** (129 of 129) | 2 |
@@ -59,7 +59,7 @@
 - **Characters' heads**: Done. Seen in game 2026-12-07 on NonbigR's runtime (the owner's recorded play, 25 frames looked at): faces in the intro cutscene's close-ups and the characters in the truck and on the boat drawn whole, no broken or stretched heads. Earlier fix: upstream 78978f86 in 0.4.1.
 - **Hardware ray tracing (DXR 1.1)**: Seen in game 2026-12-07: host ray tracing on (DXR tier 1.2), RT shadows at the title's default and at its lowest both run; lowering them is worth about 6 fps (23.4 to 29.3 at the same draw count).
 - **Character effects (decals, spatter, fire)**: Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them. Checked again 2026-12-08 against the play folder's record of every pipeline the game has created (created-pipelines.bin; 88,663 pipelines listed from it at the next start): the same 50, none of the other 21.
-- **Runtime tests**: cargo test --release --workspace (2026-12-08) on NonbigR's runtime 0b5769d (upstream base 06c7b85, 37 commits on it, twelve of them other projects' work taken with their authors, named in THIRD-PARTY-NOTICES.txt): 1115 passed, 0 failed (nonbigr-gpu 457, nonbigr-hle 314, nonbigr-runtime 93, nonbigr-game 64, nonbigr-shader 61, other crates 126: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, sources 1). Ignored by design: 52 (GPU benchmarks and machine-specific checks).
+- **Runtime tests**: cargo test --release --workspace (2026-12-09) on NonbigR's runtime 826b283 (upstream base 06c7b85, 66 commits on it, most of them other projects' work taken with their authors, named in THIRD-PARTY-NOTICES.txt): 1163 passed, 0 failed (nonbigr-gpu 496, nonbigr-hle 317, nonbigr-runtime 93, nonbigr-shader 65, nonbigr-game 64, other crates 128: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, sources 1, SSR pre-passes 1, tiled shadows 1). Ignored by design: 54 (GPU benchmarks and machine-specific checks).
 - **Mouth animation**: Done. Seen in game on 0.4.4 (2026-12-01): the new-game intro's cutscenes play with mouth movement and sound in time (player's report), confirmed by the player again on 2026-12-04.
 - **F1 settings kept across restarts**: Done. Seen in game 2026-12-07: the play folder's data\7952987A\settings.ini, written by the F1 menu in an earlier run (DLSS, balanced, sharpening 1), was read at the next start and put in at the title's first settings apply (logs\play.log: '11 of 103 options set ... ours put in').
 - **Tool tests**: 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed.
@@ -448,7 +448,7 @@ Everything here runs without the game.
 
 | Suite | Command | Last result |
 |---|---|---|
-| **The runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1115 of 1115, 0 failed, 52 ignored by design (GPU benchmarks, machine-specific checks), `0b5769d`, 2026-12-08 |
+| **The runtime**, whole workspace | `cargo test --release --workspace` in its checkout | ✅ 1163 of 1163, 0 failed, 54 ignored by design (GPU benchmarks, machine-specific checks), `826b283`, 2026-12-09 |
 | ZIP packaging tool | `python tools/test_package_zip.py` | ✅ 12 of 12, 2026-12-08 |
 | Graphics checks (WARP) | `cargo test -p nonbigr-gfxdiag` | ✅ 13 of 13, 2026-12-07 |
 | Texture decoding | `cargo test -p nonbigr-texture` | ✅ 14 of 14, 2026-12-07 |
