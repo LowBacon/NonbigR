@@ -15,6 +15,9 @@
 #   editor, tail -f) cannot stop the bench: its own notes are written with sharing allowed and
 #   a failed note is skipped, not fatal.
 #
+# It presses no keys: the person at the PC takes the game from its start screen into the world,
+# and the measurement starts once the world is drawn.
+#
 # A run is "complete" when the world was drawn (2,000+ draws a frame three times in a row) and
 # measured for -WorldSeconds; the first -SkipSeconds of it are left out (streaming). Otherwise
 # "did-not-start", "no-world" (none in -NoWorldMinutes, 25 by default) or "ended" (the game went away). Only complete
@@ -134,9 +137,6 @@ for ($n = 1; $n -le $Trials; $n++) {
             if ($draws -gt 2000) { $world++ } else { $world = 0 }
             if ($world -ge 3) { $t0 = (Get-Date).ToUniversalTime(); Note $run 'in the world' }
             elseif (((Get-Date) - $started).TotalMinutes -gt $NoWorldMinutes) { $status = 'no-world' }
-            elseif ($g.MainWindowHandle -ne 0 -and (((Get-Date) - $started).TotalSeconds % 10) -lt 5) {
-                & powershell -NoProfile -ExecutionPolicy Bypass -File "$tools\press.ps1" nonbigr-runtime Enter | Out-Null
-            }
             continue
         }
         $since = ((Get-Date).ToUniversalTime() - $t0).TotalSeconds

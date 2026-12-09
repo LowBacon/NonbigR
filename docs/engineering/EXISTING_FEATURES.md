@@ -51,6 +51,6 @@ was opened. Nothing was started for this audit.
 | Tool | What it does | State |
 |---|---|---|
 | `tools/make_status_images.py`, `tools/make_progress_map.py` | README board, badges, PROGRESS.md from `docs/progress.json` | Verified (2026-12-07) |
-| `tools/bench.sh`, `bench_report.py`, `ab_report.py`, `sweep.sh`, `profile_report.py`, `hitch_causes.py` | in-game benchmarks and their reports | Outside V1 (they run the game) |
+| `tools/play-bench.ps1`, `frame_report.py`, `bench_report.py`, `ab_report.py`, `profile_report.py`, `hitch_causes.py` | in-game benchmarks and their reports (no key presses; `bench.sh`, `sweep.sh`, `press.ps1` removed 2026-12-10) | Outside V1 (they run the game) |
 | `tools/to_nonbigr.py` | the runtime's mechanical rename | Outside V1 |
 | `.github/workflows/launcher.yml` | CI: check, test, release build of the launcher | Partial: see [BUILD_PIPELINE_AUDIT.md](BUILD_PIPELINE_AUDIT.md) |

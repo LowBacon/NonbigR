@@ -35,7 +35,7 @@ Plus the host itself: the D3D12 runtime, the driver and the GPU.
 | Circuit breaker (about 3 identical failures, then change approach) | **Yes** | Same rule for bench runs and for a translator refusal that does not move. |
 | Measure noise before claiming a gain | **Yes** | Two baselines on the frozen save read 20.5 / 19.7 fps: under ~1 fps is noise. |
 | Archive-aware web research, sources dated, credibility ranked | **Yes** | Public docs, upstream issues and PRs, driver release notes. Never leaked SDKs (section 6). |
-| Game automation (launch, focus, keys, screenshots, PID kills) | **Yes, limited** | `tools/bench.sh`, `tools/press.ps1`, `tools/shot.ps1`, only when the user allows a run; never while they use the PC. |
+| Game automation (launch, screenshots, PID kills) | **Yes, limited** | `tools/play-bench.ps1`, `tools/shot.ps1`, only when the user allows a run; never while they use the PC. No key presses: the key-pressing tools were removed on 2026-12-10 at the owner's request. |
 | Field notes shared publicly | **Yes, own repo** | Findings go into this repository in our own words; nothing from the game is quoted. |
 | Decompilers (Ghidra) | **Limited** | Offline, on a copy, to learn an import's contract or what a code path expects. Never to patch the title (section 6). |
 | Memory scanning (Cheat Engine, "find what writes"), trainers | **No** | We do not change game state or values. A value in the title's memory is evidence only, read through our own runtime's logging. |
@@ -109,7 +109,7 @@ write what is known and change approach: another layer, another tool, or ask the
 | Synthetic GPU tests | what the host GPU and driver really do (wave width, indirect counts, heap limits) | `crates/nonbigr-gfxdiag`, `NONBIGR_ADAPTER=hw` or WARP |
 | D3D12 debug layer / GPU-based validation | illegal commands, state hazards, bad descriptor indices | `VICTORY_D3D12_DEBUG=1`, `VICTORY_D3D12_GBV=1` (diagnostics builds) |
 | Captured frames you look at | wrong or missing passes, black or white frames | `VICTORY_CAPTURE*`, `tools/shot.ps1` (check two captures differ: a frozen capture passes anything) |
-| Hands-free bench on the frozen save | fps, frame times, stutters, crashes over a fixed route | `tools/bench.sh`, `tools/bench_report.py`, `tools/hitch_causes.py` |
+| Bench on a copy of the save (the player starts the game) | fps, frame times, stutters, crashes | `tools/play-bench.ps1`, `tools/frame_report.py`, `tools/hitch_causes.py` |
 | In-run A/B | small speed changes run-to-run noise would hide | `VICTORY_AB`, `tools/ab_report.py` |
 | Sampling profile | which function holds a thread | `VICTORY_PROFILE`, `tools/profile_report.py` |
 

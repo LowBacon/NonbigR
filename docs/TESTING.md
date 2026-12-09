@@ -49,28 +49,21 @@ VICTORY_TEST_ONLY=<hash>`) prints its machine code.
 What the census does not prove: that a translated program draws what the console draws. That is
 checked in game, and the README says which programs have been seen working there.
 
-## 3. Automated in-game bench
+## 3. In-game bench
 
-```bash
-bash tools/bench.sh <label> <runtime exe> [play options...]     # one run
-bash tools/sweep.sh <runtime exe> <configs file>                 # one run per line: <label> <options>
+```powershell
+powershell -File tools\play-bench.ps1 -Label base -Trials 2 -Yes
+powershell -File tools\play-bench.ps1 -Label odd075 -Set object_detail_distance=0.75 -Trials 2 -Yes
 ```
 
-What a run does, with no one at the PC:
+NonbigR presses no keys in the game. The bench starts the game from the play folder with its own
+copy of the data folder; the person at the PC takes it from the start screen into the world, and
+the measurement starts once the world is drawn (2,000+ draws a frame). The earlier hands-free bench
+(`tools/bench.sh`, `tools/sweep.sh`), which pressed Enter and walked a route with real key presses
+(`tools/press.ps1`), was removed on 2026-12-10 at the owner's request. Any play log can be read
+afterwards with `tools/frame_report.py`.
 
-- **Starts the game** through `play`. It uses copies of the saves only, never the originals.
-- **Presses Enter** every 4 s from the game's first frame until the world draws (1,000+ draws a
-  frame). Keys are real key presses into the game's window, brought to the front
-  (`tools/press.ps1`): the game reads keys only while its window has focus.
-- **Walks a fixed route** (walk, turn, walk, turn), the same every run so runs compare.
-- **Measures** `WORLD_SECONDS` (default 180) of world, saving a picture every 30 s, then closes the
-  game.
-- **Writes** `bench/runs/<label>-<time>/`:
-  - `result.json` (machine-readable);
-  - `summary.txt` (for people);
-  - the console output, the keys pressed and the pictures.
-
-What a run reports, read from the runtime's own log:
+What the earlier bench reported, read from the runtime's own log:
 
 - **Status**:
   - `complete`: the whole measurement was taken and the bench closed the game;
