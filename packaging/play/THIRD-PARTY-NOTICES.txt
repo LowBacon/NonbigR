@@ -23,7 +23,11 @@ bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
     fixes (gamingwithhomie and Dr.Jumbled, #3838, #4418, #4414); a bounded vertex range
     (amazedturnip); dialog and DirectStorage store guards (Logan, #3307, #3292); table slabs
     and batched texture read transitions (Neptune, #4212, #4241); the draw state's pipeline kept
-    between draws (Mrppkk, #4176); and from larp-amd: the atomic placement budget
+    between draws (Mrppkk, #4176); tiled cascade shadow flags (X.G, #710); local-shadow denoise
+    records (Hoernchen, #3958); idle group-memory reads in water culling (vanya890 and
+    BeegSchmooze, #3531); cube reflection least levels (Fama Roman, #3832); the object detail
+    distance hold (BeegSchmooze, #3582); readback copy barriers (Juliano Laranjeira, #2259);
+    and from larp-amd: the atomic placement budget
     (TibixDev, #727), tile mapping behind sent copies, and the buffer view overflow checks
     (ending3729, #189).
     GPL-3.0-or-later, see LICENSE-GPL-3.0.txt. Source and the exact changes:

@@ -3,6 +3,12 @@
 
 ## Unreleased
 
+- **Runtime `c64912d`: picture fixes** (1222 of 1222 tests pass; **not yet seen in game**): **Object detail
+  distance now works** (it never reached the game: the option's key was renamed upstream and the code
+  still looked for the old one), tiled cascade shadow flags, local-shadow denoising, water culling reading
+  unset memory, cube reflections' least level, and a copy barrier for read-back textures (phone photos).
+  Shaders change, so the first start compiles again. Searched the web and the other ports the same day:
+  no public project has visual fixes this one lacks.
 - **Runtime `04ed925`: less CPU per draw** (1214 of 1214 tests pass; **not yet measured in game**). The
   owner's 40-minute play on 2026-12-09 showed fps falling with draws a frame (30 under 3,000, about 20 at
   8,000-10,000) while the card was not busy. Three upstream PRs that cut that cost are in: descriptor tables
