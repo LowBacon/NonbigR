@@ -22,7 +22,7 @@ if (-not (Test-Path $title)) { throw "no game at ${title}: fix game-dir.txt" }
 
 # options.ini: `key = value` lines, `;` starts a comment. A key left out keeps the value below.
 $ini = Join-Path $here 'options.ini'
-$opt = @{ frame_rate = '30'; stream_budget = 'default'; wait_at_menu = 'no'; list_threads = 'off'; cache_folder = 'default' }
+$opt = @{ frame_rate = '30'; stream_budget = 'default'; wait_at_menu = 'no'; list_threads = 'off'; cache_folder = 'default'; cpu_profile = 'no'; card_times = 'no' }
 if (Test-Path $ini) {
     foreach ($line in Get-Content $ini) {
         $t = ($line -replace '[;#].*$', '').Trim()
@@ -42,6 +42,9 @@ if ($opt['wait_at_menu'] -notin 'yes', 'no') {
 }
 if ($opt['list_threads'] -notin 'off', 'on', 'auto') {
     throw "${ini}: list_threads is off, on or auto, not $($opt['list_threads'])"
+}
+foreach ($k in 'cpu_profile', 'card_times') {
+    if ($opt[$k] -notin 'yes', 'no') { throw "${ini}: $k is yes or no, not $($opt[$k])" }
 }
 $cache = if ($opt['cache_folder'] -ieq 'default') { Join-Path $here 'cache' } else { $opt['cache_folder'] }
 if ($cache -notmatch '^[A-Za-z]:[\\/]') {
@@ -97,6 +100,13 @@ if ($heap -match '512 MiB') {
 $logs = Join-Path $here 'logs'
 New-Item -ItemType Directory -Force $env:NONBIGR_CACHE_DIR, $env:NONBIGR_DATA_DIR, $logs | Out-Null
 $log = if ($LogPath) { $LogPath } else { Join-Path $logs 'play.log' }
+# The runtime's sampling profiler: a report beside the log every 30 s and at exit.
+if ($opt['cpu_profile'] -eq 'yes') {
+    $env:NONBIGR_PROFILE = '1'
+    $env:NONBIGR_PROFILE_OUT = Join-Path (Split-Path -Parent $log) 'cpu-profile.txt'
+}
+# The card's time by what ran, and where the title's frame waits: lines in the log every 5 s.
+if ($opt['card_times'] -eq 'yes') { $env:NONBIGR_CARD_TIMES = '1' }
 Set-Location $here
 $args_ = @('run', "`"$title`"", '--execute')
 if ($SeriesS) { $args_ += @('--console', 'series-s') }
@@ -105,7 +115,7 @@ $args_ += '--'
 if (-not $Intro) { $args_ += '-skipToIIS' }
 Write-Host "NonbigR runtime (github.com/LowBacon/NonbigR)"
 Write-Host "game: $title, as an Xbox Series $(if ($SeriesS) { 'S' } else { 'X' })"
-Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu']), list threads $($opt['list_threads']), cache $cache"
+Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu']), list threads $($opt['list_threads']), cache $cache, CPU profile $($opt['cpu_profile']), card times $($opt['card_times'])"
 Write-Host "in the game: F1 = settings (even pacing, compile threads, HDR... under Frames, Memory, Display), F3 = performance panel"
 Write-Host "log:  $log"
 $p = Start-Process -FilePath $exe -ArgumentList $args_ -NoNewWindow -PassThru `

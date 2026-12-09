@@ -7,6 +7,56 @@ what limits the frame rate. Every run, including the ones that didn't help, is i
 [PERFORMANCE_OPTIMIZATION.md](PERFORMANCE_OPTIMIZATION.md).
 
 
+## 2026-12-09: a three-hour session at a 60 cap that slows as the card's memory fills (runtime `b64c915`)
+
+The owner's own play, 19:27 to 22:35 UTC (3 hours 8 minutes). Settings: a 60 fps
+cap, DLSS Quality at 2560x1440, frame generation (DLSS) 2x, reflections and ray-tracing structures at
+medium, `list_threads = auto`. The monitor runs at 60 Hz. Figures are from `tools/frame_report.py`
+on the session's log, five-second samples, menus and loading left out (under 2,000 draws a frame).
+All the fps below are **the game's own frames**. This build does not log the frames frame generation
+adds, so no shown frame rate is claimed here.
+
+| | First 17 minutes of the world | 20:30 UTC to the end (about 2 hours) | Whole session |
+|---|---:|---:|---:|
+| Native fps, median (mean) | 36.2 (35.3) | 24.8 (25.1) | 26.1 (26.8) |
+| 5th percentile of 5-s samples | 28.3 | 18.3 | 18.5 |
+| Frame time median / P95 / P99 (ms, median of the windows) | 27.4 / 34.3 / 37.8 | 39.5 / 50.2 / 64.2 | 37.4 / 47.4 / 59.6 |
+| Frames over 100 ms | 2 | 847 | 900 |
+| Draws a frame, median | 2,984 | 6,006 | 5,442 |
+| Card busy (the runtime's count) | 100 % | 97 % | 98 % |
+| Card memory, the most in use / the system's budget | 9.0 / 10.6-11.2 GB | 11.1 / 10.7-11.1 GB | 11.1 / 10.2-11.2 GB |
+
+The session tally: 31.8 fps on average with the menus, 1 % low 10.2 fps (97.8 ms), 0.1 % low 5.1
+fps (196 ms), longest frame 1.94 s. Reflex never had to hold a frame (0.01 ms of sleeps).
+
+- **At these settings the card is the limit, not the CPU.** The card was 97-100 % busy at every
+  band of draws, and the runtime's preparing time (4-15 ms) stayed well under the frame time (27-50
+  ms). This is unlike 2026-12-08, where the CPU limited a 30 cap at the lowest ray tracing.
+- **The later scenes are heavier, but that is not all of it.** At the same 2,000 to 6,000 draws a
+  frame, the game made 36-38 fps in the first 20 minutes, 31-35 to minute 60, and 25-32 from then on.
+  From minute 60 the card's memory in use sat at the system's budget (10.6-11.1 GB against
+  10.7-11.0 GB) for two hours. Past its budget the system moves memory to the PC's, and the card reads
+  it from there.
+- **The card was busy but drawing little power.** From 22:45 local, an `nvidia-smi` sample every 5 s
+  next to the log read 100 % busy at 117-155 W of the card's 285 W limit, at its full 2,775 MHz clock,
+  with no heat or power limit active. The frame rate followed the power (r = 0.60 over 104 paired
+  samples): the slowest stretches (17-21 fps) drew 117-125 W. A card short of compute would draw near
+  its limit, so this fits a card waiting on memory.
+- **What was ruled out:** pipelines (about 89,600 made at the start, about 100 more in three hours,
+  none dropped), the CPU's memory (9.4 GB of 32 GB free), and the card's heat and power limits.
+
+This is a strong lead and not yet proof, because the route changed through the session. Runtime
+`0622818` (built and tested the same night, not yet played) adds what decides it:
+- a line every 5 minutes, and at once when the card passes its budget, that splits the runtime's
+  card memory by pool;
+- the frames frame generation shows next to the game's own;
+- with `card_times = yes`, how long each queue of the card waits for the other.
+
+`b7db769` carries larp #3700 (popgirl993), which removes a walk of every free piece of every full
+texture heap, done twice when the card is over its memory target. The next comparison is
+`stream_budget = default` against a lower budget (5000 MB, about 1.2 GB under the game's 6,236) on
+the same save, both for longer than an hour.
+
 ## 2026-12-08: where a heavy scene's time goes (story save, runtime `b6144ea`)
 
 The owner's own play on the story save, 56 minutes, RT at its lowest, DLSS balanced (1488x832 to

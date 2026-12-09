@@ -100,3 +100,7 @@ b6ededf Mesh link: oversized mesh programs made for their pixel program
 3be1c81 Ray tracing: no ray with a negative start or no direction, no read past an empty vertex buffer
 1ca6ebe Draws: no redundant COM calls or clones in ExecuteIndirect and bind
 b64c915 Draws: skip unused root slots at a list's end, and two per-bind lookups
+b7db769 Texture heaps: refuse a texture without walking every free piece
+d6f190a Fences: the title's fence wait sleeps on the fence's address
+64b4cec Profiler: a sampling profiler of the runtime's threads (NONBIGR_PROFILE)
+0622818 Logging: frames shown with frame generation, the card's waits, memory by pool

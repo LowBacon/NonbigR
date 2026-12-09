@@ -3,6 +3,50 @@
 
 ## Unreleased
 
+- **No more automatic key presses.** At the owner's request, nothing in NonbigR presses keys in the
+  game any more. `tools/play-bench.ps1` starts the game and waits for the player to reach the world
+  before it measures. The tools that pressed Enter and walked a route by themselves
+  (`tools/press.ps1`, `tools/bench.sh`, `tools/sweep.sh`) are removed.
+- **A long session slows down as the card's memory fills** (measured 2026-12-09, runtime `b64c915`,
+  60 cap, DLSS Quality, frame generation 2x, 2560x1440). At the same 2,000-6,000 draws a frame, the
+  game's own frame rate fell from about 36 fps in the first 20 minutes to 23 fps after 70 minutes,
+  while the card's memory in use rose from 9.0 GB to 11.1 GB, past the 10.9 GB the system allows the
+  game. The card read 100 % busy but drew only about 125 W of its 285 W limit, which fits a card
+  waiting on memory the system moved to the PC rather than one short of compute. Scenes changed
+  through the session, so this is a strong lead, not proof. Runtime `0622818` logs which of its
+  memory pools holds the card's memory (below), and the next test compares `stream_budget = default`
+  with a lower one.
+- **Runtime `64b4cec` and `0622818`: instruments for where a frame's time goes** (built, 1249 of 1249 tests pass, in the play folder; **not yet measured in game**). Everything here is off or quiet unless asked for:
+  - The CPU sampler from fxceless's work in victory-gta6 is ported (`NONBIGR_PROFILE=1`, or
+    `cpu_profile = yes` in `options.ini`). It looks at the runtime's threads and the game's
+    busiest threads 1,000 times a second. Every 30 s it writes `cpu-profile.txt` beside the log,
+    listing where each thread spends its time in ms per frame, with a flame-graph file.
+  - With `card_times = yes` (`NONBIGR_CARD_TIMES=1`), the card's time is summed by what ran,
+    and how long each graphics queue stood waiting for the other is logged.
+  - The log now gives the frames frame generation shows each second next to the game's own,
+    so a frame-generation count is never taken for the game's frame rate.
+  - Every 5 minutes, and at once when the card's memory passes its budget, the log lists the
+    runtime's card memory by pool (streamed textures, copies of the game's memory, ray tracing,
+    frame generation and others).
+- **Runtime `b7db769`: placing a texture no longer walks a full heap's free space** (built, 1249 of 1249 tests pass, in the play folder; **not yet measured in game**). Port of larp #3700 by popgirl993: the texture-heap allocator (AMD's D3D12
+  Memory Allocator, which the runtime carries) went through every free piece of a heap before it
+  refused a texture that does not fit. A texture is offered to every heap of its pool in turn, and
+  twice when the card is over its memory target, so a long session with fragmented heaps paid that
+  walk again and again. The author measured 12-64 ms of it inside most of their long frames, and
+  0-3 ms with the fix. It is the two-line fix VulkanMemoryAllocator made to the same function in
+  2023, and it finds the same place for every texture. That over-target case is the one tonight's
+  long session ended in, where the runtime's preparing time per draw also rose from about 1.5 to
+  2.5 µs. The author's three tests come with it.
+- **Runtime `d6f190a`: the game's fence waits sleep instead of spinning** (built, 1249 of 1249 tests pass, in the play folder; **not yet measured in game**). Port of larp #4477 by ExzoTikStyle: the game's busy-wait for a fence spins 64
+  times, then sleeps until the fence's value is set (`WaitOnAddress`, woken when the runtime sets
+  it) instead of spinning on a CPU core. It falls back to the game's own wait for any case it does
+  not cover, and is skipped on other game builds. `NONBIGR_OPT_FENCE_WAIT=0` turns it off.
+- **`tools/frame_report.py`: a benchmark report from any play log.** Separates menus and loading
+  from the world. Gives the game's own frame rate (mean, median, 5th percentile), frame times (P50,
+  P95, P99, the longest, counts over 33/50/100 ms), and figures by draws a frame. A table over the
+  run shows whether a long session slows down. Also reads the card-time and memory lines when
+  present. `--from`/`--to` pick a stretch by local time; two logs give a comparison; `--json`
+  writes the figures. Tested in CI on a made-up log.
 - **Launcher: choose where the shader cache goes.** The cache grows to several GB, and the launcher's
   default folder is on the system drive. The Play page now shows the cache folder and the free space on
   its drive, with a **Cache folder** button that opens Windows' folder dialog; every folder in Settings

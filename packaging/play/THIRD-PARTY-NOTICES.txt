@@ -32,10 +32,16 @@ bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
     (ending3729, #189). Also: oversized mesh shaders made for their pixel shader (mikey,
     VIctory 8fdfef0e), and ray-tracing guards against a negative ray start, a zero-length
     direction and an empty vertex buffer (Androtim's MiniXS f8cf6cc, found by the tester Sott),
-    fewer graphics API calls a draw (lixonik, #3043), and cheaper per-draw table setup
-    (muffincobra, #3072).
+    fewer graphics API calls a draw (lixonik, #3043), cheaper per-draw table setup
+    (muffincobra, #3072), the title's fence wait sleeping on the fence's address (ExzoTikStyle,
+    #4477), a texture heap that refuses a texture without walking every free piece (popgirl993,
+    #3700), and the sampling profiler (fxceless's, from victory-gta6).
     GPL-3.0-or-later, see LICENSE-GPL-3.0.txt. Source and the exact changes:
     https://github.com/LowBacon/NonbigR/tree/main/patches/nonbigr-runtime-current
+    Built into it: AMD's D3D12 Memory Allocator 3.3.0 (Copyright (c) 2019 Advanced Micro Devices,
+    Inc., MIT license: https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator), with
+    one change marked in its source (the search fix of VulkanMemoryAllocator 59734bb, from larp
+    #3700).
 
 bin\dlss\nvngx_dlss*.dll
     NVIDIA DLSS (Super Resolution, Ray Reconstruction, Frame Generation), redistributed under

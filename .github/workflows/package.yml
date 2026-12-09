@@ -1,5 +1,6 @@
 # Checks the V1 ZIP's packaging on every push that touches it: the scripts the ZIP carries
-# (Start.bat, Diagnose.bat) and tools/package_zip.py, with a stand-in runtime that is never run.
+# (Start.bat, Diagnose.bat) and tools/package_zip.py, with a stand-in runtime that is never run;
+# and tools/frame_report.py, the benchmark report from runtime logs.
 # The ZIP itself is built from a runtime built outside CI (docs/engineering/V1_ZIP_PLAN.md).
 name: Package
 
@@ -9,6 +10,8 @@ on:
       - "packaging/**"
       - "tools/package_zip.py"
       - "tools/test_package_zip.py"
+      - "tools/frame_report.py"
+      - "tools/test_frame_report.py"
       - "CHANGELOG.md"
       - "THIRD_PARTY.md"
       - ".github/workflows/package.yml"
@@ -17,6 +20,8 @@ on:
       - "packaging/**"
       - "tools/package_zip.py"
       - "tools/test_package_zip.py"
+      - "tools/frame_report.py"
+      - "tools/test_frame_report.py"
       - ".github/workflows/package.yml"
   workflow_dispatch:
 
@@ -33,3 +38,5 @@ jobs:
           python-version: "3.12"
       - name: Packaging tests (build, verify, Start.bat and Diagnose.bat in moved folders)
         run: python -m unittest tools/test_package_zip.py -v
+      - name: Frame report tests (tools/frame_report.py on a made-up runtime log)
+        run: python -m unittest tools/test_frame_report.py -v
