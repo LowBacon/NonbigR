@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 94 commits in order (eleven taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 98 commits in order (eleven taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -73,6 +73,10 @@ cargo build --release -p nonbigr-runtime
 | `8df28ca` | From upstream PR 3832 (Fama Roman): cube reflection samples with explicit gradients apply their least level (`_cl`) as the console does. |
 | `115b745` | From upstream PR 3582 (BeegSchmooze), by hand: **Object detail distance reaches the title's world LOD scale**. The hold looked for the option key `lod_scale`, renamed upstream, so the setting did nothing. |
 | `e1dd10e` ... `c64912d` | From upstream PR 2259 (Juliano Laranjeira): a texture copied into a block for reading back is put in the copy-source state first (black phone photos), and an out-of-range subresource fails closed. |
+| `f2b85d5` | Shader signatures as Microsoft's validator writes them: entries sorted by register only (78 programs: water, ped effects, foliage, mirror reflections), and one interpolation mode per packed pixel input row (3 water programs). Every vertex, pixel and compute program of the title now validates alone. |
+| `8a37b7e` | `rpcrt4.dll` for the title's crash reporter: a pseudo module with `UuidCreate` alone (the layer refused the DLL; the rest is remote procedure calls, kept out). |
+| `86baff1` | `XApuConnect`: a processing kind outside `XApuProcessType` is E_INVALIDARG, not E_NOTIMPL (all three real kinds are implemented). |
+| `0762adb` | `registry_dump` example: the HLE registry and host allow-list, for the import audit. |
 
 ## Tried and not taken
 
@@ -84,8 +88,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `c64912d` (2026-12-09, RTX 4070 Ti, Rust 1.98.1):
-**1222 passed, 0 failed**, 56 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `0762adb` (2026-12-09, RTX 4070 Ti, Rust 1.98.1):
+**1228 passed, 0 failed**, 56 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

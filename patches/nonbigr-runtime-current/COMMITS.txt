@@ -92,3 +92,7 @@ e1dd10e fix(gpu): bracket copy_into_block with COPY_SOURCE barrier for texture r
 c15cdea fix(gpu): emit Wait::CopyAfter on no-bracket copy_into_block path and test subsequent write ordering
 b73ed80 test(gpu): drop ignored hardware-only D3D12 debug layer test, keep unit tests
 c64912d fix(gpu): fail closed on out-of-range subresource in copy_into_block
+f2b85d5 Shader signatures as the validator writes them: 81 more programs pass
+8a37b7e rpcrt4.dll: UuidCreate for the title's crash reporter
+86baff1 XApuConnect: a processing kind outside XApuProcessType is an invalid argument
+0762adb registry_dump example: the HLE registry and host allow-list as lines

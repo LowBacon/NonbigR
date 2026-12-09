@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1108" viewBox="0 0 1000 1108" role="img" aria-label="Progress map: playable build 90.31%">
-<defs><pattern id="p1" patternUnits="userSpaceOnUse" x="5" y="62" width="15.72" height="14.54"><rect width="15.72" height="14.54" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p2" patternUnits="userSpaceOnUse" x="5" y="282.13" width="15.72" height="12.98"><rect width="15.72" height="12.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p3" patternUnits="userSpaceOnUse" x="132.76" y="62" width="15.86" height="14.29"><rect width="15.86" height="14.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p4" patternUnits="userSpaceOnUse" x="132.76" y="178.33" width="15.86" height="13.27"><rect width="15.86" height="13.27" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p5" patternUnits="userSpaceOnUse" x="132.76" y="273.22" width="15.86" height="14.46"><rect width="15.86" height="14.46" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p6" patternUnits="userSpaceOnUse" x="214.07" y="62" width="14.08" height="16.79"><rect width="14.08" height="16.79" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p7" patternUnits="userSpaceOnUse" x="286.45" y="62" width="14.08" height="16.79"><rect width="14.08" height="16.79" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p8" patternUnits="userSpaceOnUse" x="358.83" y="62" width="16.15" height="14"><rect width="16.15" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p9" patternUnits="userSpaceOnUse" x="425.41" y="62" width="16.15" height="14"><rect width="16.15" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p10" patternUnits="userSpaceOnUse" x="214.07" y="147.97" width="15.2" height="14.2"><rect width="15.2" height="14.2" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p11" patternUnits="userSpaceOnUse" x="214.07" y="235.17" width="15.2" height="13.08"><rect width="15.2" height="13.08" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p12" patternUnits="userSpaceOnUse" x="214.07" y="302.55" width="15.2" height="14.36"><rect width="15.2" height="14.36" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p13" patternUnits="userSpaceOnUse" x="276.87" y="147.97" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p14" patternUnits="userSpaceOnUse" x="276.87" y="205.04" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p15" patternUnits="userSpaceOnUse" x="276.87" y="262.12" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p16" patternUnits="userSpaceOnUse" x="276.87" y="262.12" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p17" patternUnits="userSpaceOnUse" x="276.87" y="319.19" width="16.78" height="13.6"><rect width="16.78" height="13.6" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p18" patternUnits="userSpaceOnUse" x="329.2" y="147.97" width="15.09" height="15.13"><rect width="15.09" height="15.13" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p19" patternUnits="userSpaceOnUse" x="376.46" y="147.97" width="13.34" height="15.13"><rect width="13.34" height="15.13" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p20" patternUnits="userSpaceOnUse" x="418.48" y="147.97" width="17.38" height="11.35"><rect width="17.38" height="11.35" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p21" patternUnits="userSpaceOnUse" x="455.24" y="147.97" width="17.38" height="11.35"><rect width="17.38" height="11.35" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p22" patternUnits="userSpaceOnUse" x="329.2" y="195.36" width="14.13" height="15.82"><rect width="14.13" height="15.82" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p23" patternUnits="userSpaceOnUse" x="373.6" y="195.36" width="14.13" height="15.82"><rect width="14.13" height="15.82" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p24" patternUnits="userSpaceOnUse" x="418" y="195.36" width="17.5" height="10.54"><rect width="17.5" height="10.54" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p25" patternUnits="userSpaceOnUse" x="455" y="195.36" width="17.5" height="10.54"><rect width="17.5" height="10.54" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p26" patternUnits="userSpaceOnUse" x="329.2" y="229" width="14.91" height="12.37"><rect width="14.91" height="12.37" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p27" patternUnits="userSpaceOnUse" x="329.2" y="229" width="14.91" height="12.37"><rect width="14.91" height="12.37" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p28" patternUnits="userSpaceOnUse" x="329.2" y="268.11" width="14.91" height="14.65"><rect width="14.91" height="14.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p29" patternUnits="userSpaceOnUse" x="329.2" y="299.41" width="14.91" height="14.65"><rect width="14.91" height="14.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p30" patternUnits="userSpaceOnUse" x="329.2" y="330.7" width="14.91" height="14.65"><rect width="14.91" height="14.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p31" patternUnits="userSpaceOnUse" x="361.01" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p32" patternUnits="userSpaceOnUse" x="387.21" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p33" patternUnits="userSpaceOnUse" x="413.4" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p34" patternUnits="userSpaceOnUse" x="439.6" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p35" patternUnits="userSpaceOnUse" x="465.8" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p36" patternUnits="userSpaceOnUse" x="361.01" y="257.5" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p37" patternUnits="userSpaceOnUse" x="361.01" y="286" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p38" patternUnits="userSpaceOnUse" x="361.01" y="314.5" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p39" patternUnits="userSpaceOnUse" x="361.01" y="343" width="12.1" height="17"><rect width="12.1" height="17" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p40" patternUnits="userSpaceOnUse" x="387.21" y="257.5" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p41" patternUnits="userSpaceOnUse" x="387.21" y="278.4" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p42" patternUnits="userSpaceOnUse" x="387.21" y="299.3" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p43" patternUnits="userSpaceOnUse" x="387.21" y="320.2" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p44" patternUnits="userSpaceOnUse" x="387.21" y="341.1" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p45" patternUnits="userSpaceOnUse" x="411.02" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p46" patternUnits="userSpaceOnUse" x="431.27" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p47" patternUnits="userSpaceOnUse" x="451.51" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p48" patternUnits="userSpaceOnUse" x="471.76" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p49" patternUnits="userSpaceOnUse" x="411.02" y="282.09" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p50" patternUnits="userSpaceOnUse" x="411.02" y="302.06" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p51" patternUnits="userSpaceOnUse" x="411.02" y="322.04" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p52" patternUnits="userSpaceOnUse" x="411.02" y="342.02" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p53" patternUnits="userSpaceOnUse" x="411.02" y="342.02" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p54" patternUnits="userSpaceOnUse" x="435.94" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p55" patternUnits="userSpaceOnUse" x="449.95" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p56" patternUnits="userSpaceOnUse" x="463.97" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p57" patternUnits="userSpaceOnUse" x="477.98" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p58" patternUnits="userSpaceOnUse" x="435.94" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p59" patternUnits="userSpaceOnUse" x="449.95" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p60" patternUnits="userSpaceOnUse" x="463.97" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p61" patternUnits="userSpaceOnUse" x="477.98" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p62" patternUnits="userSpaceOnUse" x="435.94" y="317.6" width="14.82" height="12.8"><rect width="14.82" height="12.8" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p63" patternUnits="userSpaceOnUse" x="435.94" y="332.4" width="14.82" height="12.8"><rect width="14.82" height="12.8" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p64" patternUnits="userSpaceOnUse" x="435.94" y="347.2" width="14.82" height="12.8"><rect width="14.82" height="12.8" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p65" patternUnits="userSpaceOnUse" x="452.76" y="317.6" width="11.08" height="17.03"><rect width="11.08" height="17.03" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p66" patternUnits="userSpaceOnUse" x="465.84" y="317.6" width="11.08" height="17.03"><rect width="11.08" height="17.03" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p67" patternUnits="userSpaceOnUse" x="478.92" y="317.6" width="11.08" height="17.03"><rect width="11.08" height="17.03" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p68" patternUnits="userSpaceOnUse" x="452.76" y="336.63" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p69" patternUnits="userSpaceOnUse" x="452.76" y="349.32" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p70" patternUnits="userSpaceOnUse" x="472.38" y="336.63" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p71" patternUnits="userSpaceOnUse" x="472.38" y="349.32" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p72" patternUnits="userSpaceOnUse" x="510" y="62" width="7.45" height="7.45"><rect width="7.45" height="7.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p73" patternUnits="userSpaceOnUse" x="780.04" y="62" width="7.41" height="7.35"><rect width="7.41" height="7.35" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p74" patternUnits="userSpaceOnUse" x="780.04" y="291.71" width="7.41" height="6.83"><rect width="7.41" height="6.83" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p75" patternUnits="userSpaceOnUse" x="5" y="402" width="48.5" height="49.33"><rect width="48.5" height="49.33" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p76" patternUnits="userSpaceOnUse" x="5" y="402" width="48.5" height="49.33"><rect width="48.5" height="49.33" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p77" patternUnits="userSpaceOnUse" x="5" y="402" width="48.5" height="49.33"><rect width="48.5" height="49.33" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p78" patternUnits="userSpaceOnUse" x="510" y="402" width="32.33" height="29.6"><rect width="32.33" height="29.6" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p79" patternUnits="userSpaceOnUse" x="510" y="402" width="32.33" height="29.6"><rect width="32.33" height="29.6" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p80" patternUnits="userSpaceOnUse" x="5" y="592" width="9.16" height="8.77"><rect width="9.16" height="8.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p81" patternUnits="userSpaceOnUse" x="190.28" y="592" width="8.83" height="9.12"><rect width="8.83" height="9.12" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p82" patternUnits="userSpaceOnUse" x="307.08" y="592" width="9" height="8.6"><rect width="9" height="8.6" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p83" patternUnits="userSpaceOnUse" x="417.09" y="592" width="9.11" height="8.6"><rect width="9.11" height="8.6" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p84" patternUnits="userSpaceOnUse" x="307.08" y="662.84" width="8.9" height="8.11"><rect width="8.9" height="8.11" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p85" patternUnits="userSpaceOnUse" x="307.08" y="729.74" width="8.9" height="8.21"><rect width="8.9" height="8.21" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p86" patternUnits="userSpaceOnUse" x="424.8" y="662.84" width="9.31" height="8.27"><rect width="9.31" height="8.27" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p87" patternUnits="userSpaceOnUse" x="510" y="592" width="5.57" height="5.56"><rect width="5.57" height="5.56" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1108" viewBox="0 0 1000 1108" role="img" aria-label="Progress map: playable build 90.27%">
+<defs><pattern id="p1" patternUnits="userSpaceOnUse" x="5" y="62" width="15.72" height="14.54"><rect width="15.72" height="14.54" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p2" patternUnits="userSpaceOnUse" x="5" y="282.13" width="15.72" height="12.98"><rect width="15.72" height="12.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p3" patternUnits="userSpaceOnUse" x="132.76" y="62" width="15.86" height="14.29"><rect width="15.86" height="14.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p4" patternUnits="userSpaceOnUse" x="132.76" y="178.33" width="15.86" height="13.27"><rect width="15.86" height="13.27" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p5" patternUnits="userSpaceOnUse" x="132.76" y="273.22" width="15.86" height="14.46"><rect width="15.86" height="14.46" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p6" patternUnits="userSpaceOnUse" x="214.07" y="62" width="14.08" height="16.79"><rect width="14.08" height="16.79" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p7" patternUnits="userSpaceOnUse" x="286.45" y="62" width="14.08" height="16.79"><rect width="14.08" height="16.79" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p8" patternUnits="userSpaceOnUse" x="358.83" y="62" width="16.15" height="14"><rect width="16.15" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p9" patternUnits="userSpaceOnUse" x="425.41" y="62" width="16.15" height="14"><rect width="16.15" height="14" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p10" patternUnits="userSpaceOnUse" x="214.07" y="147.97" width="15.2" height="14.2"><rect width="15.2" height="14.2" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p11" patternUnits="userSpaceOnUse" x="214.07" y="235.17" width="15.2" height="13.08"><rect width="15.2" height="13.08" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p12" patternUnits="userSpaceOnUse" x="214.07" y="302.55" width="15.2" height="14.36"><rect width="15.2" height="14.36" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p13" patternUnits="userSpaceOnUse" x="276.87" y="147.97" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p14" patternUnits="userSpaceOnUse" x="276.87" y="205.04" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p15" patternUnits="userSpaceOnUse" x="276.87" y="262.12" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p16" patternUnits="userSpaceOnUse" x="276.87" y="262.12" width="16.78" height="13.77"><rect width="16.78" height="13.77" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p17" patternUnits="userSpaceOnUse" x="276.87" y="319.19" width="16.78" height="13.6"><rect width="16.78" height="13.6" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p18" patternUnits="userSpaceOnUse" x="276.87" y="319.19" width="16.78" height="13.6"><rect width="16.78" height="13.6" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p19" patternUnits="userSpaceOnUse" x="329.2" y="147.97" width="15.09" height="15.13"><rect width="15.09" height="15.13" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p20" patternUnits="userSpaceOnUse" x="376.46" y="147.97" width="13.34" height="15.13"><rect width="13.34" height="15.13" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p21" patternUnits="userSpaceOnUse" x="418.48" y="147.97" width="17.38" height="11.35"><rect width="17.38" height="11.35" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p22" patternUnits="userSpaceOnUse" x="455.24" y="147.97" width="17.38" height="11.35"><rect width="17.38" height="11.35" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p23" patternUnits="userSpaceOnUse" x="329.2" y="195.36" width="14.13" height="15.82"><rect width="14.13" height="15.82" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p24" patternUnits="userSpaceOnUse" x="373.6" y="195.36" width="14.13" height="15.82"><rect width="14.13" height="15.82" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p25" patternUnits="userSpaceOnUse" x="418" y="195.36" width="17.5" height="10.54"><rect width="17.5" height="10.54" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p26" patternUnits="userSpaceOnUse" x="455" y="195.36" width="17.5" height="10.54"><rect width="17.5" height="10.54" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p27" patternUnits="userSpaceOnUse" x="329.2" y="229" width="14.91" height="12.37"><rect width="14.91" height="12.37" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p28" patternUnits="userSpaceOnUse" x="329.2" y="268.11" width="14.91" height="14.65"><rect width="14.91" height="14.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p29" patternUnits="userSpaceOnUse" x="329.2" y="299.41" width="14.91" height="14.65"><rect width="14.91" height="14.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p30" patternUnits="userSpaceOnUse" x="329.2" y="330.7" width="14.91" height="14.65"><rect width="14.91" height="14.65" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p31" patternUnits="userSpaceOnUse" x="361.01" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p32" patternUnits="userSpaceOnUse" x="387.21" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p33" patternUnits="userSpaceOnUse" x="413.4" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p34" patternUnits="userSpaceOnUse" x="439.6" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p35" patternUnits="userSpaceOnUse" x="465.8" y="229" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p36" patternUnits="userSpaceOnUse" x="361.01" y="257.5" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p37" patternUnits="userSpaceOnUse" x="361.01" y="286" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p38" patternUnits="userSpaceOnUse" x="361.01" y="314.5" width="12.1" height="13.25"><rect width="12.1" height="13.25" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p39" patternUnits="userSpaceOnUse" x="361.01" y="343" width="12.1" height="17"><rect width="12.1" height="17" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p40" patternUnits="userSpaceOnUse" x="387.21" y="257.5" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p41" patternUnits="userSpaceOnUse" x="387.21" y="278.4" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p42" patternUnits="userSpaceOnUse" x="387.21" y="299.3" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p43" patternUnits="userSpaceOnUse" x="387.21" y="320.2" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p44" patternUnits="userSpaceOnUse" x="387.21" y="341.1" width="10.91" height="18.9"><rect width="10.91" height="18.9" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p45" patternUnits="userSpaceOnUse" x="411.02" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p46" patternUnits="userSpaceOnUse" x="431.27" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p47" patternUnits="userSpaceOnUse" x="451.51" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p48" patternUnits="userSpaceOnUse" x="471.76" y="257.5" width="18.24" height="11.29"><rect width="18.24" height="11.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p49" patternUnits="userSpaceOnUse" x="411.02" y="282.09" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p50" patternUnits="userSpaceOnUse" x="411.02" y="302.06" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p51" patternUnits="userSpaceOnUse" x="411.02" y="322.04" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p52" patternUnits="userSpaceOnUse" x="411.02" y="342.02" width="11.46" height="17.98"><rect width="11.46" height="17.98" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p53" patternUnits="userSpaceOnUse" x="435.94" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p54" patternUnits="userSpaceOnUse" x="449.95" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p55" patternUnits="userSpaceOnUse" x="463.97" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p56" patternUnits="userSpaceOnUse" x="477.98" y="282.09" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p57" patternUnits="userSpaceOnUse" x="435.94" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p58" patternUnits="userSpaceOnUse" x="449.95" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p59" patternUnits="userSpaceOnUse" x="463.97" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p60" patternUnits="userSpaceOnUse" x="477.98" y="299.84" width="12.02" height="15.76"><rect width="12.02" height="15.76" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p61" patternUnits="userSpaceOnUse" x="435.94" y="317.6" width="14.82" height="12.8"><rect width="14.82" height="12.8" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p62" patternUnits="userSpaceOnUse" x="435.94" y="332.4" width="14.82" height="12.8"><rect width="14.82" height="12.8" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p63" patternUnits="userSpaceOnUse" x="435.94" y="347.2" width="14.82" height="12.8"><rect width="14.82" height="12.8" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p64" patternUnits="userSpaceOnUse" x="452.76" y="317.6" width="11.08" height="17.03"><rect width="11.08" height="17.03" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p65" patternUnits="userSpaceOnUse" x="465.84" y="317.6" width="11.08" height="17.03"><rect width="11.08" height="17.03" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p66" patternUnits="userSpaceOnUse" x="478.92" y="317.6" width="11.08" height="17.03"><rect width="11.08" height="17.03" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p67" patternUnits="userSpaceOnUse" x="452.76" y="336.63" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p68" patternUnits="userSpaceOnUse" x="452.76" y="349.32" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p69" patternUnits="userSpaceOnUse" x="472.38" y="336.63" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p70" patternUnits="userSpaceOnUse" x="472.38" y="349.32" width="17.62" height="10.68"><rect width="17.62" height="10.68" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p71" patternUnits="userSpaceOnUse" x="510" y="62" width="7.45" height="7.45"><rect width="7.45" height="7.45" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p72" patternUnits="userSpaceOnUse" x="780.04" y="62" width="7.41" height="7.35"><rect width="7.41" height="7.35" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p73" patternUnits="userSpaceOnUse" x="780.04" y="62" width="7.41" height="7.35"><rect width="7.41" height="7.35" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p74" patternUnits="userSpaceOnUse" x="780.04" y="291.71" width="7.41" height="6.83"><rect width="7.41" height="6.83" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p75" patternUnits="userSpaceOnUse" x="5" y="402" width="48.5" height="49.33"><rect width="48.5" height="49.33" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p76" patternUnits="userSpaceOnUse" x="5" y="402" width="48.5" height="49.33"><rect width="48.5" height="49.33" fill="#d29922" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p77" patternUnits="userSpaceOnUse" x="5" y="402" width="48.5" height="49.33"><rect width="48.5" height="49.33" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p78" patternUnits="userSpaceOnUse" x="510" y="402" width="32.33" height="29.6"><rect width="32.33" height="29.6" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p79" patternUnits="userSpaceOnUse" x="510" y="402" width="32.33" height="29.6"><rect width="32.33" height="29.6" fill="#6e7681" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p80" patternUnits="userSpaceOnUse" x="5" y="592" width="9.12" height="8.77"><rect width="9.12" height="8.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p81" patternUnits="userSpaceOnUse" x="189.46" y="592" width="8.9" height="8.77"><rect width="8.9" height="8.77" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p82" patternUnits="userSpaceOnUse" x="307.18" y="592" width="9" height="8.57"><rect width="9" height="8.57" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p83" patternUnits="userSpaceOnUse" x="417.13" y="592" width="9.11" height="8.57"><rect width="9.11" height="8.57" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p84" patternUnits="userSpaceOnUse" x="307.18" y="662.56" width="8.93" height="8.23"><rect width="8.93" height="8.23" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p85" patternUnits="userSpaceOnUse" x="307.18" y="730.39" width="8.93" height="8.15"><rect width="8.93" height="8.15" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p86" patternUnits="userSpaceOnUse" x="425.22" y="662.56" width="9.25" height="8.29"><rect width="9.25" height="8.29" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern><pattern id="p87" patternUnits="userSpaceOnUse" x="510" y="592" width="5.57" height="5.56"><rect width="5.57" height="5.56" fill="#2ea043" stroke="#0d1117" stroke-width="0.5"/></pattern></defs>
 <rect width="1000" height="1108" fill="#0d1117"/>
 <g font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#ffffff">
-<text x="4" y="21" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Playable build*: 90.31% (weighted, 16 areas)</text>
+<text x="4" y="21" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Playable build*: 90.27% (weighted, 16 areas)</text>
 <text x="958.56" y="20" fill="#c9d1d9">not yet</text>
 <rect x="943.56" y="10" width="11" height="11" fill="#6e7681"/>
 <text x="895.6" y="20" fill="#c9d1d9">in part</text>
 <rect x="880.6" y="10" width="11" height="11" fill="#d29922"/>
 <text x="840.68" y="20" fill="#c9d1d9">done</text>
 <rect x="825.68" y="10" width="11" height="11" fill="#2ea043"/>
-<text x="4" y="51" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Game imports: 99.49% (584/587), 3 in part</text>
+<text x="4" y="51" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Game imports: 99.32% (583/587), 4 in part</text>
 <g><title>MSVCP140.dll: 113/113 (100%)</title>
 <rect x="5" y="62" width="125.76" height="203.59" fill="url(#p1)"/>
 <rect x="5" y="265.59" width="15.72" height="14.54" fill="url(#p1)"/>
@@ -76,49 +76,50 @@
 <rect x="276.87" y="205.04" width="50.33" height="55.07" fill="url(#p14)"/>
 <text x="280.87" y="219.04" stroke="#0d1117" stroke-width="3" paint-order="stroke">crt-co…</text>
 </g>
-<g><title>xmem.dll: 11/12 (91.67%), 1 in part: XMemGetWorkingSetStatistics</title>
+<g><title>xmem.dll: 9/12 (75%), 3 in part: XMemAllocDefault, XMemGetWorkingSetStatistics, XMemVirtualAlloc</title>
 <rect x="276.87" y="262.12" width="50.33" height="41.31" fill="url(#p15)"/>
-<rect x="276.87" y="303.43" width="33.55" height="13.77" fill="url(#p15)"/>
-<rect x="310.42" y="303.43" width="16.78" height="13.77" fill="url(#p16)"/>
+<rect x="276.87" y="303.43" width="50.33" height="13.77" fill="url(#p16)"/>
 <text x="280.87" y="276.12" stroke="#0d1117" stroke-width="3" paint-order="stroke">xmem</text>
 </g>
-<g><title>AcpHal.dll: 9/9 (100%)</title>
-<rect x="276.87" y="319.19" width="50.33" height="40.81" fill="url(#p17)"/>
+<g><title>AcpHal.dll: 8/9 (88.89%), 1 in part: ApuCreateHeap</title>
+<rect x="276.87" y="319.19" width="50.33" height="27.2" fill="url(#p17)"/>
+<rect x="276.87" y="346.4" width="33.55" height="13.6" fill="url(#p17)"/>
+<rect x="310.42" y="346.4" width="16.78" height="13.6" fill="url(#p18)"/>
 <text x="280.87" y="333.19" stroke="#0d1117" stroke-width="3" paint-order="stroke">AcpHal</text>
 </g>
 <g><title>api-ms-win-crt-time-l1-1-0.dll: 9/9 (100%)</title>
-<rect x="329.2" y="147.97" width="45.27" height="45.39" fill="url(#p18)"/>
+<rect x="329.2" y="147.97" width="45.27" height="45.39" fill="url(#p19)"/>
 <text x="333.2" y="161.97" stroke="#0d1117" stroke-width="3" paint-order="stroke">crt-ti…</text>
 </g>
 <g><title>api-ms-win-core-libraryloader-l1-2-0.dll: 8/8 (100%)</title>
-<rect x="376.46" y="147.97" width="40.01" height="30.26" fill="url(#p19)"/>
-<rect x="376.46" y="178.23" width="26.68" height="15.13" fill="url(#p19)"/>
+<rect x="376.46" y="147.97" width="40.01" height="30.26" fill="url(#p20)"/>
+<rect x="376.46" y="178.23" width="26.68" height="15.13" fill="url(#p20)"/>
 </g>
 <g><title>api-ms-win-core-com-l1-1-0.dll: 7/7 (100%)</title>
-<rect x="418.48" y="147.97" width="34.76" height="34.04" fill="url(#p20)"/>
-<rect x="418.48" y="182.01" width="17.38" height="11.35" fill="url(#p20)"/>
+<rect x="418.48" y="147.97" width="34.76" height="34.04" fill="url(#p21)"/>
+<rect x="418.48" y="182.01" width="17.38" height="11.35" fill="url(#p21)"/>
 </g>
 <g><title>XboxBvhBuilder.dll: 7/7 (100%)</title>
-<rect x="455.24" y="147.97" width="34.76" height="34.04" fill="url(#p21)"/>
-<rect x="455.24" y="182.01" width="17.38" height="11.35" fill="url(#p21)"/>
+<rect x="455.24" y="147.97" width="34.76" height="34.04" fill="url(#p22)"/>
+<rect x="455.24" y="182.01" width="17.38" height="11.35" fill="url(#p22)"/>
 </g>
 <g><title>api-ms-win-core-sysinfo-l1-1-0.dll: 6/6 (100%)</title>
-<rect x="329.2" y="195.36" width="42.4" height="31.63" fill="url(#p22)"/>
+<rect x="329.2" y="195.36" width="42.4" height="31.63" fill="url(#p23)"/>
 </g>
 <g><title>MFPlat.DLL: 6/6 (100%)</title>
-<rect x="373.6" y="195.36" width="42.4" height="31.63" fill="url(#p23)"/>
+<rect x="373.6" y="195.36" width="42.4" height="31.63" fill="url(#p24)"/>
 </g>
 <g><title>api-ms-win-crt-heap-l1-1-0.dll: 5/5 (100%)</title>
-<rect x="418" y="195.36" width="35" height="21.09" fill="url(#p24)"/>
-<rect x="418" y="216.45" width="17.5" height="10.54" fill="url(#p24)"/>
+<rect x="418" y="195.36" width="35" height="21.09" fill="url(#p25)"/>
+<rect x="418" y="216.45" width="17.5" height="10.54" fill="url(#p25)"/>
 </g>
 <g><title>chad.dll: 5/5 (100%)</title>
-<rect x="455" y="195.36" width="35" height="21.09" fill="url(#p25)"/>
-<rect x="455" y="216.45" width="17.5" height="10.54" fill="url(#p25)"/>
+<rect x="455" y="195.36" width="35" height="21.09" fill="url(#p26)"/>
+<rect x="455" y="216.45" width="17.5" height="10.54" fill="url(#p26)"/>
 <text x="459" y="209.36" stroke="#0d1117" stroke-width="3" paint-order="stroke">chad</text>
 </g>
-<g><title>xapu.dll: 4/5 (80%), 1 in part: XApuConnect</title>
-<rect x="329.2" y="229" width="29.81" height="24.75" fill="url(#p26)"/>
+<g><title>xapu.dll: 5/5 (100%)</title>
+<rect x="329.2" y="229" width="29.81" height="24.75" fill="url(#p27)"/>
 <rect x="329.2" y="253.74" width="14.91" height="12.37" fill="url(#p27)"/>
 </g>
 <g><title>amd_fidelityfx_loader_xbox.dll: 4/4 (100%)</title>
@@ -201,73 +202,72 @@
 <g><title>ext-ms-win-rtcore-ntuser-message-ansi-l1-1-0.dll: 2/2 (100%)</title>
 <rect x="411.02" y="322.04" width="22.92" height="17.98" fill="url(#p51)"/>
 </g>
-<g><title>xg_xs.dll: 1/2 (50%), 1 in part: XGSuggestSwizzleMode</title>
-<rect x="411.02" y="342.02" width="11.46" height="17.98" fill="url(#p52)"/>
-<rect x="422.48" y="342.02" width="11.46" height="17.98" fill="url(#p53)"/>
+<g><title>xg_xs.dll: 2/2 (100%)</title>
+<rect x="411.02" y="342.02" width="22.92" height="17.98" fill="url(#p52)"/>
 </g>
 <g><title>api-ms-win-core-file-l2-1-0.dll: 1/1 (100%)</title>
-<rect x="435.94" y="282.09" width="12.02" height="15.76" fill="url(#p54)"/>
+<rect x="435.94" y="282.09" width="12.02" height="15.76" fill="url(#p53)"/>
 </g>
 <g><title>api-ms-win-core-handle-l1-1-0.dll: 1/1 (100%)</title>
-<rect x="449.95" y="282.09" width="12.02" height="15.76" fill="url(#p55)"/>
+<rect x="449.95" y="282.09" width="12.02" height="15.76" fill="url(#p54)"/>
 </g>
 <g><title>api-ms-win-core-heap-l2-1-0.dll: 1/1 (100%)</title>
-<rect x="463.97" y="282.09" width="12.02" height="15.76" fill="url(#p56)"/>
+<rect x="463.97" y="282.09" width="12.02" height="15.76" fill="url(#p55)"/>
 </g>
 <g><title>api-ms-win-core-interlocked-l1-1-0.dll: 1/1 (100%)</title>
-<rect x="477.98" y="282.09" width="12.02" height="15.76" fill="url(#p57)"/>
+<rect x="477.98" y="282.09" width="12.02" height="15.76" fill="url(#p56)"/>
 </g>
 <g><title>api-ms-win-core-libraryloader-l1-2-1.dll: 1/1 (100%)</title>
-<rect x="435.94" y="299.84" width="12.02" height="15.76" fill="url(#p58)"/>
+<rect x="435.94" y="299.84" width="12.02" height="15.76" fill="url(#p57)"/>
 </g>
 <g><title>api-ms-win-core-localization-l1-2-3.dll: 1/1 (100%)</title>
-<rect x="449.95" y="299.84" width="12.02" height="15.76" fill="url(#p59)"/>
+<rect x="449.95" y="299.84" width="12.02" height="15.76" fill="url(#p58)"/>
 </g>
 <g><title>api-ms-win-core-processenvironment-l1-1-0.dll: 1/1 (100%)</title>
-<rect x="463.97" y="299.84" width="12.02" height="15.76" fill="url(#p60)"/>
+<rect x="463.97" y="299.84" width="12.02" height="15.76" fill="url(#p59)"/>
 </g>
 <g><title>api-ms-win-core-processthreads-l1-1-2.dll: 1/1 (100%)</title>
-<rect x="477.98" y="299.84" width="12.02" height="15.76" fill="url(#p61)"/>
+<rect x="477.98" y="299.84" width="12.02" height="15.76" fill="url(#p60)"/>
 </g>
 <g><title>api-ms-win-core-string-obsolete-l1-1-0.dll: 1/1 (100%)</title>
-<rect x="435.94" y="317.6" width="14.82" height="12.8" fill="url(#p62)"/>
+<rect x="435.94" y="317.6" width="14.82" height="12.8" fill="url(#p61)"/>
 </g>
 <g><title>api-ms-win-core-synch-l1-2-0.dll: 1/1 (100%)</title>
-<rect x="435.94" y="332.4" width="14.82" height="12.8" fill="url(#p63)"/>
+<rect x="435.94" y="332.4" width="14.82" height="12.8" fill="url(#p62)"/>
 </g>
 <g><title>api-ms-win-core-sysinfo-l1-2-0.dll: 1/1 (100%)</title>
-<rect x="435.94" y="347.2" width="14.82" height="12.8" fill="url(#p64)"/>
+<rect x="435.94" y="347.2" width="14.82" height="12.8" fill="url(#p63)"/>
 </g>
 <g><title>api-ms-win-core-windowserrorreporting-l1-1-0.dll: 1/1 (100%)</title>
-<rect x="452.76" y="317.6" width="11.08" height="17.03" fill="url(#p65)"/>
+<rect x="452.76" y="317.6" width="11.08" height="17.03" fill="url(#p64)"/>
 </g>
 <g><title>ext-ms-win-rtcore-ntuser-message-l1-1-0.dll: 1/1 (100%)</title>
-<rect x="465.84" y="317.6" width="11.08" height="17.03" fill="url(#p66)"/>
+<rect x="465.84" y="317.6" width="11.08" height="17.03" fill="url(#p65)"/>
 </g>
 <g><title>ext-ms-win-rtcore-ntuser-window-l1-1-0.dll: 1/1 (100%)</title>
-<rect x="478.92" y="317.6" width="11.08" height="17.03" fill="url(#p67)"/>
+<rect x="478.92" y="317.6" width="11.08" height="17.03" fill="url(#p66)"/>
 </g>
 <g><title>GameInput.dll: 1/1 (100%)</title>
-<rect x="452.76" y="336.63" width="17.62" height="10.68" fill="url(#p68)"/>
+<rect x="452.76" y="336.63" width="17.62" height="10.68" fill="url(#p67)"/>
 </g>
 <g><title>MFReadWrite.dll: 1/1 (100%)</title>
-<rect x="452.76" y="349.32" width="17.62" height="10.68" fill="url(#p69)"/>
+<rect x="452.76" y="349.32" width="17.62" height="10.68" fill="url(#p68)"/>
 </g>
 <g><title>VCRUNTIME140_1.dll: 1/1 (100%)</title>
-<rect x="472.38" y="336.63" width="17.62" height="10.68" fill="url(#p70)"/>
+<rect x="472.38" y="336.63" width="17.62" height="10.68" fill="url(#p69)"/>
 </g>
 <g><title>XCRDAPI.dll: 1/1 (100%)</title>
-<rect x="472.38" y="349.32" width="17.62" height="10.68" fill="url(#p71)"/>
+<rect x="472.38" y="349.32" width="17.62" height="10.68" fill="url(#p70)"/>
 </g>
-<text x="509" y="51" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Shader programs validated: 100% (25694/25694)</text>
+<text x="509" y="51" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Shader programs validated: 99.72% (25623/25694)</text>
 <text x="996" y="51" font-size="11" fill="#8b949e" text-anchor="end">1 square = 10</text>
 <g><title>Shader programs pass Microsoft's validator, vertex and pixel: 14247/14247 (100%)</title>
-<rect x="510" y="62" width="268.04" height="290.55" fill="url(#p72)"/>
-<rect x="510" y="352.55" width="156.35" height="7.45" fill="url(#p72)"/>
+<rect x="510" y="62" width="268.04" height="290.55" fill="url(#p71)"/>
+<rect x="510" y="352.55" width="156.35" height="7.45" fill="url(#p71)"/>
 <text x="514" y="76" stroke="#0d1117" stroke-width="3" paint-order="stroke">vertex and pixel</text>
 </g>
-<g><title>Shader programs pass Microsoft's validator, mesh: 8765/8765 (100%)</title>
-<rect x="780.04" y="62" width="214.96" height="220.37" fill="url(#p73)"/>
+<g><title>Shader programs pass Microsoft's validator, mesh: 8694/8765 (99.19%)</title>
+<rect x="780.04" y="62" width="214.96" height="220.37" fill="url(#p72)"/>
 <rect x="780.04" y="282.37" width="51.89" height="7.35" fill="url(#p73)"/>
 <text x="784.04" y="76" stroke="#0d1117" stroke-width="3" paint-order="stroke">mesh</text>
 </g>
@@ -292,40 +292,40 @@
 <rect x="510" y="520.4" width="355.67" height="29.6" fill="url(#p79)"/>
 <text x="514" y="416" stroke="#0d1117" stroke-width="3" paint-order="stroke">decals, spatter, fire</text>
 </g>
-<text x="4" y="581" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Tests passed*: 100% (1351/1351)</text>
+<text x="4" y="581" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Tests passed*: 100% (1357/1357)</text>
 <g><title>Runtime tests, nonbigr-gpu: 514/514 (100%)</title>
-<rect x="5" y="592" width="183.28" height="219.23" fill="url(#p80)"/>
-<rect x="5" y="811.23" width="128.3" height="8.77" fill="url(#p80)"/>
+<rect x="5" y="592" width="182.46" height="219.23" fill="url(#p80)"/>
+<rect x="5" y="811.23" width="127.72" height="8.77" fill="url(#p80)"/>
 <text x="9" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">nonbigr-gpu</text>
 </g>
-<g><title>Runtime tests, nonbigr-hle: 324/324 (100%)</title>
-<rect x="190.28" y="592" width="114.79" height="218.88" fill="url(#p81)"/>
-<rect x="190.28" y="810.88" width="105.96" height="9.12" fill="url(#p81)"/>
-<text x="194.28" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">nonbigr-hle</text>
+<g><title>Runtime tests, nonbigr-hle: 328/328 (100%)</title>
+<rect x="189.46" y="592" width="115.71" height="219.23" fill="url(#p81)"/>
+<rect x="189.46" y="811.23" width="26.7" height="8.77" fill="url(#p81)"/>
+<text x="193.46" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">nonbigr-hle</text>
 </g>
 <g><title>Runtime tests, nonbigr-runtime: 94/94 (100%)</title>
-<rect x="307.08" y="592" width="108.02" height="60.23" fill="url(#p82)"/>
-<rect x="307.08" y="652.23" width="90.01" height="8.6" fill="url(#p82)"/>
-<text x="311.08" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">nonbigr-runtime</text>
+<rect x="307.18" y="592" width="107.96" height="59.99" fill="url(#p82)"/>
+<rect x="307.18" y="651.99" width="89.97" height="8.57" fill="url(#p82)"/>
+<text x="311.18" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">nonbigr-runtime</text>
 </g>
 <g><title>Runtime tests, nonbigr-game: 64/64 (100%)</title>
-<rect x="417.09" y="592" width="72.91" height="68.84" fill="url(#p83)"/>
-<text x="421.09" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">nonbigr-ga…</text>
+<rect x="417.13" y="592" width="72.87" height="68.56" fill="url(#p83)"/>
+<text x="421.13" y="606" stroke="#0d1117" stroke-width="3" paint-order="stroke">nonbigr-ga…</text>
 </g>
-<g><title>Runtime tests, nonbigr-shader: 95/95 (100%)</title>
-<rect x="307.08" y="662.84" width="115.73" height="56.79" fill="url(#p84)"/>
-<rect x="307.08" y="719.63" width="35.61" height="8.11" fill="url(#p84)"/>
-<text x="311.08" y="676.84" stroke="#0d1117" stroke-width="3" paint-order="stroke">nonbigr-shader</text>
+<g><title>Runtime tests, nonbigr-shader: 97/97 (100%)</title>
+<rect x="307.18" y="662.56" width="116.04" height="57.6" fill="url(#p84)"/>
+<rect x="307.18" y="720.16" width="53.56" height="8.23" fill="url(#p84)"/>
+<text x="311.18" y="676.56" stroke="#0d1117" stroke-width="3" paint-order="stroke">nonbigr-shader</text>
 </g>
 <g><title>Runtime tests, other crates: 131/131 (100%)</title>
-<rect x="307.08" y="729.74" width="115.73" height="82.05" fill="url(#p85)"/>
-<rect x="307.08" y="811.79" width="8.9" height="8.21" fill="url(#p85)"/>
-<text x="311.08" y="743.74" stroke="#0d1117" stroke-width="3" paint-order="stroke">other crates</text>
+<rect x="307.18" y="730.39" width="116.04" height="81.46" fill="url(#p85)"/>
+<rect x="307.18" y="811.85" width="8.93" height="8.15" fill="url(#p85)"/>
+<text x="311.18" y="744.39" stroke="#0d1117" stroke-width="3" paint-order="stroke">other crates</text>
 </g>
 <g><title>Tool tests: 129/129 (100%)</title>
-<rect x="424.8" y="662.84" width="65.2" height="148.89" fill="url(#p86)"/>
-<rect x="424.8" y="811.73" width="27.94" height="8.27" fill="url(#p86)"/>
-<text x="428.8" y="676.84" stroke="#0d1117" stroke-width="3" paint-order="stroke">Tool tests</text>
+<rect x="425.22" y="662.56" width="64.78" height="149.15" fill="url(#p86)"/>
+<rect x="425.22" y="811.71" width="27.76" height="8.29" fill="url(#p86)"/>
+<text x="429.22" y="676.56" stroke="#0d1117" stroke-width="3" paint-order="stroke">Tool tests</text>
 </g>
 <text x="509" y="581" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Pipelines made ahead: 100% (88516/88516)</text>
 <text x="996" y="581" font-size="11" fill="#8b949e" text-anchor="end">1 square = 25</text>
@@ -426,18 +426,15 @@
 <text x="491" y="1055" fill="#c9d1d9" text-anchor="end">5/5 done</text>
 </g>
 <text x="509" y="851" font-size="16" stroke="#0d1117" stroke-width="3" paint-order="stroke">Still needed</text>
-<text x="509" y="873" font-size="13">Imports bound in part (3)</text>
-<g><title>xapu.dll: XApuConnect (HLE (partial)): E_NOTIMPL on unknown processing kinds</title>
-<text x="517" y="891" font-size="11">xapu</text>
-<text x="609" y="891" font-size="11" font-family="Consolas,Menlo,monospace">XApuConnect</text>
+<text x="509" y="873" font-size="13">Imports bound in part (4)</text>
+<g><title>xmem.dll: XMemAllocDefault (HLE (partial)): blocks come from the host heap, above 2^40 where the console's lie below; no ray-tracing structure is seen built in this memory; XMemGetWorkingSetStatistics (HLE (partial)): fills every field whatever the flags; use is not split by bandwidth class (GPU-optimal use reads 0); XMemVirtualAlloc (HLE (partial)): committing part of a 64 KiB-page reservation later would fail (the title's 23 calls never do)</title>
+<text x="517" y="891" font-size="11">xmem</text>
+<text x="609" y="891" font-size="11" font-family="Consolas,Menlo,monospace">XMemAllocDefault XMemGetWorkingSetStatistics</text>
+<text x="609" y="906" font-size="11" font-family="Consolas,Menlo,monospace">XMemVirtualAlloc</text>
 </g>
-<g><title>xg_xs.dll: XGSuggestSwizzleMode (HLE (partial)): E_NOTIMPL / E_INVALIDARG on layouts it does not model</title>
-<text x="517" y="906" font-size="11">xg_xs</text>
-<text x="609" y="906" font-size="11" font-family="Consolas,Menlo,monospace">XGSuggestSwizzleMode</text>
-</g>
-<g><title>xmem.dll: XMemGetWorkingSetStatistics (HLE (partial)): fills every field whatever the flags; no split by bandwidth class (source comment &quot;shortcut&quot;)</title>
-<text x="517" y="921" font-size="11">xmem</text>
-<text x="609" y="921" font-size="11" font-family="Consolas,Menlo,monospace">XMemGetWorkingSetStatistics</text>
+<g><title>AcpHal.dll: ApuCreateHeap (HLE (partial)): the heap's two sizes are not enforced as limits (its blocks are allocated one by one)</title>
+<text x="517" y="921" font-size="11">AcpHal</text>
+<text x="609" y="921" font-size="11" font-family="Consolas,Menlo,monospace">ApuCreateHeap</text>
 </g>
 <text x="509" y="944" font-size="13">Not counted on this map</text>
 <text x="517" y="962" font-size="11">GDK</text>

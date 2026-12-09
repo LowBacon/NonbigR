@@ -8,12 +8,12 @@ Counted from [progress.json](progress.json) (updated 2026-12-09) and the import 
 
 ## Playable build
 
-**90.31%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
+**90.27%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
 
 | Area | Weight | Measured or step | % | Goal | |
 |---|---:|---|---:|---:|---|
 | World frame rate (goal 30 fps) | 30 | 24.8 of 30 | 82.67% | 100% | `█████████████████░░░` |
-| Shader programs pass Microsoft's validator | 12 | 25694 of 25694 | 100% | 100% | `████████████████████` |
+| Shader programs pass Microsoft's validator | 12 | 25623 of 25694 | 99.72% | 100% | `████████████████████` |
 | Black or late textures | 6 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | GPU failure: host command list did not close (0x80070057) | 8 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | GPU device removed mid-game (0x887A0005) | 6 | 5 of 5: done | 100% | 100% | `████████████████████` |
@@ -24,15 +24,15 @@ Counted from [progress.json](progress.json) (updated 2026-12-09) and the import 
 | Characters' heads | 4 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Hardware ray tracing (DXR 1.1) | 4 | 4 of 5: seen in game | 80% | 100% | `████████████████░░░░` |
 | Character effects (decals, spatter, fire) | 3 | 50 of 71 | 70.42% | 100% | `██████████████░░░░░░` |
-| Runtime tests | 3 | 1222 of 1222 | 100% | 100% | `████████████████████` |
+| Runtime tests | 3 | 1228 of 1228 | 100% | 100% | `████████████████████` |
 | Mouth animation | 3 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | F1 settings kept across restarts | 2 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Tool tests | 2 | 129 of 129 | 100% | 100% | `████████████████████` |
-| **Weighted** | **102** | | **90.31%** | 100% | `██████████████████░░` |
+| **Weighted** | **102** | | **90.27%** | 100% | `██████████████████░░` |
 
 ## Game imports
 
-587 imports of `game_scarlett_master.exe` in 68 modules, from the per-function table of [COMPATIBILITY.md](COMPATIBILITY.md): **584 bound in full** (HLE, HLE wrapper, host, title DLL, title -> HLE), **3 in part** (partial HLE or a constant stub), **0 unresolved**. Calls the title finds at run time (GDK through `xgameruntime.dll`), D3D12.X methods and the title DLLs' own imports are not in this count; see COMPATIBILITY.md.
+587 imports of `game_scarlett_master.exe` in 68 modules, from the per-function table of [COMPATIBILITY.md](COMPATIBILITY.md): **583 bound in full** (HLE, HLE wrapper, host, title DLL, title -> HLE), **4 in part** (partial HLE or a constant stub), **0 unresolved**. Calls the title finds at run time (GDK through `xgameruntime.dll`), D3D12.X methods and the title DLLs' own imports are not in this count; see COMPATIBILITY.md.
 
 | Module | Imported | In full | In part | Unresolved | % | |
 |---|---:|---:|---:|---:|---:|---|
@@ -50,8 +50,8 @@ Counted from [progress.json](progress.json) (updated 2026-12-09) and the import 
 | `WINHTTP.dll` | 15 | 15 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-processthreads-l1-1-0.dll` | 12 | 12 | - | - | 100% | `████████████████████` |
 | `api-ms-win-crt-convert-l1-1-0.dll` | 12 | 12 | - | - | 100% | `████████████████████` |
-| `xmem.dll` | 12 | 11 | 1 | - | 91.67% | `██████████████████▒▒` |
-| `AcpHal.dll` | 9 | 9 | - | - | 100% | `████████████████████` |
+| `xmem.dll` | 12 | 9 | 3 | - | 75% | `███████████████▒▒▒▒▒` |
+| `AcpHal.dll` | 9 | 8 | 1 | - | 88.89% | `██████████████████▒▒` |
 | `api-ms-win-crt-time-l1-1-0.dll` | 9 | 9 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-libraryloader-l1-2-0.dll` | 8 | 8 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-com-l1-1-0.dll` | 7 | 7 | - | - | 100% | `████████████████████` |
@@ -60,7 +60,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-09) and the import 
 | `MFPlat.DLL` | 6 | 6 | - | - | 100% | `████████████████████` |
 | `api-ms-win-crt-heap-l1-1-0.dll` | 5 | 5 | - | - | 100% | `████████████████████` |
 | `chad.dll` | 5 | 5 | - | - | 100% | `████████████████████` |
-| `xapu.dll` | 5 | 4 | 1 | - | 80% | `████████████████▒▒▒▒` |
+| `xapu.dll` | 5 | 5 | - | - | 100% | `████████████████████` |
 | `amd_fidelityfx_loader_xbox.dll` | 4 | 4 | - | - | 100% | `████████████████████` |
 | `api-ms-win-crt-filesystem-l1-1-0.dll` | 4 | 4 | - | - | 100% | `████████████████████` |
 | `api-ms-win-crt-utility-l1-1-0.dll` | 4 | 4 | - | - | 100% | `████████████████████` |
@@ -85,7 +85,7 @@ Counted from [progress.json](progress.json) (updated 2026-12-09) and the import 
 | `api-ms-win-core-timezone-l1-1-0.dll` | 2 | 2 | - | - | 100% | `████████████████████` |
 | `api-ms-win-crt-locale-l1-1-0.dll` | 2 | 2 | - | - | 100% | `████████████████████` |
 | `ext-ms-win-rtcore-ntuser-message-ansi-l1-1-0.dll` | 2 | 2 | - | - | 100% | `████████████████████` |
-| `xg_xs.dll` | 2 | 1 | 1 | - | 50% | `██████████▒▒▒▒▒▒▒▒▒▒` |
+| `xg_xs.dll` | 2 | 2 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-file-l2-1-0.dll` | 1 | 1 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-handle-l1-1-0.dll` | 1 | 1 | - | - | 100% | `████████████████████` |
 | `api-ms-win-core-heap-l2-1-0.dll` | 1 | 1 | - | - | 100% | `████████████████████` |
@@ -104,27 +104,28 @@ Counted from [progress.json](progress.json) (updated 2026-12-09) and the import 
 | `MFReadWrite.dll` | 1 | 1 | - | - | 100% | `████████████████████` |
 | `VCRUNTIME140_1.dll` | 1 | 1 | - | - | 100% | `████████████████████` |
 | `XCRDAPI.dll` | 1 | 1 | - | - | 100% | `████████████████████` |
-| **total** | **587** | **584** | **3** | **0** | **99.49%** | `████████████████████` |
+| **total** | **587** | **583** | **4** | **0** | **99.32%** | `████████████████████` |
 
 Bound in part:
 
 | Module | Function | Status | Note |
 |---|---|---|---|
-| `xmem.dll` | `XMemGetWorkingSetStatistics` | HLE (partial) | fills every field whatever the flags; no split by bandwidth class (source comment "shortcut") |
-| `xapu.dll` | `XApuConnect` | HLE (partial) | E_NOTIMPL on unknown processing kinds |
-| `xg_xs.dll` | `XGSuggestSwizzleMode` | HLE (partial) | E_NOTIMPL / E_INVALIDARG on layouts it does not model |
+| `xmem.dll` | `XMemAllocDefault` | HLE (partial) | blocks come from the host heap, above 2^40 where the console's lie below; no ray-tracing structure is seen built in this memory |
+| `xmem.dll` | `XMemGetWorkingSetStatistics` | HLE (partial) | fills every field whatever the flags; use is not split by bandwidth class (GPU-optimal use reads 0) |
+| `xmem.dll` | `XMemVirtualAlloc` | HLE (partial) | committing part of a 64 KiB-page reservation later would fail (the title's 23 calls never do) |
+| `AcpHal.dll` | `ApuCreateHeap` | HLE (partial) | the heap's two sizes are not enforced as limits (its blocks are allocated one by one) |
 
 ## Shader programs validated
 
-**100%** (25694 of 25694 programs).
+**99.72%** (25623 of 25694 programs).
 
 | Part | Done | Of | % | |
 |---|---:|---:|---:|---|
 | vertex and pixel | 14247 | 14247 | 100% | `████████████████████` |
-| mesh | 8765 | 8765 | 100% | `████████████████████` |
+| mesh | 8694 | 8765 | 99.19% | `████████████████████` |
 | compute | 2682 | 2682 | 100% | `████████████████████` |
 
-*Shader programs pass Microsoft's validator:* Offline census with mesh linking (2026-12-01): 25,694 of 25,694 programs emitted and validated by dxil.dll (vertex/pixel 14,247, compute 2,682, mesh 8,765). The last one, the adaptive shadow tracer CS_TraceShadowRays_FullAdaptive, was fixed in the translator (a lane mask joined with a number); validated offline, not yet seen in game.
+*Shader programs pass Microsoft's validator:* translate --validate of the title's shaders.rpf by NonbigR's runtime 0762adb (2026-12-09, as for this PC's card: NONBIGR_HOST_MAX_WAVE=32, the wave size the runtime takes from an NVIDIA card; Microsoft's dxil.dll 10.0.26100): 25,623 of 25,694 programs validated alone (vertex and pixel 14,247 of 14,247; compute 2,682 of 2,682, 5 of them by our own replacement code; mesh 8,694 of 8,765). The 71 left are the character effect mesh programs (ped decals, spatter, fire): their outputs pass D3D12's 32 KiB even at the lane count (66 values a vertex for 128 vertices, 33,792 bytes), and only a pixel shader's inputs say which could go; drivers take them (all pipelines the game asked for were made). Earlier figure: 25,694 of 25,694 on the previous runtime (VIctory-NVIDIA, with mesh linking, 2026-12-01); on this runtime's c64912d the same check gave 25,538, before two signature fixes (entries ordered as the validator writes them, 78 programs; one interpolation mode per packed row, 3) and before the wave size was given (2 water programs).
 
 ## World frame rate
 
@@ -136,23 +137,23 @@ Bound in part:
 
 **70.42%** (50 of 71 programs).
 
-*Character effects (decals, spatter, fire):* Programs whose real pairs (85, recorded in play) link, validate and make pipelines; 21 never met in recorded sessions. Checked again 2026-12-07 against the preload's whole record (76,595 pipelines, cache-nvidia4): the same 50 of the 71 linked mesh programs are in it and the other 21 are not, so they move only when a game session draws them. Checked again 2026-12-08 against the play folder's record of every pipeline the game has created (created-pipelines.bin; 88,663 pipelines listed from it at the next start): the same 50, none of the other 21.
+*Character effects (decals, spatter, fire):* Of the 71 character effect mesh programs (ped decals, spatter, fire), 50 are ones the game creates pipelines with, and those were made in play; the other 21 never appear. Checked again 2026-12-09 against the play folder's record after a 40-minute session across the map (created-shaders.bin, 6,685 mesh programs, read by translate --list): the same 50, none of the other 21. The title creates its whole set while it loads, so the 21 are not drawn by this build. On the current runtime all 71 translate; Microsoft's validator refuses them alone for D3D12's 32 KiB mesh output (see Shader programs), drivers take them. Earlier: checked 2026-12-07 against the preload's record (76,595 pipelines) and 2026-12-08 against created-pipelines.bin (88,663).
 
 ## Tests passed
 
-**100%** (1351 of 1351 tests).
+**100%** (1357 of 1357 tests).
 
 | Part | Done | Of | % | |
 |---|---:|---:|---:|---|
 | nonbigr-gpu | 514 | 514 | 100% | `████████████████████` |
-| nonbigr-hle | 324 | 324 | 100% | `████████████████████` |
+| nonbigr-hle | 328 | 328 | 100% | `████████████████████` |
 | nonbigr-runtime | 94 | 94 | 100% | `████████████████████` |
 | nonbigr-game | 64 | 64 | 100% | `████████████████████` |
-| nonbigr-shader | 95 | 95 | 100% | `████████████████████` |
+| nonbigr-shader | 97 | 97 | 100% | `████████████████████` |
 | other crates | 131 | 131 | 100% | `████████████████████` |
 | Tool tests | 129 | 129 | 100% | `████████████████████` |
 
-*Runtime tests:* cargo test --release --workspace (2026-12-09) on NonbigR's runtime c64912d (upstream base 06c7b85, 94 commits on it, most of them other projects' work taken with their authors, named in THIRD-PARTY-NOTICES.txt): 1222 passed, 0 failed (nonbigr-gpu 514, nonbigr-hle 324, nonbigr-runtime 94, nonbigr-shader 95, nonbigr-game 64, other crates 131: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, idle LDS reads 2, sources 2, SSR pre-passes 1, tiled shadows 1). Ignored by design: 56 (GPU benchmarks and machine-specific checks).
+*Runtime tests:* cargo test --release --workspace (2026-12-09) on NonbigR's runtime 0762adb (upstream base 06c7b85, 98 commits on it, most of them other projects' work taken with their authors, named in THIRD-PARTY-NOTICES.txt): 1228 passed, 0 failed (nonbigr-gpu 514, nonbigr-hle 328, nonbigr-runtime 94, nonbigr-shader 97, nonbigr-game 64, other crates 131: formats 53, core 32, loader 22, pe 10, pipeline 5, shader sources 3, idle LDS reads 2, sources 2, SSR pre-passes 1, tiled shadows 1). Ignored by design: 56 (GPU benchmarks and machine-specific checks).
 
 *Tool tests:* 2026-12-07: cargo test -p nonbigr-launcher 90 passed; cargo test -p nonbigr-gfxdiag 13 passed (WARP); cargo test -p nonbigr-texture 14 passed; python tools/test_package_zip.py 12 passed. 0 failed.
 

@@ -53,11 +53,12 @@ MISSING = ('unresolved',)
 STEP_NAMES = ['found', 'cause known', 'fixed and waiting for a game test', 'seen in game', 'done']
 
 # Splits progress.json has no field for (its schema is fixed: the launcher reads it). Each must add
-# up to its area's total and appear in its evidence, or the area is drawn as one block.
+# up to its area's done and total and appear in its evidence, or the area is drawn as one block. A part
+# is (label, n) when all n are done, else (label, done, total).
 SPLITS = {
-    'Shader programs': [('vertex and pixel', 14247), ('mesh', 8765), ('compute', 2682)],
-    'Runtime tests': [('nonbigr-gpu', 514), ('nonbigr-hle', 324), ('nonbigr-runtime', 94),
-                      ('nonbigr-game', 64), ('nonbigr-shader', 95), ('other crates', 131)],
+    'Shader programs': [('vertex and pixel', 14247), ('mesh', 8694, 8765), ('compute', 2682)],
+    'Runtime tests': [('nonbigr-gpu', 514), ('nonbigr-hle', 328), ('nonbigr-runtime', 94),
+                      ('nonbigr-game', 64), ('nonbigr-shader', 97), ('other crates', 131)],
 }
 
 # The map's groups of measured areas: title, area name prefixes, what one item is.
@@ -197,13 +198,15 @@ def blocks_of(area, prefix):
     if not split:
         return whole
     ev = area.get('evidence', '')
-    ok = (sum(n for _, n in split) == area['total'] and area['done'] == area['total']
-          and all(f'{n:,}' in ev or str(n) in ev for _, n in split))
+    parts = [(p[0], p[1], p[-1]) for p in split]
+    said = lambda n: f'{n:,}' in ev or str(n) in ev
+    ok = (sum(t for _, _, t in parts) == area['total'] and sum(n for _, n, _ in parts) == area['done']
+          and all(said(n) and said(t) for _, n, t in parts))
     if not ok:
         print(f'warning: the split of {area["name"]!r} no longer matches progress.json; '
               'drawn as one block', file=sys.stderr)
         return whole
-    return [(label, n, n, f'{area["name"]}, {label}') for label, n in split]
+    return [(label, n, t, f'{area["name"]}, {label}') for label, n, t in parts]
 
 
 def sections(progress):

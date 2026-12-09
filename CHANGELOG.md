@@ -3,6 +3,16 @@
 
 ## Unreleased
 
+- **Runtime `0762adb`: shaders and imports checked again on the current runtime** (1228 of 1228 tests pass;
+  **not yet seen in game**). Every vertex, pixel and compute shader of the game now passes Microsoft's
+  validator on its own: 81 programs (water, character effects, foliage, mirror reflections) had their
+  input and output tables written in a different order from the validator's, or packed two interpolation
+  modes in one row. 25,623 of 25,694 in all; the 71 left are character effect mesh programs over D3D12's
+  32 KiB mesh output, which the drivers take. The board's earlier 100 % was the previous runtime's figure.
+  The game's crash reporter gets the one `rpcrt4.dll` function it asks for (`UuidCreate`) instead of a
+  refusal. Imports audited against this runtime: 587 of 587 bound, 0 missing, matching its own bind
+  report; 583 in full and 4 in part (memory and audio functions whose source says what it simplifies;
+  `XApuConnect` and `XGSuggestSwizzleMode` are complete now).
 - **Runtime `c64912d`: picture fixes** (1222 of 1222 tests pass; **not yet seen in game**): **Object detail
   distance now works** (it never reached the game: the option's key was renamed upstream and the code
   still looked for the old one), tiled cascade shadow flags, local-shadow denoising, water culling reading

@@ -31216,6 +31216,34 @@ index 004299d..ff68326 100644
  
  [lints]
  workspace = true
+diff --git a/crates/nonbigr-hle/examples/registry_dump.rs b/crates/nonbigr-hle/examples/registry_dump.rs
+new file mode 100644
+index 0000000..93adaf5
+--- /dev/null
++++ b/crates/nonbigr-hle/examples/registry_dump.rs
+@@ -0,0 +1,22 @@
++//! Prints the HLE registry and the host allow-list as tab-separated lines, for the
++//! import audit (`docs/COMPATIBILITY.md` in the NonbigR repository):
++//!
++//! ```text
++//! export  <module>  <dll patterns, comma-separated>  <export name>
++//! host    <allow-list pattern>
++//! ```
++//!
++//! `cargo run --release -p nonbigr-hle --example registry_dump`. Reads nothing and
++//! starts nothing: it lists the tables the resolver goes by.
++
++fn main() {
++    for module in nonbigr_hle::registry() {
++        let dlls = module.dlls.join(",");
++        for export in &module.exports {
++            println!("export\t{}\t{}\t{}", module.name, dlls, export.name);
++        }
++    }
++    for pattern in &nonbigr_hle::HostPolicy::default().allow {
++        println!("host\t{pattern}");
++    }
++}
 diff --git a/crates/larp-hle/src/firstperson.rs b/crates/nonbigr-hle/src/firstperson.rs
 similarity index 93%
 rename from crates/larp-hle/src/firstperson.rs
@@ -31499,10 +31527,10 @@ index 159625a..24673ef 100644
          assert_eq!(wheel_delta(wparam(-240), true), 240);
          // Up presses the right trigger (in), down the left one (out; in an
 diff --git a/crates/larp-hle/src/modules/apu.rs b/crates/nonbigr-hle/src/modules/apu.rs
-similarity index 79%
+similarity index 78%
 rename from crates/larp-hle/src/modules/apu.rs
 rename to crates/nonbigr-hle/src/modules/apu.rs
-index 1b7ad61..eb98ac5 100644
+index 1b7ad61..25b31c6 100644
 --- a/crates/larp-hle/src/modules/apu.rs
 +++ b/crates/nonbigr-hle/src/modules/apu.rs
 @@ -5,15 +5,21 @@
@@ -31530,6 +31558,24 @@ index 1b7ad61..eb98ac5 100644
  
  use opus_pure::OpusDecoder;
  use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
+@@ -23,7 +29,6 @@ use super::xasync::E_INVALIDARG;
+ use super::xgameruntime::{HRESULT, S_OK};
+ use crate::{HleModule, hle_export};
+ 
+-const E_NOTIMPL: HRESULT = 0x8000_4001_u32 as i32;
+ const E_OUTOFMEMORY: HRESULT = 0x8007_000E_u32 as i32;
+ const QUEUE_FULL: HRESULT = 0x8AC8_1000_u32 as i32;
+ /// No result yet, which titles poll for.
+@@ -33,7 +38,8 @@ const INVALID_STREAM: HRESULT = 0x8AC8_1003_u32 as i32;
+ const ALREADY_ACTIVE: HRESULT = 0x8AC8_1005_u32 as i32;
+ const BAD_PACKET: HRESULT = 0x8AC8_1008_u32 as i32;
+ 
+-/// Processing kinds (`XApuProcessType`).
++/// Processing kinds (`XApuProcessType`): the enum's whole list but `None` (0),
++/// which processes nothing.
+ const DECODE_OPUS: u32 = 1;
+ const DECODE_CONVERT_OPUS: u32 = 2;
+ const CONVERT_PCM: u32 = 3;
 @@ -133,24 +139,173 @@ unsafe impl Send for ApuResult {}
  pub struct Connection {
      memory: *mut u8,
@@ -31711,7 +31757,20 @@ index 1b7ad61..eb98ac5 100644
  }
  
  fn lock(c: &Connection) -> std::sync::MutexGuard<'_, State> {
-@@ -213,18 +368,21 @@ pub extern "system" fn XApuConnect(
+@@ -178,9 +333,10 @@ pub extern "system" fn XApuConnect(
+         (DECODE_OPUS, 0) => {}
+         (DECODE_CONVERT_OPUS | CONVERT_PCM, 256 | 480 | 512 | 960 | 1024) => {}
+         (DECODE_OPUS | DECODE_CONVERT_OPUS | CONVERT_PCM, _) => return E_INVALIDARG,
++        // `None` or a value outside the enum: no processing a stream could ask for.
+         (process, _) => {
+-            tracing::warn!(process, "audio decoder: unknown processing kind");
+-            return E_NOTIMPL;
++            tracing::warn!(process, "audio decoder: no such processing kind");
++            return E_INVALIDARG;
+         }
+     }
+     let Ok(layout) = Layout::from_size_align(input.memory as usize, 16) else {
+@@ -213,18 +369,21 @@ pub extern "system" fn XApuConnect(
      let connection = Box::new(Connection {
          memory,
          layout,
@@ -31739,7 +31798,7 @@ index 1b7ad61..eb98ac5 100644
          }),
      });
      // SAFETY: checked non-null.
-@@ -244,9 +402,19 @@ pub extern "system" fn XApuDisconnect(handle: *mut Connection) -> HRESULT {
+@@ -244,9 +403,19 @@ pub extern "system" fn XApuDisconnect(handle: *mut Connection) -> HRESULT {
      }
      // SAFETY: made by `XApuConnect`; disconnected once.
      let connection = unsafe { Box::from_raw(handle) };
@@ -31761,7 +31820,7 @@ index 1b7ad61..eb98ac5 100644
      }
      // SAFETY: allocated in `XApuConnect` with this layout.
      unsafe { std::alloc::dealloc(connection.memory, connection.layout) };
-@@ -265,85 +433,66 @@ pub extern "system" fn XApuEnqueueCommand(
+@@ -265,85 +434,66 @@ pub extern "system" fn XApuEnqueueCommand(
      let (connection, id) = unsafe { (&*handle, command.read_unaligned()) };
      let mut state = lock(connection);
      let stream = id.stream as usize;
@@ -31891,7 +31950,7 @@ index 1b7ad61..eb98ac5 100644
      }
      S_OK
  }
-@@ -423,7 +572,8 @@ impl Stream {
+@@ -423,7 +573,8 @@ impl Stream {
      /// comes out once there is one (all there is, with `Flush`).
      fn convert(
          &mut self,
@@ -31901,7 +31960,7 @@ index 1b7ad61..eb98ac5 100644
          command: &Process,
          pcm: &mut Vec<f32>,
          result: &mut ApuResult,
-@@ -461,7 +611,7 @@ impl Stream {
+@@ -461,7 +612,7 @@ impl Stream {
                      let chunks = bytes.as_chunks::<4>().0;
                      let count = chunks.len() / channels;
                      converter.input.reserve(count * channels);
@@ -31910,7 +31969,7 @@ index 1b7ad61..eb98ac5 100644
                          for i in 0..count {
                              converter.input.push(f32::from_le_bytes(chunks[i]));
                              converter.input.push(f32::from_le_bytes(chunks[count + i]));
-@@ -480,8 +630,7 @@ impl Stream {
+@@ -480,8 +631,7 @@ impl Stream {
          let used = converter.run(command.target_pitch, command.pitch_ramp);
          let used_here = used.min(total_input_frames);
  
@@ -31920,7 +31979,7 @@ index 1b7ad61..eb98ac5 100644
          let ready = converter.output.len() / channels;
          let flush = command.id.options & FLUSH != 0;
          let mut give = if ready >= chunk { chunk } else if flush { ready } else { 0 };
-@@ -624,10 +773,10 @@ impl Converter {
+@@ -624,10 +774,10 @@ impl Converter {
      }
  }
  
@@ -31933,7 +31992,7 @@ index 1b7ad61..eb98ac5 100644
      use std::collections::BTreeMap;
      use std::time::Instant;
      type Log = (Option<Instant>, BTreeMap<(usize, usize), u64>);
-@@ -636,7 +785,7 @@ fn opus_log(connection: *const Connection, stream: usize, frames: Option<u32>) {
+@@ -636,7 +786,7 @@ fn opus_log(connection: *const Connection, stream: usize, frames: Option<u32>) {
          return;
      };
      let mut log = LOG.lock().unwrap_or_else(|e| e.into_inner());
@@ -31942,7 +32001,7 @@ index 1b7ad61..eb98ac5 100644
      let Some(frames) = frames else {
          log.1.remove(&key);
          return;
-@@ -732,9 +881,13 @@ pub extern "system" fn XApuDequeueResult(handle: *mut Connection, out: *mut ApuR
+@@ -732,9 +882,13 @@ pub extern "system" fn XApuDequeueResult(handle: *mut Connection, out: *mut ApuR
      }
      // SAFETY: a connection from `XApuConnect`.
      let mut state = lock(unsafe { &*handle });
@@ -31957,7 +32016,7 @@ index 1b7ad61..eb98ac5 100644
      let stream = result.id.stream as usize;
      state.queued[stream] -= 1;
      state.dequeued = state.dequeued.wrapping_add(1);
-@@ -753,7 +906,7 @@ pub extern "system" fn XApuGetResultCount(handle: *mut Connection, total: *mut u
+@@ -753,7 +907,7 @@ pub extern "system" fn XApuGetResultCount(handle: *mut Connection, total: *mut u
          // SAFETY: optional out parameter.
          unsafe { total.write(state.dequeued) };
      }
@@ -31966,7 +32025,28 @@ index 1b7ad61..eb98ac5 100644
  }
  
  pub(crate) fn module() -> HleModule {
-@@ -1318,6 +1471,79 @@ mod tests {
+@@ -843,6 +997,20 @@ mod tests {
+         }
+     }
+ 
++    /// `XApuProcessType` is None (0), DecodeOpus, DecodeConvertOpus and ConvertPCM: a
++    /// connection that processes nothing, or a value outside the enum, is refused as an
++    /// invalid argument (there is no kind left to implement).
++    #[test]
++    fn refuses_kinds_outside_the_enum() {
++        for process in [0, 4, 0xffff_ffff] {
++            let input = ConnectInput { process, streams: 1, commands_per_stream: 1, memory: 0x1000, frames_per_output: 0, options: 0 };
++            let mut out = ConnectOutput { memory: std::ptr::null_mut(), result_event: std::ptr::null_mut() };
++            let mut h = std::ptr::null_mut();
++            assert_eq!(XApuConnect(&input, &mut out, &mut h), E_INVALIDARG, "kind {process}");
++            assert!(h.is_null());
++        }
++    }
++
+     /// Float PCM converted at pitch 1 comes out in whole outputs of the
+     /// connection's size, the rest kept; `Flush` gives out what there is.
+     #[test]
+@@ -1318,6 +1486,79 @@ mod tests {
          assert_eq!(scratch.capacity(), cap);
          assert_eq!(scratch.as_ptr(), ptr, "scratch buffer should be reused in place");
      }
@@ -35516,10 +35596,10 @@ similarity index 100%
 rename from crates/larp-hle/src/modules/media.rs
 rename to crates/nonbigr-hle/src/modules/media.rs
 diff --git a/crates/larp-hle/src/modules/mod.rs b/crates/nonbigr-hle/src/modules/mod.rs
-similarity index 85%
+similarity index 84%
 rename from crates/larp-hle/src/modules/mod.rs
 rename to crates/nonbigr-hle/src/modules/mod.rs
-index 5571c22..d063cc3 100644
+index 5571c22..2eb7b29 100644
 --- a/crates/larp-hle/src/modules/mod.rs
 +++ b/crates/nonbigr-hle/src/modules/mod.rs
 @@ -2,7 +2,7 @@
@@ -35531,7 +35611,15 @@ index 5571c22..d063cc3 100644
  //!
  //! Planned areas (driven by census results, not by completeness):
  //! `file` (package paths), `thread` (TLS callbacks for title threads),
-@@ -46,7 +46,7 @@ pub(crate) fn all() -> Vec<HleModule> {
+@@ -22,6 +22,7 @@ pub mod lifecycle;
+ pub mod media;
+ pub mod net;
+ pub mod placement;
++pub mod rpcrt;
+ pub mod speech;
+ pub mod storage;
+ pub mod theme;
+@@ -46,7 +47,7 @@ pub(crate) fn all() -> Vec<HleModule> {
  }
  
  /// The modules; the title's `VirtualFree` is hooked only when it is told its
@@ -35540,7 +35628,15 @@ index 5571c22..d063cc3 100644
  pub(crate) fn all_with(title_memory: bool) -> Vec<HleModule> {
      let mut all = vec![
          kernel::module(),
-@@ -73,17 +73,17 @@ pub(crate) fn all_with(title_memory: bool) -> Vec<HleModule> {
+@@ -63,6 +64,7 @@ pub(crate) fn all_with(title_memory: bool) -> Vec<HleModule> {
+         lifecycle::module(),
+         net::module(),
+         placement::module(),
++        rpcrt::module(),
+         waits::module(),
+         xmem::module(),
+         xsystem::module(),
+@@ -73,17 +75,17 @@ pub(crate) fn all_with(title_memory: bool) -> Vec<HleModule> {
      all
  }
  
@@ -35561,7 +35657,7 @@ index 5571c22..d063cc3 100644
  fn trainer_said(value: Option<&std::ffi::OsStr>) -> bool {
      value
          .and_then(std::ffi::OsStr::to_str)
-@@ -94,7 +94,7 @@ fn trainer_said(value: Option<&std::ffi::OsStr>) -> bool {
+@@ -94,7 +96,7 @@ fn trainer_said(value: Option<&std::ffi::OsStr>) -> bool {
  #[test]
  fn the_trainer_switch_ignores_surrounding_whitespace() {
      use std::ffi::OsStr;
@@ -35652,6 +35748,84 @@ index a775d20..287d828 100644
  fn frame_thread() {
      bind(current_thread(), Side::Layer);
  }
+diff --git a/crates/nonbigr-hle/src/modules/rpcrt.rs b/crates/nonbigr-hle/src/modules/rpcrt.rs
+new file mode 100644
+index 0000000..c62b3c0
+--- /dev/null
++++ b/crates/nonbigr-hle/src/modules/rpcrt.rs
+@@ -0,0 +1,72 @@
++//! `rpcrt4.dll`, as far as the title asks for it: its crash reporter loads the
++//! DLL by name (`LoadLibraryW`) and looks up `UuidCreate` alone, for the ids
++//! of its reports. The rest of the DLL is remote procedure calls, which an
++//! offline console has no use for, so it is not passed through from the host:
++//! the title gets this pseudo module and its one function.
++#![allow(non_snake_case)]
++
++use windows::Win32::System::Com::CoCreateGuid;
++
++use crate::{HleModule, hle_export};
++
++const RPC_S_OK: i32 = 0;
++/// What Windows' `UuidCreate` returns when it has no source for an id.
++const RPC_S_UUID_NO_ADDRESS: i32 = 1739;
++
++/// A new random (version 4) id in the title's 16 bytes, as Windows' own
++/// `UuidCreate` makes it (`CoCreateGuid` is that function behind COM's name).
++pub extern "system" fn UuidCreate(uuid: *mut [u8; 16]) -> i32 {
++    if uuid.is_null() {
++        return RPC_S_UUID_NO_ADDRESS;
++    }
++    // SAFETY: a COM call with no arguments; the result is plain data.
++    match unsafe { CoCreateGuid() } {
++        Ok(guid) => {
++            let mut bytes = [0u8; 16];
++            bytes[..4].copy_from_slice(&guid.data1.to_le_bytes());
++            bytes[4..6].copy_from_slice(&guid.data2.to_le_bytes());
++            bytes[6..8].copy_from_slice(&guid.data3.to_le_bytes());
++            bytes[8..].copy_from_slice(&guid.data4);
++            // SAFETY: checked non-null; the title passes room for a UUID.
++            unsafe { uuid.write_unaligned(bytes) };
++            RPC_S_OK
++        }
++        Err(_) => RPC_S_UUID_NO_ADDRESS,
++    }
++}
++
++pub(crate) fn module() -> HleModule {
++    HleModule {
++        name: "rpcrt",
++        dlls: &["rpcrt4.dll"],
++        exports: vec![hle_export!(UuidCreate)],
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn makes_distinct_version_4_ids() {
++        let (mut a, mut b) = ([0u8; 16], [0u8; 16]);
++        assert_eq!(UuidCreate(&mut a), RPC_S_OK);
++        assert_eq!(UuidCreate(&mut b), RPC_S_OK);
++        assert_ne!(a, b);
++        // Version 4 in the high nibble of data3 (byte 7, little-endian), and
++        // the RFC 4122 variant in byte 8.
++        assert_eq!(a[7] >> 4, 4);
++        assert_eq!(a[8] & 0xc0, 0x80);
++    }
++
++    #[test]
++    fn refuses_no_room() {
++        assert_eq!(UuidCreate(std::ptr::null_mut()), RPC_S_UUID_NO_ADDRESS);
++    }
++
++    #[test]
++    fn is_found_as_the_title_asks() {
++        assert!(module().serves("RPCRT4.dll"));
++        assert!(module().exports.iter().any(|e| e.name == "UuidCreate"));
++    }
++}
 diff --git a/crates/larp-hle/src/modules/speech.rs b/crates/nonbigr-hle/src/modules/speech.rs
 similarity index 100%
 rename from crates/larp-hle/src/modules/speech.rs
@@ -43205,9 +43379,134 @@ index ff77b26..0a1b759 100644
 +    (0xd2b1_69b8_2f67_ec5b, Rule::WaveWide),
  ]
 diff --git a/crates/larp-shader/src/emit/container.rs b/crates/nonbigr-shader/src/emit/container.rs
-similarity index 100%
+similarity index 81%
 rename from crates/larp-shader/src/emit/container.rs
 rename to crates/nonbigr-shader/src/emit/container.rs
+index 3bfcf7e..6af165e 100644
+--- a/crates/larp-shader/src/emit/container.rs
++++ b/crates/nonbigr-shader/src/emit/container.rs
+@@ -89,8 +89,14 @@ pub(crate) fn signature(elements: &[SigElement], input: bool) -> Vec<u8> {
+             }
+         }
+     }
++    // The validator's writer sorts by stream and register only, keeping
++    // element order within a register: an element at column 3 listed before
++    // one at column 0 of the same register stays before it. (Its sort is the
++    // C++ library's, an insertion sort, so stable, up to 32 entries; the
++    // title's signatures have at most 26.) Sorting by column as well made
++    // the part differ from the validator's in 78 of the title's programs.
+     let mut order: Vec<usize> = (0..elements.len()).collect();
+-    order.sort_by_key(|&i| (elements[i].row.unwrap_or(u32::MAX), elements[i].col));
++    order.sort_by_key(|&i| elements[i].row.unwrap_or(u32::MAX));
+     for i in order {
+         let (e, offset) = (&elements[i], offsets[i]);
+         let used = e.usage << e.col;
+@@ -115,6 +121,32 @@ pub(crate) fn signature(elements: &[SigElement], input: bool) -> Vec<u8> {
+     out
+ }
+ 
++/// Gives the pixel inputs the program never reads the interpolation mode of
++/// the inputs it reads in the same row. DXIL wants one mode per packed row;
++/// a mode is set where an input is read (`lower`), so one sharing a row with
++/// an input never read can differ from that input's default (three of the
++/// title's water programs: a flat input beside a linear one nothing reads).
++/// The mode of an input never read changes nothing it computes, and only the
++/// pixel side of a link has modes. An unread integer input keeps constant,
++/// which DXIL requires of it.
++pub(crate) fn one_mode_per_row(inputs: &mut [SigElement]) {
++    let rows: Vec<u32> = inputs.iter().filter_map(|e| e.row).collect();
++    for row in rows {
++        let in_row = |e: &SigElement| e.row == Some(row);
++        let mut read = inputs.iter().filter(|e| in_row(e) && e.usage != 0).map(|e| e.interp);
++        let Some(mode) = read.next() else { continue };
++        if read.any(|m| m != mode) {
++            continue;
++        }
++        let float = |e: &SigElement| e.comp == 9;
++        for e in inputs.iter_mut().filter(|e| in_row(e) && e.usage == 0) {
++            if float(e) || mode == 1 {
++                e.interp = mode;
++            }
++        }
++    }
++}
++
+ /// The most a mesh shader's outputs may take, in bytes (D3D12).
+ pub(crate) const MESH_OUTPUT_LIMIT: u64 = 32 * 1024;
+ 
+@@ -546,3 +578,72 @@ mod tests {
+         );
+     }
+ }
++#[cfg(test)]
++mod signature_order_tests {
++    use super::{SigElement, one_mode_per_row, signature};
++
++    fn element(name: &str, index: u32, row: u32, col: u8, cols: u8) -> SigElement {
++        SigElement {
++            name: name.into(),
++            index,
++            kind: 0,
++            comp: 9,
++            interp: 2,
++            row: Some(row),
++            col,
++            cols,
++            usage: (1 << cols) - 1,
++            half: false,
++        }
++    }
++
++    /// (name, semantic index) of each entry, in the order the part lists them.
++    fn entries(part: &[u8]) -> Vec<(String, u32)> {
++        let word = |at: usize| u32::from_le_bytes(part[at..at + 4].try_into().unwrap());
++        (0..word(0) as usize)
++            .map(|i| {
++                let at = 8 + 32 * i;
++                let name = word(at + 4) as usize;
++                let end = part[name..].iter().position(|&b| b == 0).unwrap();
++                (String::from_utf8(part[name..name + end].to_vec()).unwrap(), word(at + 8))
++            })
++            .collect()
++    }
++
++    /// `PS_RasterizeVehicleWater2AirInterfaceDepth`'s row 5: NORMAL (linear, never read)
++    /// and TEXCOORD3 at column 3 (read flat). NORMAL takes the flat mode; a row whose
++    /// read inputs disagree, and an unread integer input beside a linear one, are left.
++    #[test]
++    fn unread_inputs_take_the_mode_of_their_row() {
++        let mut normal = element("NORMAL", 0, 5, 0, 3);
++        normal.usage = 0;
++        let mut flat = element("TEXCOORD", 3, 5, 3, 1);
++        flat.interp = 1;
++        let mut lone = element("TEXCOORD", 9, 6, 0, 4);
++        lone.usage = 0;
++        let mut int = element("TEXCOORD", 0, 7, 0, 1);
++        (int.comp, int.interp, int.usage) = (5, 1, 0);
++        let linear = element("TEXCOORD", 1, 7, 1, 3);
++        let mut inputs = [normal, flat, lone, int, linear];
++        one_mode_per_row(&mut inputs);
++        let modes: Vec<u8> = inputs.iter().map(|e| e.interp).collect();
++        assert_eq!(modes, [1, 1, 2, 1, 2]);
++    }
++
++    /// As the validator writes it: by register only, element order kept within a
++    /// register (`PS_DeferredPedTexturedNC`'s inputs list TEXCOORD16 at column 3
++    /// before TANGENT0 at column 0 of the same register).
++    #[test]
++    fn entries_of_one_register_keep_element_order() {
++        let elements = [
++            element("TEXCOORD", 16, 10, 3, 1),
++            element("TANGENT", 0, 10, 0, 3),
++            element("TEXCOORD", 0, 1, 0, 4),
++        ];
++        let part = signature(&elements, true);
++        assert_eq!(
++            entries(&part),
++            [("TEXCOORD".into(), 0), ("TEXCOORD".into(), 16), ("TANGENT".into(), 0)]
++        );
++    }
++}
 diff --git a/crates/larp-shader/src/emit/counted.rs b/crates/nonbigr-shader/src/emit/counted.rs
 similarity index 100%
 rename from crates/larp-shader/src/emit/counted.rs
@@ -45389,7 +45688,7 @@ diff --git a/crates/larp-shader/src/emit/shader.rs b/crates/nonbigr-shader/src/e
 similarity index 98%
 rename from crates/larp-shader/src/emit/shader.rs
 rename to crates/nonbigr-shader/src/emit/shader.rs
-index a3375b0..42fb29c 100644
+index a3375b0..78cab10 100644
 --- a/crates/larp-shader/src/emit/shader.rs
 +++ b/crates/nonbigr-shader/src/emit/shader.rs
 @@ -65,7 +65,7 @@ pub const VIEW_SIGNED: u32 = 1 << 30;
@@ -45417,7 +45716,17 @@ index a3375b0..42fb29c 100644
  
  /// `ShaderFlags` bits (metadata) and their `SFI0` feature bits.
  pub(crate) mod flags {
-@@ -1105,7 +1114,7 @@ impl Shader {
+@@ -1039,6 +1048,9 @@ impl Shader {
+             self.m.named_md("dx.viewIdState", vec![view_node]);
+         }
+ 
++        if self.pixel {
++            super::container::one_mode_per_row(&mut self.inputs);
++        }
+         let sigs = if graphics {
+             let ins = self.signature_md(self.inputs.clone());
+             let outs = self.signature_md(self.outputs.clone());
+@@ -1105,7 +1117,7 @@ impl Shader {
              .m
              .md_node(vec![Some(main), Some(name), sigs, resources, props]);
  
