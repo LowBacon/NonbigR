@@ -14,10 +14,10 @@
     {
       "name": "Shader programs pass Microsoft's validator",
       "weight": 12,
-      "done": 25623,
+      "done": 25694,
       "total": 25694,
       "kind": "measured",
-      "evidence": "translate --validate of the title's shaders.rpf by NonbigR's runtime 0762adb (2026-12-09, as for this PC's card: NONBIGR_HOST_MAX_WAVE=32, the wave size the runtime takes from an NVIDIA card; Microsoft's dxil.dll 10.0.26100): 25,623 of 25,694 programs validated alone (vertex and pixel 14,247 of 14,247; compute 2,682 of 2,682, 5 of them by our own replacement code; mesh 8,694 of 8,765). The 71 left are the character effect mesh programs (ped decals, spatter, fire): their outputs pass D3D12's 32 KiB even at the lane count (66 values a vertex for 128 vertices, 33,792 bytes), and only a pixel shader's inputs say which could go; drivers take them (all pipelines the game asked for were made). Earlier figure: 25,694 of 25,694 on the previous runtime (VIctory-NVIDIA, with mesh linking, 2026-12-01); on this runtime's c64912d the same check gave 25,538, before two signature fixes (entries ordered as the validator writes them, 78 programs; one interpolation mode per packed row, 3) and before the wave size was given (2 water programs)."
+      "evidence": "translate --validate of the title's shaders.rpf by NonbigR's runtime b6ededf (2026-12-09, as for this PC's card: NONBIGR_HOST_MAX_WAVE=32, the wave size the runtime takes from an NVIDIA card; Microsoft's dxil.dll 10.0.26100): 25,694 of 25,694 programs validate. 25,623 validate alone (vertex and pixel 14,247 of 14,247; compute 2,682 of 2,682, 5 of them by our own replacement code; mesh 8,694 of 8,765). The other 71 are the character effect mesh programs (ped decals, spatter, fire). Alone, their outputs pass D3D12's 32 KiB even at the lane count (66 values a vertex for 128 vertices, 33,792 bytes). From b6ededf (after VIctory 8fdfef0e by mikey) the runtime makes each one again for the pixel shader it is drawn with, keeping only the outputs that pixel shader reads, and they validate in that form. The same run with NONBIGR_PAIRS: 156 pairs (the 85 met in play with their pixel shaders, and all 71 with none), 156 linked, 156 validated, 156 pipelines made; the 85 quad mask variants too. The linked form is not yet seen in game. Earlier: 25,694 of 25,694 on the previous runtime (VIctory-NVIDIA, with mesh linking, 2026-12-01); on this runtime 25,623 alone at 0762adb, and 25,538 at c64912d, before two signature fixes (entries ordered as the validator writes them, 78 programs; one interpolation mode per packed row, 3) and before the wave size was given (2 water programs)."
     },
     {
       "name": "Black or late textures",
@@ -86,10 +86,10 @@
     {
       "name": "Character effects (decals, spatter, fire)",
       "weight": 3,
-      "done": 50,
+      "done": 71,
       "total": 71,
       "kind": "measured",
-      "evidence": "Of the 71 character effect mesh programs (ped decals, spatter, fire), 50 are ones the game creates pipelines with, and those were made in play; the other 21 never appear. Checked again 2026-12-09 against the play folder's record after a 40-minute session across the map (created-shaders.bin, 6,685 mesh programs, read by translate --list): the same 50, none of the other 21. The title creates its whole set while it loads, so the 21 are not drawn by this build. On the current runtime all 71 translate; Microsoft's validator refuses them alone for D3D12's 32 KiB mesh output (see Shader programs), drivers take them. Earlier: checked 2026-12-07 against the preload's record (76,595 pipelines) and 2026-12-08 against created-pipelines.bin (88,663)."
+      "evidence": "All 71 character effect mesh programs (ped decals, spatter, fire) translate, link to their pixel shaders, validate and make pipelines on runtime b6ededf (2026-12-09, translate with NONBIGR_PAIRS: 156 of 156 pairs, and 85 of 85 quad mask variants; see Shader programs). 50 of them are the ones the game creates pipelines with, and those were made in play (checked again 2026-12-09 against the play folder's record after a 40-minute session across the map: created-shaders.bin, 6,685 mesh programs, read by translate --list). The game never creates the other 21 (it builds its whole set while loading), so they were checked without a pixel shader. Drawn with one that cannot be linked, a pair is made as translated, which drivers take. The linked form is not yet seen in game. Earlier: checked 2026-12-07 against the preload's record (76,595 pipelines) and 2026-12-08 against created-pipelines.bin (88,663)."
     },
     {
       "name": "Runtime tests",

@@ -17,7 +17,7 @@ runtimes are kept in [KNOWN_FAILURES.md](KNOWN_FAILURES.md) and
 | A setting that "resets" freezes 1-4 s | The title rebuilds its renderer (upscaler, *Reflection quality*); only when changed. | [PERFORMANCE.md](PERFORMANCE.md) |
 | *Reflection quality* high | 35 `regions` errors (a title read of a buffer the GPU owns); stays on the *Untested* page. | [Roadmap](OPTIMIZATION_ROADMAP.md) P1 7 |
 | One car's rear window black | G-class rear window in the reflections check; car paint reflects correctly. | [progress.json](progress.json) |
-| Character effects | 50 of 71 programs checked; 21 not yet. | [progress.json](progress.json) |
+| Character effects | All 71 link, validate and make pipelines offline (`b6ededf`); the linked form not yet seen in game. | [progress.json](progress.json) |
 | Pop-in of a first-met object | With *draw later* a draw whose pipeline is being made is left out for that time, instead of a 1-2 s freeze. | [patches README](../patches/nonbigr-runtime-current/README.md) |
 | First start after updating to `bf69300` or later | The SSR fix changes translated shaders: pipelines are made again once, like a first start (black screen while the game's own pipelines are made; seen 2026-12-08 at 0.7-18 a second with the heaviest first). From `87c5986` an update that does not touch the translator or pipeline description keeps the list and starts quickly. | [CHANGELOG](../CHANGELOG.md) |
 | Not yet played | `bf69300`-`c0d8e33`: the SSR fix, heap-feed shards, audio on worker threads, batched submission. All tests pass; nothing measured in game. If audio misbehaves, `NONBIGR_AUDIO_ASYNC=0` puts it back on the title's thread. | [Upstream comparison](LARPCITY_COMPARISON.md) |

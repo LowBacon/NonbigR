@@ -9,7 +9,9 @@
   validator refuses them. The runtime now translates such a shader again for the pixel shader it is
   drawn with, keeping only the outputs that pixel shader reads, and the pixel shader declares only the
   inputs it reads. A pair that cannot be linked is logged and drawn as before. `NONBIGR_MESH_LINK=0`
-  turns it off. Ported from VIctory `8fdfef0e` by mikey. The offline check of every pair is being run.
+  turns it off. Ported from VIctory `8fdfef0e` by mikey. Checked offline: all 156 pairs (the 85 met in play,
+  and all 71 without a pixel shader) link, validate and make pipelines, so 25,694 of 25,694 shaders pass
+  the validator and all 71 character effects are ready.
 - **Runtime `0762adb`: shaders and imports checked again on the current runtime** (1228 of 1228 tests pass;
   **not yet seen in game**). Every vertex, pixel and compute shader of the game now passes Microsoft's
   validator on its own: 81 programs (water, character effects, foliage, mirror reflections) had their

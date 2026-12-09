@@ -8,12 +8,12 @@ Counted from [progress.json](progress.json) (updated 2026-12-09) and the import 
 
 ## Playable build
 
-**90.27%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
+**91.18%**, the weighted average of the areas below. Each area is a measured ratio where one exists; otherwise its step on docs/STATUS.md's scale (1 found 20 %, 2 cause known 40 %, 3 fixed and waiting for a game test 60 %, 4 seen in game 80 %, 5 done 100 %). The overall figure is the weighted average. Frame rate weighs most: the goal is 30 fps.
 
 | Area | Weight | Measured or step | % | Goal | |
 |---|---:|---|---:|---:|---|
 | World frame rate (goal 30 fps) | 30 | 24.8 of 30 | 82.67% | 100% | `█████████████████░░░` |
-| Shader programs pass Microsoft's validator | 12 | 25623 of 25694 | 99.72% | 100% | `████████████████████` |
+| Shader programs pass Microsoft's validator | 12 | 25694 of 25694 | 100% | 100% | `████████████████████` |
 | Black or late textures | 6 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | GPU failure: host command list did not close (0x80070057) | 8 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | GPU device removed mid-game (0x887A0005) | 6 | 5 of 5: done | 100% | 100% | `████████████████████` |
@@ -23,12 +23,12 @@ Counted from [progress.json](progress.json) (updated 2026-12-09) and the import 
 | Portable ZIP release (no launcher) | 5 | 3 of 5: fixed and waiting for a game test | 60% | 100% | `████████████░░░░░░░░` |
 | Characters' heads | 4 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Hardware ray tracing (DXR 1.1) | 4 | 4 of 5: seen in game | 80% | 100% | `████████████████░░░░` |
-| Character effects (decals, spatter, fire) | 3 | 50 of 71 | 70.42% | 100% | `██████████████░░░░░░` |
+| Character effects (decals, spatter, fire) | 3 | 71 of 71 | 100% | 100% | `████████████████████` |
 | Runtime tests | 3 | 1232 of 1232 | 100% | 100% | `████████████████████` |
 | Mouth animation | 3 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | F1 settings kept across restarts | 2 | 5 of 5: done | 100% | 100% | `████████████████████` |
 | Tool tests | 2 | 129 of 129 | 100% | 100% | `████████████████████` |
-| **Weighted** | **102** | | **90.27%** | 100% | `██████████████████░░` |
+| **Weighted** | **102** | | **91.18%** | 100% | `██████████████████░░` |
 
 ## Game imports
 
@@ -117,15 +117,15 @@ Bound in part:
 
 ## Shader programs validated
 
-**99.72%** (25623 of 25694 programs).
+**100%** (25694 of 25694 programs).
 
 | Part | Done | Of | % | |
 |---|---:|---:|---:|---|
 | vertex and pixel | 14247 | 14247 | 100% | `████████████████████` |
-| mesh | 8694 | 8765 | 99.19% | `████████████████████` |
+| mesh | 8765 | 8765 | 100% | `████████████████████` |
 | compute | 2682 | 2682 | 100% | `████████████████████` |
 
-*Shader programs pass Microsoft's validator:* translate --validate of the title's shaders.rpf by NonbigR's runtime 0762adb (2026-12-09, as for this PC's card: NONBIGR_HOST_MAX_WAVE=32, the wave size the runtime takes from an NVIDIA card; Microsoft's dxil.dll 10.0.26100): 25,623 of 25,694 programs validated alone (vertex and pixel 14,247 of 14,247; compute 2,682 of 2,682, 5 of them by our own replacement code; mesh 8,694 of 8,765). The 71 left are the character effect mesh programs (ped decals, spatter, fire): their outputs pass D3D12's 32 KiB even at the lane count (66 values a vertex for 128 vertices, 33,792 bytes), and only a pixel shader's inputs say which could go; drivers take them (all pipelines the game asked for were made). Earlier figure: 25,694 of 25,694 on the previous runtime (VIctory-NVIDIA, with mesh linking, 2026-12-01); on this runtime's c64912d the same check gave 25,538, before two signature fixes (entries ordered as the validator writes them, 78 programs; one interpolation mode per packed row, 3) and before the wave size was given (2 water programs).
+*Shader programs pass Microsoft's validator:* translate --validate of the title's shaders.rpf by NonbigR's runtime b6ededf (2026-12-09, as for this PC's card: NONBIGR_HOST_MAX_WAVE=32, the wave size the runtime takes from an NVIDIA card; Microsoft's dxil.dll 10.0.26100): 25,694 of 25,694 programs validate. 25,623 validate alone (vertex and pixel 14,247 of 14,247; compute 2,682 of 2,682, 5 of them by our own replacement code; mesh 8,694 of 8,765). The other 71 are the character effect mesh programs (ped decals, spatter, fire). Alone, their outputs pass D3D12's 32 KiB even at the lane count (66 values a vertex for 128 vertices, 33,792 bytes). From b6ededf (after VIctory 8fdfef0e by mikey) the runtime makes each one again for the pixel shader it is drawn with, keeping only the outputs that pixel shader reads, and they validate in that form. The same run with NONBIGR_PAIRS: 156 pairs (the 85 met in play with their pixel shaders, and all 71 with none), 156 linked, 156 validated, 156 pipelines made; the 85 quad mask variants too. The linked form is not yet seen in game. Earlier: 25,694 of 25,694 on the previous runtime (VIctory-NVIDIA, with mesh linking, 2026-12-01); on this runtime 25,623 alone at 0762adb, and 25,538 at c64912d, before two signature fixes (entries ordered as the validator writes them, 78 programs; one interpolation mode per packed row, 3) and before the wave size was given (2 water programs).
 
 ## World frame rate
 
@@ -135,9 +135,9 @@ Bound in part:
 
 ## Character effects
 
-**70.42%** (50 of 71 programs).
+**100%** (71 of 71 programs).
 
-*Character effects (decals, spatter, fire):* Of the 71 character effect mesh programs (ped decals, spatter, fire), 50 are ones the game creates pipelines with, and those were made in play; the other 21 never appear. Checked again 2026-12-09 against the play folder's record after a 40-minute session across the map (created-shaders.bin, 6,685 mesh programs, read by translate --list): the same 50, none of the other 21. The title creates its whole set while it loads, so the 21 are not drawn by this build. On the current runtime all 71 translate; Microsoft's validator refuses them alone for D3D12's 32 KiB mesh output (see Shader programs), drivers take them. Earlier: checked 2026-12-07 against the preload's record (76,595 pipelines) and 2026-12-08 against created-pipelines.bin (88,663).
+*Character effects (decals, spatter, fire):* All 71 character effect mesh programs (ped decals, spatter, fire) translate, link to their pixel shaders, validate and make pipelines on runtime b6ededf (2026-12-09, translate with NONBIGR_PAIRS: 156 of 156 pairs, and 85 of 85 quad mask variants; see Shader programs). 50 of them are the ones the game creates pipelines with, and those were made in play (checked again 2026-12-09 against the play folder's record after a 40-minute session across the map: created-shaders.bin, 6,685 mesh programs, read by translate --list). The game never creates the other 21 (it builds its whole set while loading), so they were checked without a pixel shader. Drawn with one that cannot be linked, a pair is made as translated, which drivers take. The linked form is not yet seen in game. Earlier: checked 2026-12-07 against the preload's record (76,595 pipelines) and 2026-12-08 against created-pipelines.bin (88,663).
 
 ## Tests passed
 

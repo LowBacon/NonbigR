@@ -44,6 +44,7 @@ them. No run of `bf69300` or later yet.
 | Date | Build | What | Result |
 |---|---|---|---|
 | 2026-12-09 | `b6ededf` | `cargo test --release --workspace` | 1232 passed, 0 failed, 56 ignored |
+| 2026-12-09 | `b6ededf` | `translate --validate` with `NONBIGR_PAIRS` (host wave 32) | 25,694 of 25,694 validated: 25,623 alone, the 71 character effect mesh programs as linked pairs (156 of 156 pairs linked, validated and made into pipelines; 85 of 85 quad mask variants) |
 | 2026-12-09 | `0762adb` | `cargo test --release --workspace` | 1228 passed, 0 failed, 56 ignored |
 | 2026-12-09 | `0762adb` | `translate --validate` of the title's shaders (host wave 32) | 25,623 of 25,694 validated alone (vertex/pixel 14,247/14,247, compute 2,682/2,682, mesh 8,694/8,765) |
 | 2026-12-09 | `c64912d` | `cargo test --release --workspace` | 1222 passed, 0 failed, 56 ignored |

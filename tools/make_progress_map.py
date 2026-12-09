@@ -56,7 +56,7 @@ STEP_NAMES = ['found', 'cause known', 'fixed and waiting for a game test', 'seen
 # up to its area's done and total and appear in its evidence, or the area is drawn as one block. A part
 # is (label, n) when all n are done, else (label, done, total).
 SPLITS = {
-    'Shader programs': [('vertex and pixel', 14247), ('mesh', 8694, 8765), ('compute', 2682)],
+    'Shader programs': [('vertex and pixel', 14247), ('mesh', 8765), ('compute', 2682)],
     'Runtime tests': [('nonbigr-gpu', 514), ('nonbigr-hle', 328), ('nonbigr-runtime', 94),
                       ('nonbigr-game', 64), ('nonbigr-shader', 101), ('other crates', 131)],
 }
