@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 120 commits in order (thirteen taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 124 commits in order (thirteen taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -94,6 +94,8 @@ cargo build --release -p nonbigr-runtime
 | `2863fc5` | **Streamed textures are made on the unpacking worker, not the submitting thread** (`NONBIGR_MIPS_PRECREATE`, default on): making a placed texture and its heap took 3-8 ms of a submit. After REA's `LARP_MIPS_PRECREATE` in LarpCeption `28cdbec` (its author: 99th-percentile frame 2.66 ms shorter). |
 | `72a686c` | **The shader cache is one pack file, not a file per shader** (`NONBIGR_SHADER_PACK`, default on): with real-time antivirus on a file's first open costs about 3.4 ms, a read from the open pack 0.02 to 0.04 ms. Entries carry a BLAKE3 check; a cut record is dropped, one process writes at a time, the pack starts over past 8 GiB. Shortens the start's loading, not play. Our own. |
 | `556f726` | **The title's render-target alias pool gets the most pages its count holds** (0xFFFF, 4 GiB less a page, from 2 GiB): at a high render size the title's placer broke at `+0x2473E88` when the targets alive at one step passed the pool. Reserved pages, committed only where touched: address space, not memory (larp `b9dc437` #4585 by gamingwithhomie). |
+| `40c32d5` | **Ray tracing shaders count rays only in diagnostics builds** (the six counting passes did a wave-wide vote and an atomic at 72 sites in every build; only diagnostics builds read them), and **every ray query skips procedural primitives** (254 queries; the runtime builds triangles only). After the idea of larp `91bd9f7` by xinsys, without its fp16 part. Not measured in game yet. |
+| `57f7afc`, `7b5825e`, `f3aa759` | A barrier before a copied acceleration structure is read (larp #5484 by yaro); rectangles' fourth vertex rounded to f16 ties-to-even (#5323 by Avttok); command allocators kept on the thread that reset them (#5573 by brutalizer69). |
 | `8c33f40` | **A crash at a known title address says its cause and what helps** in the console and `crashes.log` (larp `4daa5d7` #5348 by bangforyourbuck-sudo; names and launchers made ours). |
 | `68950a1` | The menu says ray-traced local shadows take effect at the next start, as they do (larp `f6ce6b9` #5260 by bangforyourbuck-sudo). |
 
@@ -107,8 +109,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `556f726` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
-**1280 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `40c32d5` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
+**1285 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

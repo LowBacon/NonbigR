@@ -44,7 +44,10 @@ bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
     f93e8f7). From LarpCeption (https://github.com/larpalpatin/LarpCeption): streamed textures
     made off the submitting thread (REA's LARP_MIPS_PRECREATE, 28cdbec). From larp: the title's
     alias pool at the most its count holds (gamingwithhomie, b9dc437, #4585), known causes under
-    crash addresses and the local shadows row's timing (bangforyourbuck-sudo, 4daa5d7, f6ce6b9).
+    crash addresses and the local shadows row's timing (bangforyourbuck-sudo, 4daa5d7, f6ce6b9),
+    a barrier before copied ray tracing structures (yaro, 7d8c67e), rectangles' fourth vertex
+    (Avttok, d7af456), thread-affine command allocators (brutalizer69, 1a0ed80), and the idea of
+    ray tracing shaders without counters or procedural paths (xinsys, 91bd9f7).
     GPL-3.0-or-later, see LICENSE-GPL-3.0.txt. Source and the exact changes:
     https://github.com/LowBacon/NonbigR/tree/main/patches/nonbigr-runtime-current
     Built into it: AMD's D3D12 Memory Allocator 3.3.0 (Copyright (c) 2019 Advanced Micro Devices,

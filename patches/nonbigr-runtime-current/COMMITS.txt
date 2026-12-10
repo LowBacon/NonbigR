@@ -118,3 +118,7 @@ b950a1ec fix(frame): pace by the cap the title's settings hold after a live chan
 68950a1f Settings: ray-traced local shadows take effect at the next start
 8c33f400 Crash report: say the known cause and what helps under a documented crash address
 556f7269 Hooks: give the title's alias pool the most pages its count holds
+57f7afc1 Ray tracing: barrier the destination structure and positions pool before rt::copied
+7b5825ef Rectangles: round the fourth vertex to f16 ties-to-even, keep NaN
+f3aa759e Command allocators: keep a reset allocator affine to its thread
+40c32d57 Ray tracing shaders: count rays only in diagnostics builds; skip procedural primitives

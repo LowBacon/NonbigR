@@ -3,6 +3,20 @@
 
 ## Unreleased
 
+- **Runtime `40c32d5`: less work on the card in the ray-traced passes** (1285 of 1285 tests pass;
+  **not yet measured in game**). The six ray-traced passes that counted their rays did a wave-wide
+  vote and an atomic add at 72 places in every build, though only diagnostics builds read the counts;
+  they now count only there (on `08e50a381bf0a55d`: 11 atomics and 9 wave counts become 3 and 0).
+  All 254 ray queries without it now skip procedural primitives, which the runtime never builds.
+  After xinsys's larp `91bd9f7`, without its 16-bit part (partly undone upstream since). Also from
+  larp: a barrier before a copied ray tracing structure is read (yaro), rectangles' fourth vertex
+  rounded as the console does (Avttok), command allocators kept on their thread (brutalizer69).
+- **The 2026-12-10 evening session (1 h 40 min, runtime `556f726`)**: matched by draws a frame it was
+  as fast as `7f3c442` or faster (2,000-4,000: 31.2 against 28.1 fps; 8,000-10,000: 22.2 against
+  22.8; 10,000 and more: 20.5) with the card 96-98 % busy. Six picture settings were raised in the
+  menu at the start (BVH high, ray-traced moving shadows, lighting, fur, water and tree tessellation)
+  and the upscaler went to balanced; the six were set back afterwards at the owner's word.
+
 - **Runtime `556f726`: three stability fixes from larp** (1280 of 1280 tests pass; **not yet
   measured in game**):
   - the title's render-target alias pool gets the most pages its count holds (4 GiB less a page, from
