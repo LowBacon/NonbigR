@@ -91,6 +91,29 @@ the frame rate is good but sits at 28-30 rather than a steady 30, and it drops w
   for the stream budget gives this card about 4,980 MB at 1440p with ray tracing, near the 5,000 MB
   proposed above.
 
+### `7f3c442` with `stream_budget = 5000` at a 1968x1104 render (2026-12-10, 17:13-17:25 UTC)
+
+DLSS ultra quality (1968x1104, a third more pixels than quality's 1707x960), sharpening 0.3, frame
+generation 2x, reflections and BVH medium, 60 cap. 112 five-second windows in the world:
+
+| Draws a frame | Windows | Median fps | Lowest |
+|---|---:|---:|---:|
+| under 2,000 | 15 | 39.4 | 34.6 |
+| 2,000-4,000 | 23 | 28.1 | 19.4 |
+| 4,000-6,000 | 42 | 26.8 | 23.1 |
+| 6,000-8,000 | 26 | 25.6 | 20.9 |
+| 8,000-10,000 | 6 | 22.8 | 16.1 |
+
+- The card's memory peaked at 93 % of its budget; none of the windows was over it (18 times over in
+  the session before, at the title's 6,236 MB stream budget).
+- Median 27.1 fps against 27.6 the night before at 1707x960: about the same frame rate for a third
+  more pixels, with memory held under the budget.
+- 41 long frames (11 s past their first 100 ms): the title's main thread waited on its own events
+  (61 %) or slept in a loop (32 %); the pipeline workers were busy but no draw waited for them.
+- 30 fps at every moment is **not** reached on this card at these settings: the heavy scenes are
+  card-bound. Runtime `2863fc5` takes GPU and submit-thread work off (ray-tracing counters in the
+  card's memory, textures made off the submitting thread); not yet measured.
+
 ## 2026-12-08: where a heavy scene's time goes (story save, runtime `b6144ea`)
 
 The owner's own play on the story save, 56 minutes, RT at its lowest, DLSS balanced (1488x832 to

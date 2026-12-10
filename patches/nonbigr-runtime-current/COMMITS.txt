@@ -106,3 +106,11 @@ d6f190ae Fences: the title's fence wait sleeps on the fence's address
 06228180 Logging: frames shown with frame generation, the card's waits, memory by pool
 3f66e389 Profiler: where the threads were during long frames (NONBIGR_PROFILE_LONG_MS)
 7f3c4420 Card memory: streamed textures take a level off while the card is over its budget (NONBIGR_DYNAMIC_VRAM)
+2e2825cf Ray tracing: the shaders' counters live in the card's memory, not the PC's
+0f685f35 fix(fg): preserve the title frame deadline at 4x
+0d21d501 fix(fg): keep the title frame deadline when the first generated frame is late
+b950a1ec fix(frame): pace by the cap the title's settings hold after a live change (#3556)
+6c65e5c0 fix(frame): keep cap and asked interval under the clock's lock
+80c99057 fix(shader): the sun shadow's min/max mips are no longer built one texel off on NVIDIA
+2863fc5a Streamed textures: their card textures are made on the unpacking worker, not the submitting thread (NONBIGR_MIPS_PRECREATE)
+61781709 fix(fg): the 4x deadline test has its times helper

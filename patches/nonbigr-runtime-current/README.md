@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 108 commits in order (thirteen taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 116 commits in order (thirteen taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -87,6 +87,11 @@ cargo build --release -p nonbigr-runtime
 | `0622818` | **Release log lines for measuring**: the frames frame generation shows a second next to the title's own; the card's clock (how long nothing was queued and each queue waited for the other) at info when `NONBIGR_CARD_TIMES` is set; the layer's card memory by pool every 5 minutes and when the card passes its budget. |
 | `3f66e38` | **The profiler says where the threads were during long frames**: a frame with no present for over 100 ms (`NONBIGR_PROFILE_LONG_MS`) is a stutter; the samples past its first 100 ms are counted apart and each kind of thread's report has DURING LONG FRAMES (functions, heaviest stacks). For the pauses at cutscene changes. |
 | `7f3c442` | After Androtim's dynamic VRAM governor (MiniXS #500, `1beb5a4`): **streamed textures take a level off while the card is over its memory budget**. Over the system's budget for 2 s, or over the layer's target for 5 s, every streamed texture is asked a level coarser through the texture-detail band hook (two at most); a level comes back after 15 s well under the budget. `NONBIGR_DYNAMIC_VRAM=0` turns it off. On the test PC the game made about 32 fps under 95 % of the budget and 15 over it. |
+| `2e2825c` | **Ray tracing's counters in the card's memory**: every ray-traced pass adds to a counters buffer with atomics; it lay in the PC's memory, so each add crossed PCIe. Only diagnostics builds read it back. After larp `1da3c20` (SteamEngineAmur). |
+| `0f685f3`, `0d21d50`, `6178170` | Frame generation from 4x up keeps the title frame's own deadline, also when the first generated frame is late (larp `1b477d9`, `b05906f`). |
+| `b950a1e`, `6c65e5c` | The frame-rate cap paces by the cap the title's settings hold after a live change, and the cap and asked interval are read under one lock (larp `8a3e171` #3556, `f93e8f7`). |
+| `80c9905` | **The sun shadow's min/max mips are no longer one texel off on NVIDIA**: the tile classifier could call 16x16 tiles of lit ground shadowed. Only `CS_MinMaxGenerateMipMaps` (`52a86f2c41d1882b`) changes (larp `332aebd`, `a905289`, `8adb43f`, `ac74f01` by aptenstudio). |
+| `2863fc5` | **Streamed textures are made on the unpacking worker, not the submitting thread** (`NONBIGR_MIPS_PRECREATE`, default on): making a placed texture and its heap took 3-8 ms of a submit. After REA's `LARP_MIPS_PRECREATE` in LarpCeption `28cdbec` (its author: 99th-percentile frame 2.66 ms shorter). |
 
 ## Tried and not taken
 
@@ -98,8 +103,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `7f3c442` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
-**1255 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `6178170` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
+**1261 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

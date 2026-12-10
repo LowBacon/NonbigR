@@ -14286,10 +14286,10 @@ index ba13aa4f..b1cdbced 100644
           phase counts, {:.2} jitters, {:.2} memory, {:.2} other; jitter passed {jitter}; pre-exposure passed {pre}; \
           last render {}x{}, output {}x{}; since the start {} DLSS features made, {} released, {} mode picks answered \
 diff --git a/crates/larp-gpu/src/dlssfg.rs b/crates/nonbigr-gpu/src/dlssfg.rs
-similarity index 85%
+similarity index 83%
 rename from crates/larp-gpu/src/dlssfg.rs
 rename to crates/nonbigr-gpu/src/dlssfg.rs
-index bc8d0d49..f589d338 100644
+index bc8d0d49..0a91cf22 100644
 --- a/crates/larp-gpu/src/dlssfg.rs
 +++ b/crates/nonbigr-gpu/src/dlssfg.rs
 @@ -25,7 +25,7 @@
@@ -14530,7 +14530,70 @@ index bc8d0d49..f589d338 100644
              (near / (far - near), near * far / (far - near))
          } else {
              (far / (near - far), near * far / (near - far))
-@@ -1457,10 +1507,11 @@ impl Presenting {
+@@ -1204,6 +1254,62 @@ fn take_due(waiting: &mut VecDeque<(Instant, Shown)>, now: Instant) -> Option<(S
+     None
+ }
+ 
++/// From 4× up (three or more pictures waiting), shifting every pending
++/// deadline can consume the entire gap before the next render. Fit them
++/// between the first generated frame and the original title-frame deadline
++/// instead. The title frame never moves later: when the first generated frame
++/// is ready only after its deadline, the generated ones are clamped to it and
++/// `take_due` skips them. 2× and 3× keep the uniform shift.
++fn anchor_deadlines(waiting: &mut VecDeque<(Instant, Shown)>, start: Instant, shift: Duration) {
++    let n = waiting.len() as u32;
++    if n >= 3 {
++        let last = waiting.back().unwrap().0;
++        let first = (start + shift).min(last);
++        let span = last.saturating_duration_since(first);
++        for (i, (at, _)) in waiting.iter_mut().enumerate() {
++            *at = first + span * (i as u32 + 1) / n;
++        }
++    } else {
++        for (at, _) in waiting {
++            *at += shift;
++        }
++    }
++}
++
++#[cfg(test)]
++#[test]
++fn four_x_anchor_preserves_the_title_deadline() {
++    let start = Instant::now();
++    let at = |ms| start + Duration::from_millis(ms);
++    let times = |q: &VecDeque<(Instant, Shown)>| q.iter().map(|(at, _)| *at).collect::<Vec<_>>();
++    let mut pending = VecDeque::from([
++        (at(8), Shown::Generated(1)),
++        (at(16), Shown::Generated(2)),
++        (at(24), Shown::Kept),
++    ]);
++    anchor_deadlines(&mut pending, start, Duration::from_millis(6));
++    assert_eq!(times(&pending), [at(12), at(18), at(24)]);
++
++    let mut two_x = VecDeque::from([(at(16), Shown::Kept)]);
++    anchor_deadlines(&mut two_x, start, Duration::from_millis(6));
++    assert_eq!(times(&two_x), [at(22)]);
++    let mut three_x = VecDeque::from([(at(10), Shown::Generated(1)), (at(20), Shown::Kept)]);
++    anchor_deadlines(&mut three_x, start, Duration::from_millis(6));
++    assert_eq!(times(&three_x), [at(16), at(26)]);
++
++    // A first frame made after the title's deadline keeps the title at 24 ms;
++    // the late generated frames are clamped to it and skipped.
++    let mut late = VecDeque::from([
++        (at(8), Shown::Generated(1)),
++        (at(16), Shown::Generated(2)),
++        (at(24), Shown::Kept),
++    ]);
++    anchor_deadlines(&mut late, start, Duration::from_millis(30));
++    assert_eq!(times(&late), [at(24), at(24), at(24)]);
++    assert!(take_due(&mut late, at(24)) == Some((Shown::Kept, 2)));
++    assert!(late.is_empty());
++}
++
+ #[cfg(test)]
+ #[test]
+ fn late_pacer_skips_only_superseded_generated_pictures() {
+@@ -1457,10 +1563,11 @@ impl Presenting {
      }
  
      fn present(&self) {
@@ -14543,7 +14606,7 @@ index bc8d0d49..f589d338 100644
      }
  
      /// The title's next frame is here: of what still waits, the generated
-@@ -1535,7 +1586,7 @@ impl Presenting {
+@@ -1535,7 +1642,7 @@ impl Presenting {
  
  /// Makes the feature `made` names (NGX's on `list`).
  fn make_feature(list: &ID3D12GraphicsCommandList, made: Made) -> Option<Feature> {
@@ -14552,7 +14615,7 @@ index bc8d0d49..f589d338 100644
      let (picture, render) = (made.picture, made.render);
      // (What the feature takes of the card is in no pool of the account:
      // the system's figures around its making say it.)
-@@ -1648,11 +1699,32 @@ fn make_ngx(list: &ID3D12GraphicsCommandList, picture: (u32, u32, i32), render:
+@@ -1648,11 +1755,32 @@ fn make_ngx(list: &ID3D12GraphicsCommandList, picture: (u32, u32, i32), render:
              render = format_args!("{}x{}", render[0], render[1]),
              "DLSS frame generation: the feature could not be made; the title's frames are presented as they are"
          );
@@ -14585,7 +14648,7 @@ index bc8d0d49..f589d338 100644
  /// What one of NGX's evaluations is told, besides its index.
  struct Evaluation<'a> {
      feature: &'a NgxFeature,
-@@ -1827,7 +1899,7 @@ fn to_try(
+@@ -1827,7 +1955,7 @@ fn to_try(
      (generator == Generator::Dlss).then(|| {
          format!(
              "another version of nvngx_dlssg.dll in {} ({}), or another generator: \
@@ -14594,7 +14657,7 @@ index bc8d0d49..f589d338 100644
               can)",
              models_place(folder_named),
              dlssg_version()
-@@ -1838,9 +1910,28 @@ fn to_try(
+@@ -1838,9 +1966,28 @@ fn to_try(
  #[cfg(test)]
  mod give_up_tests {
      use super::{
@@ -14624,7 +14687,7 @@ index bc8d0d49..f589d338 100644
      #[test]
      fn a_generator_is_given_up_at_the_eighth_failure_in_a_row() {
          assert_eq!(FAILURES_TO_GIVE_UP, 8);
-@@ -1866,7 +1957,7 @@ mod give_up_tests {
+@@ -1866,7 +2013,7 @@ mod give_up_tests {
          .expect("advice");
          assert!(
              said.starts_with(
@@ -14633,7 +14696,7 @@ index bc8d0d49..f589d338 100644
                   is version 310.2.1.0), or another generator"
              ),
              "{said}"
-@@ -1876,7 +1967,7 @@ mod give_up_tests {
+@@ -1876,7 +2023,7 @@ mod give_up_tests {
              "{said}"
          );
          assert!(
@@ -14642,7 +14705,7 @@ index bc8d0d49..f589d338 100644
              "{said}"
          );
      }
-@@ -1889,7 +1980,7 @@ mod give_up_tests {
+@@ -1889,7 +2036,7 @@ mod give_up_tests {
          .expect("advice");
          assert!(
              said.starts_with(
@@ -14651,7 +14714,7 @@ index bc8d0d49..f589d338 100644
                   version is not known), or another generator"
              ),
              "{said}"
-@@ -1992,7 +2083,7 @@ fn switch(
+@@ -1992,7 +2139,7 @@ fn switch(
              *presenting = Some(made);
              static PACER: Once = Once::new();
              PACER.call_once(|| {
@@ -14660,7 +14723,7 @@ index bc8d0d49..f589d338 100644
              });
          }
      }
-@@ -2035,7 +2126,7 @@ pub(crate) fn present(
+@@ -2035,7 +2182,7 @@ pub(crate) fn present(
          return false;
      }
      let mut presenting = held(&PRESENTING);
@@ -14669,7 +14732,7 @@ index bc8d0d49..f589d338 100644
      let each = switch(&mut presenting, host, swap_chain, (window, format), target);
      if each == 0 {
          return false;
-@@ -2051,6 +2142,7 @@ pub(crate) fn present(
+@@ -2051,6 +2198,7 @@ pub(crate) fn present(
      p.catch_up(host);
      p.window = (window, format);
      TITLE_FRAMES.fetch_add(1, Relaxed);
@@ -14677,7 +14740,7 @@ index bc8d0d49..f589d338 100644
      let now = Instant::now();
      if let Some(last) = p.last.replace(now) {
          p.step = now.duration_since(last);
-@@ -2368,11 +2460,11 @@ pub(crate) fn before_resize() {
+@@ -2368,11 +2516,11 @@ pub(crate) fn before_resize() {
  }
  
  /// Whether the steps between shown pictures start when the card has made
@@ -14691,7 +14754,19 @@ index bc8d0d49..f589d338 100644
  }
  
  /// Clamps a measured title frame step before smoothing into `Presenting::interval`.
-@@ -2442,7 +2534,7 @@ fn pacer() {
+@@ -2418,10 +2566,7 @@ fn pacer() {
+             let most = anchor_wait_cap(p.interval, each);
+             if made || took >= most {
+                 p.anchor = None;
+-                let shift = took.min(most);
+-                for (at, _) in p.waiting.iter_mut() {
+-                    *at += shift;
+-                }
++                anchor_deadlines(&mut p.waiting, since, took.min(most));
+             } else {
+                 presenting = WAITING
+                     .wait_timeout(presenting, Duration::from_micros(500))
+@@ -2442,7 +2587,7 @@ fn pacer() {
                          && let Some((shown, skipped)) = take_due(&mut p.waiting, now)
                      {
                          if skipped != 0 { DROPPED.fetch_add(skipped, Relaxed); }
@@ -14700,7 +14775,7 @@ index bc8d0d49..f589d338 100644
                          p.show(host, shown);
                      }
                      presenting
-@@ -2452,6 +2544,30 @@ fn pacer() {
+@@ -2452,6 +2597,30 @@ fn pacer() {
      }
  }
  
@@ -14731,7 +14806,7 @@ index bc8d0d49..f589d338 100644
  /// The report's line (diagnostics builds): what was counted since the last;
  /// none for a stretch it was off all through.
  #[cfg(feature = "diagnostics")]
-@@ -2521,6 +2637,9 @@ pub(crate) struct ForStreamline {
+@@ -2521,6 +2690,9 @@ pub(crate) struct ForStreamline {
      pub render: [u32; 2],
      pub vectors_size: [u32; 2],
      projection: StreamlineProjection,
@@ -14741,7 +14816,7 @@ index bc8d0d49..f589d338 100644
      jitter: [f32; 2],
      vectors_scale: [f32; 2],
      reset: bool,
-@@ -2530,6 +2649,104 @@ pub(crate) struct ForStreamline {
+@@ -2530,6 +2702,104 @@ pub(crate) struct ForStreamline {
      pub keep: Box<dyn std::any::Any + Send>,
  }
  
@@ -14846,7 +14921,7 @@ index bc8d0d49..f589d338 100644
  struct StreamlineProjection {
      to_clip: [[f32; 4]; 4],
      from_clip: [[f32; 4]; 4],
-@@ -2613,6 +2830,15 @@ fn streamline_projection_rejects_invalid_inputs() {
+@@ -2613,6 +2883,15 @@ fn streamline_projection_rejects_invalid_inputs() {
  /// The inputs of the frame last submitted, taken (each frame's once), for
  /// Streamline's frame generation. Consume the frame even with generation off.
  pub(crate) fn for_streamline(enabled: bool) -> Option<ForStreamline> {
@@ -14862,7 +14937,7 @@ index bc8d0d49..f589d338 100644
      let inputs = held(&SUBMITTED).take()?;
      if !enabled {
          return None;
-@@ -2629,6 +2855,8 @@ pub(crate) fn for_streamline(enabled: bool) -> Option<ForStreamline> {
+@@ -2629,6 +2908,8 @@ pub(crate) fn for_streamline(enabled: bool) -> Option<ForStreamline> {
          NO_CAMERA.fetch_add(1, Relaxed);
          return None;
      };
@@ -14871,7 +14946,7 @@ index bc8d0d49..f589d338 100644
      TITLE_FRAMES.fetch_add(1, Relaxed);
      Some(ForStreamline {
          depth: inputs.copies.depth.clone(),
-@@ -2636,9 +2864,10 @@ pub(crate) fn for_streamline(enabled: bool) -> Option<ForStreamline> {
+@@ -2636,9 +2917,10 @@ pub(crate) fn for_streamline(enabled: bool) -> Option<ForStreamline> {
          render: inputs.render,
          vectors_size: inputs.vectors_size,
          projection,
@@ -14883,7 +14958,7 @@ index bc8d0d49..f589d338 100644
          depth_inverted: inputs.depth_inverted,
          vectors_jittered: inputs.vectors_jittered,
          keep: Box::new(inputs.copies.clone()),
-@@ -2646,30 +2875,38 @@ pub(crate) fn for_streamline(enabled: bool) -> Option<ForStreamline> {
+@@ -2646,30 +2928,38 @@ pub(crate) fn for_streamline(enabled: bool) -> Option<ForStreamline> {
  }
  
  impl ForStreamline {
@@ -14938,7 +15013,7 @@ index bc8d0d49..f589d338 100644
              motion_vectors_invalid_value: 0.0,
              depth_inverted: abi::boolean(self.depth_inverted),
              camera_motion_included: abi::TRUE,
-@@ -2683,6 +2920,118 @@ impl ForStreamline {
+@@ -2683,6 +2973,118 @@ impl ForStreamline {
      }
  }
  
@@ -17884,13 +17959,22 @@ similarity index 100%
 rename from crates/larp-gpu/src/formatviews.rs
 rename to crates/nonbigr-gpu/src/formatviews.rs
 diff --git a/crates/larp-gpu/src/frame.rs b/crates/nonbigr-gpu/src/frame.rs
-similarity index 76%
+similarity index 55%
 rename from crates/larp-gpu/src/frame.rs
 rename to crates/nonbigr-gpu/src/frame.rs
-index d65b5f7b..58d1d7ae 100644
+index d65b5f7b..6d173e9a 100644
 --- a/crates/larp-gpu/src/frame.rs
 +++ b/crates/nonbigr-gpu/src/frame.rs
-@@ -34,6 +34,21 @@ struct Clock {
+@@ -11,7 +11,7 @@
+ #![allow(clippy::not_unsafe_ptr_arg_deref)]
+ 
+ use std::sync::Mutex;
+-use std::sync::atomic::{AtomicU64, Ordering};
++use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+ use std::time::{Duration, Instant};
+ 
+ use crate::object::{HRESULT, S_FALSE, S_OK, This};
+@@ -34,11 +34,69 @@ struct Clock {
  
  static CLOCK: Mutex<Option<Clock>> = Mutex::new(None);
  static FRAME: AtomicU64 = AtomicU64::new(0);
@@ -17912,7 +17996,88 @@ index d65b5f7b..58d1d7ae 100644
  
  fn clock() -> std::sync::MutexGuard<'static, Option<Clock>> {
      CLOCK.lock().unwrap_or_else(|e| e.into_inner())
-@@ -126,7 +141,7 @@ pub(crate) extern "system" fn wait(
+ }
+ 
++/// The title's frame-rate cap as its settings last had it, in frames a
++/// second (0: none seen, or no cap), and the interval the title last asked
++/// for. Both are read and written only with the clock locked, so that a
++/// change of one is never overwritten by what was computed before it.
++static CAP: AtomicU32 = AtomicU32::new(0);
++static ASKED_NS: AtomicU64 = AtomicU64::new(SIXTIETH.as_nanos() as u64);
++
++/// The interval to pace by: the cap's where there is one, else `asked`.
++/// After a change of the cap in a run, the title goes on asking for the
++/// interval it had (#3556).
++fn paced(asked: Duration, cap: u32) -> Duration {
++    match cap {
++        0 => asked,
++        fps => Duration::from_nanos(1_000_000_000 / u64::from(fps)),
++    }
++}
++
++/// [`paced`] with what is kept; the caller holds the clock's lock.
++fn current_interval() -> Duration {
++    let asked = Duration::from_nanos(ASKED_NS.load(Ordering::Relaxed));
++    paced(asked, CAP.load(Ordering::Relaxed))
++}
++
++/// The title's settings are about to be applied with this cap.
++pub fn set_cap(fps: u32) {
++    let mut clock = clock();
++    if CAP.swap(fps, Ordering::Relaxed) == fps {
++        return;
++    }
++    if let Some(c) = clock.as_mut() {
++        let interval = current_interval();
++        tracing::info!(?interval, "frame interval: the title's new cap");
++        restart(c, interval);
++    }
++}
++
++/// A new interval starts from now, after the last tick handed out.
++fn restart(c: &mut Clock, interval: Duration) {
++    c.first = LAST.iter().map(|t| t.load(Ordering::Relaxed)).max().unwrap_or(0);
++    c.start = Instant::now();
++    c.interval = interval;
++}
++
+ /// Device method: a frame every `length` microseconds. The period is how
+ /// many intervals a frame may take to reach the display (pipeline depth),
+ /// not part of the rate.
+@@ -54,17 +112,15 @@ pub(crate) extern "system" fn set_interval(
+         us => Duration::from_micros(u64::from(us)),
+     };
+     tracing::info!(?interval, "frame interval: asked by the title");
+-    // A new interval starts from now, after the last tick handed out.
+-    let first = LAST
+-        .iter()
+-        .map(|t| t.load(Ordering::Relaxed))
+-        .max()
+-        .unwrap_or(0);
+-    *clock() = Some(Clock {
++    let mut clock = clock();
++    ASKED_NS.store(interval.as_nanos() as u64, Ordering::Relaxed);
++    let interval = current_interval();
++    let c = clock.get_or_insert_with(|| Clock {
+         start: Instant::now(),
+         interval,
+-        first,
++        first: 0,
+     });
++    restart(c, interval);
+     S_OK
+ }
+ 
+@@ -99,7 +155,7 @@ fn next_tick(kind: u32) -> (u64, Duration, Duration) {
+     let mut clock = clock();
+     let c = clock.get_or_insert_with(|| Clock {
+         start: Instant::now(),
+-        interval: SIXTIETH,
++        interval: current_interval(),
+         first: 0,
+     });
+     let elapsed = c.start.elapsed().as_nanos();
+@@ -126,7 +182,7 @@ pub(crate) extern "system" fn wait(
      flags: u32,
      token: *mut u64,
  ) -> HRESULT {
@@ -17921,7 +18086,7 @@ index d65b5f7b..58d1d7ae 100644
      let _zones = crate::submitzones::enter(crate::submitzones::Place::FrameWait);
      let origin = kind == ORIGIN;
      let (mut tick, mut wait, interval) = next_tick(kind);
-@@ -142,7 +157,18 @@ pub(crate) extern "system" fn wait(
+@@ -142,7 +198,18 @@ pub(crate) extern "system" fn wait(
      // tick that passed: sleeping on to the next one cost 17 ms of every
      // 730 ms frame (one run: "2.0 frame waits sleeping 16.8 ms"). Polls (a
      // time-out shorter than a tick) answer as before.
@@ -17941,7 +18106,7 @@ index d65b5f7b..58d1d7ae 100644
          tick -= 1;
          wait = Duration::ZERO;
      }
-@@ -153,6 +179,14 @@ pub(crate) extern "system" fn wait(
+@@ -153,6 +220,14 @@ pub(crate) extern "system" fn wait(
      } else {
          std::thread::sleep(wait);
          last(kind).fetch_max(tick, Ordering::Relaxed);
@@ -17956,7 +18121,7 @@ index d65b5f7b..58d1d7ae 100644
          S_OK
      };
      #[cfg(feature = "diagnostics")]
-@@ -166,7 +200,7 @@ pub(crate) extern "system" fn wait(
+@@ -166,7 +241,7 @@ pub(crate) extern "system" fn wait(
          // Tokens count frames (consecutive), not ticks.
          let frame = FRAME.fetch_add(1, Ordering::Relaxed) + 1;
          // The title's frame as it begins one: the origin event's new token.
@@ -17965,6 +18130,40 @@ index d65b5f7b..58d1d7ae 100644
          crate::host::tick();
          crate::stall::start();
          crate::reflex::submit_begin();
+@@ -203,3 +278,33 @@ pub(crate) extern "system" fn statistics(
+     }
+     S_OK
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn the_cap_paces_in_place_of_a_stale_interval() {
++        let sixtieth = SIXTIETH;
++        assert_eq!(paced(sixtieth, 30), Duration::from_nanos(33_333_333));
++        assert_eq!(paced(sixtieth, 40), Duration::from_millis(25));
++        // No cap seen: the title's own.
++        assert_eq!(paced(sixtieth, 0), sixtieth);
++    }
++
++    #[test]
++    fn the_clock_keeps_to_the_cap_and_to_the_title_without_one() {
++        let interval = || clock().as_ref().map(|c| c.interval);
++        // A cap seen before the clock is made by a wait.
++        set_cap(40);
++        next_tick(ORIGIN);
++        assert_eq!(interval(), Some(Duration::from_millis(25)));
++        // The title asking for another interval does not undo it.
++        set_interval(std::ptr::null_mut(), std::ptr::null_mut(), 33_333, 0, 0);
++        assert_eq!(interval(), Some(Duration::from_millis(25)));
++        // The cap taken away: the title's last interval again.
++        set_cap(0);
++        assert_eq!(interval(), Some(Duration::from_micros(33_333)));
++        *clock() = None;
++    }
++}
 diff --git a/crates/larp-gpu/src/framewaits.rs b/crates/nonbigr-gpu/src/framewaits.rs
 similarity index 96%
 rename from crates/larp-gpu/src/framewaits.rs
@@ -19385,7 +19584,7 @@ diff --git a/crates/larp-gpu/src/host.rs b/crates/nonbigr-gpu/src/host.rs
 similarity index 96%
 rename from crates/larp-gpu/src/host.rs
 rename to crates/nonbigr-gpu/src/host.rs
-index 36df1bcb..d36ca5af 100644
+index 36df1bcb..a3eb64b6 100644
 --- a/crates/larp-gpu/src/host.rs
 +++ b/crates/nonbigr-gpu/src/host.rs
 @@ -113,7 +113,7 @@ pub(crate) struct Host {
@@ -20056,7 +20255,7 @@ index 36df1bcb..d36ca5af 100644
          // The mip handles' first: a handle's slots are made again after its
          // texture's copies, under the same holds.
          self.mips_send(number);
-@@ -8689,7 +8729,7 @@ impl Host {
+@@ -8689,20 +8729,23 @@ impl Host {
          if ops.is_empty() {
              return;
          }
@@ -20065,7 +20264,60 @@ index 36df1bcb..d36ca5af 100644
          struct Seen {
              hosted: std::sync::Arc<Hosted>,
              texture: ID3D12Resource,
-@@ -8833,7 +8873,7 @@ impl Host {
+             state: D3D12_RESOURCE_STATES,
+         }
+         // (A texture the host had no memory for has no copy and no state.)
+-        fn find(seen: &mut Vec<Seen>, hosted: &std::sync::Arc<Hosted>) -> Option<usize> {
+-            if let Some(i) = seen.iter().position(|s| std::sync::Arc::ptr_eq(&s.hosted, hosted)) {
++        // `index`: where each texture is in `seen`, by its `Hosted`'s address (no scan of `seen`).
++        fn find(seen: &mut Vec<Seen>, index: &mut FastMap<usize, usize>, hosted: &std::sync::Arc<Hosted>) -> Option<usize> {
++            let key = std::sync::Arc::as_ptr(hosted) as usize;
++            if let Some(&i) = index.get(&key) {
+                 return Some(i);
+             }
+             let texture = hosted.texture(crate::texevents::Maker::Drain)?.clone();
+             let state = if hosted.ready() { hosted.rest() } else { D3D12_RESOURCE_STATE_COPY_DEST };
+             seen.push(Seen { hosted: hosted.clone(), texture, state });
++            index.insert(key, seen.len() - 1);
+             Some(seen.len() - 1)
+         }
+         fn move_to(seen: &mut [Seen], i: usize, state: D3D12_RESOURCE_STATES, barriers: &mut Vec<D3D12_RESOURCE_BARRIER>) {
+@@ -8717,6 +8760,7 @@ impl Host {
+         };
+         crate::cardzones::layer(&list, true, "layer: mip handles' copies");
+         let mut seen: Vec<Seen> = Vec::new();
++        let mut index: FastMap<usize, usize> = FastMap::default();
+         let mut shows = Vec::new();
+         let mut buffers = Vec::new();
+         // SAFETY: the list's last submission finished; live textures and
+@@ -8729,7 +8773,7 @@ impl Host {
+                     match op {
+                         Op::Upload { into, buffer, copies } => {
+                             buffers.push(buffer.clone());
+-                            let Some(i) = find(&mut seen, into) else { continue };
++                            let Some(i) = find(&mut seen, &mut index, into) else { continue };
+                             move_to(&mut seen, i, D3D12_RESOURCE_STATE_COPY_DEST, &mut barriers);
+                             if !barriers.is_empty() {
+                                 list.ResourceBarrier(&std::mem::take(&mut barriers));
+@@ -8749,7 +8793,7 @@ impl Host {
+                             }
+                         }
+                         Op::Copy { from, into, subresources } => {
+-                            let (Some(f), Some(i)) = (find(&mut seen, from), find(&mut seen, into)) else {
++                            let (Some(f), Some(i)) = (find(&mut seen, &mut index, from), find(&mut seen, &mut index, into)) else {
+                                 continue;
+                             };
+                             move_to(&mut seen, f, D3D12_RESOURCE_STATE_COPY_SOURCE, &mut barriers);
+@@ -8772,7 +8816,7 @@ impl Host {
+                             }
+                         }
+                         Op::Shows { handle, hosted } => {
+-                            let _ = find(&mut seen, hosted);
++                            let _ = find(&mut seen, &mut index, hosted);
+                             shows.push((*handle, hosted.clone()));
+                         }
+                     }
+@@ -8833,7 +8877,7 @@ impl Host {
      /// where those do not hold a copy's write (`crate::barriers::bracket`),
      /// copies every upload in event order, and takes it back.
      fn object_send(&self, number: u64) {
@@ -20074,7 +20326,7 @@ index 36df1bcb..d36ca5af 100644
          let uploads = crate::texevents::take_objects();
          if uploads.is_empty() {
              return;
-@@ -9092,7 +9132,7 @@ impl Host {
+@@ -9092,7 +9136,7 @@ impl Host {
      /// then stores the hashes it makes (see [`flagged_pieces`] and
      /// `crate::shadow`'s notes on the relay).
      fn card_before(&self, _runs: &[&HostList], back: &[Declared], flown: bool) -> Option<CardPlan> {
@@ -20083,7 +20335,7 @@ index 36df1bcb..d36ca5af 100644
          use std::sync::Arc;
          // The ranges this submission's shaders may write, per copy in card memory.
          let declared: Vec<Declared> = back.iter().filter(|(s, _)| s.carded()).map(|(s, r)| (s.clone(), r.clone())).collect();
-@@ -9502,7 +9542,7 @@ impl Host {
+@@ -9502,7 +9546,7 @@ impl Host {
          // SAFETY: D3D12 objects and an event handle, used under the lock.
          unsafe impl Send for Own {}
          static OWN: Mutex<Option<Own>> = Mutex::new(None);
@@ -20092,7 +20344,7 @@ index 36df1bcb..d36ca5af 100644
          let mut own = OWN.lock().unwrap_or_else(|e| e.into_inner());
          if own.is_none() {
              let list = self.own_pair()?;
-@@ -9543,7 +9583,7 @@ impl Host {
+@@ -9543,7 +9587,7 @@ impl Host {
                  graphics.Signal(fence, sent)?;
                  self.card_sent(crate::queues::GRAPHICS);
                  fence.SetEventOnCompletion(sent, event)?;
@@ -20101,7 +20353,7 @@ index 36df1bcb..d36ca5af 100644
                  wait_card(event, "a mip level read back");
                  Ok(())
              })()
-@@ -9581,7 +9621,7 @@ impl Host {
+@@ -9581,7 +9625,7 @@ impl Host {
      /// flights' own compare lists put them ([`Host::relay_card_inflight`]);
      /// only a landing that cannot take them from there fetches, as here.
      fn relay_card_back(&self, plans: &[&CardPlan], fetch: &mut Option<RelayFetch>) {
@@ -20110,7 +20362,7 @@ index 36df1bcb..d36ca5af 100644
          if inflight_fetch() {
              let landed = self.relay_card_inflight(plans);
              inflight_tickets_landed(plans);
-@@ -9699,7 +9739,7 @@ impl Host {
+@@ -9699,7 +9743,7 @@ impl Host {
                  drop(order);
                  self.card_sent(crate::queues::GRAPHICS);
                  fence.SetEventOnCompletion(sent, event)?;
@@ -20119,7 +20371,7 @@ index 36df1bcb..d36ca5af 100644
                  wait_card(event, "the relay's fetch");
                  drop(waiting);
                  Ok(after)
-@@ -9787,7 +9827,7 @@ impl Host {
+@@ -9787,7 +9831,7 @@ impl Host {
      /// the slots lands the old way for all its pieces, not only the ones
      /// left out.
      fn relay_card_inflight(&self, plans: &[&CardPlan]) -> bool {
@@ -20128,7 +20380,7 @@ index 36df1bcb..d36ca5af 100644
          use std::sync::Arc;
          type Piece = (Arc<crate::shadow::Shadow>, usize, usize, usize, u64);
          let mut pieces: Vec<Piece> = Vec::new();
-@@ -9911,7 +9951,7 @@ impl Host {
+@@ -9911,7 +9955,7 @@ impl Host {
      /// bottom-of-pipe writes and the fence signals behind it. Title memory
      /// is complete before the title is told anything.
      fn relay_land(&self, items: Vec<Late>, fetch: &mut Option<RelayFetch>) {
@@ -20137,7 +20389,7 @@ index 36df1bcb..d36ca5af 100644
          let landing = std::time::Instant::now();
          let _phase = crate::vmcalls::enter(crate::vmcalls::Phase::RelayLand);
          {
-@@ -10076,7 +10116,7 @@ impl Host {
+@@ -10076,7 +10120,7 @@ impl Host {
          submitted: &mut [u64; 2],
          seen: &mut std::collections::HashSet<(usize, usize, usize)>,
      ) {
@@ -20146,7 +20398,7 @@ index 36df1bcb..d36ca5af 100644
          if plan.ranges.is_empty() {
              return;
          }
-@@ -10488,6 +10528,13 @@ impl Host {
+@@ -10488,6 +10532,13 @@ impl Host {
          send();
      }
  
@@ -20160,7 +20412,7 @@ index 36df1bcb..d36ca5af 100644
      /// A send mapped chunks of the pieces' buffers on the graphics queue
      /// (`crate::sparse::send`, under the submission lock): a fence of
      /// their own is signalled behind them there, for the copy queue
-@@ -10764,11 +10811,11 @@ impl Host {
+@@ -10764,11 +10815,11 @@ impl Host {
      /// back has finished ([`FINISHED`]).
      fn execute_own(&self, list: &HostList, textures: impl IntoIterator<Item = usize>) -> u64 {
          late_threads();
@@ -20173,7 +20425,7 @@ index 36df1bcb..d36ca5af 100644
          let number = active.advance_started();
          crate::queues::submitted(crate::queues::GRAPHICS);
          self.object_send(number);
-@@ -10817,10 +10864,10 @@ impl Host {
+@@ -10817,10 +10868,10 @@ impl Host {
          number
      }
  
@@ -20188,7 +20440,7 @@ index 36df1bcb..d36ca5af 100644
          tick();
          let behind = late && flying();
          // Before this submission counts as started: what the sweep lets go
-@@ -10832,8 +10879,11 @@ impl Host {
+@@ -10832,8 +10883,11 @@ impl Host {
          // guard in-flight resources via IDLE_FRAMES, refcounts, and deferred
          // retirement (`retire_release`).
          static SWEPT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -20201,7 +20453,7 @@ index 36df1bcb..d36ca5af 100644
              sweep();
              SWEPT.store(now_ms(), Ordering::Relaxed);
          }
-@@ -10850,7 +10900,7 @@ impl Host {
+@@ -10850,7 +10904,7 @@ impl Host {
          if !late() {
              return;
          }
@@ -20210,7 +20462,7 @@ index 36df1bcb..d36ca5af 100644
          let _phase = crate::vmcalls::enter(crate::vmcalls::Phase::RelayWait);
          relay_wait(why, |line| line.line.is_empty() && !line.settling);
      }
-@@ -10868,7 +10918,6 @@ impl Host {
+@@ -10868,7 +10922,6 @@ impl Host {
          queue: usize,
          after: [u64; 2],
      ) -> Option<(std::sync::MutexGuard<'a, [u64; 2]>, Sent)> {
@@ -20218,7 +20470,7 @@ index 36df1bcb..d36ca5af 100644
          let queue = if late { queue } else { crate::queues::GRAPHICS };
          // Diagnostics, with the fed heap's check: the lists' host queue,
          // for its lines (`crate::heapfeed::Reads::check`).
-@@ -10876,6 +10925,12 @@ impl Host {
+@@ -10876,6 +10929,12 @@ impl Host {
          let _fed = crate::heapfeed::Submitting::to(queue);
          // The profiler's zones of the stages from here to the return.
          let _zones = crate::submitzones::submission();
@@ -20231,7 +20483,7 @@ index 36df1bcb..d36ca5af 100644
          #[cfg(feature = "diagnostics")]
          let called = std::time::Instant::now();
          #[cfg(feature = "diagnostics")]
-@@ -10914,8 +10969,6 @@ impl Host {
+@@ -10914,8 +10973,6 @@ impl Host {
                  self.settle(&mut submitted, why);
              }
          }
@@ -20240,7 +20492,7 @@ index 36df1bcb..d36ca5af 100644
          crate::submitzones::to(crate::submitzones::Place::Begin);
          let behind = late && flying();
          // The slots that waited for a texture's host copy, before the
-@@ -11195,7 +11248,7 @@ impl Host {
+@@ -11195,7 +11252,7 @@ impl Host {
          // console's GPU reads them when the list runs.
          // Each object goes up once a submission however many of its lists used it: every
          // upload lands ahead of all of them and reads the same title memory.
@@ -20249,7 +20501,7 @@ index 36df1bcb..d36ca5af 100644
          for l in runs.iter() {
              // Diagnostics: the list's uses of textures against the title's
              // barriers, in the order of submission.
-@@ -11203,9 +11256,11 @@ impl Host {
+@@ -11203,9 +11260,11 @@ impl Host {
              crate::barriers::submitted(l);
              let used = l.take_open_uses();
              for object in used.iter().filter(|o| o.in_class()) {
@@ -20262,7 +20514,7 @@ index 36df1bcb..d36ca5af 100644
                  crate::bufobj::lock_event(object);
                  if matches!(crate::shadow::object_written(object), crate::bufobj::Closed::Sent) {
                      crate::bufobj::sent_at_submission(object.len as u64);
-@@ -11367,7 +11422,7 @@ impl Host {
+@@ -11367,7 +11426,7 @@ impl Host {
              working(was_working);
              return Some((submitted, sent));
          }
@@ -20271,7 +20523,7 @@ index 36df1bcb..d36ca5af 100644
          #[cfg(feature = "diagnostics")]
          let groups: Vec<&[Option<ID3D12CommandList>]> = if timing_on() {
              firsts
-@@ -11386,7 +11441,7 @@ impl Host {
+@@ -11386,7 +11445,7 @@ impl Host {
          // Behind every copy the copy queue was sent so far, as above.
          self.behind_copies(crate::queues::GRAPHICS);
          for (i, group) in groups.iter().enumerate() {
@@ -20280,7 +20532,7 @@ index 36df1bcb..d36ca5af 100644
              let started = std::time::Instant::now();
              // SAFETY: closed lists; the fence and event are ours.
              unsafe {
-@@ -11566,7 +11621,7 @@ impl Host {
+@@ -11566,7 +11625,7 @@ impl Host {
          None
      }
  
@@ -20289,7 +20541,7 @@ index 36df1bcb..d36ca5af 100644
      /// it lies in (by the names we give them) or the title memory copy just
      /// below it; for each list that did not finish, the command it stopped
      /// at and what the draws and dispatches in flight there run (the whole
-@@ -11628,7 +11683,7 @@ impl Host {
+@@ -11628,7 +11687,7 @@ impl Host {
                  // (0x887A0004), which reads like the removal's reason: it is not.
                  Err(_) if !dred_on() => {
                      text.push_str(
@@ -20298,7 +20550,7 @@ index 36df1bcb..d36ca5af 100644
                           each list stopped at and the faulting address)",
                      );
                      return text;
-@@ -11656,7 +11711,7 @@ impl Host {
+@@ -11656,7 +11715,7 @@ impl Host {
              if progress.is_empty() && fault_va.is_none() {
                  text.push_str(
                      "; no list was in flight and no page fault: the device was removed outside our command \
@@ -20307,7 +20559,7 @@ index 36df1bcb..d36ca5af 100644
                  );
              }
              let mut plain = crumbs.pHeadAutoBreadcrumbNode;
-@@ -12112,6 +12167,39 @@ impl HostList {
+@@ -12112,6 +12171,39 @@ impl HostList {
          true
      }
  
@@ -20347,7 +20599,7 @@ index 36df1bcb..d36ca5af 100644
      /// How often a texture the list names went from another use to one
      /// that writes it (a target, unordered access, a copy or resolve
      /// destination, a clear): while it and [`HostList::id`] stand, what a
-@@ -12169,13 +12257,24 @@ impl HostList {
+@@ -12169,13 +12261,24 @@ impl HostList {
          if copy.shape() != [1, 1, 1] {
              return None;
          }
@@ -20379,7 +20631,7 @@ index 36df1bcb..d36ca5af 100644
      }
  
      /// A texture of the layer's own (`crate::resource::HostTexture::rest`)
-@@ -12334,7 +12433,7 @@ impl HostList {
+@@ -12334,7 +12437,7 @@ impl HostList {
      /// fills done on the card ([`fill_late`]), if it has any. What it
      /// reads goes into `noted`.
      fn prelude(&self, noted: &mut PreludeNotes) -> Option<ID3D12CommandList> {
@@ -20388,7 +20640,7 @@ index 36df1bcb..d36ca5af 100644
          let fills = std::mem::take(&mut *self.card_fills.lock().unwrap_or_else(|e| e.into_inner()));
          noted.read.extend(fills.iter().map(|(_, _, shadow, _, _)| std::sync::Arc::as_ptr(shadow) as usize));
          if fills.is_empty() {
-@@ -12449,7 +12548,7 @@ impl HostList {
+@@ -12449,7 +12552,7 @@ impl HostList {
      }
  
      /// Records a title PIX `SetMarker` with UTF-16LE NUL-terminated `name`.
@@ -20397,7 +20649,7 @@ index 36df1bcb..d36ca5af 100644
      /// with D3D12's `D3D12_AUTO_BREADCRUMB_OP_SETMARKER` breadcrumb history.
      pub(crate) fn pix_set_marker(&self, name: &str) {
          let notes = dred_on().then(|| self.notes.lock().unwrap_or_else(|e| e.into_inner()));
-@@ -12834,10 +12933,13 @@ impl HostList {
+@@ -12834,10 +12937,13 @@ impl HostList {
          self.deferred().backs.push((buffer, dst as usize, [row, rows, pitch]));
      }
  
@@ -20415,7 +20667,7 @@ index 36df1bcb..d36ca5af 100644
      }
  
      /// For `crate::copyback`: records the list that runs behind the
-@@ -12889,10 +12991,13 @@ impl HostList {
+@@ -12889,10 +12995,13 @@ impl HostList {
          }
      }
  
@@ -20433,7 +20685,7 @@ index 36df1bcb..d36ca5af 100644
      }
  
      /// For `crate::copyback`: copies of readback objects recorded behind
-@@ -13357,7 +13462,7 @@ impl HostList {
+@@ -13357,7 +13466,7 @@ impl HostList {
      fn run_deferred(&self, batch: &mut Batch) -> bool {
          #[cfg(feature = "diagnostics")]
          use crate::copystat::{C, add};
@@ -20442,7 +20694,7 @@ index 36df1bcb..d36ca5af 100644
          #[cfg(feature = "diagnostics")]
          crate::texlevels::submitted(std::ptr::from_ref(self) as usize, started());
          let had_deferred = {
-@@ -13398,9 +13503,9 @@ impl HostList {
+@@ -13398,9 +13507,9 @@ impl HostList {
          }
          for step in &self.deferred().copies {
              // The profiler's zone of the step, by kind (fine zones).
@@ -20455,7 +20707,7 @@ index 36df1bcb..d36ca5af 100644
                      Step::Copy(..) => at!("step: title buffer copy"),
                      Step::Fill(..) => at!("step: fill of upload memory"),
                      Step::Refresh(..) => at!("step: refresh"),
-@@ -13410,7 +13515,7 @@ impl HostList {
+@@ -13410,7 +13519,7 @@ impl HostList {
                      Step::GpuWrite(..) => at!("step: shader writes declared"),
                  })
              } else {
@@ -20464,7 +20716,7 @@ index 36df1bcb..d36ca5af 100644
              };
              // Timed only where it is counted (the CPU's copies, fills and
              // steps of ours): most steps are refreshes and shader-write
-@@ -13641,7 +13746,7 @@ struct Gathered {
+@@ -13641,7 +13750,7 @@ struct Gathered {
      to: usize,
      /// The ranges to bring up to date exactly (`Step::Exact`).
      exact: Vec<(usize, usize)>,
@@ -20473,7 +20725,7 @@ index 36df1bcb..d36ca5af 100644
      /// asked) and the exact ones (`crate::askwhy`), in order.
      #[cfg(feature = "diagnostics")]
      members: Vec<(usize, usize, Ask)>,
-@@ -13767,7 +13872,7 @@ impl Batch {
+@@ -13767,7 +13876,7 @@ impl Batch {
      }
  
      fn flush(&mut self) {
@@ -20482,7 +20734,7 @@ index 36df1bcb..d36ca5af 100644
          self.index.clear();
          let _phase = crate::vmcalls::enter(if self.refreshes.len() >= WIDE_FROM {
              crate::vmcalls::Phase::RefreshWide
-@@ -13848,7 +13953,7 @@ impl Batch {
+@@ -13848,7 +13957,7 @@ impl Batch {
  /// tables to the region's end), which made copies run at 100-200 MB/s.
  #[track_caller]
  pub(crate) fn copy_mapped(dst: *mut u8, src: *const u8, len: usize, title_dst: bool) {
@@ -20491,7 +20743,7 @@ index 36df1bcb..d36ca5af 100644
      // A title copy to or from a piece's address (`crate::pieces`) is made
      // on the card (`crate::list` `copy_owned`); here it is refused.
      if title_dst && (crate::pieces::holds(dst as u64, len as u64) || crate::pieces::holds(src as u64, len as u64)) {
-@@ -13922,7 +14027,7 @@ pub(crate) fn copy_mapped(dst: *mut u8, src: *const u8, len: usize, title_dst: b
+@@ -13922,7 +14031,7 @@ pub(crate) fn copy_mapped(dst: *mut u8, src: *const u8, len: usize, title_dst: b
  /// After a failed bulk read into host memory, skip contiguous holes. Never
  /// cache the query across copies: the title may remap the same address.
  fn read_sparse(src: *const u8, dst: *mut u8, len: usize) {
@@ -20500,7 +20752,7 @@ index 36df1bcb..d36ca5af 100644
      use windows_sys::Win32::System::Memory::{
          MEM_COMMIT, MEMORY_BASIC_INFORMATION, PAGE_NOACCESS, VirtualQuery,
      };
-@@ -14012,7 +14117,7 @@ fn flights_of(line: &Line) -> Vec<&Flight> {
+@@ -14012,7 +14121,7 @@ fn flights_of(line: &Line) -> Vec<&Flight> {
  /// pipelines (the title's programs it binds, and of the layer's own passes
  /// the host ray-tracing builds and position copies) and, for the
  /// first `noted` flights in a diagnostics build, the commands it noted
@@ -20509,7 +20761,7 @@ index 36df1bcb..d36ca5af 100644
  /// errors, else as warnings.
  fn say_flights(flights: &[&Flight], what: &str, noted: usize, error: bool) {
      macro_rules! say {
-@@ -14454,7 +14559,7 @@ fn downscaled(output: (u32, u32), client: (u32, u32)) -> Option<(f64, f64, f64)>
+@@ -14454,7 +14563,7 @@ fn downscaled(output: (u32, u32), client: (u32, u32)) -> Option<(f64, f64, f64)>
  fn oversized_generation_warning(output: (u32, u32), client: (u32, u32)) -> Option<String> {
      let (kw, kh, surplus) = downscaled(output, client)?;
      Some(format!(
@@ -20518,7 +20770,7 @@ index 36df1bcb..d36ca5af 100644
          output.0,
          output.1,
          client.0,
-@@ -14547,7 +14652,7 @@ struct Presenter {
+@@ -14547,7 +14656,7 @@ struct Presenter {
      meter: Meter,
  }
  
@@ -20527,7 +20779,7 @@ index 36df1bcb..d36ca5af 100644
  /// time and its share of counters, some of which the lines below take
  /// every second (`Second`) or every five (`Lines`, diagnostics builds).
  /// Each is read at every present and the difference plotted; a counter
-@@ -14570,7 +14675,7 @@ impl Plots {
+@@ -14570,7 +14679,7 @@ impl Plots {
  
      fn read() -> [u64; PLOTTED] {
          let mut v = [0; PLOTTED];
@@ -20536,7 +20788,7 @@ index 36df1bcb..d36ca5af 100644
              return v;
          }
          v[0] = crate::draw::drawn();
-@@ -14599,7 +14704,7 @@ impl Plots {
+@@ -14599,7 +14708,7 @@ impl Plots {
  
      /// A frame was presented: its plots.
      fn frame(&mut self) {
@@ -20545,7 +20797,7 @@ index 36df1bcb..d36ca5af 100644
              return;
          }
          let now = Plots::read();
-@@ -14607,28 +14712,28 @@ impl Plots {
+@@ -14607,28 +14716,28 @@ impl Plots {
          self.last = now;
          let at = std::time::Instant::now();
          if let Some(before) = self.at.replace(at) {
@@ -20594,7 +20846,7 @@ index 36df1bcb..d36ca5af 100644
          }
      }
  
-@@ -14686,9 +14791,158 @@ impl Headline {
+@@ -14686,9 +14795,158 @@ impl Headline {
      }
  }
  
@@ -20753,7 +21005,7 @@ index 36df1bcb..d36ca5af 100644
      since: std::time::Instant,
      frames: u32,
      /// The frames presented since the last logged line: what the counters
-@@ -14713,6 +14967,8 @@ impl Meter {
+@@ -14713,6 +14971,8 @@ impl Meter {
      fn new() -> Self {
          let now = std::time::Instant::now();
          Meter {
@@ -20762,7 +21014,7 @@ index 36df1bcb..d36ca5af 100644
              since: now,
              frames: 0,
              line_frames: 0,
-@@ -14741,9 +14997,11 @@ impl Meter {
+@@ -14741,9 +15001,11 @@ impl Meter {
              let at = |sorted: &[u32], share: f64| {
                  f64::from(sorted[((sorted.len() - 1) as f64 * share).round() as usize]) / 1e3
              };
@@ -20775,7 +21027,7 @@ index 36df1bcb..d36ca5af 100644
                  times.len(),
                  at(&times, 0.0),
                  at(&times, 0.5),
-@@ -14757,6 +15015,10 @@ impl Meter {
+@@ -14757,6 +15019,10 @@ impl Meter {
          }
          times.clear();
          self.intervals = times;
@@ -20786,7 +21038,7 @@ index 36df1bcb..d36ca5af 100644
      }
  
      /// Counts a presented frame.
-@@ -14768,14 +15030,17 @@ impl Meter {
+@@ -14768,14 +15034,17 @@ impl Meter {
      /// to be tested without depending on how long the test machine takes.
      fn frame_at(&mut self, hwnd: HWND, now: std::time::Instant) {
          if let Some(before) = self.presented.replace(now) {
@@ -20806,7 +21058,7 @@ index 36df1bcb..d36ca5af 100644
          self.plots.frame();
          crate::overlay::perf::frame();
          crate::cardzones::frame();
-@@ -15069,6 +15334,17 @@ impl Meter {
+@@ -15069,6 +15338,17 @@ impl Meter {
              // Of every second since the last line, not the last one alone.
              let (fps, ms, [cpu, gpu, copy_ms, copy_mb, back_ms, back_mb, draws, dropped, indirect], busy) =
                  std::mem::take(&mut self.headline).figures();
@@ -20824,7 +21076,7 @@ index 36df1bcb..d36ca5af 100644
              tracing::info!(
                  "{fps:.1} fps, {ms:.1} ms/frame ({cpu:.1} ms preparing: copies {copy_ms:.1} ms {copy_mb:.1} MB; {gpu:.1} ms \
                   on the GPU; {back_ms:.1} ms copying back {back_mb:.1} MB), {draws:.0} draws/frame; dropped per frame: \
-@@ -15076,6 +15352,8 @@ impl Meter {
+@@ -15076,6 +15356,8 @@ impl Meter {
                  making = crate::pipeline::making(),
                  busy = busy_text(busy),
              );
@@ -20833,7 +21085,7 @@ index 36df1bcb..d36ca5af 100644
              if let Some(groups) = host_if_initialized().and_then(|h| h.video_memory_groups()) {
                  tracing::info!("{}", card_memory_line(groups));
              }
-@@ -15109,9 +15387,15 @@ impl Meter {
+@@ -15109,9 +15391,15 @@ impl Meter {
              buffer.truncate(n.max(0) as usize);
              self.caption = Some(buffer);
          }
@@ -20852,7 +21104,7 @@ index 36df1bcb..d36ca5af 100644
          text.push(0);
          // Setting the text waits for the window's thread (a title thread,
          // which may not pump for a while), so a thread of ours does it and
-@@ -15121,7 +15405,7 @@ impl Meter {
+@@ -15121,7 +15409,7 @@ impl Meter {
          *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some((hwnd.0 as usize, text));
          SETTER.call_once(|| {
              let _ = std::thread::Builder::new()
@@ -20861,7 +21113,7 @@ index 36df1bcb..d36ca5af 100644
                  .spawn(|| {
                      loop {
                          let next = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take();
-@@ -15139,10 +15423,10 @@ impl Meter {
+@@ -15139,10 +15427,10 @@ impl Meter {
  }
  
  /// The release this executable was built as, for the window's caption and the log: what
@@ -20874,7 +21126,7 @@ index 36df1bcb..d36ca5af 100644
          Some(name) if !name.trim().is_empty() => name.trim(),
          _ => "dev",
      }
-@@ -15306,7 +15590,7 @@ mod meter_tests {
+@@ -15306,7 +15594,7 @@ mod meter_tests {
              CreateWindowExW(
                  WINDOW_EX_STYLE(0),
                  windows::core::w!("STATIC"),
@@ -20883,7 +21135,7 @@ index 36df1bcb..d36ca5af 100644
                  WINDOW_STYLE(0),
                  0,
                  0,
-@@ -15339,7 +15623,7 @@ mod meter_tests {
+@@ -15339,7 +15627,7 @@ mod meter_tests {
      }
  
      /// Set, to the test's name, in the process [`alone`] starts.
@@ -20892,7 +21144,7 @@ index 36df1bcb..d36ca5af 100644
  
      /// Runs `body` as the only test of a process of its own: the test
      /// binary started again for the test `name` of this module, so that no
-@@ -15548,7 +15832,7 @@ mod meter_tests {
+@@ -15548,7 +15836,7 @@ mod meter_tests {
  
      /// Set in the process [`a_debug_second_leaves_the_host_uncreated`]
      /// starts again for itself.
@@ -20901,7 +21153,7 @@ index 36df1bcb..d36ca5af 100644
  
      /// A logged second at debug level, with the card's times asked for,
      /// creates no host device: its lines read the card's figures only from
-@@ -15570,7 +15854,7 @@ mod meter_tests {
+@@ -15570,7 +15858,7 @@ mod meter_tests {
              // The second was logged at debug level, with the card's times.
              let lines = texts(&lines.lock().unwrap());
              line(&lines, "indirect mesh dispatches: ");
@@ -20910,7 +21162,7 @@ index 36df1bcb..d36ca5af 100644
              assert!(budget.starts_with("; the card's budget: "), "{budget}");
              assert!(
                  HOST.get().is_none(),
-@@ -15585,7 +15869,7 @@ mod meter_tests {
+@@ -15585,7 +15873,7 @@ mod meter_tests {
                  "--test-threads=1",
              ])
              .env(UNCREATED_CHILD, "1")
@@ -20919,7 +21171,7 @@ index 36df1bcb..d36ca5af 100644
              .output()
              .expect("the test binary started again");
          let said = format!(
-@@ -15906,6 +16190,22 @@ mod present_back_transitions_tests {
+@@ -15906,6 +16194,22 @@ mod present_back_transitions_tests {
      }
  }
  
@@ -20942,7 +21194,7 @@ index 36df1bcb..d36ca5af 100644
  #[cfg(test)]
  mod execute_own_retirement_tests {
      use std::collections::BTreeSet;
-@@ -16928,6 +17228,111 @@ mod execute_own_retirement_tests {
+@@ -16928,6 +17232,111 @@ mod execute_own_retirement_tests {
          assert!(should_sweep_before_submit(true, 100 + SWEEP_SETTLE_MS + 1, 100));
      }
  
@@ -21054,7 +21306,7 @@ index 36df1bcb..d36ca5af 100644
      #[test]
      fn stamp_ready_retirements_drops_immediately_when_finished_already_caught_up() {
          let _state = StateGuard::enter(80, 80);
-@@ -16963,7 +17368,7 @@ impl Host {
+@@ -16963,7 +17372,7 @@ impl Host {
          over: &[std::sync::Arc<crate::resource::HostTexture>],
          frame: u64,
      ) -> Option<bool> {
@@ -21063,7 +21315,7 @@ index 36df1bcb..d36ca5af 100644
          let texture = &shown.texture;
          // SAFETY: a live resource.
          let desc = unsafe { texture.GetDesc() };
-@@ -16990,7 +17395,7 @@ impl Host {
+@@ -16990,7 +17399,7 @@ impl Host {
              .collect();
          let own = (desc.Width as u32, desc.Height);
          let (width, height) = crate::output_mode::for_planes(own, over.iter().map(|p| (p.2, p.3)));
@@ -21072,7 +21324,7 @@ index 36df1bcb..d36ca5af 100644
              static FIRST: std::sync::Once = std::sync::Once::new();
              FIRST.call_once(|| println!("resolution     title presented a {}x{} primary plane", own.0, own.1));
          }
-@@ -17081,7 +17486,7 @@ impl Host {
+@@ -17081,7 +17490,7 @@ impl Host {
          let read_now = crate::capture::wanted(frame) || crate::capture::listed(frame);
          let laid: Vec<crate::dlssfg::Over> = over.iter().map(|plane| (plane.0, plane.1)).collect();
          // Streamline's frame generation (`crate::slfg`): the swap chain is
@@ -21081,7 +21333,7 @@ index 36df1bcb..d36ca5af 100644
          let streamline = crate::slfg::live();
          if !streamline
              && crate::dlssfg::present(self, &p.swap_chain, shown, &laid, [own.0, own.1], [width, height], format, read_now)
-@@ -17202,7 +17607,7 @@ impl Host {
+@@ -17202,7 +17611,7 @@ impl Host {
                  crate::capture::save_read_back(frame, &buffer, &footprint);
              }
              {
@@ -21090,7 +21342,7 @@ index 36df1bcb..d36ca5af 100644
                  let called = std::time::Instant::now();
                  if streamline {
                      crate::slfg::before_present(crate::reflex::presenting(), [width, height]);
-@@ -17247,7 +17652,7 @@ impl Host {
+@@ -17247,7 +17656,7 @@ impl Host {
                      std::mem::size_of::<windows::core::BOOL>() as u32,
                  )
              });
@@ -21099,7 +21351,7 @@ index 36df1bcb..d36ca5af 100644
                  .ok()
                  .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"));
              // Also disable ALLOW_TEARING automatically if swap chain exceeds monitor resolution
-@@ -17343,10 +17748,10 @@ impl Host {
+@@ -17343,10 +17752,10 @@ impl Host {
                  tracing::warn!(error = %e, "window: DXGI still handles Alt+Enter (its full-screen state shows nothing)");
              }
              SHOWN_IN.store(hwnd.0 as usize, Ordering::Release);
@@ -21112,7 +21364,7 @@ index 36df1bcb..d36ca5af 100644
                  .or_else(|_| std::env::var("DARNER_DISPLAY_MODE"))
                  .unwrap_or_default()
                  .trim()
-@@ -17654,6 +18059,19 @@ impl Host {
+@@ -17654,6 +18063,19 @@ impl Host {
          })
      }
  
@@ -21132,7 +21384,7 @@ index 36df1bcb..d36ca5af 100644
      /// Both of the system's memory groups for this process, in bytes: for
      /// the card's own memory and then for the PC's memory shared with the
      /// card, the budget, the use, what could still be reserved and what
-@@ -17795,7 +18213,7 @@ impl Host {
+@@ -17795,7 +18217,7 @@ impl Host {
  
      /// [`Host::card_mapped_buffer`], with `uav` one shaders may also write
      /// (unordered access). Uses `D3D12_HEAP_TYPE_GPU_UPLOAD` when advertised,
@@ -21141,7 +21393,7 @@ index 36df1bcb..d36ca5af 100644
      /// discrete NVIDIA cards whose BAR1 exceeds 256 MiB (e.g. RTX 20 Turing
      /// with expanded BAR1 or Windows 10 / pre-24H2 RTX 30/40/50 with ReBAR).
      pub(crate) fn card_mapped_buffer_as(
-@@ -18113,7 +18531,7 @@ impl Host {
+@@ -18113,7 +18535,7 @@ impl Host {
  
  /// For adapters without device-removed data (the software one): the last
  /// commands each list of the failed submission noted (with
@@ -21150,7 +21402,7 @@ index 36df1bcb..d36ca5af 100644
  fn last_notes(runs: &[&HostList]) -> String {
      let mut text = String::new();
      for (i, r) in runs.iter().enumerate() {
-@@ -18205,7 +18623,7 @@ pub(crate) fn transition(
+@@ -18205,7 +18627,7 @@ pub(crate) fn transition(
  fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
      let (sender, receiver) = std::sync::mpsc::channel();
      std::thread::Builder::new()
@@ -21159,7 +21411,7 @@ index 36df1bcb..d36ca5af 100644
          .spawn(move || {
              let made = make_window(width, height);
              let ok = made.is_ok();
-@@ -18221,7 +18639,7 @@ fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
+@@ -18221,7 +18643,7 @@ fn window(width: u32, height: u32) -> windows::core::Result<HWND> {
      Ok(HWND(hwnd as *mut _))
  }
  
@@ -21168,7 +21420,7 @@ index 36df1bcb..d36ca5af 100644
  /// consume Win32 messages delivered to the host presenter window.
  pub type WindowMessageHandler = fn(*mut std::ffi::c_void, u32, usize, isize) -> bool;
  
-@@ -18290,7 +18708,7 @@ extern "system" fn window_proc(
+@@ -18290,7 +18712,7 @@ extern "system" fn window_proc(
      unsafe { DefWindowProcW(hwnd, message, wparam, lparam) }
  }
  
@@ -21177,7 +21429,7 @@ index 36df1bcb..d36ca5af 100644
  /// ours), before anything else sees `message`: true if it is Alt+Enter in
  /// the window the picture is shown in, which then goes no further. The key
  /// switches that window between how it was and a borderless window over
-@@ -18303,7 +18721,7 @@ extern "system" fn window_proc(
+@@ -18303,7 +18725,7 @@ extern "system" fn window_proc(
  const WM_APP_BORDERLESS: u32 = 0x8000 + 0x4C;
  
  /// What the layer does after Alt+Enter switched the shown window, given
@@ -21186,7 +21438,7 @@ index 36df1bcb..d36ca5af 100644
  /// menu's row shows it and the next start opens in it). Only the key calls
  /// it: the menu's own switch ([`set_borderless`]) and the start's do not.
  static ON_ALT_ENTER: OnceLock<fn(bool)> = OnceLock::new();
-@@ -18427,10 +18845,10 @@ static WINDOWED: Mutex<Option<Windowed>> = Mutex::new(None);
+@@ -18427,10 +18849,10 @@ static WINDOWED: Mutex<Option<Windowed>> = Mutex::new(None);
  /// monitor ([`Borderless::stays_short`]).
  #[derive(Clone, Copy)]
  struct Borderless {
@@ -21200,7 +21452,7 @@ index 36df1bcb..d36ca5af 100644
      composed: bool,
      /// Running under Wine ([`on_wine`]).
      wine: bool,
-@@ -18486,9 +18904,9 @@ fn switch_borderless(hwnd: HWND) {
+@@ -18486,9 +18908,9 @@ fn switch_borderless(hwnd: HWND) {
          SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex_style & !edges);
          let m = monitor.rcMonitor;
          // Only trim 1px off borderless height when the swap chain exceeds the monitor's
@@ -21212,7 +21464,7 @@ index 36df1bcb..d36ca5af 100644
          // Never under Wine, where the trim stops the window counting as full-screen
          // ([`Borderless::stays_short`]); the three switches are then ignored.
          let env_on = |name: &str| {
-@@ -18497,10 +18915,10 @@ fn switch_borderless(hwnd: HWND) {
+@@ -18497,10 +18919,10 @@ fn switch_borderless(hwnd: HWND) {
                  .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true"))
          };
          let composed = OVERSIZED_SWAPCHAIN.load(Ordering::Relaxed)
@@ -21226,7 +21478,7 @@ index 36df1bcb..d36ca5af 100644
              composed,
              wine: on_wine(),
          }
-@@ -18729,7 +19147,7 @@ mod presenter_window_proc_tests {
+@@ -18729,7 +19151,7 @@ mod presenter_window_proc_tests {
  }
  
  fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
@@ -21235,7 +21487,7 @@ index 36df1bcb..d36ca5af 100644
      // SAFETY: registers our class once and creates a window of it.
      unsafe {
          let instance = GetModuleHandleW(None)?;
-@@ -18752,7 +19170,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
+@@ -18752,7 +19174,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
          CreateWindowExW(
              WINDOW_EX_STYLE(0),
              CLASS,
@@ -21244,7 +21496,7 @@ index 36df1bcb..d36ca5af 100644
              WS_OVERLAPPEDWINDOW | WS_VISIBLE,
              CW_USEDEFAULT,
              CW_USEDEFAULT,
-@@ -18954,11 +19372,11 @@ pub(crate) mod wait_test_support;
+@@ -18954,11 +19376,11 @@ pub(crate) mod wait_test_support;
  mod switch_tests {
      /// Set in the process [`child`] starts, to what that process expects
      /// the switches to read as: `on` or `off`.
@@ -21258,7 +21510,7 @@ index 36df1bcb..d36ca5af 100644
  
      /// Starts this test binary again for this test, with every switch set to
      /// `value`, and returns what it printed if it passed.
-@@ -18996,12 +19414,12 @@ mod switch_tests {
+@@ -18996,12 +19418,12 @@ mod switch_tests {
      fn set_switches_read_by_their_words() {
          match std::env::var(EXPECT).as_deref() {
              Ok("on") => {
@@ -21275,7 +21527,7 @@ index 36df1bcb..d36ca5af 100644
              }
              Ok(other) => panic!("{EXPECT} is {other:?}"),
              Err(_) => {
-@@ -19021,10 +19439,10 @@ mod switch_tests {
+@@ -19021,10 +19443,10 @@ mod switch_tests {
  #[cfg(test)]
  mod timing_switch_tests {
      /// Set in the process [`child`] starts, to what that process expects
@@ -21289,7 +21541,7 @@ index 36df1bcb..d36ca5af 100644
      /// set to `value` (the switch is read once per process, so each value is
      /// tried in a process of its own), and returns what it printed if it
      /// did not pass.
-@@ -19036,7 +19454,7 @@ mod timing_switch_tests {
+@@ -19036,7 +19458,7 @@ mod timing_switch_tests {
                  "--test-threads=1",
              ])
              .env(EXPECT, expect)
@@ -21298,7 +21550,7 @@ index 36df1bcb..d36ca5af 100644
              .output()
              .expect("the test binary started again");
          let said = format!(
-@@ -19052,7 +19470,7 @@ mod timing_switch_tests {
+@@ -19052,7 +19474,7 @@ mod timing_switch_tests {
          }
      }
  
@@ -24102,10 +24354,10 @@ index d4a49b52..b02a7b19 100644
  
      #[test]
 diff --git a/crates/larp-gpu/src/mips.rs b/crates/nonbigr-gpu/src/mips.rs
-similarity index 71%
+similarity index 70%
 rename from crates/larp-gpu/src/mips.rs
 rename to crates/nonbigr-gpu/src/mips.rs
-index 34a7edc7..99eb875a 100644
+index 34a7edc7..53d5ea57 100644
 --- a/crates/larp-gpu/src/mips.rs
 +++ b/crates/nonbigr-gpu/src/mips.rs
 @@ -3,7 +3,7 @@
@@ -24206,7 +24458,19 @@ index 34a7edc7..99eb875a 100644
      let complete = with_mips(|m| {
          // The hold keeps the memory, so no other buffer starts at its
          // address: the entry there, if any, is the hold's buffer. None: every
-@@ -1167,7 +1179,7 @@ unsafe fn piece_hash(data: *const u8, f: &D3D12_PLACED_SUBRESOURCE_FOOTPRINT, ro
+@@ -1082,6 +1094,11 @@ pub fn landed(into: Destination, ok: bool) {
+         Work::Change { id, shape, hosted, new, cpu, image, origin } => {
+             let image = shifted_image(image);
+             let d = detile(&shape, &hosted, new, b.offset, bytes, cpu, image.as_ref(), DETILED_BYTES, kept_check());
++            // The host texture made here, with no lock held, not on the submitting thread when
++            // `Host::mips_send` first needs it (NONBIGR_MIPS_PRECREATE).
++            if d.upload.is_some() && mips_precreate_enabled() {
++                let _ = hosted.texture(crate::texevents::Maker::Thread);
++            }
+             (id, d, shape, new, origin)
+         }
+     };
+@@ -1167,7 +1184,7 @@ unsafe fn piece_hash(data: *const u8, f: &D3D12_PLACED_SUBRESOURCE_FOOTPRINT, ro
  /// `first`, as the title shifts it (`desc_rewrite_texture_srv_mip_range`
  /// 0x144ECC6C6: the width and the height shifted right by `first`, `first`
  /// levels fewer).
@@ -24215,7 +24479,7 @@ index 34a7edc7..99eb875a 100644
      let mut k = *key;
      let width = ((u64::from(k[5]) << 32) | u64::from(k[4])) >> (first & 0x3F);
      k[4] = width as u32;
-@@ -1180,7 +1192,7 @@ fn shifted_layout(key: &[u32; 14], first: u32) -> Option<larp_formats::texture::
+@@ -1180,7 +1197,7 @@ fn shifted_layout(key: &[u32; 14], first: u32) -> Option<larp_formats::texture::
  
  /// Where the layout puts level `level` of slice `slice` in the range's
  /// image: `[start, end)`.
@@ -24224,7 +24488,7 @@ index 34a7edc7..99eb875a 100644
      let m = &layout.mips[level as usize];
      let start = u64::from(slice) * layout.slice_size + m.offset;
      let extent = match m.tail {
-@@ -1231,13 +1243,13 @@ fn footprint(d: &D3D12_RESOURCE_DESC, sub: u32) -> Option<(D3D12_PLACED_SUBRESOU
+@@ -1231,13 +1248,13 @@ fn footprint(d: &D3D12_RESOURCE_DESC, sub: u32) -> Option<(D3D12_PLACED_SUBRESOU
  /// others at 0, never detiled from it). Its detiling of a level reads the
  /// level's bytes where the full layout's would read them in the image.
  fn relocated(
@@ -24240,7 +24504,7 @@ index 34a7edc7..99eb875a 100644
      let mut r = layout.clone();
      r.slices = 1;
      r.slice_size = len;
-@@ -1268,11 +1280,11 @@ fn detile(
+@@ -1268,11 +1285,11 @@ fn detile(
      offset: u64,
      bytes: &[u8],
      cpu: bool,
@@ -24254,7 +24518,7 @@ index 34a7edc7..99eb875a 100644
      let mut d = Detiled {
          upload: None,
          base: std::ptr::null(),
-@@ -1285,7 +1297,7 @@ fn detile(
+@@ -1285,7 +1302,7 @@ fn detile(
          Some((layout, shift)) => (layout, *shift),
          None => (shape.layout(), 0),
      };
@@ -24263,7 +24527,7 @@ index 34a7edc7..99eb875a 100644
      let len = bytes.len() as u64;
      let end = offset + len;
      let whole = offset == 0 && len >= layout.size;
-@@ -1445,7 +1457,7 @@ fn complete(store: &mut Store, handle: u64, r: &mut Record, c: Change) {
+@@ -1445,7 +1462,7 @@ fn complete(store: &mut Store, handle: u64, r: &mut Record, c: Change) {
          return;
      }
      let layout = shape.layout();
@@ -24272,7 +24536,7 @@ index 34a7edc7..99eb875a 100644
      let missing = (c.new.0..c.new.1.min(layout.desc.mips))
          .flat_map(|level| (0..slices).map(move |slice| (level, slice)))
          .filter(|p| !c.done.contains(p))
-@@ -1474,13 +1486,17 @@ fn complete(store: &mut Store, handle: u64, r: &mut Record, c: Change) {
+@@ -1474,13 +1491,17 @@ fn complete(store: &mut Store, handle: u64, r: &mut Record, c: Change) {
                  whole &= r.shown_whole;
                  let mut subresources = Vec::new();
                  let mut lacking = 0;
@@ -24291,7 +24555,7 @@ index 34a7edc7..99eb875a 100644
                                  if let Some(&h) = r.shown_hashes.as_ref().and_then(|h| h.get(&(level, slice))) {
                                      hashes.insert((level, slice), h);
                                  }
-@@ -1696,7 +1712,7 @@ impl Store {
+@@ -1696,7 +1717,7 @@ impl Store {
          self.going.retain(|&(started, at, _)| finished < started || frame < at + GOING_FRAMES);
          let Some(f) = crate::cardmem::figures() else {
              premise(KEPT_NO_BUDGET, || {
@@ -24300,11 +24564,24 @@ index 34a7edc7..99eb875a 100644
                      .into()
              });
              self.limit = kept_limit(None, kept_cap());
-@@ -1752,13 +1768,13 @@ fn kept_limit(target: Option<u64>, cap: Option<u64>) -> u64 {
+@@ -1752,13 +1773,26 @@ fn kept_limit(target: Option<u64>, cap: Option<u64>) -> u64 {
      }
  }
  
 -/// `LARP_KEPT_MIPS_MB=<n>`: an optional override of [`kept_limit`], in MiB.
++/// `NONBIGR_MIPS_PRECREATE` (default on): a level set's host texture is made on the detiling
++/// worker that landed its levels, with no lock held, rather than on the submitting thread
++/// (`Host::mips_send`), where making a placed resource and its heap took 3-8 ms of a submit.
++/// `0`, `false`, `off` or `no` turns it off.
++fn mips_precreate_enabled() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| parse_precreate_flag(std::env::var("NONBIGR_MIPS_PRECREATE").ok().as_deref()))
++}
++
++fn parse_precreate_flag(value: Option<&str>) -> bool {
++    value.is_none_or(|v| !matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "off" | "no"))
++}
++
 +/// `NONBIGR_KEPT_MIPS_MB=<n>`: an optional override of [`kept_limit`], in MiB.
  fn kept_cap() -> Option<u64> {
      static CAP: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
@@ -24317,7 +24594,27 @@ index 34a7edc7..99eb875a 100644
          }
          cap
      })
-@@ -1785,7 +1801,7 @@ mod kept_cap_tests {
+@@ -1771,7 +1805,18 @@ fn parse_kept_cap(value: Option<&str>) -> Option<u64> {
+ 
+ #[cfg(test)]
+ mod kept_cap_tests {
+-    use super::{kept_limit, parse_kept_cap};
++    use super::{kept_limit, parse_kept_cap, parse_precreate_flag};
++
++    #[test]
++    fn mips_precreate_is_on_unless_turned_off() {
++        assert!(parse_precreate_flag(None));
++        assert!(parse_precreate_flag(Some("1")));
++        assert!(parse_precreate_flag(Some("true")));
++        assert!(!parse_precreate_flag(Some("0")));
++        assert!(!parse_precreate_flag(Some(" false ")));
++        assert!(!parse_precreate_flag(Some("OFF")));
++        assert!(!parse_precreate_flag(Some("no")));
++    }
+ 
+     #[test]
+     fn the_mip_ceiling_scales_with_the_target_and_honours_explicit_limits() {
+@@ -1785,7 +1830,7 @@ mod kept_cap_tests {
      #[test]
      fn with_no_card_budget_only_an_explicit_limit_keeps_anything() {
          assert_eq!(kept_limit(None, None), 0);
@@ -24326,7 +24623,7 @@ index 34a7edc7..99eb875a 100644
          assert_eq!(kept_limit(None, Some(256 << 20)), 256 << 20);
          assert_eq!(kept_limit(None, Some(0)), 0);
      }
-@@ -1808,13 +1824,18 @@ pub(crate) fn kept_bytes() -> u64 {
+@@ -1808,13 +1853,18 @@ pub(crate) fn kept_bytes() -> u64 {
      with_mips(|m| m.store.kept_bytes)
  }
  
@@ -24348,7 +24645,7 @@ index 34a7edc7..99eb875a 100644
  /// answered from the store is still read and detiled as before, and the
  /// hash of each piece it detiles is compared with the hash of what filled
  /// the found texture there ([`Stored::hashes`], made at its fill and
-@@ -1824,7 +1845,7 @@ fn kept_check() -> bool {
+@@ -1824,7 +1874,7 @@ fn kept_check() -> bool {
      #[cfg(feature = "diagnostics")]
      {
          static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -24357,7 +24654,7 @@ index 34a7edc7..99eb875a 100644
      }
      #[cfg(not(feature = "diagnostics"))]
      false
-@@ -1900,6 +1921,44 @@ struct Loading {
+@@ -1900,6 +1950,44 @@ struct Loading {
      /// upload and exchange (its texture is in its resting state from then).
      unsent: Option<Unsent>,
      sent: bool,
@@ -24402,7 +24699,7 @@ index 34a7edc7..99eb875a 100644
  }
  
  /// A loaded handle's upload memory, kept until its upload is on the queue.
-@@ -1920,17 +1979,27 @@ thread_local! {
+@@ -1920,17 +2008,27 @@ thread_local! {
      static NOTES: std::cell::RefCell<Vec<(u64, usize, usize)>> = const { std::cell::RefCell::new(Vec::new()) };
  }
  
@@ -24438,7 +24735,7 @@ index 34a7edc7..99eb875a 100644
      add(LOADED_HANDED, 1);
      let key = crate::resource::placed_desc_key(&l.desc);
      let shape = crate::texevents::handle_shape(&key, 0);
-@@ -1944,6 +2013,19 @@ pub fn hand_out_loaded(l: &Loaded) -> u64 {
+@@ -1944,6 +2042,19 @@ pub fn hand_out_loaded(l: &Loaded) -> u64 {
      };
      let prefix_len = l.row_prefix_len.min(bytes.len());
      let row_prefix = (prefix_len != 0).then(|| Arc::from(&bytes[..prefix_len]));
@@ -24458,7 +24755,7 @@ index 34a7edc7..99eb875a 100644
      let range = Range {
          kind: Kind::Whole,
          texinfo: l.texture,
-@@ -1967,33 +2049,73 @@ pub fn hand_out_loaded(l: &Loaded) -> u64 {
+@@ -1967,33 +2078,73 @@ pub fn hand_out_loaded(l: &Loaded) -> u64 {
          next_change: 0,
          cpu_slices: BTreeMap::new(),
          cpu_image: None,
@@ -24554,7 +24851,7 @@ index 34a7edc7..99eb875a 100644
          }
          _ => premise(PLACE, || {
              format!(
-@@ -2007,24 +2129,671 @@ pub fn hand_out_loaded(l: &Loaded) -> u64 {
+@@ -2007,24 +2158,671 @@ pub fn hand_out_loaded(l: &Loaded) -> u64 {
          if handle == HANDLE {
              return handle;
          }
@@ -25237,7 +25534,7 @@ index 34a7edc7..99eb875a 100644
  /// Whether `handle` is a loaded handle that lives.
  pub fn is_loaded(handle: u64) -> bool {
      with_mips(|m| record(m, handle).is_ok_and(|r| r.loaded.is_some()))
-@@ -2276,64 +3045,86 @@ pub(crate) fn sent(handle: u64) {
+@@ -2276,64 +3074,86 @@ pub(crate) fn sent(handle: u64) {
  /// None, with the premise said: not a live loaded handle, a texture with a
  /// resource object (its state is the title's lists'), a level not held.
  pub fn level_image(handle: u64, level: u32) -> Option<CpuImage> {
@@ -25373,7 +25670,7 @@ index 34a7edc7..99eb875a 100644
      let (hosted, plan) = match got {
          Got::Image(image) => return Some(image),
          Got::Card(hosted, plan) => (hosted, plan),
-@@ -2366,15 +3157,15 @@ pub fn placed_row_prefix(handle: u64, len: usize) -> Option<Arc<[u8]>> {
+@@ -2366,15 +3186,15 @@ pub fn placed_row_prefix(handle: u64, len: usize) -> Option<Arc<[u8]>> {
  
  /// The first `len` bytes of loaded handle `handle`'s memory as the title
  /// placed them (fewer where the texture is smaller), for title code that
@@ -25392,7 +25689,7 @@ index 34a7edc7..99eb875a 100644
      let layout = with_mips(|m| match record(m, handle) {
          Ok(r) if r.loaded.is_some() => r.shown.as_ref().map(|(_, shape, _)| shape.layout().clone()),
          _ => None,
-@@ -2384,7 +3175,7 @@ pub fn memory_start(handle: u64, len: usize) -> Option<Vec<u8>> {
+@@ -2384,7 +3204,7 @@ pub fn memory_start(handle: u64, len: usize) -> Option<Vec<u8>> {
          return None;
      };
      let len = len.min(layout.size as usize);
@@ -25401,7 +25698,7 @@ index 34a7edc7..99eb875a 100644
      let slices = if three_d { 1 } else { layout.slices };
      let mut tiled = vec![0u8; layout.size as usize];
      for level in 0..layout.desc.mips.min(layout.mips.len() as u32) {
-@@ -2615,7 +3406,7 @@ const PREMISE_NAMES: [&str; PREMISES] = [
+@@ -2615,7 +3435,7 @@ const PREMISE_NAMES: [&str; PREMISES] = [
      "a mip texture with no name (no file record for its texinfo, or the texinfo before its file's table): never kept",
      "a name found in the store with another description than the change's (the name does not name one texture)",
      "a read made for a change answered from the store",
@@ -25410,7 +25707,7 @@ index 34a7edc7..99eb875a 100644
      "no budget reported for the card's memory (nothing is kept)",
  ];
  /// Since the start, in every build.
-@@ -2678,7 +3469,16 @@ const NOT_INDEXED: usize = 40;
+@@ -2678,7 +3498,16 @@ const NOT_INDEXED: usize = 40;
  const CHECK_COMPARED: usize = 41;
  const CHECK_DIFFERENT: usize = 42;
  const CHECK_UNCOMPARED: usize = 43;
@@ -25428,7 +25725,7 @@ index 34a7edc7..99eb875a 100644
  
  static FRAME: [AtomicU64; COUNTS] = [const { AtomicU64::new(0) }; COUNTS];
  
-@@ -2732,11 +3532,16 @@ pub(crate) fn line(frames: f64) {
+@@ -2732,11 +3561,16 @@ pub(crate) fn line(frames: f64) {
              );
              let images = c[IMAGES_CARD].max(f64::MIN_POSITIVE);
              tracing::debug!(
@@ -34531,10 +34828,10 @@ index d3a54bdd..20b355f1 100644
  //! as it will be bound, the size, and whether it is the compute setter or
  //! the graphics one.
 diff --git a/crates/larp-gpu/src/rt.rs b/crates/nonbigr-gpu/src/rt.rs
-similarity index 98%
+similarity index 97%
 rename from crates/larp-gpu/src/rt.rs
 rename to crates/nonbigr-gpu/src/rt.rs
-index b7991cd6..fa48b7c0 100644
+index b7991cd6..5abd2134 100644
 --- a/crates/larp-gpu/src/rt.rs
 +++ b/crates/nonbigr-gpu/src/rt.rs
 @@ -59,7 +59,7 @@
@@ -34593,7 +34890,7 @@ index b7991cd6..fa48b7c0 100644
      let host = host()?;
      let tier = crate::host::raytracing_tier(&host.device).unwrap_or(0);
      TIER.store(tier as u64, Ordering::Relaxed);
-@@ -237,7 +237,7 @@ fn make_ready() -> Option<Ready> {
+@@ -237,16 +237,27 @@ fn make_ready() -> Option<Ready> {
      let Some(copies) = make_copies(&host.device, size) else {
          tracing::warn!(
              mb = size >> 20,
@@ -34602,7 +34899,40 @@ index b7991cd6..fa48b7c0 100644
          );
          return None;
      };
-@@ -295,8 +295,8 @@ fn make_copies(device: &ID3D12Device, size: u64) -> Option<Copies> {
+     tracing::info!(mb = size >> 20, "host ray tracing: on, the triangles' positions are copied into a pool");
+-    let dwords = COUNTS_DWORDS;
+-    let (counts, data) = host.shared_buffer(crate::hostmem::Pool::RayTracing, u64::from(dwords) * 4)?;
++    #[cfg(feature = "diagnostics")]
++    let (counts, counts_data) = match counts_heap_for(true) {
++        CountsHeap::CpuShared => {
++            let (counts, data) = host.shared_buffer(crate::hostmem::Pool::RayTracing, COUNTS_BYTES)?;
++            // SAFETY: the mapping of a buffer of that many bytes.
++            unsafe { std::ptr::write_bytes(data, 0, COUNTS_BYTES as usize) };
++            (counts, data as usize)
++        }
++        CountsHeap::DeviceLocal => unreachable!(),
++    };
++    #[cfg(not(feature = "diagnostics"))]
++    let counts = match counts_heap_for(false) {
++        CountsHeap::DeviceLocal => host.uav_buffer(crate::hostmem::Pool::RayTracing, COUNTS_BYTES)?,
++        CountsHeap::CpuShared => unreachable!(),
++    };
+     crate::host::name(&counts, || "host ray tracing counts".into());
+-    // SAFETY: the mapping of a buffer of that many bytes.
+-    unsafe { std::ptr::write_bytes(data, 0, dwords as usize * 4) };
+     let empty = make_empty(host, &device)?;
+     // SAFETY: live buffers owned by `Ready` for the process lifetime.
+     let empty_gpu = unsafe { empty.GetGPUVirtualAddress() };
+@@ -260,7 +271,7 @@ fn make_ready() -> Option<Ready> {
+         counts,
+         counts_gpu,
+         #[cfg(feature = "diagnostics")]
+-        counts_data: data as usize,
++        counts_data,
+         copies,
+     })
+ }
+@@ -295,8 +306,8 @@ fn make_copies(device: &ID3D12Device, size: u64) -> Option<Copies> {
  }
  
  /// The first dwords of the counts buffer: the sites' counters, the instance misses, then the
@@ -34613,7 +34943,37 @@ index b7991cd6..fa48b7c0 100644
  
  /// The counts buffer has [`POSITION_COUNTS`] dwords from here: what a
  /// replacement that reads positions counts (`shaders/replace/README.md`, "Ray tracing"): per
-@@ -701,15 +701,15 @@ static MET_AT_OPEN: AtomicU64 = AtomicU64::new(0);
+@@ -311,6 +322,29 @@ const _: () = assert!(COUNT_DWORDS <= POSITION_COUNTS_AT);
+ /// Dwords of the counts buffer.
+ const COUNTS_DWORDS: u32 = POSITION_COUNTS_AT + POSITION_COUNTS;
+ 
++/// Byte size of the counts buffer (`u252`).
++const COUNTS_BYTES: u64 = (COUNTS_DWORDS as u64) * 4;
++
++/// Heap selection for `Ready::counts` (`u252`).
++///
++/// Only `diagnostics` builds read `counts_data` on the CPU (every 5 s). Non-diagnostics
++/// builds bind `counts` exclusively as a GPU root UAV, so allocating it in device-local
++/// `DEFAULT` VRAM avoids PCIe L0 atomic serialization when full-screen RT replacement
++/// shaders (6 V-buffer passes) and `INSTANCES` execute `InterlockedAdd` on `u252`.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++enum CountsHeap {
++    DeviceLocal,
++    CpuShared,
++}
++
++const fn counts_heap_for(diagnostics: bool) -> CountsHeap {
++    if diagnostics {
++        CountsHeap::CpuShared
++    } else {
++        CountsHeap::DeviceLocal
++    }
++}
++
+ // ---- the pool ----
+ 
+ /// A range of the pool: a bottom level's copy of its triangles' positions, or a top level's
+@@ -701,15 +735,15 @@ static MET_AT_OPEN: AtomicU64 = AtomicU64::new(0);
  const C_PREBUILD_ZERO: usize = C_REFUSED + Refusal::ALL.len();
  static C: [AtomicU64; C_PREBUILD_ZERO + Refusal::ALL.len()] = [const { AtomicU64::new(0) }; C_PREBUILD_ZERO + Refusal::ALL.len()];
  
@@ -34632,7 +34992,7 @@ index b7991cd6..fa48b7c0 100644
  
  /// The same counts (the first three) for each program outside the table whose structure
  /// views its replacement declares (`shader_replace`, `<hash>.<stage>.views`), by hash, since
-@@ -721,7 +721,7 @@ static DECLARED: Mutex<Vec<(String, [u64; 3])>> = Mutex::new(Vec::new());
+@@ -721,7 +755,7 @@ static DECLARED: Mutex<Vec<(String, [u64; 3])>> = Mutex::new(Vec::new());
  /// table, else (diagnostics builds) in [`DECLARED`]: a structure slot outside the table is
  /// one a replacement declares.
  fn count(hash: &str, what: usize) {
@@ -34641,7 +35001,7 @@ index b7991cd6..fa48b7c0 100644
          P[k][what].fetch_add(1, Ordering::Relaxed);
          return;
      }
-@@ -1205,7 +1205,7 @@ pub(crate) fn released(at: usize, len: usize) {
+@@ -1205,7 +1239,7 @@ pub(crate) fn released(at: usize, len: usize) {
  /// (a top level with no instances has no hit, so it is not read).
  pub(crate) fn structure(list: &HostList, title: Option<u64>, hash: &str, view: u32) -> Option<(u64, u64)> {
      #[cfg(feature = "diagnostics")]
@@ -34650,7 +35010,7 @@ index b7991cd6..fa48b7c0 100644
          with(&BOUND_TOPS, |m| m.insert((k, view), t));
      }
      #[cfg(not(feature = "diagnostics"))]
-@@ -1941,12 +1941,20 @@ fn heap_counts() -> [u64; 7] {
+@@ -1941,12 +1975,20 @@ fn heap_counts() -> [u64; 7] {
      [host, empty, h(H_RETIRED), h(H_RUN), h(H_UNREADY), h(H_DISPATCHES), h(H_NONE_SHOWN)]
  }
  
@@ -34672,7 +35032,7 @@ index b7991cd6..fa48b7c0 100644
  pub(crate) fn counters() -> Option<u64> {
      made().map(|r| r.counts_gpu)
  }
-@@ -1954,10 +1962,13 @@ pub(crate) fn counters() -> Option<u64> {
+@@ -1954,10 +1996,13 @@ pub(crate) fn counters() -> Option<u64> {
  /// A listed program bound with its walks (its translation without queries).
  pub(crate) fn walks_bound(hash: &str) {
      count(hash, P_WALKS_BOUND);
@@ -34690,7 +35050,7 @@ index b7991cd6..fa48b7c0 100644
          tracing::warn!(hash, "host ray tracing: a program with query sites runs with its walks (its translation says why)");
      }
  }
-@@ -1969,14 +1980,16 @@ pub(crate) fn walks_bound(hash: &str) {
+@@ -1969,14 +2014,16 @@ pub(crate) fn walks_bound(hash: &str) {
  /// dispatches by program for the report.
  pub(crate) fn walks_unbuilt(hash: &str) {
      {
@@ -34715,7 +35075,7 @@ index b7991cd6..fa48b7c0 100644
          }
      }
      #[cfg(feature = "diagnostics")]
-@@ -3015,7 +3028,7 @@ mod indexed_table_tests {
+@@ -3015,7 +3062,7 @@ mod indexed_table_tests {
  
  /// [`record`] on the host list `l`; whether a pass of ours ran.
  fn record_jobs(ready: &Ready, l: &HostList, mut jobs: Vec<Job>, rehydrate: bool) -> bool {
@@ -34724,7 +35084,7 @@ index b7991cd6..fa48b7c0 100644
      let Ok(l4) = l.list.cast::<ID3D12GraphicsCommandList4>() else { return false };
      place_transforms(l, &mut jobs);
      if jobs.is_empty() {
-@@ -3132,7 +3145,7 @@ fn record_jobs(ready: &Ready, l: &HostList, mut jobs: Vec<Job>, rehydrate: bool)
+@@ -3132,7 +3179,7 @@ fn record_jobs(ready: &Ready, l: &HostList, mut jobs: Vec<Job>, rehydrate: bool)
              l.list.SetComputeRootUnorderedAccessView(4, out.GetGPUVirtualAddress());
              l.list.SetComputeRootUnorderedAccessView(
                  5,
@@ -34733,7 +35093,7 @@ index b7991cd6..fa48b7c0 100644
              );
              l.list.SetComputeRootUnorderedAccessView(6, array_gpu);
              // The array may be written again in place: after any dispatch on this list that
-@@ -4014,6 +4027,9 @@ float snorm16(uint h) { return max(float(asint(h << 16u) >> 16) / 32767.0, -1.0)
+@@ -4014,6 +4061,9 @@ float snorm16(uint h) { return max(float(asint(h << 16u) >> 16) / 32767.0, -1.0)
  float unorm8(uint b) { return float(b) / 255.0; }
  float snorm8(uint b) { return max(float(asint(b << 24u) >> 24) / 127.0, -1.0); }
  float3 vertex(uint v) {
@@ -34743,7 +35103,7 @@ index b7991cd6..fa48b7c0 100644
      uint a = vbias + stride * min(v, vertices - 1u);
      if (format == 6u) return asfloat(vb.Load3(a));
      if (format == 10u) return f16tof32(uint3(half_at(a), half_at(a + 2u), half_at(a + 4u)));
-@@ -4299,7 +4315,7 @@ fn with<K, V, R>(m: &Mutex<Option<HashMap<K, V>>>, f: impl FnOnce(&mut HashMap<K
+@@ -4299,7 +4349,7 @@ fn with<K, V, R>(m: &Mutex<Option<HashMap<K, V>>>, f: impl FnOnce(&mut HashMap<K
  /// instance found.
  #[cfg(feature = "diagnostics")]
  fn samples(counts: *mut u32, program: usize, hash: u64, n: usize, k: usize, label: &str) -> Vec<String> {
@@ -34752,7 +35112,7 @@ index b7991cd6..fa48b7c0 100644
      if n as u32 >= SAMPLE_SITES {
          return Vec::new();
      }
-@@ -4826,7 +4842,7 @@ pub(crate) fn report(frames: f64) {
+@@ -4826,7 +4876,7 @@ pub(crate) fn report(frames: f64) {
      }
      let delta: Vec<u32> = now.iter().zip(last.iter()).map(|(n, l)| n.wrapping_sub(*l)).collect();
      *last = now;
@@ -34761,7 +35121,7 @@ index b7991cd6..fa48b7c0 100644
      let leaves: Vec<u64> = LEAVES[0].iter().map(|v| v.swap(0, Ordering::Relaxed)).collect();
      let all: Vec<u64> = LEAVES[1].iter().map(|v| v.load(Ordering::Relaxed)).collect();
      let lp = |k: usize| format!("{:.1} ({})", leaves[k] as f64 / frames, all[k]);
-@@ -5048,10 +5064,10 @@ pub(crate) fn report(frames: f64) {
+@@ -5048,10 +5098,10 @@ pub(crate) fn report(frames: f64) {
      let mut programs = Vec::new();
      let mut examples: Vec<String> = Vec::new();
      for (k, n) in pc.iter().enumerate() {
@@ -34775,7 +35135,7 @@ index b7991cd6..fa48b7c0 100644
              if h != hash {
                  continue;
              }
-@@ -5059,11 +5075,11 @@ pub(crate) fn report(frames: f64) {
+@@ -5059,11 +5109,11 @@ pub(crate) fn report(frames: f64) {
              let label = format!("site {} of {of} (E {entry:#x})", site + 1);
              let cell = |i: usize| delta.get(4 * s + i).copied().unwrap_or(0);
              // (a site without a candidate body counts nothing)
@@ -34789,6 +35149,33 @@ index b7991cd6..fa48b7c0 100644
              // (lanes traced, candidates, commits, committed hits)
              let lanes = cell(0);
              if lanes == 0 {
+@@ -5233,4 +5283,26 @@ mod live_parts_tests {
+         // SAFETY: valid COM blob returned by D3DCompile.
+         assert!(unsafe { blob.GetBufferSize() } > 0);
+     }
++
++    #[test]
++    fn counts_buffer_uses_device_local_vram_without_diagnostics_and_covers_all_slots() {
++        use super::{
++            COUNT_DWORDS, COUNTS_BYTES, COUNTS_DWORDS, CountsHeap, POSITION_COUNTS, POSITION_COUNTS_AT,
++            counts_heap_for,
++        };
++
++        assert_eq!(counts_heap_for(false), CountsHeap::DeviceLocal);
++        assert_eq!(counts_heap_for(true), CountsHeap::CpuShared);
++        #[cfg(not(feature = "diagnostics"))]
++        assert_eq!(counts_heap_for(cfg!(feature = "diagnostics")), CountsHeap::DeviceLocal);
++        #[cfg(feature = "diagnostics")]
++        assert_eq!(counts_heap_for(cfg!(feature = "diagnostics")), CountsHeap::CpuShared);
++
++        // Buffer must cover both translated-site + instance-miss counters and the 16 replacement
++        // position counters starting at byte 34000 (RT_COUNTS_AT).
++        assert_eq!(COUNTS_BYTES, u64::from(COUNTS_DWORDS) * 4);
++        assert!(COUNTS_BYTES >= u64::from(COUNT_DWORDS) * 4);
++        assert!(COUNTS_BYTES >= 34000 + u64::from(POSITION_COUNTS) * 4);
++        assert_eq!(POSITION_COUNTS_AT * 4, 34000);
++    }
+ }
 diff --git a/crates/larp-gpu/src/safecopy.rs b/crates/nonbigr-gpu/src/safecopy.rs
 similarity index 94%
 rename from crates/larp-gpu/src/safecopy.rs
@@ -42731,10 +43118,10 @@ similarity index 100%
 rename from crates/larp-hle/src/runtime.rs
 rename to crates/nonbigr-hle/src/runtime.rs
 diff --git a/crates/larp-hle/src/settings.rs b/crates/nonbigr-hle/src/settings.rs
-similarity index 84%
+similarity index 83%
 rename from crates/larp-hle/src/settings.rs
 rename to crates/nonbigr-hle/src/settings.rs
-index 4cd2de87..ed87e60b 100644
+index 4cd2de87..ebe15164 100644
 --- a/crates/larp-hle/src/settings.rs
 +++ b/crates/nonbigr-hle/src/settings.rs
 @@ -1,4 +1,4 @@
@@ -43206,7 +43593,7 @@ index 4cd2de87..ed87e60b 100644
              lod_want(o.written());
          }
          // SAFETY: the caller's block.
-@@ -1070,9 +1194,9 @@ pub unsafe fn applying(block: *mut u8) {
+@@ -1070,14 +1194,21 @@ pub unsafe fn applying(block: *mut u8) {
                          o.number(was)
                      ));
                  }
@@ -43218,7 +43605,19 @@ index 4cd2de87..ed87e60b 100644
                      );
                  }
              }
-@@ -1115,7 +1239,7 @@ pub unsafe fn updating(manager: usize) {
+         }
+     }
++    // The cap now in the block, ours or the title's: the frame clock's.
++    for o in s.opts.iter().filter(|o| o.def.key == "frame_rate") {
++        // SAFETY: the caller's block.
++        if let Some(cap) = unsafe { get(block, o.def.target) } {
++            nonbigr_gpu::frame::set_cap(cap as u32);
++        }
++    }
+     if first {
+         println!(
+             "settings       the title's first settings apply: {}",
+@@ -1115,7 +1246,7 @@ pub unsafe fn updating(manager: usize) {
  /// for and before this one's update can be queued, so the set races with
  /// no update, and its answer then has the pending flag the set raised:
  /// the update commits the change in the same frame. A change of the
@@ -43227,7 +43626,7 @@ index 4cd2de87..ed87e60b 100644
  ///
  /// The frame's ask is also where the world LOD scale is held
  /// ([`lod_scale_once`]): before any return, so a frame that hands nothing
-@@ -1218,7 +1342,7 @@ mod tests {
+@@ -1218,7 +1349,7 @@ mod tests {
      use std::path::PathBuf;
      use std::sync::atomic::Ordering;
  
@@ -43236,7 +43635,7 @@ index 4cd2de87..ed87e60b 100644
  
      use super::{
          Opt, Pick, State, applying, env, file, get, legacy_ui_size, lod_hold, lod_say, menu,
-@@ -1334,7 +1458,7 @@ mod tests {
+@@ -1334,7 +1465,7 @@ mod tests {
      /// `upscaler_mode` read from a variable of its own, so no other test
      /// or the user's environment can race it.
      fn scale_from_env(value: &str) -> Option<(String, f64)> {
@@ -49291,13 +49690,77 @@ index 2f77ec8a..83332ee0 100644
          assert!(wrong.is_empty(), "{}", wrong.join("\n"));
      }
 diff --git a/crates/larp-shader/src/emit/by_hash.rs b/crates/nonbigr-shader/src/emit/by_hash.rs
-similarity index 99%
+similarity index 94%
 rename from crates/larp-shader/src/emit/by_hash.rs
 rename to crates/nonbigr-shader/src/emit/by_hash.rs
-index e63b9129..57f02313 100644
+index e63b9129..9cc4a83c 100644
 --- a/crates/larp-shader/src/emit/by_hash.rs
 +++ b/crates/nonbigr-shader/src/emit/by_hash.rs
-@@ -448,7 +448,7 @@ pub const NO_RULES: [u8; 32] = [0; 32];
+@@ -324,6 +324,12 @@ const ORDERED_VIEWS: &[u64] = include!("by_hash/ordered_views.rs");
+ /// the driver refuses: with the entries.
+ const EXCHANGED_ADDS: &[u64] = include!("by_hash/exchanged_adds.rs");
+ 
++/// Programs whose point samples through an immediate sampler that rounds (truncation bit clear)
++/// move their coordinates up by half the console's grid step, so the host reads the texel the
++/// console rounds to at an edge (`lower`, `point_rounds`). Each entry's comment says which
++/// samples read at texel edges and what reading the texel before them breaks.
++const ROUNDED_POINT_SAMPLES: &[u64] = include!("by_hash/rounded_point_samples.rs");
++
+ /// The lowering details switched on for one program. The default switches nothing on.
+ #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+ pub(super) struct Lowering {
+@@ -343,15 +349,34 @@ pub(super) struct Lowering {
+     pub ordered_views: bool,
+     /// [`EXCHANGED_ADDS`].
+     pub exchanged_adds: bool,
++    /// [`ROUNDED_POINT_SAMPLES`].
++    pub rounded_points: bool,
+     /// Table view containing a scalar unsigned UAV: user-data index and table dword.
+     pub uint_buffer: Option<(u8, u32)>,
+ }
+ 
+ /// The lowering details of the program in `c`.
+ pub(super) fn lowering(c: &Container) -> Lowering {
++    #[cfg(test)]
++    if let Some(l) = TEST_LOWERING.get() {
++        return l;
++    }
+     lowering_of(hash(c))
+ }
+ 
++#[cfg(test)]
++thread_local! {
++    /// What [`lowering`] gives every program on this thread instead ([`set_test_lowering`]).
++    static TEST_LOWERING: std::cell::Cell<Option<Lowering>> = const { std::cell::Cell::new(None) };
++}
++
++/// Makes [`lowering`] give `l` for every program on this thread (None: by hash again); returns
++/// what held before.
++#[cfg(test)]
++pub(super) fn set_test_lowering(l: Option<Lowering>) -> Option<Lowering> {
++    TEST_LOWERING.replace(l)
++}
++
+ fn lowering_of(h: u64) -> Lowering {
+     Lowering {
+         alike: ALIKE.contains(&h),
+@@ -362,6 +387,7 @@ fn lowering_of(h: u64) -> Lowering {
+         own_barriers: OWN_BARRIERS.iter().find(|e| e.0 == h).map(|e| e.1),
+         ordered_views: ORDERED_VIEWS.contains(&h),
+         exchanged_adds: EXCHANGED_ADDS.contains(&h),
++        rounded_points: ROUNDED_POINT_SAMPLES.contains(&h),
+         // The shadow and raster classifiers access packed tile flags through R32_UINT.
+         uint_buffer: matches!(h, 0x9991e29feaa26e3e | 0x67353810417f6c19 | 0x4e9b58cc637d9272)
+             .then_some((4, 480)),
+@@ -380,6 +406,7 @@ thread_local! {
+             own_barriers: None,
+             ordered_views: false,
+             exchanged_adds: false,
++            rounded_points: false,
+             uint_buffer: None,
+         }) };
+ }
+@@ -448,7 +475,7 @@ pub const NO_RULES: [u8; 32] = [0; 32];
  /// nothing): what each lookup above gives for it, the same lookups [`super::translate`]
  /// consults, and the [`super::sites`] entry ([`super::sites::feed`]), each in a canonical
  /// encoding behind a tag of its own; [`NO_RULES`] when none applies. The shader cache keys
@@ -49306,6 +49769,52 @@ index e63b9129..57f02313 100644
  /// (`by_hash/`, `sites/`) are not among the translator's sources ([`crate::sources`]): an
  /// entry edited, added or removed changes the key of the programs it applies to and of no
  /// other. What an entry's fields mean is this file's and the lowering's code, which are.
+@@ -503,7 +530,16 @@ pub fn rules_for(container: &[u8]) -> [u8; 32] {
+     let l = lowering_of(h);
+     if l != Lowering::default() {
+         let Lowering {
+-            alike, halves, batch, counted, chosen_samplers, own_barriers, ordered_views, exchanged_adds, uint_buffer,
++            alike,
++            halves,
++            batch,
++            counted,
++            chosen_samplers,
++            own_barriers,
++            ordered_views,
++            exchanged_adds,
++            rounded_points,
++            uint_buffer,
+         } = l;
+         f.u64(4);
+         for on in [alike, halves, batch, counted, chosen_samplers] {
+@@ -523,6 +559,10 @@ pub fn rules_for(container: &[u8]) -> [u8; 32] {
+             f.u64(u64::from(user_data));
+             f.u32(dword);
+         }
++        // (fed only when on, so the keys of the programs listed before it stay as they were)
++        if rounded_points {
++            f.u64(9);
++        }
+         any = true;
+     }
+     if idle_lds_reads_of(h) {
+@@ -596,7 +636,7 @@ mod tests {
+     /// depend on the order.
+     #[test]
+     fn tables_name_each_program_once() {
+-        let tables: [(&str, Vec<u64>); 12] = [
++        let tables: [(&str, Vec<u64>); 13] = [
+             ("TABLE", TABLE.iter().map(|e| e.0).collect()),
+             ("WHOLE", WHOLE.iter().map(|e| e.0).collect()),
+             ("OWN_BARRIERS", OWN_BARRIERS.iter().map(|e| e.0).collect()),
+@@ -608,6 +648,7 @@ mod tests {
+             ("CHOSEN_SAMPLERS", CHOSEN_SAMPLERS.to_vec()),
+             ("ORDERED_VIEWS", ORDERED_VIEWS.to_vec()),
+             ("EXCHANGED_ADDS", EXCHANGED_ADDS.to_vec()),
++            ("ROUNDED_POINT_SAMPLES", ROUNDED_POINT_SAMPLES.to_vec()),
+             ("STRIPPED_GONE", STRIPPED_GONE.to_vec()),
+         ];
+         for (name, table) in tables {
 diff --git a/crates/larp-shader/src/emit/by_hash/alike.rs b/crates/nonbigr-shader/src/emit/by_hash/alike.rs
 similarity index 100%
 rename from crates/larp-shader/src/emit/by_hash/alike.rs
@@ -49360,6 +49869,25 @@ diff --git a/crates/larp-shader/src/emit/by_hash/own_barriers.rs b/crates/nonbig
 similarity index 100%
 rename from crates/larp-shader/src/emit/by_hash/own_barriers.rs
 rename to crates/nonbigr-shader/src/emit/by_hash/own_barriers.rs
+diff --git a/crates/nonbigr-shader/src/emit/by_hash/rounded_point_samples.rs b/crates/nonbigr-shader/src/emit/by_hash/rounded_point_samples.rs
+new file mode 100644
+index 00000000..2ace0608
+--- /dev/null
++++ b/crates/nonbigr-shader/src/emit/by_hash/rounded_point_samples.rs
+@@ -0,0 +1,13 @@
++// The entries of `by_hash::ROUNDED_POINT_SAMPLES`: data only, read by the code there (which says
++// what an entry means); not part of the translator's identity (`crate::sources`): each
++// program's cache key takes what applies to it (`crate::emit::rules_for`).
++&[
++    // cascadeshadows_processing:CS_MinMaxGenerateMipMaps, the sun shadow's min/max pyramid.
++    // Levels 4 to 7 are built by point-sampling the level before at the corners of each 2x2
++    // block (nine `image_sample_l`, through an immediate point sampler with its truncation bit
++    // clear), at u = n * (1 / w). The console rounds there and reads texel n; NVIDIA's sampler
++    // reads n - 1 for most n when w is not a power of two (the sun shadow's atlas is 1280 wide
++    // at medium and 1536 at low). Those levels then hold blocks one texel up and left, and the
++    // tile classifier that reads them (9991e29f) calls 16x16 tiles of lit ground shadowed.
++    0x52a8_6f2c_41d1_882b,
++]
 diff --git a/crates/larp-shader/src/emit/by_hash/rules.rs b/crates/nonbigr-shader/src/emit/by_hash/rules.rs
 similarity index 100%
 rename from crates/larp-shader/src/emit/by_hash/rules.rs
@@ -49636,10 +50164,10 @@ similarity index 100%
 rename from crates/larp-shader/src/emit/intersect.rs
 rename to crates/nonbigr-shader/src/emit/intersect.rs
 diff --git a/crates/larp-shader/src/emit/lower.rs b/crates/nonbigr-shader/src/emit/lower.rs
-similarity index 95%
+similarity index 94%
 rename from crates/larp-shader/src/emit/lower.rs
 rename to crates/nonbigr-shader/src/emit/lower.rs
-index 15802cc1..0cbecd79 100644
+index 15802cc1..160d2bbf 100644
 --- a/crates/larp-shader/src/emit/lower.rs
 +++ b/crates/nonbigr-shader/src/emit/lower.rs
 @@ -61,6 +61,10 @@ pub(crate) struct Lowered {
@@ -49944,7 +50472,84 @@ index 15802cc1..0cbecd79 100644
                  float(self, r)
              }
              "v_rsq_f32" | "v_sqrt_f32" | "v_log_f32" | "v_exp_f32" | "v_fract_f32"
-@@ -13377,6 +13585,16 @@ impl<'a> Lower<'a> {
+@@ -13258,6 +13466,76 @@ impl<'a> Lower<'a> {
+                     }
+                 }
+             }
++            // A point sampler of the console with its truncation bit clear (word 0, bit 27) rounds
++            // the scaled coordinate to nearest-even on a grid of a texel, then drops the fraction
++            // (Mesa's RADV reads the bit so, commit 58f25098); the host's (D3D's) truncates. PC
++            // RDNA2 (gfx1036) point samples read back a grid of 1/256 of a texel, D3D's 8 subtexel
++            // bits: (5 - 1/128) / 32 reads texel 4 there, which a 1/64 grid would round to 5. On
++            // NVIDIA, u = n * (1 / w) a few ULPs above an edge reads the texel before it, where the
++            // console rounds to the one after.
++            //
++            // For the programs `by_hash::ROUNDED_POINT_SAMPLES` names (each entry says which of its
++            // samples read at edges and what the texel before breaks), the coordinates move up by
++            // 1/512 of a texel of the level the host reads, half that grid step. That moves only
++            // coordinates within 1/512 of a texel below an edge, which a rounding grid of 1/256 or
++            // coarser sends to the texel after it; a coordinate further below reads what it read
++            // before. Every other program truncates as the host does: the grid of the console's own
++            // part is not measured. Unnormalised coordinates, implicit levels, gathers, and
++            // samplers from the heap or chosen by control flow are left alone.
++            if op == 62
++                && super::by_hash::current_lowering().rounded_points
++                && !*unorm
++                && kind != 5
++                && let Source::Constant(w) = ss
++                && let [w0, w1, w2, w3, ..] = w[..]
++                && point_rounds(w0, w2)
++            {
++                let (i32t, f32t) = (self.s.t.i32, self.s.t.f32);
++                let dims = self.s.m.named_struct("dx.types.Dimensions", vec![i32t; 4]);
++                let zero = self.s.m.i32(0);
++                let sampler = super::StaticSampler::from_words([w0, w1, w2, w3]);
++                // The level the host's sampler reads: the named one (0 for `_lz`) plus the
++                // sampler's bias, within the sampler's levels, rounded half up (D3D's point mip
++                // filter), within the view's. It is level 0, with nothing to compute, when the
++                // sampler's levels are 0 to 0 (as without a mip filter) or for `_lz` with no
++                // bias up and no least level above 0.
++                let named_level = name == "image_sample_l";
++                let mip = if sampler.max_lod == 0.0 && sampler.min_lod == 0.0
++                    || !named_level && sampler.mip_lod_bias <= 0.0 && sampler.min_lod == 0.0
++                {
++                    zero
++                } else {
++                    let bias = self.s.m.f32(sampler.mip_lod_bias.to_bits());
++                    let biased = if named_level {
++                        let lod = addr_packed(self, coord_base, coords)?;
++                        let lod = to_float(self, lod);
++                        self.s.m.bin(c, Bin::Add, lod, bias)
++                    } else {
++                        bias
++                    };
++                    let hi = self.s.m.f32(sampler.max_lod.to_bits());
++                    let lo = self.s.m.f32(sampler.min_lod.to_bits());
++                    let lod = self.binary(36, biased, hi); // min
++                    let lod = self.binary(35, lod, lo); // max
++                    let half = self.s.m.f32(0.5f32.to_bits());
++                    let lod = self.s.m.bin(c, Bin::Add, lod, half);
++                    // The sampler's bounds are nonnegative, so conversion floors the level.
++                    let mip = self.s.m.cast(c, Cast::FpToUi, lod, i32t);
++                    let base = self.s.op(c, "getDimensions", Attr::ReadOnly, dims, 72, &[h, zero]);
++                    let levels = self.s.m.extract(c, base, 3);
++                    let one = self.s.m.i32(1);
++                    let last = self.s.m.bin(c, Bin::Sub, levels, one);
++                    self.s.op(c, "binary.i32", Attr::ReadNone, i32t, 40, &[mip, last]) // UMin
++                };
++                let d = self.s.op(c, "getDimensions", Attr::ReadOnly, dims, 72, &[h, mip]);
++                let step = self.s.m.f32((1.0f32 / 512.0).to_bits());
++                for (k, slot) in cs.iter_mut().enumerate().take(spatial) {
++                    let n = self.s.m.extract(c, d, k as u32);
++                    let n = self.s.m.cast(c, Cast::UiToFp, n, f32t);
++                    let by = self.s.m.bin(c, Bin::SDiv, step, n);
++                    *slot = self.s.m.bin(c, Bin::Add, *slot, by);
++                }
++            }
+             let mut args = vec![h, sh];
+             args.extend(&cs);
+             let clamp = if has_cl {
+@@ -13377,6 +13655,16 @@ impl<'a> Lower<'a> {
                      // length of 0 gives minus infinity, which the sampler
                      // clamps to level 0.
                      let lod = self.unary(23, texels);
@@ -49961,7 +50566,7 @@ index 15802cc1..0cbecd79 100644
                      args.extend(&os);
                      args.push(lod);
                      Some(("sampleLevel.f32", 62))
-@@ -15369,6 +15587,126 @@ fn is_int_only_consumer(u: &Inst, regs: &[Reg]) -> bool {
+@@ -15369,6 +15657,135 @@ fn is_int_only_consumer(u: &Inst, regs: &[Reg]) -> bool {
      }
  }
  
@@ -50008,6 +50613,15 @@ index 15802cc1..0cbecd79 100644
 +    "v_min_f32",
 +    "v_max_f32",
 +];
++
++/// Whether the console's immediate sampler with words 0 and 2 (`SQ_IMG_SAMP_WORD0-3`) takes a
++/// point sample by rounding its scaled coordinate, from one level: its truncation bit (word 0,
++/// bit 27) clear, point magnification and minification (word 2, bits 20-23), and a point mip
++/// filter or none (word 2, bits 26-27): a linear one blends two levels, and the move is sized
++/// for one.
++fn point_rounds(word0: u32, word2: u32) -> bool {
++    word0 & (1 << 27) == 0 && word2 >> 20 & 0xF == 0 && word2 >> 26 & 3 <= 1
++}
 +
 +/// [`Lower::rcp_rounded`] on bits: `r` (near `1 / a`) moved to the rounded reciprocal.
 +#[cfg(test)]
@@ -50088,7 +50702,7 @@ index 15802cc1..0cbecd79 100644
  #[cfg(test)]
  mod int_image_load_tests {
      use crate::native::{
-@@ -15441,6 +15779,10 @@ mod int_image_load_tests {
+@@ -15441,6 +15858,14 @@ mod int_image_load_tests {
      }
  
      fn emit_image_load_cs_with(load: [u32; 2], body: &[u32]) -> Vec<u8> {
@@ -50096,10 +50710,24 @@ index 15802cc1..0cbecd79 100644
 +    }
 +
 +    fn lower_image_load_cs_with(load: [u32; 2], body: &[u32]) -> super::Lowered {
++        lower_image_cs_with(&[], load, body)
++    }
++
++    fn lower_image_cs_with(prelude: &[u32], image: [u32; 2], body: &[u32]) -> super::Lowered {
          // s0..s3: root constants -> v1..v4 (v1,v2 = 2D coords, v3 = mip/aux, v4 = aux2)
          // s4: UAV output table -> s[8:11]
          // s6: SRV image table  -> s[16:23]
-@@ -15518,7 +15860,7 @@ mod int_image_load_tests {
+@@ -15450,7 +15875,8 @@ mod int_image_load_tests {
+         for i in 0..4u8 {
+             words.push(vop1(0x001, i + 1, i as u16));
+         }
+-        words.extend_from_slice(&load);
++        words.extend_from_slice(prelude);
++        words.extend_from_slice(&image);
+         words.extend_from_slice(body);
+         words.extend_from_slice(&buffer_store_dword(0, 8, 0));
+         words.push(S_ENDPGM);
+@@ -15518,7 +15944,7 @@ mod int_image_load_tests {
          let res = resource::track(&p, &native.layout, native.stage, Some(&st))
              .expect("resource::track");
          let stage_io = io::raise(&p, &native).expect("io::raise");
@@ -50108,13 +50736,48 @@ index 15802cc1..0cbecd79 100644
              native: &native,
              p: &p,
              st: &st,
-@@ -15529,8 +15871,166 @@ mod int_image_load_tests {
+@@ -15529,8 +15955,201 @@ mod int_image_load_tests {
              prims: Vec::new(),
              mesh_stride: 0,
          })
 -        .expect("lower");
 -        lowered.dxil
 +        .expect("lower")
++    }
++
++    /// An `image_sample_lz` (2D) through an immediate sampler is lowered with one division per
++    /// spatial coordinate (the move toward the texel after an edge) only in a program
++    /// `by_hash::ROUNDED_POINT_SAMPLES` names and only when the sampler rounds its point samples,
++    /// so on any host, without a GPU.
++    #[test]
++    fn only_rounding_point_samplers_move_both_coordinates() {
++        use super::super::by_hash::{Lowering, enter_lowering};
++
++        let divisions = |listed: bool, word0, word2| {
++            let _lowering = enter_lowering(Lowering { rounded_points: listed, ..Lowering::default() });
++            let mut sampler = Vec::new();
++            for (reg, word) in [(24, word0), (25, 0), (26, word2), (27, 0)] {
++                sampler.extend([s_mov_b32(reg, 0xFF), word]);
++            }
++            // image_sample_lz v5, v[1:2], s[16:23], s[24:27] dmask:0x1
++            let sample = [0x3C << 26 | 0x27 << 18 | 1 << 8 | 1 << 3, 6 << 21 | 4 << 16 | 5 << 8 | 1];
++            let lowered = lower_image_cs_with(&sampler, sample, &[vop1(0x001, 0, 256 + 5)]);
++            let mut count = 0;
++            dxil_records(&lowered.dxil, |block, code, operands| {
++                // LLVM function block, BINOP record, fdiv of a spatial coordinate.
++                if block == Some(12) && code == 2 && operands.get(2) == Some(&4) {
++                    count += 1;
++                }
++            });
++            count
++        };
++        let clamp = 2 | 2 << 3 | 2 << 6;
++        assert_eq!(divisions(true, clamp, 0), 2);
++        assert_eq!(divisions(false, clamp, 0), 0, "program not listed");
++        assert_eq!(divisions(true, clamp | 1 << 27, 0), 0, "truncating sampler");
++        assert_eq!(divisions(true, clamp, 1 << 20), 0, "linear magnification");
++        assert_eq!(divisions(true, clamp, 1 << 22), 0, "linear minification");
++        assert_eq!(divisions(true, clamp, 2 << 26), 0, "linear mip filter");
 +    }
 +
 +    /// The program's user data and DXIL, lowered with user-data rows adding the host's zero
@@ -50277,7 +50940,7 @@ index 15802cc1..0cbecd79 100644
      }
  
      fn emit_image_load_cs(body: &[u32]) -> Vec<u8> {
-@@ -15615,6 +16115,45 @@ mod int_image_load_tests {
+@@ -15615,6 +16234,45 @@ mod int_image_load_tests {
          }
      }
  
@@ -50323,7 +50986,7 @@ index 15802cc1..0cbecd79 100644
      /// Extract symbol and named-struct strings from a DXIL bitcode stream
      /// ([`dxil_records`]).
      fn dxil_names(dxil: &[u8]) -> Vec<String> {
-@@ -15929,3 +16468,115 @@ mod walked_tests {
+@@ -15929,3 +16587,115 @@ mod walked_tests {
          assert!(!walked.first(Value(1), &[(0, false)]));
      }
  }
@@ -52924,10 +53587,10 @@ index 1b317f6e..4ecd7be4 100644
  
  The ignored test exercises the actual `Lanes::submit` implementation using actual
 diff --git a/docs/environment-variables.md b/docs/environment-variables.md
-index 58c2f3d8..53a38163 100644
+index 58c2f3d8..4016a052 100644
 --- a/docs/environment-variables.md
 +++ b/docs/environment-variables.md
-@@ -2,174 +2,186 @@
+@@ -2,174 +2,187 @@
  
  ---
  
@@ -53245,6 +53908,7 @@ index 58c2f3d8..53a38163 100644
 +| `NONBIGR_NVIDIA_SHADOW_REPLACE` | `auto`, `1`/`o3`, `od`, `0` | `auto` | Controls `191ecaed66eea3b1` (`CS_ShadowRenderTiledCascades`) on Windows NVIDIA. `auto` uses `-O3` on Ada/Ampere/Turing (`#1201`) and selects the `nvidia-od` `-Od` sidecar on Blackwell `616.00..620.99` to avoid `ptxas` OOM (`#249`/`#1215`); `1`/`o3` forces `-O3`, `od` forces `-Od`, `0` skips the replacement. |
 +| `NONBIGR_OWNERLESS_VIEWS` | `<n>`, `0` | `1048576` | How many view-table entries with no resource to free them are kept. A placed view that no longer fits a shape record becomes one, and nothing else frees it: about 15,000 a second once the shapes are full, 16.7 GB after 70 minutes, and the frame time doubles. `0` keeps them all, as before. The oldest past the cap are dropped. A slot still naming a dropped entry reads as no view until the title writes that slot again. |
 +| `NONBIGR_KEPT_MIPS_MB` | `<MiB>` | one twenty-fourth of the card's target, bounded between 128 and 512 MiB | Overrides the ceiling for unused mip textures. `0` disables the cache. The card's budget can still cause earlier eviction. A smaller cache may reread textures when an area is revisited. |
++| `NONBIGR_MIPS_PRECREATE` | `0`, `1` | `1` | A streamed level set's card texture is made on the worker that unpacked its levels, rather than on the submitting thread when the levels are first sent, where making it took 3-8 ms of a frame. `0` makes it on the submitting thread as before. |
 +| `NONBIGR_FAST_HEAP_TABLES` | `0`/`off` to disable (takes effect on restart) | on | Fast-path `(list.id(), heaps)` cache check in `draw::State::heap_buffers` and `view_shifts`. |
 +| `NONBIGR_OPT_COPY_BATCH` | `0`/`off` to disable (takes effect on restart) | on | Unifies disjoint `pieces_send` + `small_send` + `heapfeed` copies into one `copy_send`, sorts/coalesces contiguous copies, and orders overlapping runs on one `ID3D12GraphicsCommandList7` with a `COPY_DEST` global enhanced barrier. |
 +| `NONBIGR_DESCRIPTOR_STRIPES` | `0`, `1`, `2` (restart required) | `0` | Controls the locks that serialize writes to descriptor slots. Mode `0` and unrecognized values keep 64 locks selected by the low slot bits. Both experimental modes hash the slot and scale the lock count with heap size, starting at 64. Mode `1` caps it at 1,024 locks (64 KiB per heap). Mode `2` caps it at 16,384 (1 MiB). These modes may help when different slots contend for the same lock. Access to the same slot still serializes. See the [contention benchmark](../tools/descriptor_locks.rs). |

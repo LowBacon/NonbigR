@@ -3,6 +3,25 @@
 
 ## Unreleased
 
+- **Runtime `6178170` (0.6.4 preview 1): six fixes from larp and LarpCeption** (built, 1261 of
+  1261 tests pass; **not yet measured in game**):
+  - ray tracing's counters move into the card's own memory, so the ray-traced passes' atomic adds no
+    longer cross PCIe (SteamEngineAmur, larp `1da3c20`);
+  - streamed textures are made on the worker that unpacked them, not on the submitting thread, where
+    each took 3-8 ms (REA, LarpCeption `28cdbec`; `NONBIGR_MIPS_PRECREATE=0` turns it off);
+  - the sun shadow's min/max mips are built at the right texel on NVIDIA cards, so lit ground is no
+    longer called shadowed in 16x16 tiles (aptenstudio, larp `332aebd` and three after it);
+  - frame generation from 4x up keeps the title frame's deadline, and the frame-rate cap follows a
+    live change in the title's settings (larp `1b477d9`, `b05906f`, `8a3e171`, `f93e8f7`).
+- **The 2026-12-10 test on `7f3c442`** (12 minutes, DLSS ultra quality = 1968x1104 render,
+  `stream_budget = 5000`): 27.1 fps median in the world, 22.8 at 8,000-10,000 draws a frame; the
+  card's memory peaked at 93 % of its budget and never went over (the governor had nothing to do).
+  The profiler's long frames (41, 11 s) were the title's main thread waiting on its own events (61 %)
+  and sleeping in a loop (32 %): its own loading, not pipelines or the runtime.
+- **Checked on PortWatch VI's list (2026-12-10):** LarpCity (git.larpcity.xyz, 171 commits newer than
+  our last look), LarpCeption, bandaid and SlaktarnVI (Linux/AMD). Taken: the six fixes above. Most of
+  the rest is for Wine, AMD or the launcher, or is CPU-side work in code that differs from ours.
+
 - **Runtime `7f3c442`: texture detail drops by itself while the card's memory is over its budget**
   (built, 1255 of 1255 tests pass, in the play folder; **not yet measured in game**). After
   Androtim's governor in MiniXS (#500): over the system's budget for 2 s, or near it for 5 s,
