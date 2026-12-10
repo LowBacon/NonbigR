@@ -1363,10 +1363,10 @@ index 9a0013e8..0632780c 100644
              Ok(()) => tracing::debug!("hook: the hit records' builder at title+{:#x} (material tables' slots)", f.rva),
              Err(e) => tracing::debug!("hook: the hit records' builder at title+{:#x} not placed: {e}", f.rva),
 diff --git a/apps/larp/src/hooks.rs b/apps/nonbigr-runtime/src/hooks.rs
-similarity index 83%
+similarity index 82%
 rename from apps/larp/src/hooks.rs
 rename to apps/nonbigr-runtime/src/hooks.rs
-index 00b94b0a..da499526 100644
+index 00b94b0a..ce30043a 100644
 --- a/apps/larp/src/hooks.rs
 +++ b/apps/nonbigr-runtime/src/hooks.rs
 @@ -1,19 +1,138 @@
@@ -1632,7 +1632,42 @@ index 00b94b0a..da499526 100644
          Ok(()) => {
              tracing::info!(
                  width = w,
-@@ -355,20 +478,20 @@ static WC_HEAP_FREE: AtomicUsize = AtomicUsize::new(0);
+@@ -345,9 +468,31 @@ mod ui_pool_tests {
+ /// console's: the most its allocator's u32 offsets hold, on the heap's
+ /// 2 MiB pages.
+ const WC_HEAP: u64 = 0xF000_0000;
+-/// The alias pool's pages given to the title in place of the console's
+-/// (2 GiB): the title turns the count into bytes in 32 bits.
+-const ALIAS_PAGES: u32 = 0x8000;
++/// The alias pool's pages given to the title in place of the console's:
++/// the most the title's count holds, since its page allocation turns the
++/// count into bytes with a 32-bit `shl 16` (4 GiB less one page). The
++/// pages are a reserved section never committed (`nonbigr_hle`
++/// `alias_pool_pages`), so the count costs addresses, not memory. 2 GiB
++/// was not enough for Series X at 3840x2160 with every quality option at
++/// ultra: the placer (`+0x2473E20`) wanted 0x975D0000 bytes and broke at
++/// `+0x2473E88` on every start (larp #4585 by gamingwithhomie).
++const ALIAS_PAGES: u32 = 0xFFFF;
++
++#[cfg(test)]
++mod alias_pool_tests {
++    use super::ALIAS_PAGES;
++
++    #[test]
++    fn alias_pool_count_survives_the_titles_32_bit_shift() {
++        // The page allocation does `mov ecx, count; shl ecx, 16` and then
++        // asks for `(bytes + 0xFFFF) >> 16` pages: the count must come back.
++        let bytes = ALIAS_PAGES.checked_mul(1 << 16).expect("count fits the title's 32-bit bytes");
++        assert_eq!((u64::from(bytes) + 0xFFFF) >> 16, u64::from(ALIAS_PAGES));
++        // The most bytes of aliased resources at one step seen on Series X
++        // at 3840x2160 with every quality option at ultra (#4585).
++        assert!(u64::from(ALIAS_PAGES) << 16 >= 0x975D_0000);
++    }
++}
+ 
+ /// `xmem_extheap_alloc_vfn` and `xmem_extheap_free_vfn` as they were.
+ static WC_HEAP_ALLOC: AtomicUsize = AtomicUsize::new(0);
+@@ -355,20 +500,20 @@ static WC_HEAP_FREE: AtomicUsize = AtomicUsize::new(0);
  
  /// In place of `xmem_extheap_alloc_vfn(allocator, size, align)`: the
  /// function as it was, then the pages of what it handed out are committed
@@ -1656,7 +1691,7 @@ index 00b94b0a..da499526 100644
      // SAFETY: the function as it was, with its arguments; its `rax` is passed back.
      let original: extern "system" fn(u64, u64) -> u64 =
          unsafe { std::mem::transmute(WC_HEAP_FREE.load(Ordering::Acquire)) };
-@@ -376,27 +499,27 @@ extern "system" fn wc_heap_free(allocator: u64, at: u64) -> u64 {
+@@ -376,27 +521,27 @@ extern "system" fn wc_heap_free(allocator: u64, at: u64) -> u64 {
  }
  
  /// Gives the title's write-combined heap and its alias pool room past the
@@ -1689,7 +1724,7 @@ index 00b94b0a..da499526 100644
      // The heap committed as it is used: both entries hooked, or the heap
      // stays the title's own commit (at the size patched below).
      let entries = [
-@@ -414,7 +537,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
+@@ -414,7 +559,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
              // entries compared above, and no title code runs yet. The alloc's detour goes
              // first: alone it commits pages that are committed already.
              let placed = entries.iter().all(|&(name, f, hook, original)| {
@@ -1698,7 +1733,7 @@ index 00b94b0a..da499526 100644
                      Ok(()) => true,
                      Err(e) => {
                          tracing::warn!("hook: {name} at title+{:#x} not placed: {e}", f.rva);
-@@ -423,7 +546,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
+@@ -423,7 +568,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
                  }
              });
              if placed {
@@ -1707,7 +1742,7 @@ index 00b94b0a..da499526 100644
                  tracing::debug!("hook: write-combined heap reserved, committed as the title allocates from it");
              }
          }
-@@ -435,7 +558,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
+@@ -435,7 +580,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
          .wc_heap
          .iter()
          .filter(|&&(rva, size)| match unsafe {
@@ -1716,7 +1751,7 @@ index 00b94b0a..da499526 100644
          } {
              Ok(()) => true,
              Err(e) => {
-@@ -449,7 +572,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
+@@ -449,7 +594,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
          c.wc_heap.len()
      );
  
@@ -1725,7 +1760,7 @@ index 00b94b0a..da499526 100644
          Ok(table) => table,
          Err(e) => {
              tracing::warn!("hook: alias pool not enlarged: {e}");
-@@ -468,7 +591,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
+@@ -468,7 +613,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
      let mut moved = 0;
      for &(rva, head) in &c.alias_page_table_uses {
          let done = match (lea(rva, head, image), lea(rva, head, table)) {
@@ -1734,7 +1769,7 @@ index 00b94b0a..da499526 100644
              _ => Err("the table of ours is out of reach".to_owned()),
          };
          if let Err(e) = done {
-@@ -482,7 +605,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
+@@ -482,7 +627,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
          for &(rva, head) in &c.alias_page_table_uses[..moved] {
              if let (Some(old), Some(new)) = (lea(rva, head, image), lea(rva, head, table)) {
                  // SAFETY: as above; the bytes written a moment ago.
@@ -1743,7 +1778,7 @@ index 00b94b0a..da499526 100644
              }
          }
          return;
-@@ -496,7 +619,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
+@@ -496,7 +641,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
                  code[1..].copy_from_slice(&n.to_le_bytes());
                  code
              };
@@ -1752,7 +1787,7 @@ index 00b94b0a..da499526 100644
                  Ok(()) => true,
                  Err(e) => {
                      tracing::warn!("hook: alias pool page count at title+{rva:#x} not patched: {e}");
-@@ -506,7 +629,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
+@@ -506,7 +651,7 @@ pub fn capacities(blake3_hex: &str, base: usize) {
          })
          .count();
      if pages > 0 {
@@ -1761,7 +1796,7 @@ index 00b94b0a..da499526 100644
      }
      tracing::debug!(
          "hook: alias pool of {ALIAS_PAGES:#x} pages ({} MiB) in {pages} of {} console models' counts, its page table moved to {table:#x}",
-@@ -594,7 +717,7 @@ unsafe extern "system" fn slot_ensure_locked(this: usize, size: u32, slot: usize
+@@ -594,7 +739,7 @@ unsafe extern "system" fn slot_ensure_locked(this: usize, size: u32, slot: usize
  /// Wraps the title's 16-bit range allocator's slot ensure in the allocator's
  /// own lock and makes its free-node check reject the -1 link, in the image at
  /// `base`, if it is a build we have them for
@@ -1770,7 +1805,7 @@ index 00b94b0a..da499526 100644
  /// both pass the slot size test and overwrite a live node: the free lists take
  /// a cycle (a walker spins for good) or a link becomes -1 (the merge scales it
  /// by the node's 20 bytes and writes far outside the array). Without the
-@@ -603,13 +726,13 @@ unsafe extern "system" fn slot_ensure_locked(this: usize, size: u32, slot: usize
+@@ -603,13 +748,13 @@ unsafe extern "system" fn slot_ensure_locked(this: usize, size: u32, slot: usize
  ///
  /// Ported from Victory-xmem's `crates/victory-loader/src/range_allocator.rs`
  /// (upstream PR #466, by vMohammad24, GPL-3.0-or-later; ported 2026-12-06):
@@ -1786,7 +1821,7 @@ index 00b94b0a..da499526 100644
          tracing::warn!("hook: none for this build (range allocator): {WITHOUT}");
          return;
      };
-@@ -624,7 +747,7 @@ pub fn range_allocator(blake3_hex: &str, base: usize) {
+@@ -624,7 +769,7 @@ pub fn range_allocator(blake3_hex: &str, base: usize) {
      // the entry bytes are whole instructions with no rip-relative operand and
      // no branch into them, and no title code runs yet.
      match unsafe {
@@ -1795,7 +1830,7 @@ index 00b94b0a..da499526 100644
              base + f.rva,
              f.entry,
              f.rip_relative,
-@@ -643,7 +766,7 @@ pub fn range_allocator(blake3_hex: &str, base: usize) {
+@@ -643,7 +788,7 @@ pub fn range_allocator(blake3_hex: &str, base: usize) {
      }
      let p = &r.is_free_node_head;
      // SAFETY: as above; the patch replaces bytes it compares first with as many.
@@ -1804,7 +1839,7 @@ index 00b94b0a..da499526 100644
          Ok(()) => tracing::info!(
              site = format_args!("{:#x}", p.rva),
              "hook: range allocator's free-node check rejects the -1 link (the merge's wild write is unreachable from there)"
-@@ -659,8 +782,8 @@ pub fn range_allocator(blake3_hex: &str, base: usize) {
+@@ -659,8 +804,8 @@ pub fn range_allocator(blake3_hex: &str, base: usize) {
  mod range_allocator_tests {
      use super::RETAIL_BUILD;
  
@@ -1815,7 +1850,7 @@ index 00b94b0a..da499526 100644
      }
  
      /// The free-node patch changes one byte of the check, `je` to `jbe`: same
-@@ -678,7 +801,7 @@ mod range_allocator_tests {
+@@ -678,7 +823,7 @@ mod range_allocator_tests {
  
      /// The slot ensure's prologue is whole instructions that fit a detour's
      /// displacement (5 to 19 bytes) and hold no RIP-relative operand, so the
@@ -1824,7 +1859,7 @@ index 00b94b0a..da499526 100644
      #[test]
      fn the_slot_ensure_prologue_fits_a_detour() {
          let f = range_allocator().slot_ensure;
-@@ -710,11 +833,11 @@ static VERTEX_FILLS: [AtomicUsize; 3] = [const { AtomicUsize::new(0) }; 3];
+@@ -710,11 +855,11 @@ static VERTEX_FILLS: [AtomicUsize; 3] = [const { AtomicUsize::new(0) }; 3];
  static WINDOW_GLOBALS: [AtomicUsize; 3] = [const { AtomicUsize::new(0) }; 3];
  
  /// The pager's windows as the title's globals hold them now.
@@ -1838,7 +1873,7 @@ index 00b94b0a..da499526 100644
  }
  
  /// The physical chunks of a resource map as the title lays it out: counts
-@@ -739,7 +862,7 @@ unsafe fn physical_chunks(map: *const u8) -> Vec<(usize, usize)> {
+@@ -739,7 +884,7 @@ unsafe fn physical_chunks(map: *const u8) -> Vec<(usize, usize)> {
  }
  
  /// In place of `xmem_pager_writeback_ranges_if_unaliased_q(map)`, with the
@@ -1847,7 +1882,7 @@ index 00b94b0a..da499526 100644
  /// physical chunks are final. The title's function does nothing else on a
  /// console with a GPU, and with the pager's windows one it writes the
  /// chunks' cache lines back, which is the console's concern and not the
-@@ -748,7 +871,7 @@ unsafe fn physical_chunks(map: *const u8) -> Vec<(usize, usize)> {
+@@ -748,7 +893,7 @@ unsafe fn physical_chunks(map: *const u8) -> Vec<(usize, usize)> {
  extern "system" fn chunks_placed(map: *const u8) {
      // SAFETY: the map the title passed, alive for this call.
      let chunks = unsafe { physical_chunks(map) };
@@ -1856,7 +1891,7 @@ index 00b94b0a..da499526 100644
  }
  
  /// In place of `xmem_stream_free_single_chunk_q(address, size,
-@@ -760,11 +883,11 @@ extern "system" fn chunk_released(address: u64, size: u64, is_physical: u64) ->
+@@ -760,11 +905,11 @@ extern "system" fn chunk_released(address: u64, size: u64, is_physical: u64) ->
          unsafe { std::mem::transmute(RELEASE.load(Ordering::Acquire)) };
      // A byte, in the low byte of its register.
      if is_physical & 0xff != 0 {
@@ -1870,7 +1905,7 @@ index 00b94b0a..da499526 100644
          );
      }
      original(address, size, is_physical)
-@@ -784,7 +907,7 @@ extern "system" fn map_released(manager: usize, map: *const u8) -> u64 {
+@@ -784,7 +929,7 @@ extern "system" fn map_released(manager: usize, map: *const u8) -> u64 {
      let windows = pager_windows();
      for (address, size) in chunks {
          if address != 0 && (whole || size < 0x801) {
@@ -1879,7 +1914,7 @@ index 00b94b0a..da499526 100644
          }
      }
      original(manager, map)
-@@ -793,7 +916,7 @@ extern "system" fn map_released(manager: usize, map: *const u8) -> u64 {
+@@ -793,7 +938,7 @@ extern "system" fn map_released(manager: usize, map: *const u8) -> u64 {
  /// In place of one of the three functions that write the vertices of a
  /// vertex-buffer editor copy (`fn(owner, ...)`): the function itself, then
  /// the bytes of the vertex buffer of the copy the owner now shows are final
@@ -1888,7 +1923,7 @@ index 00b94b0a..da499526 100644
  /// (bind 9: `gbuf_wants_d3d_resource` is false), so its range is read from
  /// the title's buffer object.
  fn vertex_copy_filled<const N: usize>(owner: u64, b: u64, c: u64, d: u64) -> u64 {
-@@ -815,7 +938,7 @@ fn vertex_copy_filled<const N: usize>(owner: u64, b: u64, c: u64, d: u64) -> u64
+@@ -815,7 +960,7 @@ fn vertex_copy_filled<const N: usize>(owner: u64, b: u64, c: u64, d: u64) -> u64
              (buffer.memory, buffer.len)
          }
      };
@@ -1897,7 +1932,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -833,10 +956,10 @@ extern "system" fn vertex_copy_filled_2(owner: u64, b: u64, c: u64, d: u64) -> u
+@@ -833,10 +978,10 @@ extern "system" fn vertex_copy_filled_2(owner: u64, b: u64, c: u64, d: u64) -> u
  
  /// Detours the streaming pager's placement and releases of chunks in the
  /// image at `base`, if it is a build we have them for: what they say makes
@@ -1910,7 +1945,7 @@ index 00b94b0a..da499526 100644
          tracing::warn!("hook: none for this build (streamed chunks): no streamed chunk is final");
          return;
      };
-@@ -844,7 +967,7 @@ pub fn streamed_final(blake3_hex: &str, base: usize) {
+@@ -844,7 +989,7 @@ pub fn streamed_final(blake3_hex: &str, base: usize) {
          slot.store(base + rva, Ordering::Relaxed);
      }
      // The vertex copies' fills: without them a vertex copy's piece keeps
@@ -1919,7 +1954,7 @@ index 00b94b0a..da499526 100644
      let fills = [
          ("gbuf_vertex_copy_fill_q", vertex_copy_filled_0 as *const () as usize),
          ("gbuf_vertex_copy_fill_from_editor_q", vertex_copy_filled_1 as *const () as usize),
-@@ -853,7 +976,7 @@ pub fn streamed_final(blake3_hex: &str, base: usize) {
+@@ -853,7 +998,7 @@ pub fn streamed_final(blake3_hex: &str, base: usize) {
      for (((name, hook), f), original) in fills.into_iter().zip(&chunks.vertex_copy_fills).zip(&VERTEX_FILLS) {
          // SAFETY: the table is for this exact image (its hash), mapped at
          // `base`, and no title code runs yet.
@@ -1928,7 +1963,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: {name} at title+{:#x} (streamed chunks)", f.rva),
              Err(e) => tracing::warn!(
                  "hook: {name} at title+{:#x} not placed: {e}; vertex copies it fills keep the bytes \
-@@ -871,7 +994,7 @@ pub fn streamed_final(blake3_hex: &str, base: usize) {
+@@ -871,7 +1016,7 @@ pub fn streamed_final(blake3_hex: &str, base: usize) {
      for (name, f, hook, original) in detours {
          // SAFETY: the table is for this exact image (its hash), mapped at
          // `base`, and no title code runs yet.
@@ -1937,7 +1972,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: {name} at title+{:#x} (streamed chunks)", f.rva),
              Err(e) => {
                  tracing::warn!(
-@@ -886,7 +1009,7 @@ pub fn streamed_final(blake3_hex: &str, base: usize) {
+@@ -886,7 +1031,7 @@ pub fn streamed_final(blake3_hex: &str, base: usize) {
      let f = &chunks.place;
      // SAFETY: as above; the function is replaced for good (its entry is
      // compared first).
@@ -1946,7 +1981,7 @@ index 00b94b0a..da499526 100644
          Ok(()) => tracing::debug!(
              "hook: xmem_pager_writeback_ranges_if_unaliased_q at title+{:#x} replaced (streamed chunks)",
              f.rva
-@@ -914,7 +1037,7 @@ struct PagerGlobals {
+@@ -914,7 +1059,7 @@ struct PagerGlobals {
      window_b: usize,
      prereserved: usize,
      prereserved_size: usize,
@@ -1955,7 +1990,7 @@ index 00b94b0a..da499526 100644
      base: usize,
  }
  
-@@ -927,7 +1050,7 @@ fn pager_globals() -> &'static PagerGlobals {
+@@ -927,7 +1072,7 @@ fn pager_globals() -> &'static PagerGlobals {
  /// overrides the argument as in the title's code), in the title's window's
  /// address range (XMem flags 0x21: from 4 GiB to 2^40), published as both
  /// windows; no pool, no pool view, no queue. Beside it, by the same call,
@@ -1964,7 +1999,7 @@ index 00b94b0a..da499526 100644
  /// same size: reserved, never backed. 0 if the windows are set already, or
  /// the arena cannot be reserved (said).
  extern "system" fn pager_init(window_size: u64, _pool_size: u64) -> u64 {
-@@ -942,18 +1065,18 @@ extern "system" fn pager_init(window_size: u64, _pool_size: u64) -> u64 {
+@@ -942,18 +1087,18 @@ extern "system" fn pager_init(window_size: u64, _pool_size: u64) -> u64 {
      const MEM_RESERVE: u32 = 0x2000;
      const PAGE_READWRITE: u32 = 4;
      let arena =
@@ -1989,7 +2024,7 @@ index 00b94b0a..da499526 100644
      }
      // SAFETY: the title's globals, as above; no title thread reads them
      // before the init returns.
-@@ -968,13 +1091,13 @@ extern "system" fn pager_init(window_size: u64, _pool_size: u64) -> u64 {
+@@ -968,13 +1113,13 @@ extern "system" fn pager_init(window_size: u64, _pool_size: u64) -> u64 {
  /// In place of `xmem_pager_alloc_resource_map(cmds, map)`.
  extern "system" fn pager_alloc_map(_cmds: usize, map: *mut u8) -> u64 {
      // SAFETY: the title's resource map, alive for the call.
@@ -2005,7 +2040,7 @@ index 00b94b0a..da499526 100644
  }
  
  /// In place of `xmem_pager_span_encode(address, size)`: no span of pool
-@@ -1101,16 +1224,16 @@ extern "system" fn readback_dest(item: *mut u8) -> u64 {
+@@ -1101,16 +1246,16 @@ extern "system" fn readback_dest(item: *mut u8) -> u64 {
  }
  
  /// Replaces the streaming pager's entry points in the image at `base` with
@@ -2025,7 +2060,7 @@ index 00b94b0a..da499526 100644
          return Err("no table of the streaming pager's entry points for this build (stream pager): the layer serves \
                      streamed memory only through its allocator in the pager's place"
              .into());
-@@ -1142,8 +1265,8 @@ pub fn stream_pager(blake3_hex: &str, base: usize, budget: Option<u64>) -> Resul
+@@ -1142,8 +1287,8 @@ pub fn stream_pager(blake3_hex: &str, base: usize, budget: Option<u64>) -> Resul
          readback: p.readback_calls,
          base,
      });
@@ -2036,7 +2071,7 @@ index 00b94b0a..da499526 100644
              lock: base + p.lock,
              lock_fn: base + p.lock_fn,
              unlock_fn: base + p.unlock_fn,
-@@ -1153,13 +1276,13 @@ pub fn stream_pager(blake3_hex: &str, base: usize, budget: Option<u64>) -> Resul
+@@ -1153,13 +1298,13 @@ pub fn stream_pager(blake3_hex: &str, base: usize, budget: Option<u64>) -> Resul
              peak: base + p.peak,
              categories: base + p.categories,
          },
@@ -2052,7 +2087,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: {name} at title+{:#x} replaced (stream pager)", f.rva),
              // With some replaced and not all, hand-outs and releases would
              // go to two allocators.
-@@ -1179,17 +1302,17 @@ static PHASE_NAMES: std::sync::OnceLock<Vec<(&'static str, &'static str)>> = std
+@@ -1179,17 +1324,17 @@ static PHASE_NAMES: std::sync::OnceLock<Vec<(&'static str, &'static str)>> = std
  
  /// In place of the title's call of a render phase: the same call, with the
  /// phase named to the layer for as long as it records
@@ -2074,7 +2109,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -1198,11 +1321,11 @@ extern "system" fn phase_invoke(phase: usize) -> u64 {
+@@ -1198,11 +1343,11 @@ extern "system" fn phase_invoke(phase: usize) -> u64 {
  /// so the zones of the card's time are grouped by the phase whose work
  /// they are. Call before the title runs.
  pub fn render_phases(blake3_hex: &str, base: usize) {
@@ -2088,7 +2123,7 @@ index 00b94b0a..da499526 100644
          tracing::warn!("hook: none for this build (render phases): {WITHOUT}");
          return;
      };
-@@ -1222,7 +1345,7 @@ pub fn render_phases(blake3_hex: &str, base: usize) {
+@@ -1222,7 +1367,7 @@ pub fn render_phases(blake3_hex: &str, base: usize) {
      let f = phases.invoke;
      // SAFETY: the table is for this exact image (its hash), mapped at
      // `base`, and no title code runs yet.
@@ -2097,7 +2132,7 @@ index 00b94b0a..da499526 100644
          Ok(()) => tracing::debug!("hook: frame_render_phase_invoke at title+{:#x} (render phases)", f.rva),
          Err(e) => tracing::warn!("hook: frame_render_phase_invoke at title+{:#x} not placed: {e}; {WITHOUT} (render phases)", f.rva),
      }
-@@ -1234,12 +1357,12 @@ static PHASES_CREATE: AtomicUsize = AtomicUsize::new(0);
+@@ -1234,12 +1379,12 @@ static PHASES_CREATE: AtomicUsize = AtomicUsize::new(0);
  /// In place of `frame_render_phases_create()`: the function, which ends
  /// with the title's own wait for all its pipeline jobs, then the layer's
  /// wait for the host pipelines of what it created
@@ -2112,7 +2147,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -1249,15 +1372,15 @@ extern "system" fn phases_created() -> u64 {
+@@ -1249,15 +1394,15 @@ extern "system" fn phases_created() -> u64 {
  /// are made. Call before the title runs.
  pub fn render_phases_create(blake3_hex: &str, base: usize) {
      const WITHOUT: &str = "a first run's world starts while its pipelines are still being made";
@@ -2131,7 +2166,7 @@ index 00b94b0a..da499526 100644
              tracing::debug!("hook: frame_render_phases_create at title+{:#x} (held until every pipeline is made)", f.rva)
          }
          Err(e) => tracing::warn!("hook: frame_render_phases_create at title+{:#x} not placed: {e}; {WITHOUT}", f.rva),
-@@ -1269,13 +1392,13 @@ static INGAME_TICK: AtomicUsize = AtomicUsize::new(0);
+@@ -1269,13 +1414,13 @@ static INGAME_TICK: AtomicUsize = AtomicUsize::new(0);
  
  /// In place of `frame_game_state_ingame_tick_q(state)`: the function,
  /// between the driver's sleep with the start of a frame's simulation and
@@ -2148,7 +2183,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -1284,14 +1407,14 @@ static POST_FRAME_TOKEN: AtomicUsize = AtomicUsize::new(0);
+@@ -1284,14 +1429,14 @@ static POST_FRAME_TOKEN: AtomicUsize = AtomicUsize::new(0);
  
  /// In place of `frame_post_frame_token(token)`, which the render thread
  /// calls as it begins a frame: the frame takes its number
@@ -2167,7 +2202,7 @@ index 00b94b0a..da499526 100644
      crate::hud_virtual::frame_begins();
      original(token)
  }
-@@ -1304,7 +1427,7 @@ extern "system" fn frame_token_posting(token: u64) -> u64 {
+@@ -1304,7 +1449,7 @@ extern "system" fn frame_token_posting(token: u64) -> u64 {
  /// (the third place, the frame heaps' flip, is a heap event's hook). Call
  /// before the title runs.
  pub fn reflex(blake3_hex: &str, base: usize) {
@@ -2176,7 +2211,7 @@ index 00b94b0a..da499526 100644
      const NO_TICK: &str = "Reflex's markers have no simulation and its sleep is not called";
      const NO_POST: &str = "no present carries its tick's frame number, and a change of upscaler waits for the next start";
      let places = [
-@@ -1318,11 +1441,11 @@ pub fn reflex(blake3_hex: &str, base: usize) {
+@@ -1318,11 +1463,11 @@ pub fn reflex(blake3_hex: &str, base: usize) {
          };
          // SAFETY: the table is for this exact image (its hash), mapped at
          // `base`, and no title code runs yet.
@@ -2190,7 +2225,7 @@ index 00b94b0a..da499526 100644
                  }
              }
              Err(e) => tracing::warn!("hook: {name} at title+{:#x} not placed: {e}; {without}", f.rva),
-@@ -1351,7 +1474,7 @@ thread_local! {
+@@ -1351,7 +1496,7 @@ thread_local! {
  /// written this frame. The first thread rewrites the table and sets the
  /// byte; the others wait, find the byte set and bind the address alone, so
  /// no thread rewrites a table that another already records draws from
@@ -2199,7 +2234,7 @@ index 00b94b0a..da499526 100644
  /// takes no lock: the byte is set after the last entry is written.
  ///
  /// The title takes no lock here: two threads that find the byte clear both
-@@ -1359,7 +1482,7 @@ thread_local! {
+@@ -1359,7 +1504,7 @@ thread_local! {
  /// slot's state as the null view and then puts a view of a fresh copy
  /// there. The console's card reads the entries when the lists run, after
  /// every rewrite; the layer reads them as each draw is recorded
@@ -2208,7 +2243,7 @@ index 00b94b0a..da499526 100644
  /// thread's rewrite and read that entry as null for one frame.
  fn global_table_bound<const N: usize>(context: u64, block: u64) -> u64 {
      // SAFETY: the function as it was, two integer arguments.
-@@ -1388,9 +1511,14 @@ fn global_table_bound<const N: usize>(context: u64, block: u64) -> u64 {
+@@ -1388,9 +1533,14 @@ fn global_table_bound<const N: usize>(context: u64, block: u64) -> u64 {
          }
      };
      GLOBAL_TABLE_COUNTS[0].fetch_add(1, Ordering::Relaxed);
@@ -2223,7 +2258,7 @@ index 00b94b0a..da499526 100644
      drop(held);
      result
  }
-@@ -1409,7 +1537,7 @@ extern "system" fn global_table_bound_compute(context: u64, block: u64) -> u64 {
+@@ -1409,7 +1559,7 @@ extern "system" fn global_table_bound_compute(context: u64, block: u64) -> u64 {
  /// from it meanwhile. Call before the title runs.
  pub fn global_tables(blake3_hex: &str, base: usize) {
      const WITHOUT: &str = "threads that record may rewrite a shared table of views while another reads it";
@@ -2232,7 +2267,7 @@ index 00b94b0a..da499526 100644
          tracing::warn!("hook: none for this build (global tables): {WITHOUT}");
          return;
      };
-@@ -1422,7 +1550,7 @@ pub fn global_tables(blake3_hex: &str, base: usize) {
+@@ -1422,7 +1572,7 @@ pub fn global_tables(blake3_hex: &str, base: usize) {
      for (((name, hook), f), original) in binds.into_iter().zip(&tables.binds).zip(&GLOBAL_TABLE_BINDS) {
          // SAFETY: the table is for this exact image (its hash), mapped at
          // `base`, and no title code runs yet.
@@ -2241,7 +2276,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: {name} at title+{:#x} (global tables)", f.rva),
              Err(e) => tracing::warn!("hook: {name} at title+{:#x} not placed: {e}; {WITHOUT} (global tables)", f.rva),
          }
-@@ -1435,14 +1563,14 @@ static TABLE_FILLS: [AtomicUsize; 2] = [const { AtomicUsize::new(0) }; 2];
+@@ -1435,14 +1585,14 @@ static TABLE_FILLS: [AtomicUsize; 2] = [const { AtomicUsize::new(0) }; 2];
  /// In place of a descriptor table fill `fn(binding block, layout, table)`:
  /// the function fills the table, then the layer is told the table and its
  /// layout, for the bind that follows on this thread
@@ -2258,7 +2293,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -1462,11 +1590,11 @@ extern "system" fn table_filled_compute(block: u64, layout: u64, table: u64) ->
+@@ -1462,11 +1612,11 @@ extern "system" fn table_filled_compute(block: u64, layout: u64, table: u64) ->
  /// other way to a table's contents. Call before the title runs.
  pub fn descriptor_tables(blake3_hex: &str, base: usize) {
      const WITHOUT: &str = "every draw or dispatch that reads a transient descriptor table is dropped";
@@ -2272,7 +2307,7 @@ index 00b94b0a..da499526 100644
          base + tables.objects,
          tables.count,
          base + tables.made,
-@@ -1480,7 +1608,7 @@ pub fn descriptor_tables(blake3_hex: &str, base: usize) {
+@@ -1480,7 +1630,7 @@ pub fn descriptor_tables(blake3_hex: &str, base: usize) {
      for (((name, hook), f), original) in fills.into_iter().zip(&tables.fills).zip(&TABLE_FILLS) {
          // SAFETY: the table is for this exact image (its hash), mapped at
          // `base`, and no title code runs yet.
@@ -2281,7 +2316,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: {name} at title+{:#x} (descriptor tables)", f.rva),
              Err(e) => tracing::error!("hook: {name} at title+{:#x} not placed: {e}; {WITHOUT}", f.rva),
          }
-@@ -1506,18 +1634,18 @@ static OBJECT_RINGS: [AtomicUsize; 1] = [const { AtomicUsize::new(0) }; 1];
+@@ -1506,18 +1656,18 @@ static OBJECT_RINGS: [AtomicUsize; 1] = [const { AtomicUsize::new(0) }; 1];
  static WATCHED_RINGS: [(AtomicUsize, AtomicUsize); 2] = [const { (AtomicUsize::new(0), AtomicUsize::new(0)) }; 2];
  
  /// A title buffer's fields the write-combined heap's events need, as
@@ -2303,7 +2338,7 @@ index 00b94b0a..da499526 100644
              mem_flags: resource.add(0x10).cast::<u16>().read_unaligned(),
              bind: resource.add(0xE).cast::<u16>().read_unaligned(),
              memory: resource.add(0x18).cast::<u64>().read_unaligned() as usize,
-@@ -1531,11 +1659,11 @@ pub(crate) unsafe fn resource_at(resource: *const u8) -> larp_hle::wcheap::Resou
+@@ -1531,11 +1681,11 @@ pub(crate) unsafe fn resource_at(resource: *const u8) -> larp_hle::wcheap::Resou
  /// # Safety
  /// `lock` is a lock the title passed to one of its functions, alive for
  /// the call; its resource, if not null, is alive too.
@@ -2317,7 +2352,7 @@ index 00b94b0a..da499526 100644
              ptr: lock.cast::<u64>().read_unaligned() as usize,
              size: lock.add(0x18).cast::<u32>().read_unaligned() as usize,
              mode: lock.add(0x3C).read(),
-@@ -1589,7 +1717,7 @@ fn watched_ring_locked(ring: usize, lock: *const u8) {
+@@ -1589,7 +1739,7 @@ fn watched_ring_locked(ring: usize, lock: *const u8) {
                  }
              }
              let counter = ring_at.add(0x20).cast::<u64>().read_unaligned();
@@ -2326,7 +2361,7 @@ index 00b94b0a..da499526 100644
          }
          return;
      }
-@@ -1605,17 +1733,17 @@ extern "system" fn tex_unlocking(lock: *mut u8) -> u64 {
+@@ -1605,17 +1755,17 @@ extern "system" fn tex_unlocking(lock: *mut u8) -> u64 {
          unsafe { std::mem::transmute(TEX_UNLOCK.load(Ordering::Acquire)) };
      // SAFETY: the lock the title passed, alive for this call.
      let l = unsafe { lock_at(lock) };
@@ -2348,7 +2383,7 @@ index 00b94b0a..da499526 100644
  /// object's resource, from every class's destructor and for an object it
  /// makes again); then the function runs.
  extern "system" fn buffer_released(buffer: *const u8) -> u64 {
-@@ -1624,8 +1752,8 @@ extern "system" fn buffer_released(buffer: *const u8) -> u64 {
+@@ -1624,8 +1774,8 @@ extern "system" fn buffer_released(buffer: *const u8) -> u64 {
          unsafe { std::mem::transmute(BUFFER_RELEASE.load(Ordering::Acquire)) };
      // SAFETY: the buffer the title passed, alive for this call.
      let resource = unsafe { resource_at(buffer) };
@@ -2359,7 +2394,7 @@ index 00b94b0a..da499526 100644
      original(buffer)
  }
  
-@@ -1635,9 +1763,9 @@ extern "system" fn ring_filled(ring: *mut u8, flags: u32, factory: *const u8) ->
+@@ -1635,9 +1785,9 @@ extern "system" fn ring_filled(ring: *mut u8, flags: u32, factory: *const u8) ->
      // SAFETY: as above, three arguments; `rax` passed back.
      let original: extern "system" fn(*mut u8, u32, *const u8) -> u64 =
          unsafe { std::mem::transmute(RING_FILL.load(Ordering::Acquire)) };
@@ -2371,7 +2406,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -1649,9 +1777,9 @@ extern "system" fn taken_rings_made<const N: usize>(a: u64, b: u64, c: u64, d: u
+@@ -1649,9 +1799,9 @@ extern "system" fn taken_rings_made<const N: usize>(a: u64, b: u64, c: u64, d: u
      // SAFETY: the function as it was; `rax` passed back.
      let original: extern "system" fn(u64, u64, u64, u64) -> u64 =
          unsafe { std::mem::transmute(TAKEN_RINGS[N].load(Ordering::Acquire)) };
@@ -2383,7 +2418,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -1663,9 +1791,9 @@ extern "system" fn object_rings_made<const N: usize>(a: u64, b: u64, c: u64, d:
+@@ -1663,9 +1813,9 @@ extern "system" fn object_rings_made<const N: usize>(a: u64, b: u64, c: u64, d:
      // SAFETY: the function as it was; `rax` passed back.
      let original: extern "system" fn(u64, u64, u64, u64) -> u64 =
          unsafe { std::mem::transmute(OBJECT_RINGS[N].load(Ordering::Acquire)) };
@@ -2395,7 +2430,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -1678,7 +1806,7 @@ extern "system" fn buffer_parts_released(parts: *const u8) -> u64 {
+@@ -1678,7 +1828,7 @@ extern "system" fn buffer_parts_released(parts: *const u8) -> u64 {
      // SAFETY: the parts record the title passed, alive for this call.
      let (memory, cpu_kind) =
          unsafe { (parts.add(0x18).cast::<u64>().read_unaligned() as usize, parts.add(0x10).read()) };
@@ -2404,7 +2439,7 @@ index 00b94b0a..da499526 100644
      original(parts)
  }
  
-@@ -1687,9 +1815,9 @@ extern "system" fn buffer_parts_released(parts: *const u8) -> u64 {
+@@ -1687,9 +1837,9 @@ extern "system" fn buffer_parts_released(parts: *const u8) -> u64 {
  /// a build we have them for, and has the replacements of `tex_lock` and
  /// `gbuf_create_resource` tell their events (`crate::pieces`): what they
  /// say makes buffers there final for the host copies
@@ -2416,7 +2451,7 @@ index 00b94b0a..da499526 100644
          tracing::warn!("hook: none for this build (write-combined heap): nothing in the write-combined heap is final");
          return;
      };
-@@ -1708,7 +1836,7 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
+@@ -1708,7 +1858,7 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
      for (i, (name, f, hook, original)) in detours.into_iter().enumerate() {
          // SAFETY: the table is for this exact image (its hash), mapped at
          // `base`, and no title code runs yet.
@@ -2425,7 +2460,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: {name} at title+{:#x} (write-combined heap)", f.rva),
              Err(e) => {
                  tracing::warn!(
-@@ -1734,7 +1862,7 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
+@@ -1734,7 +1884,7 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
      ];
      for ((f, hook), original) in writes.taken_rings.iter().zip(hooks).zip(&TAKEN_RINGS) {
          // SAFETY: as above.
@@ -2434,7 +2469,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: a creation of taken rings at title+{:#x} (write-combined heap)", f.rva),
              Err(e) => tracing::warn!(
                  "hook: a creation of taken rings at title+{:#x} not placed: {e}; its rings' members are \
-@@ -1749,7 +1877,7 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
+@@ -1749,7 +1899,7 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
      let hooks = [object_rings_made::<0> as *const () as usize];
      for ((f, hook), original) in writes.object_rings.iter().zip(hooks).zip(&OBJECT_RINGS) {
          // SAFETY: as above.
@@ -2443,7 +2478,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: a creation of object rings at title+{:#x} (write-combined heap)", f.rva),
              Err(e) => tracing::warn!(
                  "hook: a creation of object rings at title+{:#x} not placed: {e}; its rings' members are \
-@@ -1766,8 +1894,8 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
+@@ -1766,8 +1916,8 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
              global.store(base + rva, Ordering::Relaxed);
              name.store(rva, Ordering::Relaxed);
          }
@@ -2454,7 +2489,7 @@ index 00b94b0a..da499526 100644
              flags_at: watched.thread_flags,
              flags_mask: watched.thread_mask,
              live_counter: base + watched.live_counter,
-@@ -1776,7 +1904,7 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
+@@ -1776,7 +1926,7 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
          let f = &writes.ring_lock;
          let hook = ring_locked as *const () as usize;
          // SAFETY: as above.
@@ -2463,7 +2498,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: gbuf_ring_lock_write at title+{:#x} (write-combined heap, diagnostics)", f.rva),
              Err(e) => tracing::debug!(
                  "hook: gbuf_ring_lock_write at title+{:#x} not placed: {e}; the watched rings' line is empty \
-@@ -1786,16 +1914,16 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
+@@ -1786,16 +1936,16 @@ pub fn wcheap_final(blake3_hex: &str, base: usize) {
          }
      }
      // The release of a buffer on borrowed memory: without it no such
@@ -2483,7 +2518,7 @@ index 00b94b0a..da499526 100644
              tracing::debug!("hook: gbuf_release at title+{:#x} (write-combined heap; a piece's end)", f.rva);
          }
          Err(e) => tracing::warn!(
-@@ -1827,7 +1955,7 @@ fn map_upscaler_mode(picked: u32, caps: u8, pc_upscaler_answers: bool) -> u32 {
+@@ -1827,7 +1977,7 @@ fn map_upscaler_mode(picked: u32, caps: u8, pc_upscaler_answers: bool) -> u32 {
  /// not a Series S, FidelityFX (7) under the same condition on the caps as
  /// its Series S branch (0x40), read after the call (it fills them on first
  /// use), while the settings have DLSS or FSR as the title last took them
@@ -2492,7 +2527,7 @@ index 00b94b0a..da499526 100644
  /// When no PC upscaler answers (or the settings chose the title's own),
  /// a native Series S FidelityFX pick (7) falls back to the title's own
  /// TAA2 (6) so the console's un-translatable FSR4 shaders are not invoked.
-@@ -1838,19 +1966,19 @@ extern "system" fn upscaler_mode_picked() -> u32 {
+@@ -1838,19 +1988,19 @@ extern "system" fn upscaler_mode_picked() -> u32 {
      let picked = original();
      // SAFETY: the title's global, a byte in its mapped image.
      let caps = unsafe { (UPSCALER_CAPS.load(Ordering::Relaxed) as *const u8).read_volatile() };
@@ -2516,7 +2551,7 @@ index 00b94b0a..da499526 100644
  /// title function does takes the block from that index. Slot 0 is another
  /// module's block: a write at a title offset there lands past its end, in
  /// whatever the heap put behind it.
-@@ -1858,7 +1986,7 @@ pub(crate) fn title_tls_block() -> usize {
+@@ -1858,7 +2008,7 @@ pub(crate) fn title_tls_block() -> usize {
      let array: usize;
      // SAFETY: reads the TEB's pointer to the calling thread's TLS array.
      unsafe { std::arch::asm!("mov {}, gs:[0x58]", out(reg) array, options(nostack, readonly, preserves_flags)) };
@@ -2525,7 +2560,7 @@ index 00b94b0a..da499526 100644
      // SAFETY: the array has a slot for every TLS index of the process.
      unsafe { ((array + index * 8) as *const usize).read() }
  }
-@@ -1866,9 +1994,9 @@ pub(crate) fn title_tls_block() -> usize {
+@@ -1866,9 +2016,9 @@ pub(crate) fn title_tls_block() -> usize {
  /// The camera of the frame the calling thread draws, from the title's
  /// viewport record: the one `pass_postfx_chain_q` takes its upscaler's
  /// planes and field of view from, picked as it picks it (by the thread's
@@ -2537,7 +2572,7 @@ index 00b94b0a..da499526 100644
      let (v, base, tls_index) = VIEWPORTS.get()?;
      let array: usize;
      // SAFETY: reads the TEB's pointer to the calling thread's TLS array.
-@@ -1893,21 +2021,21 @@ fn camera() -> Option<larp_hle::dlssfg::Camera> {
+@@ -1893,21 +2043,21 @@ fn camera() -> Option<larp_hle::dlssfg::Camera> {
          let record = base + v.table + index as usize * v.record;
          let matrix = ((record + v.camera) as *const [[f32; 4]; 4]).read_volatile();
          let [near, far, fov_degrees, aspect] = ((record + v.perspective) as *const [f32; 4]).read_volatile();
@@ -2563,7 +2598,7 @@ index 00b94b0a..da499526 100644
      true
  }
  
-@@ -1919,7 +2047,7 @@ static RESET_SIZES: AtomicUsize = AtomicUsize::new(0);
+@@ -1919,7 +2069,7 @@ static RESET_SIZES: AtomicUsize = AtomicUsize::new(0);
  
  /// The virtual HUD needs the frame boundary even when no external upscaler
  /// is available. Reuse an upscaler-installed hook if one already exists.
@@ -2572,7 +2607,7 @@ index 00b94b0a..da499526 100644
      if POST_FRAME_TOKEN.load(Ordering::Acquire) == 0 {
          tracing::warn!("HUD frame reset unavailable: render frame hook was not installed");
          return false;
-@@ -1929,9 +2057,9 @@ pub fn frame_reset_for_hud(base: usize, mode: &larp_game::hooks::UpscalerMode) -
+@@ -1929,9 +2079,9 @@ pub fn frame_reset_for_hud(base: usize, mode: &larp_game::hooks::UpscalerMode) -
      }
      let f = &mode.reset_sizes;
      // SAFETY: this verified build's function is patched before title threads start.
@@ -2584,7 +2619,7 @@ index 00b94b0a..da499526 100644
              true
          }
          Err(e) => {
-@@ -1942,11 +2070,11 @@ pub fn frame_reset_for_hud(base: usize, mode: &larp_game::hooks::UpscalerMode) -
+@@ -1942,11 +2092,11 @@ pub fn frame_reset_for_hud(base: usize, mode: &larp_game::hooks::UpscalerMode) -
  }
  
  /// In place of `frame_reset_cb_output_render_size()`: what the settings ask
@@ -2598,7 +2633,7 @@ index 00b94b0a..da499526 100644
      crate::hud_virtual::resetting();
      // SAFETY: what the detour stored before this could be reached: the
      // function as it was, which takes nothing and returns nothing.
-@@ -1961,7 +2089,7 @@ extern "system" fn reset_sizes() {
+@@ -1961,7 +2111,7 @@ extern "system" fn reset_sizes() {
  /// both consoles, its Series S branch here too) and whose render targets
  /// the title's write-combined heap has no room for.
  /// The render size on the path DLSS or FSR answers is the part of the output size
@@ -2607,7 +2642,7 @@ index 00b94b0a..da499526 100644
  /// `render_size`); the title's own on its consoles is 0.6667, DLSS Quality.
  extern "system" fn fsr_render_size(fsr: usize, width: *mut i32, height: *mut i32, out_width: i32, out_height: i32) -> i32 {
      type Original = extern "system" fn(usize, *mut i32, *mut i32, i32, i32) -> i32;
-@@ -1969,7 +2097,7 @@ extern "system" fn fsr_render_size(fsr: usize, width: *mut i32, height: *mut i32
+@@ -1969,7 +2119,7 @@ extern "system" fn fsr_render_size(fsr: usize, width: *mut i32, height: *mut i32
      // function as it was.
      let original: Original = unsafe { std::mem::transmute(FSR_RENDER_SIZE.load(Ordering::Acquire)) };
      original(fsr, width, height, out_width, out_height);
@@ -2616,7 +2651,7 @@ index 00b94b0a..da499526 100644
      // SAFETY: the two results the title's function has just written.
      unsafe {
          width.write(w);
-@@ -1980,8 +2108,8 @@ extern "system" fn fsr_render_size(fsr: usize, width: *mut i32, height: *mut i32
+@@ -1980,8 +2130,8 @@ extern "system" fn fsr_render_size(fsr: usize, width: *mut i32, height: *mut i32
  
  /// Detours only `frame_upscaler_pick_mode` in the image at `base` so that
  /// Series S falls back from FidelityFX (7) to the title's own TAA2 (6)
@@ -2627,7 +2662,7 @@ index 00b94b0a..da499526 100644
      if PICK_MODE.load(Ordering::Acquire) != 0 {
          return true;
      }
-@@ -1990,7 +2118,7 @@ pub fn upscaler_mode_pick_only(base: usize, mode: &larp_game::hooks::UpscalerMod
+@@ -1990,7 +2140,7 @@ pub fn upscaler_mode_pick_only(base: usize, mode: &larp_game::hooks::UpscalerMod
      let entry = upscaler_mode_picked as *const () as usize;
      // SAFETY: the table is for this exact image (its hash), mapped at
      // `base`, and no title code runs yet.
@@ -2636,7 +2671,7 @@ index 00b94b0a..da499526 100644
          Ok(()) => {
              tracing::debug!(
                  "hook: frame_upscaler_pick_mode at title+{:#x}: fallback to the title's own upscaler when PC upscalers are off",
-@@ -2006,24 +2134,24 @@ pub fn upscaler_mode_pick_only(base: usize, mode: &larp_game::hooks::UpscalerMod
+@@ -2006,24 +2156,24 @@ pub fn upscaler_mode_pick_only(base: usize, mode: &larp_game::hooks::UpscalerMod
  }
  
  /// Detours the title's upscaler pick in the image at `base` so that the
@@ -2666,7 +2701,7 @@ index 00b94b0a..da499526 100644
              return false;
          }
      }
-@@ -2031,10 +2159,10 @@ pub fn upscaler_mode(base: usize, mode: &larp_game::hooks::UpscalerMode) -> bool
+@@ -2031,10 +2181,10 @@ pub fn upscaler_mode(base: usize, mode: &larp_game::hooks::UpscalerMode) -> bool
      let entry = upscaler_mode_picked as *const () as usize;
      // SAFETY: the table is for this exact image (its hash), mapped at
      // `base`, and no title code runs yet.
@@ -2679,7 +2714,7 @@ index 00b94b0a..da499526 100644
                  f.rva
              );
              // The frame reset last: a change of the settings while the
-@@ -2042,11 +2170,11 @@ pub fn upscaler_mode(base: usize, mode: &larp_game::hooks::UpscalerMode) -> bool
+@@ -2042,11 +2192,11 @@ pub fn upscaler_mode(base: usize, mode: &larp_game::hooks::UpscalerMode) -> bool
              let f = &mode.reset_sizes;
              let entry = reset_sizes as *const () as usize;
              // SAFETY: as above.
@@ -2694,7 +2729,7 @@ index 00b94b0a..da499526 100644
                           upscaler and render size taken at the title's frame reset",
                          f.rva
                      );
-@@ -2061,7 +2189,7 @@ pub fn upscaler_mode(base: usize, mode: &larp_game::hooks::UpscalerMode) -> bool
+@@ -2061,7 +2211,7 @@ pub fn upscaler_mode(base: usize, mode: &larp_game::hooks::UpscalerMode) -> bool
          }
          Err(e) => {
              println!("dlss           not used: frame_upscaler_pick_mode at title+{:#x} not placed: {e}", f.rva);
@@ -2703,7 +2738,7 @@ index 00b94b0a..da499526 100644
              false
          }
      }
-@@ -2072,10 +2200,10 @@ static BVH_ALLOC: AtomicUsize = AtomicUsize::new(0);
+@@ -2072,10 +2222,10 @@ static BVH_ALLOC: AtomicUsize = AtomicUsize::new(0);
  static BVH_FREE: AtomicUsize = AtomicUsize::new(0);
  
  /// In place of `xmem_alloc_wc_256_or_break(size)`: a host buffer's card address
@@ -2716,7 +2751,7 @@ index 00b94b0a..da499526 100644
          // SAFETY: the function as it was, which takes the size and returns the address.
          let original: extern "system" fn(u64) -> u64 =
              unsafe { std::mem::transmute(BVH_ALLOC.load(Ordering::Acquire)) };
-@@ -2084,12 +2212,12 @@ extern "system" fn bvh_alloc(size: u64) -> u64 {
+@@ -2084,12 +2234,12 @@ extern "system" fn bvh_alloc(size: u64) -> u64 {
  }
  
  /// In place of `xmem_free_bvh(memory)`: the layer ends what it holds at the address
@@ -2731,7 +2766,7 @@ index 00b94b0a..da499526 100644
          return 0;
      }
      // SAFETY: the function as it was, which takes the address; its `rax` is passed back.
-@@ -2098,13 +2226,13 @@ extern "system" fn bvh_freed(memory: u64) -> u64 {
+@@ -2098,13 +2248,13 @@ extern "system" fn bvh_freed(memory: u64) -> u64 {
  }
  
  /// Detours `xmem_alloc_wc_256_or_break` and `xmem_free_bvh` in the image at `base`, both or
@@ -2747,7 +2782,7 @@ index 00b94b0a..da499526 100644
      let (Some(alloc), Some(free), Some(arena)) =
          (hooks.and_then(|h| h.bvh_alloc), hooks.and_then(|h| h.bvh_free), hooks.and_then(|h| h.bvh_arena))
      else {
-@@ -2119,7 +2247,7 @@ pub fn bvh_memory(blake3_hex: &str, base: usize) -> bool {
+@@ -2119,7 +2269,7 @@ pub fn bvh_memory(blake3_hex: &str, base: usize) -> bool {
          tracing::warn!("hook: {name} at title+{:#x} is not the code the table names", f.rva);
          return false;
      }
@@ -2756,7 +2791,7 @@ index 00b94b0a..da499526 100644
      let placed = [
          ("xmem_alloc_wc_256_or_break", alloc, bvh_alloc as *const () as usize, &BVH_ALLOC),
          ("xmem_free_bvh", free, bvh_freed as *const () as usize, &BVH_FREE),
-@@ -2128,7 +2256,7 @@ pub fn bvh_memory(blake3_hex: &str, base: usize) -> bool {
+@@ -2128,7 +2278,7 @@ pub fn bvh_memory(blake3_hex: &str, base: usize) -> bool {
          // SAFETY: the table is for this exact image (its hash), mapped at `base`, its entry
          // compared above, and no title code runs yet. A detour placed before the other fails
          // runs the function as it was until the imports are hooked, which they then are not.
@@ -2765,7 +2800,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: {name} at title+{:#x} (host ray tracing)", f.rva),
              Err(e) => {
                  tracing::warn!("hook: {name} at title+{:#x} not placed: {e}", f.rva);
-@@ -2146,16 +2274,16 @@ static VIEW_POOL_FREE: AtomicUsize = AtomicUsize::new(0);
+@@ -2146,16 +2296,16 @@ static VIEW_POOL_FREE: AtomicUsize = AtomicUsize::new(0);
  /// slot is no texture's any more; the slot's record is made to read as no
  /// view and the slot is held back from the title's pool until no list in
  /// flight can name it, when the function as it was pushes it
@@ -2787,7 +2822,7 @@ index 00b94b0a..da499526 100644
      0
  }
  
-@@ -2164,15 +2292,15 @@ extern "system" fn view_pool_freed(slot: u64) -> u64 {
+@@ -2164,15 +2314,15 @@ extern "system" fn view_pool_freed(slot: u64) -> u64 {
  /// no device call does. Call before the title runs.
  pub fn view_pool_free(blake3_hex: &str, base: usize) {
      const WITHOUT: &str = "a freed view slot is found by the sweep of the buffer views picked by index";
@@ -2806,7 +2841,7 @@ index 00b94b0a..da499526 100644
              tracing::debug!("hook: desc_view_pool_free at title+{:#x} (freed view slots, held back from the pool)", f.rva);
          }
          Err(e) => tracing::warn!("hook: desc_view_pool_free at title+{:#x} not placed: {e}; {WITHOUT}", f.rva),
-@@ -2180,9 +2308,9 @@ pub fn view_pool_free(blake3_hex: &str, base: usize) {
+@@ -2180,9 +2330,9 @@ pub fn view_pool_free(blake3_hex: &str, base: usize) {
  }
  
  /// In place of `tex_stream_band_from_thresholds(d2, thresholds, n, scale)`:
@@ -2818,7 +2853,7 @@ index 00b94b0a..da499526 100644
  ///
  /// The title asks for a texture's levels by band, one mip level a band, 3
  /// the finest, from its distance against thresholds four times apart (two
-@@ -2207,7 +2335,7 @@ extern "system" fn stream_band(d2: f32, thresholds: *const f32, n: u32, scale: f
+@@ -2207,7 +2357,7 @@ extern "system" fn stream_band(d2: f32, thresholds: *const f32, n: u32, scale: f
          thresholds.iter().position(|&t| t > x).unwrap_or(n as usize)
      };
      let band = 3u32.saturating_sub(i as u32);
@@ -2827,7 +2862,7 @@ index 00b94b0a..da499526 100644
  }
  
  /// Replaces the title's band choice of streamed textures in the image at
-@@ -2215,15 +2343,15 @@ extern "system" fn stream_band(d2: f32, thresholds: *const f32, n: u32, scale: f
+@@ -2215,15 +2365,15 @@ extern "system" fn stream_band(d2: f32, thresholds: *const f32, n: u32, scale: f
  /// detail of the menu then takes effect. Call before the title runs.
  pub fn stream_band_choice(blake3_hex: &str, base: usize) {
      const WITHOUT: &str = "the texture detail option does nothing";
@@ -2846,7 +2881,7 @@ index 00b94b0a..da499526 100644
              tracing::debug!("hook: tex_stream_band_from_thresholds at title+{:#x} replaced (texture detail)", f.rva);
          }
          Err(e) => tracing::warn!("hook: tex_stream_band_from_thresholds at title+{:#x} not replaced: {e}; {WITHOUT}", f.rva),
-@@ -2238,13 +2366,13 @@ static SETTINGS_UPDATE: AtomicUsize = AtomicUsize::new(0);
+@@ -2238,13 +2388,13 @@ static SETTINGS_UPDATE: AtomicUsize = AtomicUsize::new(0);
  static SETTINGS_ASK: AtomicUsize = AtomicUsize::new(0);
  
  /// In place of `frame_settings_mgr_apply(manager, settings, flag)`: the
@@ -2862,7 +2897,7 @@ index 00b94b0a..da499526 100644
      // SAFETY: the function as it was, with its own arguments.
      let original: extern "system" fn(usize, usize, u32) -> u64 =
          unsafe { std::mem::transmute(SETTINGS_APPLY.load(Ordering::Acquire)) };
-@@ -2252,12 +2380,12 @@ extern "system" fn settings_applied(manager: usize, settings: usize, flag: u32)
+@@ -2252,12 +2402,12 @@ extern "system" fn settings_applied(manager: usize, settings: usize, flag: u32)
  }
  
  /// In place of `frame_settings_mgr_update(manager)`, in a diagnostics
@@ -2877,7 +2912,7 @@ index 00b94b0a..da499526 100644
      // SAFETY: the function as it was, with its argument.
      let original: extern "system" fn(usize) -> u64 = unsafe { std::mem::transmute(SETTINGS_UPDATE.load(Ordering::Acquire)) };
      original(manager)
-@@ -2266,12 +2394,12 @@ extern "system" fn settings_updated(manager: usize) -> u64 {
+@@ -2266,12 +2416,12 @@ extern "system" fn settings_updated(manager: usize) -> u64 {
  /// In place of `frame_settings_mgr_needs_update(manager)`, the condition
  /// of the update's node: a change of the layer's settings that takes
  /// effect in this run goes to the manager's set first
@@ -2892,7 +2927,7 @@ index 00b94b0a..da499526 100644
      // SAFETY: the function as it was, with its argument.
      let original: extern "system" fn(usize) -> u64 = unsafe { std::mem::transmute(SETTINGS_ASK.load(Ordering::Acquire)) };
      original(manager)
-@@ -2282,31 +2410,31 @@ static RAIN_PREPARE: AtomicUsize = AtomicUsize::new(0);
+@@ -2282,31 +2432,31 @@ static RAIN_PREPARE: AtomicUsize = AtomicUsize::new(0);
  
  /// In place of `pass_rain_collision_render_prepare_q(phase)`: the function
  /// copies the phase's view for its depth draws, then the layer copies the
@@ -2929,7 +2964,7 @@ index 00b94b0a..da499526 100644
          tracing::warn!("hook: none for this build (rain height range): {WITHOUT}");
          return;
      };
-@@ -2317,12 +2445,12 @@ pub fn rain_height_range(blake3_hex: &str, base: usize) {
+@@ -2317,12 +2467,12 @@ pub fn rain_height_range(blake3_hex: &str, base: usize) {
              return;
          }
      }
@@ -2944,7 +2979,7 @@ index 00b94b0a..da499526 100644
      } {
          Ok(()) => tracing::debug!("hook: pass_rain_collision_render_prepare_q at title+{:#x} (the height range copied with the view)", f.rva),
          Err(e) => {
-@@ -2333,7 +2461,7 @@ pub fn rain_height_range(blake3_hex: &str, base: usize) {
+@@ -2333,7 +2483,7 @@ pub fn rain_height_range(blake3_hex: &str, base: usize) {
      for site in &r.reads {
          // SAFETY: a direct call of this exact image, compared above; the hook has the called
          // function's signature; no title code runs yet.
@@ -2953,7 +2988,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: the height map build's call at title+{:#x} reads the copied height range", site.rva),
              Err(e) => panic!(
                  "the height map build's call at title+{:#x} not changed after it was compared: {e}; its two reads would \
-@@ -2346,12 +2474,12 @@ pub fn rain_height_range(blake3_hex: &str, base: usize) {
+@@ -2346,12 +2496,12 @@ pub fn rain_height_range(blake3_hex: &str, base: usize) {
  
  /// Detours the title's settings apply and its settings manager's update
  /// in the image at `base`, if it is a build we have them for: the layer's
@@ -2969,7 +3004,7 @@ index 00b94b0a..da499526 100644
          tracing::warn!("hook: none for this build (frame_settings_mgr_apply): the title's settings are not changed");
          return;
      };
-@@ -2359,7 +2487,7 @@ pub fn settings(blake3_hex: &str, base: usize) {
+@@ -2359,7 +2509,7 @@ pub fn settings(blake3_hex: &str, base: usize) {
      // SAFETY: the table is for this exact image (its hash), mapped at `base`, and no title
      // code runs yet.
      match unsafe {
@@ -2978,7 +3013,7 @@ index 00b94b0a..da499526 100644
      } {
          Ok(()) => tracing::debug!("hook: frame_settings_mgr_apply at title+{:#x} (settings)", f.rva),
          Err(e) => {
-@@ -2370,7 +2498,7 @@ pub fn settings(blake3_hex: &str, base: usize) {
+@@ -2370,7 +2520,7 @@ pub fn settings(blake3_hex: &str, base: usize) {
      let f = &m.needs_update;
      // SAFETY: as above.
      let live = match unsafe {
@@ -2987,7 +3022,7 @@ index 00b94b0a..da499526 100644
      } {
          Ok(()) => {
              tracing::debug!("hook: frame_settings_mgr_needs_update at title+{:#x} (settings changed while the title runs)", f.rva);
-@@ -2386,18 +2514,18 @@ pub fn settings(blake3_hex: &str, base: usize) {
+@@ -2386,18 +2536,18 @@ pub fn settings(blake3_hex: &str, base: usize) {
          let f = &m.update;
          // SAFETY: as above.
          match unsafe {
@@ -3009,7 +3044,7 @@ index 00b94b0a..da499526 100644
  /// into it (+0x1df504d) and a subsystem init stores 0.0 (+0x5c7c855), and
  /// its per-frame consumer divides by it, so either would leave the setting
  /// ignored (or the distances infinite) for the rest of the session. The
-@@ -2409,19 +2537,19 @@ pub fn settings(blake3_hex: &str, base: usize) {
+@@ -2409,19 +2559,19 @@ pub fn settings(blake3_hex: &str, base: usize) {
  /// `settings`.
  pub fn lod_scale(blake3_hex: &str, base: usize) {
      const WITHOUT: &str = "the title's LOD start-up wins after it runs";
@@ -3034,7 +3069,7 @@ index 00b94b0a..da499526 100644
          std::thread::sleep(std::time::Duration::from_millis(500));
      });
      if let Err(error) = started {
-@@ -2440,7 +2568,7 @@ mod lod_scale_tests {
+@@ -2440,7 +2590,7 @@ mod lod_scale_tests {
      /// makes of it.
      #[test]
      fn the_globals_are_where_the_title_keeps_them() {
@@ -3043,7 +3078,7 @@ index 00b94b0a..da499526 100644
              .and_then(|h| h.lod_scale)
              .expect("the build's entry");
          assert_eq!(r.scale, 0x0a15_e200);
-@@ -2450,21 +2578,21 @@ mod lod_scale_tests {
+@@ -2450,21 +2600,21 @@ mod lod_scale_tests {
  
  /// The title's camera selector as it was, the accessor of the object that
  /// holds the view mode, and the mode's offset in it
@@ -3068,7 +3103,7 @@ index 00b94b0a..da499526 100644
      }
  }
  
-@@ -2514,10 +2642,10 @@ extern "C" fn first_person_select() {
+@@ -2514,10 +2664,10 @@ extern "C" fn first_person_select() {
  
  /// Detours the title's camera selector in the image at `base`, if it is a
  /// build we have it for: the `first_person` option (the settings file, the
@@ -3081,7 +3116,7 @@ index 00b94b0a..da499526 100644
          tracing::warn!("hook: none for this build (camera selector): the first-person option does nothing");
          return;
      };
-@@ -2527,15 +2655,15 @@ pub fn first_person(blake3_hex: &str, base: usize) {
+@@ -2527,15 +2677,15 @@ pub fn first_person(blake3_hex: &str, base: usize) {
      // SAFETY: the table is for this exact image (its hash), mapped at `base`, and no title
      // code runs yet; the hook keeps the selector's registers and stack.
      match unsafe {
@@ -3100,7 +3135,7 @@ index 00b94b0a..da499526 100644
  /// records' expiry, handle release, record init, owner band (the swap-in's
  /// count is taken by its replacement, `crate::mips`).
  #[cfg(feature = "diagnostics")]
-@@ -2555,7 +2683,7 @@ unsafe fn mip_original<F: Copy>(i: usize) -> F {
+@@ -2555,7 +2705,7 @@ unsafe fn mip_original<F: Copy>(i: usize) -> F {
  /// (0 added, 1 the job's pages, 2 its ring) passed back.
  #[cfg(feature = "diagnostics")]
  extern "system" fn mip_add_entry(job: u64, texinfo: u64, target: u64, prio: u64) -> u64 {
@@ -3109,7 +3144,7 @@ index 00b94b0a..da499526 100644
      // SAFETY: the function as it was (`mip_counts`).
      let original: extern "system" fn(u64, u64, u64, u64) -> u64 = unsafe { mip_original(0) };
      let queued = mips::queued(texinfo as usize);
-@@ -2572,7 +2700,7 @@ extern "system" fn mip_eligible(class: u64, slot: u64, job: u64, target: u64, fo
+@@ -2572,7 +2722,7 @@ extern "system" fn mip_eligible(class: u64, slot: u64, job: u64, target: u64, fo
      // SAFETY: the function as it was (`mip_counts`).
      let original: extern "system" fn(u64, u64, u64, u64, u64) -> u64 = unsafe { mip_original(1) };
      let result = original(class, slot, job, target, force);
@@ -3118,7 +3153,7 @@ index 00b94b0a..da499526 100644
          class as u32,
          slot as u16,
          job as usize,
-@@ -2597,7 +2725,7 @@ extern "system" fn mip_lower_caps(saved: u64, shortfall: u64, lo: u64, hi: u64)
+@@ -2597,7 +2747,7 @@ extern "system" fn mip_lower_caps(saved: u64, shortfall: u64, lo: u64, hi: u64)
      };
      let before = read();
      let result = original(saved, shortfall, lo, hi);
@@ -3127,7 +3162,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -2607,9 +2735,9 @@ extern "system" fn mip_lower_caps(saved: u64, shortfall: u64, lo: u64, hi: u64)
+@@ -2607,9 +2757,9 @@ extern "system" fn mip_lower_caps(saved: u64, shortfall: u64, lo: u64, hi: u64)
  extern "system" fn mip_expire(map: u64) -> u64 {
      // SAFETY: the function as it was (`mip_counts`).
      let original: extern "system" fn(u64) -> u64 = unsafe { mip_original(3) };
@@ -3139,7 +3174,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -2621,7 +2749,7 @@ extern "system" fn mip_release(handle: u64) -> u64 {
+@@ -2621,7 +2771,7 @@ extern "system" fn mip_release(handle: u64) -> u64 {
      let original: extern "system" fn(u64) -> u64 = unsafe { mip_original(4) };
      // SAFETY: the title's handle dword, alive through its own call.
      if handle != 0 && unsafe { (handle as *const u32).read_unaligned() } & 0x1FFF_FFFF != 0 {
@@ -3148,7 +3183,7 @@ index 00b94b0a..da499526 100644
      }
      original(handle)
  }
-@@ -2632,7 +2760,7 @@ extern "system" fn mip_release(handle: u64) -> u64 {
+@@ -2632,7 +2782,7 @@ extern "system" fn mip_release(handle: u64) -> u64 {
  extern "system" fn mip_record_init(a: u64, b: u64, c: u64, d: u64, e: u64, f: u64, g: u64) -> u64 {
      // SAFETY: the function as it was (`mip_counts`).
      let original: extern "system" fn(u64, u64, u64, u64, u64, u64, u64) -> u64 = unsafe { mip_original(5) };
@@ -3157,7 +3192,7 @@ index 00b94b0a..da499526 100644
      original(a, b, c, d, e, f, g)
  }
  
-@@ -2644,21 +2772,21 @@ extern "system" fn mip_set_band(owner: u64, band: u64) -> u64 {
+@@ -2644,21 +2794,21 @@ extern "system" fn mip_set_band(owner: u64, band: u64) -> u64 {
      let original: extern "system" fn(u64, u64) -> u64 = unsafe { mip_original(6) };
      // SAFETY: the title's owner, alive through its own call.
      let old = if owner != 0 { (unsafe { (owner as *const u8).add(13).read() } >> 4) & 7 } else { 4 };
@@ -3183,7 +3218,7 @@ index 00b94b0a..da499526 100644
          slots: base + m.slots,
          classes: base + m.classes,
          limits: base + m.limits,
-@@ -2673,7 +2801,7 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
+@@ -2673,7 +2823,7 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
          mip_bias: base + m.mip_bias,
          motion: base + m.motion,
      });
@@ -3192,7 +3227,7 @@ index 00b94b0a..da499526 100644
          ("tex_mip_job_add_entry_q", &m.add_entry, mip_add_entry as *const () as usize),
          ("tex_mip_request_eligible_q", &m.eligible, mip_eligible as *const () as usize),
          ("tex_stream_budget_lower_caps", &m.lower_caps, mip_lower_caps as *const () as usize),
-@@ -2685,7 +2813,7 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
+@@ -2685,7 +2835,7 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
      for (i, (name, f, hook)) in detours.into_iter().enumerate() {
          // SAFETY: the table is for this exact image (its hash), mapped at
          // `base`, and no title code runs yet.
@@ -3201,7 +3236,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: {name} at title+{:#x} (mip counts)", f.rva),
              Err(e) => tracing::debug!("hook: {name} at title+{:#x} not placed: {e} (mip counts)", f.rva),
          }
-@@ -2693,19 +2821,19 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
+@@ -2693,19 +2843,19 @@ pub fn mip_counts(blake3_hex: &str, base: usize) {
  }
  
  /// `tex_bink_writeback_frame_planes` as it was, and where its player's
@@ -3224,7 +3259,7 @@ index 00b94b0a..da499526 100644
      // SAFETY: the function as it was.
      let original: extern "system" fn(u64, u64, u64, u64) -> u64 =
          unsafe { std::mem::transmute(WRITEBACK.load(Ordering::Acquire)) };
-@@ -2721,17 +2849,17 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
+@@ -2721,17 +2871,17 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
      // offsets are the build's (`VideoPlanes`).
      let (no_textures, state) = unsafe { (p.add(no_textures_at).read(), p.add(state_at).read()) };
      if no_textures != 0 {
@@ -3245,7 +3280,7 @@ index 00b94b0a..da499526 100644
          return result;
      }
      let mut present = Vec::with_capacity(planes);
-@@ -2745,7 +2873,7 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
+@@ -2745,7 +2895,7 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
              present.push((plane as u32, buffer as usize));
          }
      }
@@ -3254,7 +3289,7 @@ index 00b94b0a..da499526 100644
      result
  }
  
-@@ -2754,10 +2882,10 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
+@@ -2754,10 +2904,10 @@ extern "system" fn planes_written_back(player: u64, b: u64, c: u64, d: u64) -> u
  /// windows are known (`streamed_final` placed its detours: the plane
  /// pointers are window-A addresses): each plane of the set just decoded
  /// goes up whole into the host textures at its window-B address
@@ -3267,7 +3302,7 @@ index 00b94b0a..da499526 100644
          tracing::warn!("hook: none for this build (video planes): video planes get no statement of their write-back (texture events)");
          return;
      };
-@@ -2786,7 +2914,7 @@ pub fn video_planes(blake3_hex: &str, base: usize) {
+@@ -2786,7 +2936,7 @@ pub fn video_planes(blake3_hex: &str, base: usize) {
      // SAFETY: the table is for this exact image (its hash), mapped at
      // `base`, and no title code runs yet.
      match unsafe {
@@ -3276,7 +3311,7 @@ index 00b94b0a..da499526 100644
      } {
          Ok(()) => tracing::debug!("hook: tex_bink_writeback_frame_planes at title+{:#x} (texture events)", f.rva),
          Err(e) => tracing::warn!(
-@@ -2900,11 +3028,11 @@ extern "system" fn speech_prepare_with_dsp(owner: usize, slot: usize, a3: usize)
+@@ -2900,11 +3050,11 @@ extern "system" fn speech_prepare_with_dsp(owner: usize, slot: usize, a3: usize)
  /// Call before the title runs.
  #[cfg(feature = "diagnostics")]
  pub fn speech(blake3_hex: &str, base: usize) {
@@ -3290,7 +3325,7 @@ index 00b94b0a..da499526 100644
          ("aud_speech_line_play_q", s.line_play, speech_line_play as *const () as usize, &LINE_PLAY),
          ("aud_speech_prepare_sound_q", s.prepare_sound, speech_prepare_sound as *const () as usize, &PREPARE_SOUND),
          ("aud_speech_prepare_with_dsp_q", s.prepare_with_dsp, speech_prepare_with_dsp as *const () as usize, &PREPARE_WITH_DSP),
-@@ -2912,7 +3040,7 @@ pub fn speech(blake3_hex: &str, base: usize) {
+@@ -2912,7 +3062,7 @@ pub fn speech(blake3_hex: &str, base: usize) {
      for (name, f, hook, original) in hooks {
          // SAFETY: the table is for this exact image (its hash), mapped at
          // `base`, and no title code runs yet.
@@ -3299,7 +3334,7 @@ index 00b94b0a..da499526 100644
              Ok(()) => tracing::debug!("hook: {name} at title+{:#x} (speech lines)", f.rva),
              Err(e) => tracing::warn!("hook: {name} at title+{:#x} not placed: {e} (speech lines)", f.rva),
          }
-@@ -2921,7 +3049,15 @@ pub fn speech(blake3_hex: &str, base: usize) {
+@@ -2921,7 +3071,15 @@ pub fn speech(blake3_hex: &str, base: usize) {
  
  #[cfg(test)]
  mod tests {
@@ -6878,6 +6913,60 @@ index a3de4140..e03f3419 100644
          std::process::id(),
          std::time::SystemTime::now()
              .duration_since(std::time::UNIX_EPOCH)
+diff --git a/crates/larp-loader/src/hooks.rs b/crates/larp-loader/src/hooks.rs
+deleted file mode 100644
+index 86aeb8ac..00000000
+--- a/crates/larp-loader/src/hooks.rs
++++ /dev/null
+@@ -1,48 +0,0 @@
+-//! Per-build addresses in known title builds.
+-//!
+-//! Only per-build offsets live here (nothing of the title
+-//! itself). Every lookup checks the build's hash first.
+-
+-/// First 16 hex digits of the BLAKE3 of the Series X 1.0.2.1 executable.
+-const BUILD_1_0_2_1: &str = "b99f876b74d4a77f";
+-
+-/// The watchdog's heartbeat (title+0x71b6338): a time three of the title's
+-/// functions store there as it advances. The watchdog thread looks at it
+-/// once a second and ends the process when it has not changed for 30 looks
+-/// in a row, or when a section the title marked as GPU work has been open
+-/// for 300 s (the loop's first form only). The handler it calls decodes
+-/// "GPU Loc Sig" and writes 0x4d8bd421 to address 0: the kill the crash
+-/// reports show. Only the watchdog reads the heartbeat, and only to see
+-/// whether it changed, so a value written to it from outside counts as
+-/// the title advancing.
+-const HEARTBEAT: usize = 0x71b6338;
+-
+-/// The address of the title's watchdog heartbeat ([`HEARTBEAT`]) in the
+-/// image at `base` whose original BLAKE3 is `hash`; `None` for another build.
+-pub fn watchdog_heartbeat(base: usize, hash: &blake3::Hash) -> Option<usize> {
+-    hash.to_hex().starts_with(BUILD_1_0_2_1).then_some(base + HEARTBEAT)
+-}
+-
+-/// The watchdog's quit flag (bit 0 of the byte at title+0x71b6340): set,
+-/// its thread leaves before it counts (found in VIctory-NVIDIA #1428).
+-const WATCHDOG_QUIT: usize = 0x71b6340;
+-
+-/// Where the watchdog kills the process (title+0x23cf683):
+-/// `mov dword ptr [0], 0x4d8bd421`.
+-const WATCHDOG_TRAP: usize = 0x23cf683;
+-const WATCHDOG_TRAP_BYTES: [u8; 11] = [0xc7, 0x04, 0x25, 0x00, 0x00, 0x00, 0x00, 0x21, 0xd4, 0x8b, 0x4d];
+-
+-/// The address of the title's watchdog quit flag ([`WATCHDOG_QUIT`]) in the
+-/// image at `base` whose original BLAKE3 is `hash`, when the watchdog's trap
+-/// is where it was found; `None` for another build.
+-pub fn watchdog_quit_flag(base: usize, hash: &blake3::Hash) -> Option<usize> {
+-    if !hash.to_hex().starts_with(BUILD_1_0_2_1) {
+-        return None;
+-    }
+-    // SAFETY: inside the mapped image of the build the offsets were read
+-    // from; code is readable.
+-    let found = unsafe {
+-        std::slice::from_raw_parts((base + WATCHDOG_TRAP) as *const u8, WATCHDOG_TRAP_BYTES.len())
+-    };
+-    (found == WATCHDOG_TRAP_BYTES).then_some(base + WATCHDOG_QUIT)
+-}
 diff --git a/crates/larp-shader/src/emit/bitcode/opt.rs b/crates/larp-shader/src/emit/bitcode/opt.rs
 deleted file mode 100644
 index 94c5ce3e..00000000
@@ -10367,10 +10456,10 @@ index 0c5e9bc1..60feb83f 100644
      use super::super::fixtures::{icon_movie, known_icons};
      use super::super::{Glyph, ICONS, Refusal, controls};
 diff --git a/crates/larp-game/src/settings.rs b/crates/nonbigr-game/src/settings.rs
-similarity index 95%
+similarity index 93%
 rename from crates/larp-game/src/settings.rs
 rename to crates/nonbigr-game/src/settings.rs
-index af11e520..06584587 100644
+index af11e520..7c829d83 100644
 --- a/crates/larp-game/src/settings.rs
 +++ b/crates/nonbigr-game/src/settings.rs
 @@ -1,5 +1,5 @@
@@ -10569,6 +10658,41 @@ index af11e520..06584587 100644
      },
      Setting {
          key: "scaling_mode",
+@@ -605,7 +605,12 @@ pub const SETTINGS: &[Setting] = &[
+     untested("people_props_texture_limit", "People props texture limit", "Highest texture quality of people's props.", 0x580, Kind::I32, QUALITY, When::Now),
+     untested("pom_quality", "Parallax occlusion quality", "Quality of parallax occlusion mapping.", 0x584, Kind::I32, QUALITY, When::Now),
+     untested("rt_directional_shadows", "Ray-traced sun shadows", "Ray-traced shadows of the sun.", 0x588, Kind::I32, QUALITY, When::Now),
+-    untested("rt_local_shadows", "Ray-traced local shadows", "Ray-traced shadows of local lights.", 0x58c, Kind::I32, QUALITY, When::Now),
++    // Not When::Now: the title's set takes the field (it is not on the
++    // title's restart list, so no frame reset is asked for), but the
++    // picture keeps the old level until the renderer's resources are
++    // made again. Seen on an RTX 5080: ultra set in the menu left the
++    // shadows as they were, ultra from the start drew them blocky.
++    untested("rt_local_shadows", "Ray-traced local shadows", "Ray-traced shadows of local lights.", 0x58c, Kind::I32, QUALITY, When::Start("the title takes the value while it runs, but draws with it only once its renderer's resources are made again")),
+     untested("rt_lod_light_shadows", "Ray-traced distant lights", "Ray-traced shadows of distant lights.", 0x590, Kind::Bool, SWITCH, When::Now),
+     untested("rt_dynamic_shadows", "Ray-traced moving shadows", "Ray-traced shadows of moving objects.", 0x591, Kind::Bool, SWITCH, When::Now),
+     untested("shadow_alpha_shadow_quality", "See-through shadow quality", "Quality of shadows of see-through surfaces.", 0x59c, Kind::I32, QUALITY, When::Now),
+@@ -640,6 +645,20 @@ pub const SETTINGS: &[Setting] = &[
+     untested("texture_level_bias", "Texture level bias", "Texture level bias added by hand (below 0 sharper, above 0 blurrier).", 0x620, Kind::F32, &[c("-2", -2.0), c("-1", -1.0), c("-0.5", -0.5), c("0", 0.0), c("0.5", 0.5), c("1", 1.0)], When::Now),
+ ];
+ 
++#[cfg(test)]
++mod when_tests {
++    use super::{SETTINGS, When};
++
++    #[test]
++    fn ray_traced_local_shadows_do_not_claim_to_take_effect_at_once() {
++        // A change made in the menu did not reach the picture until a
++        // restart (or another row's frame reset), so the menu must not
++        // say "at once" for it.
++        let s = SETTINGS.iter().find(|s| s.key == "rt_local_shadows").expect("the option is there");
++        assert!(matches!(s.when, When::Start(_)), "{:?}", s.when);
++    }
++}
++
+ #[cfg(test)]
+ mod renamed_tests {
+     use super::{RENAMED_KEYS, SETTINGS, renamed_key};
 diff --git a/crates/larp-game/src/sgd5.rs b/crates/nonbigr-game/src/sgd5.rs
 similarity index 100%
 rename from crates/larp-game/src/sgd5.rs
@@ -45286,10 +45410,10 @@ similarity index 100%
 rename from crates/larp-loader/src/console_insn.rs
 rename to crates/nonbigr-loader/src/console_insn.rs
 diff --git a/crates/larp-loader/src/crash.rs b/crates/nonbigr-loader/src/crash.rs
-similarity index 98%
+similarity index 96%
 rename from crates/larp-loader/src/crash.rs
 rename to crates/nonbigr-loader/src/crash.rs
-index 9b4b3888..a9c4e542 100644
+index 9b4b3888..2047b1f7 100644
 --- a/crates/larp-loader/src/crash.rs
 +++ b/crates/nonbigr-loader/src/crash.rs
 @@ -41,7 +41,7 @@ pub fn log_crashes_to(file: std::path::PathBuf) {
@@ -45334,7 +45458,7 @@ index 9b4b3888..a9c4e542 100644
          eprint!("{text}");
          if to_file {
              append_to_log(&text);
-@@ -573,7 +573,7 @@ unsafe fn report(what: &str, info: *const EXCEPTION_POINTERS, to_file: bool) {
+@@ -573,10 +573,17 @@ unsafe fn report(what: &str, info: *const EXCEPTION_POINTERS, to_file: bool) {
          text.push('\n');
      };
      line(format!(
@@ -45343,14 +45467,267 @@ index 9b4b3888..a9c4e542 100644
          code as u32,
          locate(at)
      ));
++    // Said right under the address, where it is read first, and before the
++    // frames: a fault while unwinding must not lose it.
++    if to_file && let Some(lines) = known_end_lines(at) {
++        for l in lines {
++            line(l);
++        }
++    }
+     line(format!(
+         "  rax {:#x} rbx {:#x} rcx {:#x} rdx {:#x} rsi {:#x} rdi {:#x} rsp {:#x} rbp {:#x}",
+         context.Rax,
+@@ -835,6 +842,12 @@ pub fn locate(address: usize) -> String {
+ }
+ 
+ fn module_of(address: usize) -> Option<String> {
++    module_and_offset(address).map(|(name, rva)| format!("{name}+{rva:#x}"))
++}
++
++/// The file name of the module `address` is in, and the address's offset
++/// in it.
++fn module_and_offset(address: usize) -> Option<(String, usize)> {
+     let mut module: HMODULE = std::ptr::null_mut();
+     // SAFETY: looks up the module containing `address`; no reference taken.
+     let found = unsafe {
+@@ -852,7 +865,22 @@ fn module_of(address: usize) -> Option<String> {
+     let len = unsafe { GetModuleFileNameW(module, path.as_mut_ptr(), path.len() as u32) };
+     let path = String::from_utf16_lossy(&path[..len as usize]);
+     let name = path.rsplit('\\').next().unwrap_or(&path);
+-    Some(format!("{name}+{:#x}", address - module as usize))
++    Some((name.to_owned(), address - module as usize))
++}
++
++/// For an end of the title whose cause is known (`hooks::known_end`), the
++/// report's lines that say it, for the user who reads the address and would
++/// otherwise look it up in the troubleshooting page.
++fn known_end_lines(at: usize) -> Option<[String; 2]> {
++    let (image, rva) = module_and_offset(at)?;
++    let end = crate::hooks::known_end(&image, rva)?;
++    Some([
++        format!("  known cause: {}", end.cause),
++        format!(
++            "  what helps: {} (docs/troubleshooting-and-crashes.md, +{rva:#x})",
++            end.what_helps
++        ),
++    ])
+ }
+ 
+ /// What is at `address`, for an access violation there: nothing, memory
 diff --git a/crates/larp-loader/src/detour.rs b/crates/nonbigr-loader/src/detour.rs
 similarity index 100%
 rename from crates/larp-loader/src/detour.rs
 rename to crates/nonbigr-loader/src/detour.rs
-diff --git a/crates/larp-loader/src/hooks.rs b/crates/nonbigr-loader/src/hooks.rs
-similarity index 100%
-rename from crates/larp-loader/src/hooks.rs
-rename to crates/nonbigr-loader/src/hooks.rs
+diff --git a/crates/nonbigr-loader/src/hooks.rs b/crates/nonbigr-loader/src/hooks.rs
+new file mode 100644
+index 00000000..03d949ea
+--- /dev/null
++++ b/crates/nonbigr-loader/src/hooks.rs
+@@ -0,0 +1,204 @@
++//! Per-build addresses in known title builds.
++//!
++//! Only per-build offsets live here (nothing of the title
++//! itself). Every lookup checks the build's hash first.
++
++/// First 16 hex digits of the BLAKE3 of the Series X 1.0.2.1 executable.
++const BUILD_1_0_2_1: &str = "b99f876b74d4a77f";
++
++/// The watchdog's heartbeat (title+0x71b6338): a time three of the title's
++/// functions store there as it advances. The watchdog thread looks at it
++/// once a second and ends the process when it has not changed for 30 looks
++/// in a row, or when a section the title marked as GPU work has been open
++/// for 300 s (the loop's first form only). The handler it calls decodes
++/// "GPU Loc Sig" and writes 0x4d8bd421 to address 0: the kill the crash
++/// reports show. Only the watchdog reads the heartbeat, and only to see
++/// whether it changed, so a value written to it from outside counts as
++/// the title advancing.
++const HEARTBEAT: usize = 0x71b6338;
++
++/// The address of the title's watchdog heartbeat ([`HEARTBEAT`]) in the
++/// image at `base` whose original BLAKE3 is `hash`; `None` for another build.
++pub fn watchdog_heartbeat(base: usize, hash: &blake3::Hash) -> Option<usize> {
++    hash.to_hex().starts_with(BUILD_1_0_2_1).then_some(base + HEARTBEAT)
++}
++
++/// The watchdog's quit flag (bit 0 of the byte at title+0x71b6340): set,
++/// its thread leaves before it counts (found in VIctory-NVIDIA #1428).
++const WATCHDOG_QUIT: usize = 0x71b6340;
++
++/// Where the watchdog kills the process (title+0x23cf683):
++/// `mov dword ptr [0], 0x4d8bd421`.
++const WATCHDOG_TRAP: usize = 0x23cf683;
++const WATCHDOG_TRAP_BYTES: [u8; 11] = [0xc7, 0x04, 0x25, 0x00, 0x00, 0x00, 0x00, 0x21, 0xd4, 0x8b, 0x4d];
++
++/// The address of the title's watchdog quit flag ([`WATCHDOG_QUIT`]) in the
++/// image at `base` whose original BLAKE3 is `hash`, when the watchdog's trap
++/// is where it was found; `None` for another build.
++pub fn watchdog_quit_flag(base: usize, hash: &blake3::Hash) -> Option<usize> {
++    if !hash.to_hex().starts_with(BUILD_1_0_2_1) {
++        return None;
++    }
++    // SAFETY: inside the mapped image of the build the offsets were read
++    // from; code is readable.
++    let found = unsafe {
++        std::slice::from_raw_parts((base + WATCHDOG_TRAP) as *const u8, WATCHDOG_TRAP_BYTES.len())
++    };
++    (found == WATCHDOG_TRAP_BYTES).then_some(base + WATCHDOG_QUIT)
++}
++
++/// A place where the title ends itself, with what is known of why and what
++/// the user can do about it.
++pub(crate) struct KnownEnd {
++    /// Where in the title: `title+rva`, as the crash report's first line
++    /// has it.
++    pub rvas: &'static [usize],
++    pub cause: &'static str,
++    pub what_helps: &'static str,
++}
++
++/// The ends of 1.0.2.1 whose cause is known: the table of
++/// `docs/troubleshooting-and-crashes.md` (section 3), one entry per heading
++/// there, so the crash report can say it where the user reads the address.
++/// A test holds the two to the same addresses.
++const KNOWN_ENDS: &[KnownEnd] = &[
++    KnownEnd {
++        rvas: &[0x3e42541],
++        cause: "the game folder has no data\\ttdb\\graphics\\ttdb_graphics.ttpf (34,411,776 bytes), so the title's lookup in the graphics texture database fails as it enters the world",
++        what_helps: "restore that file from a complete game package, and check that game-dir.txt names the complete game folder",
++    },
++    KnownEnd {
++        rvas: &[0x247af2d],
++        cause: "the title's check of its UI render-target pool, after `resolution` was set to an output size this build has no pool for",
++        what_helps: "delete the `resolution` line from data\\7952987A\\settings.ini, or pick one of the sizes F10 lists under Picture, Resolution",
++    },
++    KnownEnd {
++        rvas: &[0x2473e88],
++        cause: "the title's render-target alias pool is full: the render targets it needs at one step (rax) are more than the pool holds (rcx)",
++        what_helps: "this runtime gives the pool the most its count holds, so this should not happen again; if it does, lower the render size (`upscaler_mode = quality` or `balanced`), or set the [untested] quality options in settings.ini back to `default`",
++    },
++    KnownEnd {
++        rvas: &[0x2219650],
++        cause: "when rdx and rdi are 0x882000: the Series S profile has no room for native 1920x1080 DLAA (`upscaler_mode = native`)",
++        what_helps: "set `upscaler_mode` to `quality` or `performance` in data\\7952987A\\settings.ini, or start with series-x.cmd",
++    },
++    KnownEnd {
++        rvas: &[0x2237178, 0x2237320],
++        cause: "the title could not mount its packages: appdata0.rpf is missing, damaged or renamed, or game_scarlett_master.exe is not in the folder of the .rpf files",
++        what_helps: "keep game_scarlett_master.exe in the same folder as appdata0.rpf and the other .rpf files, then run configure.cmd again",
++    },
++    KnownEnd {
++        rvas: &[0x1ce6e13, 0x29defb1],
++        cause: "an .rpf file of the game is cut short or filled with zeros (an interrupted copy or extraction can leave one at its full size)",
++        what_helps: "check the game's files again and copy the damaged .rpf files anew from your backup",
++    },
++    KnownEnd {
++        rvas: &[0x4dcbc9d],
++        cause: "the title could not set up the default playback device, went on without an audio output, and one of its audio command buffers filled",
++        what_helps: "set Spatial sound on the playback device once (Windows Settings, System, Sound, the device), then start again; say so in a report if play.log has `hook: audio mix lock not patched`",
++    },
++    KnownEnd {
++        rvas: &[0x2279daa],
++        cause: "the title's own streaming deadlock check: it was paused for a scripted prestream while its stream pool was full, which happens when the pool's budget is far below what the title is sized for (6 GB and 8 GB cards, or a low `stream_budget`)",
++        what_helps: "set `stream_budget = default` in options.ini (never below the automatic value); on 6 GB and 8 GB cards start with series-s.cmd and lower Texture Detail in F10 instead",
++    },
++    KnownEnd {
++        rvas: &[0x2215c35, WATCHDOG_TRAP],
++        cause: "the title's 30-second watchdog ended the run because its main loop stood still (usually pipelines compiling for the first time, or a slow disk)",
++        what_helps: "start again: the pipelines compiled so far are kept. NONBIGR_STACKS_AT_KILL=1 shows what stood still; NONBIGR_TITLE_WATCHDOG=0 tells the watchdog to quit",
++    },
++];
++
++/// What is known of an end at `rva` in the image named `image` (the name
++/// `PreparedImage::file_name` gives the title's copy, which carries its
++/// build); `None` for another module, another build, or a place not in
++/// [`KNOWN_ENDS`].
++pub(crate) fn known_end(image: &str, rva: usize) -> Option<&'static KnownEnd> {
++    let build = image
++        .to_ascii_lowercase()
++        .strip_prefix("nonbigr-image-")?
++        .strip_suffix(".dll")?
++        .to_owned();
++    if build != BUILD_1_0_2_1 {
++        return None;
++    }
++    KNOWN_ENDS.iter().find(|end| end.rvas.contains(&rva))
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    const IMAGE: &str = "nonbigr-image-b99f876b74d4a77f.dll";
++
++    #[test]
++    fn a_known_end_is_found_by_the_title_image_and_address() {
++        let end = known_end(IMAGE, 0x2279daa).expect("the streaming deadlock check");
++        assert!(end.cause.contains("streaming deadlock check"));
++        assert!(end.what_helps.contains("stream_budget"));
++        // Both addresses of one heading give the same entry.
++        let boot = known_end(IMAGE, 0x1ce6e13).unwrap();
++        assert!(std::ptr::eq(boot, known_end(IMAGE, 0x29defb1).unwrap()));
++        // Windows hands the file name back as the disk has it.
++        assert!(known_end("NONBIGR-IMAGE-B99F876B74D4A77F.DLL", WATCHDOG_TRAP).is_some());
++    }
++
++    #[test]
++    fn another_module_build_or_address_is_not_known() {
++        // The same number in a module of ours, or in the host's, is not the title's.
++        assert!(known_end("nonbigr-runtime.exe", 0x2279daa).is_none());
++        assert!(known_end("ntdll.dll", 0x2279daa).is_none());
++        // Another build of the title has other code there.
++        assert!(known_end("nonbigr-image-0000000000000000.dll", 0x2279daa).is_none());
++        assert!(known_end("nonbigr-image-b99f876b74d4a77f.dll.bak", 0x2279daa).is_none());
++        // An address beside a known one.
++        assert!(known_end(IMAGE, 0x2279dab).is_none());
++        assert!(known_end(IMAGE, 0).is_none());
++    }
++
++    #[test]
++    fn every_entry_says_a_cause_and_what_helps_once_per_address() {
++        let mut seen = Vec::new();
++        for end in KNOWN_ENDS {
++            assert!(!end.rvas.is_empty());
++            assert!(!end.cause.is_empty() && !end.what_helps.is_empty());
++            for rva in end.rvas {
++                assert!(!seen.contains(rva), "{rva:#x} is listed twice");
++                seen.push(*rva);
++            }
++        }
++    }
++
++    /// The addresses in the headings of section 3 of the troubleshooting
++    /// page (`### `+0x3e42541` — ...`, with `or` between two).
++    fn documented() -> Vec<usize> {
++        let page = include_str!("../../../docs/troubleshooting-and-crashes.md");
++        let mut rvas = Vec::new();
++        for heading in page.lines().filter(|l| l.starts_with("### `+0x")) {
++            let title = heading.split('\u{2014}').next().unwrap();
++            for part in title.split('`').filter_map(|p| p.strip_prefix("+0x")) {
++                rvas.push(usize::from_str_radix(part, 16).expect(heading));
++            }
++        }
++        rvas
++    }
++
++    #[test]
++    fn the_table_and_the_troubleshooting_page_name_the_same_addresses() {
++        let mut documented = documented();
++        let mut known: Vec<usize> = KNOWN_ENDS
++            .iter()
++            .flat_map(|end| end.rvas.iter().copied())
++            .collect();
++        documented.sort_unstable();
++        known.sort_unstable();
++        assert!(
++            documented.len() >= 12,
++            "the page's headings were not read: {documented:x?}"
++        );
++        assert_eq!(
++            known, documented,
++            "an address is in KNOWN_ENDS or in docs/troubleshooting-and-crashes.md (section 3) but not in both"
++        );
++    }
++}
 diff --git a/crates/larp-loader/src/lib.rs b/crates/nonbigr-loader/src/lib.rs
 similarity index 97%
 rename from crates/larp-loader/src/lib.rs
@@ -55839,7 +56216,7 @@ index 03dd9162..69955a4f 100644
 -`LARP_FG_BACKEND` also accepts `sl` as a synonym of `streamline`.
 +`NONBIGR_FG_BACKEND` also accepts `sl` as a synonym of `streamline`.
 diff --git a/docs/troubleshooting-and-crashes.md b/docs/troubleshooting-and-crashes.md
-index 60ba4fe4..4312f10f 100644
+index 60ba4fe4..81d9b129 100644
 --- a/docs/troubleshooting-and-crashes.md
 +++ b/docs/troubleshooting-and-crashes.md
 @@ -1,6 +1,6 @@
@@ -55867,7 +56244,7 @@ index 60ba4fe4..4312f10f 100644
  
  ---
  
-@@ -23,77 +23,77 @@ Use this guide to diagnose any startup error, exit code, or mid-game crash in se
+@@ -23,77 +23,82 @@ Use this guide to diagnose any startup error, exit code, or mid-game crash in se
  - **On NVIDIA GPUs:** Almost always caused by NVIDIA's default **512 MiB shader heap** filling up once ~2,200+ ray-tracing/compute pipelines are loaded right after the loading screen.
    - **Fix:** Open **PowerShell as Administrator** and run one command:
      ```powershell
@@ -55962,6 +56339,11 @@ index 60ba4fe4..4312f10f 100644
    2. You can also keep output resolution higher and lower **`Upscaler Scale`** in the `F10` menu (`Quality` / `Balanced` / `Performance`) to reduce internal rendering load.
    3. For **21:9 / 32:9 Ultrawide**, use `resolution = 3440x1440` or `5120x1440` (or [VI-Ultrawide](https://github.com/outcome/VI-Ultrawide)).
  
++### `+0x2473e88` — Crashes Seconds After the First Frame, at a High Render Size
++- **Registers:** `rcx = 0x80000000`, `rax` above it (for example `0x975d0000`)
++- **Exact Cause:** The title's render-target alias pool is full: the render targets it needs at one step (`rax`) are more than the pool the runtime gives it (`rcx`, 2 GiB before 0.6.4). Seen on Series X at `3840x2160` with `upscaler_mode = native` and every `[untested]` quality option at `ultra`.
++- **Fix:** Fixed in the runtime after 0.6.4 preview 1 (from larp #4585 by gamingwithhomie): the pool is as large as the title can count (4 GiB less 64 KiB; addresses only, no memory). On an older build, lower the render size (`upscaler_mode = quality` or `balanced`) or set the `[untested]` quality options in `settings.ini` back to `default`.
++
  ### `+0x2219650` — Crashes During Boot Screens on Series S
  - **Registers:** `rdx = rdi = 0x882000`, `r8 = rsi = 0x10000`
  - **Exact Cause:** Series S mode does not support native `1920x1080` DLAA (`upscaler_mode = native`).
@@ -55970,12 +56352,21 @@ index 60ba4fe4..4312f10f 100644
  
  ### `+0x2237178` or `+0x2237320` — Crashes Within 1 Second (`System Init, Frame 0`)
  - **Exact Cause:** Package mount failure — `appdata0.rpf` is missing, corrupted, renamed (e.g. `appdata0 (1).rpf`), or `game_scarlett_master.exe` is in a parent folder above the `.rpf` files.
-@@ -106,12 +106,12 @@ Match the **`+0x...`** offset after `dll` to the table below:
+@@ -106,12 +111,21 @@ Match the **`+0x...`** offset after `dll` to the table below:
  ### `+0x4dcbc9d` — Crashes About 15 Seconds After Launch (`Frame: 82`)
  - **Registers:** `rax = 0x17fb0`, `rbx = 0x50`, `rsi = r8 = 0x6c0`
  - **Exact Cause:** The game could not set up your default playback device (it uses Windows spatial audio, `ISpatialAudioClient`, on it) and went on without an audio output. In that mode its audio mix takes the audio stream lock and returns without giving it back (a bug in the game that a console never reaches). The audio thread then waits on that lock forever, nothing empties the effect command buffers the game fills every tick, and the game breaks when one is full.
 -- **Fix:** Fixed in larp: the game's early return now goes through its own unlocking exit, so the game keeps running. It has no sound while it has no output, and the log says so (`audio: the title found no audio output it could use`); it may stay silent until the playback device changes or you restart the game. What may help: on the one PC where this was seen, the default playback device had never had its spatial sound set, and setting it once (**Settings → System → Sound → your device → Spatial sound → Windows Sonic for Headphones**, then back to **Off** if you like) made the game's setup succeed from then on. Which step of the setup failed there is not known.
 +- **Fix:** Fixed in nonbigr: the game's early return now goes through its own unlocking exit, so the game keeps running. It has no sound while it has no output, and the log says so (`audio: the title found no audio output it could use`); it may stay silent until the playback device changes or you restart the game. What may help: on the one PC where this was seen, the default playback device had never had its spatial sound set, and setting it once (**Settings → System → Sound → your device → Spatial sound → Windows Sonic for Headphones**, then back to **Off** if you like) made the game's setup succeed from then on. Which step of the setup failed there is not known.
++
++### `+0x2279daa` — Crashes Minutes Into Play at a Scripted Streaming Wait (Prologue, Prison → Heist, Bank Heist)
++- **Seen on:** 6 GB and 8 GB cards, with the streaming budget lowered well below the title's (one report also ran the Series X profile on an 8 GB card).
++- **Exact Cause:** The title's own streaming deadlock check. The game is paused for a scripted prestream while its stream pool is full, the queued requests stop moving, and the title breaks. The pool is full because its budget is far below what the title is sized for: the title's own budget is 3977 MB with `Play-NonbigR-SeriesS.cmd` and 6236 MB with `Play-NonbigR.cmd`. On cards with less than 10 GiB of dedicated VRAM, the runtime lowers it automatically to a third of the card's memory (`play.log`: `streamed memory: the title's pool budget lowered from N MB to M MB`), and a manual `stream_budget` can lower it further. There is no fix in the runtime yet (reported upstream, larp #5348).
++- **What helps (likely, not certain):**
++  1. Remove any low manual `stream_budget` from `options.ini` (set it to `default`). Never set it below the automatic value.
++  2. On 6–8 GB cards use `Play-NonbigR-SeriesS.cmd` (not `Play-NonbigR.cmd`) and lower **Texture Detail** in `F10` to save VRAM, rather than lowering `stream_budget`.
++  3. If it still happens and the card has room (the `card memory` line in `play.log` shows its use below its budget), raise `stream_budget` a few hundred MB above the automatic value at a time.
++  4. On 16 GB RAM PCs, give Windows a page file of 16 GB or more on an SSD (one report was nearly out of commit at the crash).
  
  ### `+0x2215c35` or `+0x23cf683` — Freeze for 30 Seconds Followed by Crash
  - **Exact Cause:** The title's 30-second hang watchdog fired because the main loop stalled (usually heavy first-time shader compilation or disk I/O stall).
@@ -55986,7 +56377,7 @@ index 60ba4fe4..4312f10f 100644
  
  ---
  
-@@ -119,7 +119,7 @@ Match the **`+0x...`** offset after `dll` to the table below:
+@@ -119,7 +133,7 @@ Match the **`+0x...`** offset after `dll` to the table below:
  
  - **Controller / Keyboard / Mouse Doesn't Respond at Title Screen:**
    - Wait for the pipeline compilation counter at the top of the screen to finish! Input is intentionally held until all queued pipelines finish compiling.
@@ -55995,7 +56386,7 @@ index 60ba4fe4..4312f10f 100644
  - **Grey Screen After the Compilation Counter Reaches 100%:**
    - Expected and not a hang: the title is sitting on its idle screen (IIS), which renders as a plain grey screen until it receives a Start press. Press **Enter** (keyboard) or **Start**/**A** (controller) and the title menu appears. Input is *not* held at this point — the title is simply waiting, with the process mostly idle and no errors in `play.log`.
    - If the screen stays grey/black for minutes with audio playing but no picture ever appearing (no logos, no menu), that is a different fault — attach `zip-logs` (see How to Report a Bug Properly below) instead of deleting the cache.
-@@ -127,53 +127,53 @@ Match the **`+0x...`** offset after `dll` to the table below:
+@@ -127,53 +141,53 @@ Match the **`+0x...`** offset after `dll` to the table below:
    - Known quirk when stretching a `3840x2160` Series X swapchain via `Alt+Enter` on certain `2560x1440` displays (opening the pause menu temporarily restores it).
    - **Workaround:** Play in the normal window (Windows DWM scales it cleanly without white-out), use a third-party borderless window utility (e.g. Borderless Gaming), or run `series-s.cmd`.
  - **Missing Voices / Audio During Phone Calls:**

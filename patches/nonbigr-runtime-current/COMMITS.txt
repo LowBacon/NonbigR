@@ -115,3 +115,6 @@ b950a1ec fix(frame): pace by the cap the title's settings hold after a live chan
 2863fc5a Streamed textures: their card textures are made on the unpacking worker, not the submitting thread (NONBIGR_MIPS_PRECREATE)
 61781709 fix(fg): the 4x deadline test has its times helper
 72a686c6 Shader cache: one pack file instead of a file per shader (NONBIGR_SHADER_PACK)
+68950a1f Settings: ray-traced local shadows take effect at the next start
+8c33f400 Crash report: say the known cause and what helps under a documented crash address
+556f7269 Hooks: give the title's alias pool the most pages its count holds

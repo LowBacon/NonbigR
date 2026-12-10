@@ -42,7 +42,9 @@ bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
     min/max mips on NVIDIA (aptenstudio, 332aebd, a905289, 8adb43f, ac74f01), frame generation
     deadlines from 4x up (1b477d9, b05906f) and the frame-rate cap after a live change (#3556,
     f93e8f7). From LarpCeption (https://github.com/larpalpatin/LarpCeption): streamed textures
-    made off the submitting thread (REA's LARP_MIPS_PRECREATE, 28cdbec).
+    made off the submitting thread (REA's LARP_MIPS_PRECREATE, 28cdbec). From larp: the title's
+    alias pool at the most its count holds (gamingwithhomie, b9dc437, #4585), known causes under
+    crash addresses and the local shadows row's timing (bangforyourbuck-sudo, 4daa5d7, f6ce6b9).
     GPL-3.0-or-later, see LICENSE-GPL-3.0.txt. Source and the exact changes:
     https://github.com/LowBacon/NonbigR/tree/main/patches/nonbigr-runtime-current
     Built into it: AMD's D3D12 Memory Allocator 3.3.0 (Copyright (c) 2019 Advanced Micro Devices,

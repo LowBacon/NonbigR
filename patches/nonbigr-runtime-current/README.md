@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 117 commits in order (thirteen taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 120 commits in order (thirteen taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -93,6 +93,9 @@ cargo build --release -p nonbigr-runtime
 | `80c9905` | **The sun shadow's min/max mips are no longer one texel off on NVIDIA**: the tile classifier could call 16x16 tiles of lit ground shadowed. Only `CS_MinMaxGenerateMipMaps` (`52a86f2c41d1882b`) changes (larp `332aebd`, `a905289`, `8adb43f`, `ac74f01` by aptenstudio). |
 | `2863fc5` | **Streamed textures are made on the unpacking worker, not the submitting thread** (`NONBIGR_MIPS_PRECREATE`, default on): making a placed texture and its heap took 3-8 ms of a submit. After REA's `LARP_MIPS_PRECREATE` in LarpCeption `28cdbec` (its author: 99th-percentile frame 2.66 ms shorter). |
 | `72a686c` | **The shader cache is one pack file, not a file per shader** (`NONBIGR_SHADER_PACK`, default on): with real-time antivirus on a file's first open costs about 3.4 ms, a read from the open pack 0.02 to 0.04 ms. Entries carry a BLAKE3 check; a cut record is dropped, one process writes at a time, the pack starts over past 8 GiB. Shortens the start's loading, not play. Our own. |
+| `556f726` | **The title's render-target alias pool gets the most pages its count holds** (0xFFFF, 4 GiB less a page, from 2 GiB): at a high render size the title's placer broke at `+0x2473E88` when the targets alive at one step passed the pool. Reserved pages, committed only where touched: address space, not memory (larp `b9dc437` #4585 by gamingwithhomie). |
+| `8c33f40` | **A crash at a known title address says its cause and what helps** in the console and `crashes.log` (larp `4daa5d7` #5348 by bangforyourbuck-sudo; names and launchers made ours). |
+| `68950a1` | The menu says ray-traced local shadows take effect at the next start, as they do (larp `f6ce6b9` #5260 by bangforyourbuck-sudo). |
 
 ## Tried and not taken
 
@@ -104,8 +107,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `72a686c` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
-**1274 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `556f726` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
+**1280 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

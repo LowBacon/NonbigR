@@ -3,6 +3,20 @@
 
 ## Unreleased
 
+- **Runtime `556f726`: three stability fixes from larp** (1280 of 1280 tests pass; **not yet
+  measured in game**):
+  - the title's render-target alias pool gets the most pages its count holds (4 GiB less a page, from
+    2 GiB), so a high render size with high quality options no longer breaks the title's placer at
+    `+0x2473E88`; the pages are reserved and committed only where touched, so it costs no memory
+    (gamingwithhomie, larp #4585);
+  - a crash at a known title address says its cause and what helps, in the console and in
+    `crashes.log` (bangforyourbuck-sudo, larp #5348);
+  - the menu says ray-traced local shadows change at the next start, as they do (bangforyourbuck-sudo,
+    larp #5260).
+- **The owner's play folder starts borderless** (`display_mode = borderless`, the owner's choice): the
+  last session's window was 2560x1369, so each 2560x1440 frame was shown at 95 % with bars at the
+  sides; borderless fills the 1440p monitor and shows the frames 1:1.
+
 - **Runtime `72a686c`: the shader cache is one pack file instead of a file per shader**
   (`NONBIGR_SHADER_PACK`, default on; 1274 of 1274 tests pass, 13 of them new; **not yet measured in
   game**). With real-time antivirus on, a cache file's first open costs about 3.4 ms and the start
