@@ -91,6 +91,29 @@ the frame rate is good but sits at 28-30 rather than a steady 30, and it drops w
   for the stream budget gives this card about 4,980 MB at 1440p with ray tracing, near the 5,000 MB
   proposed above.
 
+### Opening cache files costs 3.4 ms each with real-time antivirus on (2026-12-10)
+
+Measured on the test PC (SATA SSD, Windows Defender real-time protection on), on the play folder's
+own `cache\shaders` (77,909 files, about 46 KB each), 1,500 files picked at random:
+
+| | Per file |
+|---|---:|
+| First open, no read | 3,406 us |
+| Read after that open | 156 us |
+| The same file opened again | 46 us |
+
+The cost is the first open, not the bytes: the scan each file gets when it is opened. In the
+2026-12-10 session the runtime opened 19,932 cached shaders and 7,877 pipeline blobs at the start
+(about 95 s of thread time of the 166 s logged as translating), and the CPU profile's long frames
+had the pipeline workers 32.6 % of their time in `NtCreateFile`. Every area or cutscene that needs
+shaders not opened yet pays it again; with *draw later* the draws that wait for them come late.
+
+What helps, without touching the runtime: excluding the runtime's own cache folder (only shaders
+and pipelines it wrote itself) from real-time scanning, in an administrator PowerShell:
+`Add-MpPreference -ExclusionPath '<play folder>\cache'`. That is a security setting each player
+decides on. What would help in the runtime: keeping the caches in a few pack files instead of one
+file per shader (one open, then reads by offset); not done yet.
+
 ### `7f3c442` with `stream_budget = 5000` at a 1968x1104 render (2026-12-10, 17:13-17:25 UTC)
 
 DLSS ultra quality (1968x1104, a third more pixels than quality's 1707x960), sharpening 0.3, frame
