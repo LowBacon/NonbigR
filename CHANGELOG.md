@@ -3,6 +3,14 @@
 
 ## Unreleased
 
+- **Runtime `eaed204`: nine stability fixes from larp** (1303 of 1303 tests pass; **not yet seen in
+  game**). With frame generation on, its pacer thread presented on the graphics queue while the
+  submission thread used it, a race inside NVIDIA's driver (`nvwgf2umx.dll` crashes); one lock now
+  covers every use of that queue (larping-clanker, #5673). Eight guards: cross-queue ray tracing
+  writes ordered against reads (gsucristo), the write-combined heap's locks, shadow retirement, table
+  fills, texture subresource bounds and copy-back footprints (yaro), a periodic warning when dynamic
+  descriptor slots run out (Saurabh Bhoir), queued retirements on a device loss (Youness El Alami).
+
 - **Runtime `40c32d5`: less work on the card in the ray-traced passes** (1285 of 1285 tests pass;
   **not yet measured in game**). The six ray-traced passes that counted their rays did a wave-wide
   vote and an atomic add at 72 places in every build, though only diagnostics builds read the counts;

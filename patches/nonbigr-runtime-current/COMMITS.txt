@@ -122,3 +122,12 @@ b950a1ec fix(frame): pace by the cap the title's settings hold after a live chan
 7b5825ef Rectangles: round the fourth vertex to f16 ties-to-even, keep NaN
 f3aa759e Command allocators: keep a reset allocator affine to its thread
 40c32d57 Ray tracing shaders: count rays only in diagnostics builds; skip procedural primitives
+c83ab3d4 fix(gpu/rt): order cross-queue RT writes against RT reads/writes in Touch::meet (#5507)
+1540a9fe fix(gpu/wcheap): ignore read-lock unlocks so active write locks stay intact (#5466)
+2ac66473 fix(gpu/shadow): retire removed and replaced shadows outside BUFFERS.write() (#5470)
+05c05089 fix(gpu/tablefill): guard zero-length writes, u64 bounds, and acquire/release ordering (#5556)
+5dd9d192 fix(gpu/resource): saturate HostTexture::stated subresource bounds and skip invalid expansions (#5557)
+1a450bd7 fix(gpu/copyback): validate item subresource and GetCopyableFootprints sentinels (#5681)
+90df1c23 fix(gpu/descriptor): warn periodically on dynamic slot exhaustion (#4967)
+53415532 fix(gpu): report queued retirements on device loss (#5469)
+eaed2046 Frame generation: serialize graphics queue submissions and Present across the pacer and submit threads
