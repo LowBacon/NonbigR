@@ -3,6 +3,16 @@
 
 ## Unreleased
 
+- **Runtime `0215d1e`: seven more fixes from larp, merged by hand** (1318 of 1318 tests pass;
+  **not yet seen in game**). Ray tracing builds in one batch that share scratch or destination
+  memory now get a barrier between them, and an update whose geometry no longer matches becomes a
+  full build (gsucristo). Shader cache files are synced before they are renamed into place
+  (s3lverd), and a torn empty file is no longer moved into the shader pack (ours). Pipelines the
+  memory guard keeps check the headroom as they finish (cjt42554-crypto); a relay keeps only what
+  reached title memory (liam-mcelhaney122); heap locks and carded shadow copies (yaro); a twin
+  copy's range clamped (al-elessar). Two were left out: one fixes a cache we never took, the other
+  would tell the driver our strides table is static, and ours is written while lists run.
+
 - **Runtime `eaed204`: nine stability fixes from larp** (1303 of 1303 tests pass; **not yet seen in
   game**). With frame generation on, its pacer thread presented on the graphics queue while the
   submission thread used it, a race inside NVIDIA's driver (`nvwgf2umx.dll` crashes); one lock now

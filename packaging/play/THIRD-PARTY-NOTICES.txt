@@ -50,7 +50,8 @@ bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
     ray tracing shaders without counters or procedural paths (xinsys, 91bd9f7), frame generation's
     graphics queue lock (larping-clanker, 278c845), and guards by gsucristo (06f513b), yaro
     (323edde, db1f46b, bf9ae05, c9aa30a, 5b7bb08), Saurabh Bhoir (d63d3e0) and Youness El Alami
-    (a16867f).
+    (a16867f), and fixes by gsucristo (86ae459), s3lverd (15e1720), cjt42554-crypto (8f49177),
+    liam-mcelhaney122 (cdaa2a7), yaro (bbebd79, 1af474e) and al-elessar (17ee07f).
     GPL-3.0-or-later, see LICENSE-GPL-3.0.txt. Source and the exact changes:
     https://github.com/LowBacon/NonbigR/tree/main/patches/nonbigr-runtime-current
     Built into it: AMD's D3D12 Memory Allocator 3.3.0 (Copyright (c) 2019 Advanced Micro Devices,

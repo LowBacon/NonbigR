@@ -12,7 +12,7 @@
 <text x="50" y="76.5" text-anchor="end" fill="#8b949e">75</text>
 <line x1="56" x2="710" y1="40.0" y2="40.0" stroke="#30363d"/>
 <text x="50" y="44.0" text-anchor="end" fill="#8b949e">100</text>
-<path d="M56.0 90.6H56.5V90.6H58.9V86.1H92.4V87.3H94.8V87.2H98.9V80.9H183.3V80.9H295.4V77.0H497.0V73.9H502.8V73.9H502.9V73.9H512.8V73.9H516.9V54.3H518.1V54.3H518.4V53.5H519.8V52.0H521.4V52.0H543.2V52.0H548.9V52.0H554.5V52.0H562.3V52.0H563.4V52.0H563.8V50.5H565.0V46.9H565.5V46.9H566.3V46.9H567.5V46.9H568.2V46.9H572.2V46.9H572.8V46.9H578.1V46.9H624.1V46.9H626.6V46.9H626.8V52.6H627.0V52.6H627.9V52.6H631.1V52.6H637.7V52.6H637.9V51.5H638.3V51.5H640.7V48.5H641.7V48.5H642.3V48.5H651.5V48.5H701.5V48.5H703.0V48.5H704.1V48.5H704.7V48.5H710.0V48.5" fill="none" stroke="#2ea043" stroke-width="2"/>
+<path d="M56.0 90.6H56.5V90.6H58.9V86.1H92.4V87.3H94.8V87.2H98.9V80.9H183.3V80.9H295.3V77.0H496.9V73.9H502.6V73.9H502.8V73.9H512.6V73.9H516.7V54.3H517.9V54.3H518.2V53.5H519.6V52.0H521.2V52.0H543.0V52.0H548.7V52.0H554.3V52.0H562.1V52.0H563.2V52.0H563.6V50.5H564.8V46.9H565.3V46.9H566.1V46.9H567.3V46.9H567.9V46.9H572.0V46.9H572.6V46.9H577.9V46.9H623.9V46.9H626.3V46.9H626.6V52.6H626.8V52.6H627.7V52.6H630.9V52.6H637.5V52.6H637.7V51.5H638.1V51.5H640.5V48.5H641.5V48.5H642.1V48.5H651.3V48.5H701.3V48.5H702.7V48.5H703.8V48.5H704.4V48.5H709.7V48.5H710.0V48.5" fill="none" stroke="#2ea043" stroke-width="2"/>
 <circle cx="56.0" cy="90.6" r="3" fill="#2ea043"><title>2026-11-30 21:59 3514f76: 61.08%</title></circle>
 <circle cx="56.5" cy="90.6" r="3" fill="#2ea043"><title>2026-11-30 22:10 09eb9aa: 61.08%</title></circle>
 <circle cx="58.9" cy="86.1" r="3" fill="#2ea043"><title>2026-11-30 23:02 ee62971: 64.51%</title></circle>
@@ -20,48 +20,49 @@
 <circle cx="94.8" cy="87.2" r="3" fill="#2ea043"><title>2026-12-01 12:14 4f8ba45: 63.71%</title></circle>
 <circle cx="98.9" cy="80.9" r="3" fill="#2ea043"><title>2026-12-01 13:45 e6ce4ac: 68.51%</title></circle>
 <circle cx="183.3" cy="80.9" r="3" fill="#2ea043"><title>2026-12-02 20:46 4fe9849: 68.51%</title></circle>
-<circle cx="295.4" cy="77.0" r="3" fill="#2ea043"><title>2026-12-04 13:57 4a1a7eb: 71.51%</title></circle>
-<circle cx="497.0" cy="73.9" r="3" fill="#2ea043"><title>2026-12-07 16:02 a484699: 73.91%</title></circle>
-<circle cx="502.8" cy="73.9" r="3" fill="#2ea043"><title>2026-12-07 18:09 5bfcea0: 73.91%</title></circle>
-<circle cx="502.9" cy="73.9" r="3" fill="#2ea043"><title>2026-12-07 18:13 ae738ca: 73.91%</title></circle>
-<circle cx="512.8" cy="73.9" r="3" fill="#2ea043"><title>2026-12-07 21:50 3fd3770: 73.91%</title></circle>
-<circle cx="516.9" cy="54.3" r="3" fill="#2ea043"><title>2026-12-07 23:20 88148b7: 89.01%</title></circle>
-<circle cx="518.1" cy="54.3" r="3" fill="#2ea043"><title>2026-12-07 23:47 9c76a21: 89.01%</title></circle>
-<circle cx="518.4" cy="53.5" r="3" fill="#2ea043"><title>2026-12-07 23:54 7925dc1: 89.63%</title></circle>
-<circle cx="519.8" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 00:24 7f7d4d8: 90.77%</title></circle>
-<circle cx="521.4" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 01:00 7bc344f: 90.77%</title></circle>
-<circle cx="543.2" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 08:59 243e14a: 90.77%</title></circle>
-<circle cx="548.9" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 11:05 aa07a84: 90.77%</title></circle>
-<circle cx="554.5" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 13:09 b0026ad: 90.77%</title></circle>
-<circle cx="562.3" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 16:02 fa97f02: 90.77%</title></circle>
-<circle cx="563.4" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 16:25 8f6e75f: 90.77%</title></circle>
-<circle cx="563.8" cy="50.5" r="3" fill="#2ea043"><title>2026-12-08 16:34 7274b80: 91.90%</title></circle>
-<circle cx="565.0" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 17:00 adcf151: 94.72%</title></circle>
-<circle cx="565.5" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 17:12 07c550e: 94.72%</title></circle>
-<circle cx="566.3" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 17:30 e644b27: 94.72%</title></circle>
-<circle cx="567.5" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 17:55 c24908b: 94.72%</title></circle>
-<circle cx="568.2" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 18:10 3321cb2: 94.72%</title></circle>
-<circle cx="572.2" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 19:40 0e71325: 94.72%</title></circle>
-<circle cx="572.8" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 19:53 9405594: 94.72%</title></circle>
-<circle cx="578.1" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 21:50 3721a39: 94.72%</title></circle>
-<circle cx="624.1" cy="46.9" r="3" fill="#2ea043"><title>2026-12-09 14:44 4487770: 94.72%</title></circle>
-<circle cx="626.6" cy="46.9" r="3" fill="#2ea043"><title>2026-12-09 15:38 1fd52b6: 94.72%</title></circle>
-<circle cx="626.8" cy="52.6" r="3" fill="#2ea043"><title>2026-12-09 15:44 0a7b053: 90.31%</title></circle>
-<circle cx="627.0" cy="52.6" r="3" fill="#2ea043"><title>2026-12-09 15:48 d12e25f: 90.31%</title></circle>
-<circle cx="627.9" cy="52.6" r="3" fill="#2ea043"><title>2026-12-09 16:08 c40fe41: 90.31%</title></circle>
-<circle cx="631.1" cy="52.6" r="3" fill="#2ea043"><title>2026-12-09 17:18 06a3946: 90.27%</title></circle>
-<circle cx="637.7" cy="52.6" r="3" fill="#2ea043"><title>2026-12-09 19:44 dcd3a69: 90.27%</title></circle>
-<circle cx="637.9" cy="51.5" r="3" fill="#2ea043"><title>2026-12-09 19:49 13c8a6b: 91.18%</title></circle>
-<circle cx="638.3" cy="51.5" r="3" fill="#2ea043"><title>2026-12-09 19:57 df8554a: 91.18%</title></circle>
-<circle cx="640.7" cy="48.5" r="3" fill="#2ea043"><title>2026-12-09 20:50 04bb483: 93.43%</title></circle>
-<circle cx="641.7" cy="48.5" r="3" fill="#2ea043"><title>2026-12-09 21:11 7cadf47: 93.43%</title></circle>
-<circle cx="642.3" cy="48.5" r="3" fill="#2ea043"><title>2026-12-09 21:25 ace5cee: 93.43%</title></circle>
-<circle cx="651.5" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 00:48 231b3c4: 93.43%</title></circle>
-<circle cx="701.5" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 19:11 8d3ea33: 93.43%</title></circle>
-<circle cx="703.0" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 19:43 d676029: 93.43%</title></circle>
-<circle cx="704.1" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 20:07 8dd31b6: 93.43%</title></circle>
-<circle cx="704.7" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 20:19 33fc866: 93.43%</title></circle>
-<circle cx="710.0" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 22:17 6b01b13: 93.43%</title></circle>
+<circle cx="295.3" cy="77.0" r="3" fill="#2ea043"><title>2026-12-04 13:57 4a1a7eb: 71.51%</title></circle>
+<circle cx="496.9" cy="73.9" r="3" fill="#2ea043"><title>2026-12-07 16:02 a484699: 73.91%</title></circle>
+<circle cx="502.6" cy="73.9" r="3" fill="#2ea043"><title>2026-12-07 18:09 5bfcea0: 73.91%</title></circle>
+<circle cx="502.8" cy="73.9" r="3" fill="#2ea043"><title>2026-12-07 18:13 ae738ca: 73.91%</title></circle>
+<circle cx="512.6" cy="73.9" r="3" fill="#2ea043"><title>2026-12-07 21:50 3fd3770: 73.91%</title></circle>
+<circle cx="516.7" cy="54.3" r="3" fill="#2ea043"><title>2026-12-07 23:20 88148b7: 89.01%</title></circle>
+<circle cx="517.9" cy="54.3" r="3" fill="#2ea043"><title>2026-12-07 23:47 9c76a21: 89.01%</title></circle>
+<circle cx="518.2" cy="53.5" r="3" fill="#2ea043"><title>2026-12-07 23:54 7925dc1: 89.63%</title></circle>
+<circle cx="519.6" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 00:24 7f7d4d8: 90.77%</title></circle>
+<circle cx="521.2" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 01:00 7bc344f: 90.77%</title></circle>
+<circle cx="543.0" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 08:59 243e14a: 90.77%</title></circle>
+<circle cx="548.7" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 11:05 aa07a84: 90.77%</title></circle>
+<circle cx="554.3" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 13:09 b0026ad: 90.77%</title></circle>
+<circle cx="562.1" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 16:02 fa97f02: 90.77%</title></circle>
+<circle cx="563.2" cy="52.0" r="3" fill="#2ea043"><title>2026-12-08 16:25 8f6e75f: 90.77%</title></circle>
+<circle cx="563.6" cy="50.5" r="3" fill="#2ea043"><title>2026-12-08 16:34 7274b80: 91.90%</title></circle>
+<circle cx="564.8" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 17:00 adcf151: 94.72%</title></circle>
+<circle cx="565.3" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 17:12 07c550e: 94.72%</title></circle>
+<circle cx="566.1" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 17:30 e644b27: 94.72%</title></circle>
+<circle cx="567.3" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 17:55 c24908b: 94.72%</title></circle>
+<circle cx="567.9" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 18:10 3321cb2: 94.72%</title></circle>
+<circle cx="572.0" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 19:40 0e71325: 94.72%</title></circle>
+<circle cx="572.6" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 19:53 9405594: 94.72%</title></circle>
+<circle cx="577.9" cy="46.9" r="3" fill="#2ea043"><title>2026-12-08 21:50 3721a39: 94.72%</title></circle>
+<circle cx="623.9" cy="46.9" r="3" fill="#2ea043"><title>2026-12-09 14:44 4487770: 94.72%</title></circle>
+<circle cx="626.3" cy="46.9" r="3" fill="#2ea043"><title>2026-12-09 15:38 1fd52b6: 94.72%</title></circle>
+<circle cx="626.6" cy="52.6" r="3" fill="#2ea043"><title>2026-12-09 15:44 0a7b053: 90.31%</title></circle>
+<circle cx="626.8" cy="52.6" r="3" fill="#2ea043"><title>2026-12-09 15:48 d12e25f: 90.31%</title></circle>
+<circle cx="627.7" cy="52.6" r="3" fill="#2ea043"><title>2026-12-09 16:08 c40fe41: 90.31%</title></circle>
+<circle cx="630.9" cy="52.6" r="3" fill="#2ea043"><title>2026-12-09 17:18 06a3946: 90.27%</title></circle>
+<circle cx="637.5" cy="52.6" r="3" fill="#2ea043"><title>2026-12-09 19:44 dcd3a69: 90.27%</title></circle>
+<circle cx="637.7" cy="51.5" r="3" fill="#2ea043"><title>2026-12-09 19:49 13c8a6b: 91.18%</title></circle>
+<circle cx="638.1" cy="51.5" r="3" fill="#2ea043"><title>2026-12-09 19:57 df8554a: 91.18%</title></circle>
+<circle cx="640.5" cy="48.5" r="3" fill="#2ea043"><title>2026-12-09 20:50 04bb483: 93.43%</title></circle>
+<circle cx="641.5" cy="48.5" r="3" fill="#2ea043"><title>2026-12-09 21:11 7cadf47: 93.43%</title></circle>
+<circle cx="642.1" cy="48.5" r="3" fill="#2ea043"><title>2026-12-09 21:25 ace5cee: 93.43%</title></circle>
+<circle cx="651.3" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 00:48 231b3c4: 93.43%</title></circle>
+<circle cx="701.3" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 19:11 8d3ea33: 93.43%</title></circle>
+<circle cx="702.7" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 19:43 d676029: 93.43%</title></circle>
+<circle cx="703.8" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 20:07 8dd31b6: 93.43%</title></circle>
+<circle cx="704.4" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 20:19 33fc866: 93.43%</title></circle>
+<circle cx="709.7" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 22:17 6b01b13: 93.43%</title></circle>
+<circle cx="710.0" cy="48.5" r="3" fill="#2ea043"><title>2026-12-10 22:23 72fb681: 93.43%</title></circle>
 <text x="726" y="60" font-size="13" font-weight="bold" fill="#2ea043">93.43%</text>
 <text x="726" y="82">Last 7 days +24.92 points</text>
 <text x="726" y="100">Last day +0 points</text>
@@ -74,7 +75,7 @@
 <text x="50" y="277.3" text-anchor="end" fill="#8b949e">20</text>
 <line x1="56" x2="710" y1="230.0" y2="230.0" stroke="#30363d"/>
 <text x="50" y="234.0" text-anchor="end" fill="#8b949e">30</text>
-<path d="M56.0 298.5H56.5V298.5H58.9V298.5H92.4V291.1H94.8V290.7H98.9V290.7H183.3V290.7H295.4V290.7H497.0V290.7H502.8V290.7H502.9V290.7H512.8V290.7H516.9V233.0H518.1V233.0H518.4V233.0H519.8V233.0H521.4V233.0H543.2V233.0H548.9V233.0H554.5V233.0H562.3V233.0H563.4V233.0H563.8V233.0H565.0V233.0H565.5V233.0H566.3V233.0H567.5V233.0H568.2V233.0H572.2V233.0H572.8V233.0H578.1V233.0H624.1V233.0H626.6V233.0H626.8V252.5H627.0V252.5H627.9V252.5H631.1V252.5H637.7V252.5H637.9V252.5H638.3V252.5H640.7V242.6H641.7V242.6H642.3V242.6H651.5V242.6H701.5V242.6H703.0V242.6H704.1V242.6H704.7V242.6H710.0V242.6" fill="none" stroke="#2f81f7" stroke-width="2"/>
+<path d="M56.0 298.5H56.5V298.5H58.9V298.5H92.4V291.1H94.8V290.7H98.9V290.7H183.3V290.7H295.3V290.7H496.9V290.7H502.6V290.7H502.8V290.7H512.6V290.7H516.7V233.0H517.9V233.0H518.2V233.0H519.6V233.0H521.2V233.0H543.0V233.0H548.7V233.0H554.3V233.0H562.1V233.0H563.2V233.0H563.6V233.0H564.8V233.0H565.3V233.0H566.1V233.0H567.3V233.0H567.9V233.0H572.0V233.0H572.6V233.0H577.9V233.0H623.9V233.0H626.3V233.0H626.6V252.5H626.8V252.5H627.7V252.5H630.9V252.5H637.5V252.5H637.7V252.5H638.1V252.5H640.5V242.6H641.5V242.6H642.1V242.6H651.3V242.6H701.3V242.6H702.7V242.6H703.8V242.6H704.4V242.6H709.7V242.6H710.0V242.6" fill="none" stroke="#2f81f7" stroke-width="2"/>
 <circle cx="56.0" cy="298.5" r="3" fill="#2f81f7"><title>2026-11-30 21:59 3514f76: 14.2 fps</title></circle>
 <circle cx="56.5" cy="298.5" r="3" fill="#2f81f7"><title>2026-11-30 22:10 09eb9aa: 14.2 fps</title></circle>
 <circle cx="58.9" cy="298.5" r="3" fill="#2f81f7"><title>2026-11-30 23:02 ee62971: 14.2 fps</title></circle>
@@ -82,48 +83,49 @@
 <circle cx="94.8" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-01 12:14 4f8ba45: 16.0 fps</title></circle>
 <circle cx="98.9" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-01 13:45 e6ce4ac: 16.0 fps</title></circle>
 <circle cx="183.3" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-02 20:46 4fe9849: 16.0 fps</title></circle>
-<circle cx="295.4" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-04 13:57 4a1a7eb: 16.0 fps</title></circle>
-<circle cx="497.0" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-07 16:02 a484699: 16.0 fps</title></circle>
-<circle cx="502.8" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-07 18:09 5bfcea0: 16.0 fps</title></circle>
-<circle cx="502.9" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-07 18:13 ae738ca: 16.0 fps</title></circle>
-<circle cx="512.8" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-07 21:50 3fd3770: 16.0 fps</title></circle>
-<circle cx="516.9" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-07 23:20 88148b7: 29.3 fps</title></circle>
-<circle cx="518.1" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-07 23:47 9c76a21: 29.3 fps</title></circle>
-<circle cx="518.4" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-07 23:54 7925dc1: 29.3 fps</title></circle>
-<circle cx="519.8" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 00:24 7f7d4d8: 29.3 fps</title></circle>
-<circle cx="521.4" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 01:00 7bc344f: 29.3 fps</title></circle>
-<circle cx="543.2" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 08:59 243e14a: 29.3 fps</title></circle>
-<circle cx="548.9" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 11:05 aa07a84: 29.3 fps</title></circle>
-<circle cx="554.5" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 13:09 b0026ad: 29.3 fps</title></circle>
-<circle cx="562.3" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 16:02 fa97f02: 29.3 fps</title></circle>
-<circle cx="563.4" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 16:25 8f6e75f: 29.3 fps</title></circle>
-<circle cx="563.8" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 16:34 7274b80: 29.3 fps</title></circle>
-<circle cx="565.0" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 17:00 adcf151: 29.3 fps</title></circle>
-<circle cx="565.5" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 17:12 07c550e: 29.3 fps</title></circle>
-<circle cx="566.3" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 17:30 e644b27: 29.3 fps</title></circle>
-<circle cx="567.5" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 17:55 c24908b: 29.3 fps</title></circle>
-<circle cx="568.2" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 18:10 3321cb2: 29.3 fps</title></circle>
-<circle cx="572.2" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 19:40 0e71325: 29.3 fps</title></circle>
-<circle cx="572.8" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 19:53 9405594: 29.3 fps</title></circle>
-<circle cx="578.1" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 21:50 3721a39: 29.3 fps</title></circle>
-<circle cx="624.1" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-09 14:44 4487770: 29.3 fps</title></circle>
-<circle cx="626.6" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-09 15:38 1fd52b6: 29.3 fps</title></circle>
-<circle cx="626.8" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 15:44 0a7b053: 24.8 fps</title></circle>
-<circle cx="627.0" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 15:48 d12e25f: 24.8 fps</title></circle>
-<circle cx="627.9" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 16:08 c40fe41: 24.8 fps</title></circle>
-<circle cx="631.1" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 17:18 06a3946: 24.8 fps</title></circle>
-<circle cx="637.7" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 19:44 dcd3a69: 24.8 fps</title></circle>
-<circle cx="637.9" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 19:49 13c8a6b: 24.8 fps</title></circle>
-<circle cx="638.3" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 19:57 df8554a: 24.8 fps</title></circle>
-<circle cx="640.7" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-09 20:50 04bb483: 27.1 fps</title></circle>
-<circle cx="641.7" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-09 21:11 7cadf47: 27.1 fps</title></circle>
-<circle cx="642.3" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-09 21:25 ace5cee: 27.1 fps</title></circle>
-<circle cx="651.5" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 00:48 231b3c4: 27.1 fps</title></circle>
-<circle cx="701.5" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 19:11 8d3ea33: 27.1 fps</title></circle>
-<circle cx="703.0" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 19:43 d676029: 27.1 fps</title></circle>
-<circle cx="704.1" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 20:07 8dd31b6: 27.1 fps</title></circle>
-<circle cx="704.7" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 20:19 33fc866: 27.1 fps</title></circle>
-<circle cx="710.0" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 22:17 6b01b13: 27.1 fps</title></circle>
+<circle cx="295.3" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-04 13:57 4a1a7eb: 16.0 fps</title></circle>
+<circle cx="496.9" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-07 16:02 a484699: 16.0 fps</title></circle>
+<circle cx="502.6" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-07 18:09 5bfcea0: 16.0 fps</title></circle>
+<circle cx="502.8" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-07 18:13 ae738ca: 16.0 fps</title></circle>
+<circle cx="512.6" cy="290.7" r="3" fill="#2f81f7"><title>2026-12-07 21:50 3fd3770: 16.0 fps</title></circle>
+<circle cx="516.7" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-07 23:20 88148b7: 29.3 fps</title></circle>
+<circle cx="517.9" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-07 23:47 9c76a21: 29.3 fps</title></circle>
+<circle cx="518.2" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-07 23:54 7925dc1: 29.3 fps</title></circle>
+<circle cx="519.6" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 00:24 7f7d4d8: 29.3 fps</title></circle>
+<circle cx="521.2" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 01:00 7bc344f: 29.3 fps</title></circle>
+<circle cx="543.0" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 08:59 243e14a: 29.3 fps</title></circle>
+<circle cx="548.7" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 11:05 aa07a84: 29.3 fps</title></circle>
+<circle cx="554.3" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 13:09 b0026ad: 29.3 fps</title></circle>
+<circle cx="562.1" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 16:02 fa97f02: 29.3 fps</title></circle>
+<circle cx="563.2" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 16:25 8f6e75f: 29.3 fps</title></circle>
+<circle cx="563.6" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 16:34 7274b80: 29.3 fps</title></circle>
+<circle cx="564.8" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 17:00 adcf151: 29.3 fps</title></circle>
+<circle cx="565.3" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 17:12 07c550e: 29.3 fps</title></circle>
+<circle cx="566.1" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 17:30 e644b27: 29.3 fps</title></circle>
+<circle cx="567.3" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 17:55 c24908b: 29.3 fps</title></circle>
+<circle cx="567.9" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 18:10 3321cb2: 29.3 fps</title></circle>
+<circle cx="572.0" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 19:40 0e71325: 29.3 fps</title></circle>
+<circle cx="572.6" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 19:53 9405594: 29.3 fps</title></circle>
+<circle cx="577.9" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-08 21:50 3721a39: 29.3 fps</title></circle>
+<circle cx="623.9" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-09 14:44 4487770: 29.3 fps</title></circle>
+<circle cx="626.3" cy="233.0" r="3" fill="#2f81f7"><title>2026-12-09 15:38 1fd52b6: 29.3 fps</title></circle>
+<circle cx="626.6" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 15:44 0a7b053: 24.8 fps</title></circle>
+<circle cx="626.8" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 15:48 d12e25f: 24.8 fps</title></circle>
+<circle cx="627.7" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 16:08 c40fe41: 24.8 fps</title></circle>
+<circle cx="630.9" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 17:18 06a3946: 24.8 fps</title></circle>
+<circle cx="637.5" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 19:44 dcd3a69: 24.8 fps</title></circle>
+<circle cx="637.7" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 19:49 13c8a6b: 24.8 fps</title></circle>
+<circle cx="638.1" cy="252.5" r="3" fill="#2f81f7"><title>2026-12-09 19:57 df8554a: 24.8 fps</title></circle>
+<circle cx="640.5" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-09 20:50 04bb483: 27.1 fps</title></circle>
+<circle cx="641.5" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-09 21:11 7cadf47: 27.1 fps</title></circle>
+<circle cx="642.1" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-09 21:25 ace5cee: 27.1 fps</title></circle>
+<circle cx="651.3" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 00:48 231b3c4: 27.1 fps</title></circle>
+<circle cx="701.3" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 19:11 8d3ea33: 27.1 fps</title></circle>
+<circle cx="702.7" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 19:43 d676029: 27.1 fps</title></circle>
+<circle cx="703.8" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 20:07 8dd31b6: 27.1 fps</title></circle>
+<circle cx="704.4" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 20:19 33fc866: 27.1 fps</title></circle>
+<circle cx="709.7" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 22:17 6b01b13: 27.1 fps</title></circle>
+<circle cx="710.0" cy="242.6" r="3" fill="#2f81f7"><title>2026-12-10 22:23 72fb681: 27.1 fps</title></circle>
 <text x="726" y="250" font-size="13" font-weight="bold" fill="#2f81f7">27.1 fps</text>
 <text x="726" y="272">Last 7 days +11.1 fps</text>
 <text x="726" y="290">Last day +0 fps</text>
@@ -134,7 +136,7 @@
 <text x="50" y="490.2" text-anchor="end" fill="#8b949e">27</text>
 <line x1="56" x2="710" y1="420.0" y2="420.0" stroke="#30363d"/>
 <text x="50" y="424.0" text-anchor="end" fill="#8b949e">55</text>
-<path d="M56.0 488.5H56.5V488.5H58.9V488.5H92.4V483.8H94.8V483.8H98.9V476.7H183.3V476.7H295.4V469.6H497.0V464.9H502.8V464.9H502.9V464.9H512.8V464.9H516.9V460.2H518.1V460.2H518.4V443.6H519.8V441.3H521.4V441.3H543.2V441.3H548.9V441.3H554.5V441.3H562.3V441.3H563.4V441.3H563.8V438.9H565.0V441.3H565.5V441.3H566.3V441.3H567.5V441.3H568.2V441.3H572.2V441.3H572.8V441.3H578.1V441.3H624.1V441.3H626.6V441.3H626.8V441.3H627.0V441.3H627.9V441.3H631.1V441.3H637.7V441.3H637.9V441.3H638.3V441.3H640.7V441.3H641.7V441.3H642.3V441.3H651.5V441.3H701.5V441.3H703.0V441.3H704.1V441.3H704.7V441.3H710.0V441.3" fill="none" stroke="#d29922" stroke-width="2"/>
+<path d="M56.0 488.5H56.5V488.5H58.9V488.5H92.4V483.8H94.8V483.8H98.9V476.7H183.3V476.7H295.3V469.6H496.9V464.9H502.6V464.9H502.8V464.9H512.6V464.9H516.7V460.2H517.9V460.2H518.2V443.6H519.6V441.3H521.2V441.3H543.0V441.3H548.7V441.3H554.3V441.3H562.1V441.3H563.2V441.3H563.6V438.9H564.8V441.3H565.3V441.3H566.1V441.3H567.3V441.3H567.9V441.3H572.0V441.3H572.6V441.3H577.9V441.3H623.9V441.3H626.3V441.3H626.6V441.3H626.8V441.3H627.7V441.3H630.9V441.3H637.5V441.3H637.7V441.3H638.1V441.3H640.5V441.3H641.5V441.3H642.1V441.3H651.3V441.3H701.3V441.3H702.7V441.3H703.8V441.3H704.4V441.3H709.7V441.3H710.0V441.3" fill="none" stroke="#d29922" stroke-width="2"/>
 <circle cx="56.0" cy="488.5" r="3" fill="#d29922"><title>2026-11-30 21:59 3514f76: 26</title></circle>
 <circle cx="56.5" cy="488.5" r="3" fill="#d29922"><title>2026-11-30 22:10 09eb9aa: 26</title></circle>
 <circle cx="58.9" cy="488.5" r="3" fill="#d29922"><title>2026-11-30 23:02 ee62971: 26</title></circle>
@@ -142,48 +144,49 @@
 <circle cx="94.8" cy="483.8" r="3" fill="#d29922"><title>2026-12-01 12:14 4f8ba45: 28</title></circle>
 <circle cx="98.9" cy="476.7" r="3" fill="#d29922"><title>2026-12-01 13:45 e6ce4ac: 31</title></circle>
 <circle cx="183.3" cy="476.7" r="3" fill="#d29922"><title>2026-12-02 20:46 4fe9849: 31</title></circle>
-<circle cx="295.4" cy="469.6" r="3" fill="#d29922"><title>2026-12-04 13:57 4a1a7eb: 34</title></circle>
-<circle cx="497.0" cy="464.9" r="3" fill="#d29922"><title>2026-12-07 16:02 a484699: 36</title></circle>
-<circle cx="502.8" cy="464.9" r="3" fill="#d29922"><title>2026-12-07 18:09 5bfcea0: 36</title></circle>
-<circle cx="502.9" cy="464.9" r="3" fill="#d29922"><title>2026-12-07 18:13 ae738ca: 36</title></circle>
-<circle cx="512.8" cy="464.9" r="3" fill="#d29922"><title>2026-12-07 21:50 3fd3770: 36</title></circle>
-<circle cx="516.9" cy="460.2" r="3" fill="#d29922"><title>2026-12-07 23:20 88148b7: 38</title></circle>
-<circle cx="518.1" cy="460.2" r="3" fill="#d29922"><title>2026-12-07 23:47 9c76a21: 38</title></circle>
-<circle cx="518.4" cy="443.6" r="3" fill="#d29922"><title>2026-12-07 23:54 7925dc1: 45</title></circle>
-<circle cx="519.8" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 00:24 7f7d4d8: 46</title></circle>
-<circle cx="521.4" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 01:00 7bc344f: 46</title></circle>
-<circle cx="543.2" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 08:59 243e14a: 46</title></circle>
-<circle cx="548.9" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 11:05 aa07a84: 46</title></circle>
-<circle cx="554.5" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 13:09 b0026ad: 46</title></circle>
-<circle cx="562.3" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 16:02 fa97f02: 46</title></circle>
-<circle cx="563.4" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 16:25 8f6e75f: 46</title></circle>
-<circle cx="563.8" cy="438.9" r="3" fill="#d29922"><title>2026-12-08 16:34 7274b80: 47</title></circle>
-<circle cx="565.0" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 17:00 adcf151: 46</title></circle>
-<circle cx="565.5" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 17:12 07c550e: 46</title></circle>
-<circle cx="566.3" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 17:30 e644b27: 46</title></circle>
-<circle cx="567.5" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 17:55 c24908b: 46</title></circle>
-<circle cx="568.2" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 18:10 3321cb2: 46</title></circle>
-<circle cx="572.2" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 19:40 0e71325: 46</title></circle>
-<circle cx="572.8" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 19:53 9405594: 46</title></circle>
-<circle cx="578.1" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 21:50 3721a39: 46</title></circle>
-<circle cx="624.1" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 14:44 4487770: 46</title></circle>
-<circle cx="626.6" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 15:38 1fd52b6: 46</title></circle>
-<circle cx="626.8" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 15:44 0a7b053: 46</title></circle>
-<circle cx="627.0" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 15:48 d12e25f: 46</title></circle>
-<circle cx="627.9" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 16:08 c40fe41: 46</title></circle>
-<circle cx="631.1" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 17:18 06a3946: 46</title></circle>
-<circle cx="637.7" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 19:44 dcd3a69: 46</title></circle>
-<circle cx="637.9" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 19:49 13c8a6b: 46</title></circle>
-<circle cx="638.3" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 19:57 df8554a: 46</title></circle>
-<circle cx="640.7" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 20:50 04bb483: 46</title></circle>
-<circle cx="641.7" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 21:11 7cadf47: 46</title></circle>
-<circle cx="642.3" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 21:25 ace5cee: 46</title></circle>
-<circle cx="651.5" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 00:48 231b3c4: 46</title></circle>
-<circle cx="701.5" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 19:11 8d3ea33: 46</title></circle>
-<circle cx="703.0" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 19:43 d676029: 46</title></circle>
-<circle cx="704.1" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 20:07 8dd31b6: 46</title></circle>
-<circle cx="704.7" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 20:19 33fc866: 46</title></circle>
-<circle cx="710.0" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 22:17 6b01b13: 46</title></circle>
+<circle cx="295.3" cy="469.6" r="3" fill="#d29922"><title>2026-12-04 13:57 4a1a7eb: 34</title></circle>
+<circle cx="496.9" cy="464.9" r="3" fill="#d29922"><title>2026-12-07 16:02 a484699: 36</title></circle>
+<circle cx="502.6" cy="464.9" r="3" fill="#d29922"><title>2026-12-07 18:09 5bfcea0: 36</title></circle>
+<circle cx="502.8" cy="464.9" r="3" fill="#d29922"><title>2026-12-07 18:13 ae738ca: 36</title></circle>
+<circle cx="512.6" cy="464.9" r="3" fill="#d29922"><title>2026-12-07 21:50 3fd3770: 36</title></circle>
+<circle cx="516.7" cy="460.2" r="3" fill="#d29922"><title>2026-12-07 23:20 88148b7: 38</title></circle>
+<circle cx="517.9" cy="460.2" r="3" fill="#d29922"><title>2026-12-07 23:47 9c76a21: 38</title></circle>
+<circle cx="518.2" cy="443.6" r="3" fill="#d29922"><title>2026-12-07 23:54 7925dc1: 45</title></circle>
+<circle cx="519.6" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 00:24 7f7d4d8: 46</title></circle>
+<circle cx="521.2" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 01:00 7bc344f: 46</title></circle>
+<circle cx="543.0" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 08:59 243e14a: 46</title></circle>
+<circle cx="548.7" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 11:05 aa07a84: 46</title></circle>
+<circle cx="554.3" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 13:09 b0026ad: 46</title></circle>
+<circle cx="562.1" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 16:02 fa97f02: 46</title></circle>
+<circle cx="563.2" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 16:25 8f6e75f: 46</title></circle>
+<circle cx="563.6" cy="438.9" r="3" fill="#d29922"><title>2026-12-08 16:34 7274b80: 47</title></circle>
+<circle cx="564.8" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 17:00 adcf151: 46</title></circle>
+<circle cx="565.3" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 17:12 07c550e: 46</title></circle>
+<circle cx="566.1" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 17:30 e644b27: 46</title></circle>
+<circle cx="567.3" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 17:55 c24908b: 46</title></circle>
+<circle cx="567.9" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 18:10 3321cb2: 46</title></circle>
+<circle cx="572.0" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 19:40 0e71325: 46</title></circle>
+<circle cx="572.6" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 19:53 9405594: 46</title></circle>
+<circle cx="577.9" cy="441.3" r="3" fill="#d29922"><title>2026-12-08 21:50 3721a39: 46</title></circle>
+<circle cx="623.9" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 14:44 4487770: 46</title></circle>
+<circle cx="626.3" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 15:38 1fd52b6: 46</title></circle>
+<circle cx="626.6" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 15:44 0a7b053: 46</title></circle>
+<circle cx="626.8" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 15:48 d12e25f: 46</title></circle>
+<circle cx="627.7" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 16:08 c40fe41: 46</title></circle>
+<circle cx="630.9" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 17:18 06a3946: 46</title></circle>
+<circle cx="637.5" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 19:44 dcd3a69: 46</title></circle>
+<circle cx="637.7" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 19:49 13c8a6b: 46</title></circle>
+<circle cx="638.1" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 19:57 df8554a: 46</title></circle>
+<circle cx="640.5" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 20:50 04bb483: 46</title></circle>
+<circle cx="641.5" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 21:11 7cadf47: 46</title></circle>
+<circle cx="642.1" cy="441.3" r="3" fill="#d29922"><title>2026-12-09 21:25 ace5cee: 46</title></circle>
+<circle cx="651.3" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 00:48 231b3c4: 46</title></circle>
+<circle cx="701.3" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 19:11 8d3ea33: 46</title></circle>
+<circle cx="702.7" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 19:43 d676029: 46</title></circle>
+<circle cx="703.8" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 20:07 8dd31b6: 46</title></circle>
+<circle cx="704.4" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 20:19 33fc866: 46</title></circle>
+<circle cx="709.7" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 22:17 6b01b13: 46</title></circle>
+<circle cx="710.0" cy="441.3" r="3" fill="#d29922"><title>2026-12-10 22:23 72fb681: 46</title></circle>
 <text x="726" y="440" font-size="13" font-weight="bold" fill="#d29922">46 of 55</text>
 <text x="726" y="462">Last 7 days +15 steps</text>
 <text x="726" y="480">Last day +0 steps</text>
@@ -191,21 +194,21 @@
 <text x="61.5" y="574" text-anchor="middle" fill="#8b949e">2026-12-01</text>
 <line x1="126.8" x2="126.8" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
 <text x="126.8" y="574" text-anchor="middle" fill="#8b949e">2026-12-02</text>
-<line x1="192.1" x2="192.1" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="192.1" y="574" text-anchor="middle" fill="#8b949e">2026-12-03</text>
-<line x1="257.4" x2="257.4" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="257.4" y="574" text-anchor="middle" fill="#8b949e">2026-12-04</text>
-<line x1="322.7" x2="322.7" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="322.7" y="574" text-anchor="middle" fill="#8b949e">2026-12-05</text>
-<line x1="388.1" x2="388.1" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="388.1" y="574" text-anchor="middle" fill="#8b949e">2026-12-06</text>
-<line x1="453.4" x2="453.4" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="453.4" y="574" text-anchor="middle" fill="#8b949e">2026-12-07</text>
-<line x1="518.7" x2="518.7" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="518.7" y="574" text-anchor="middle" fill="#8b949e">2026-12-08</text>
-<line x1="584.0" x2="584.0" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="584.0" y="574" text-anchor="middle" fill="#8b949e">2026-12-09</text>
-<line x1="649.3" x2="649.3" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
-<text x="649.3" y="574" text-anchor="middle" fill="#8b949e">2026-12-10</text>
+<line x1="192.0" x2="192.0" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="192.0" y="574" text-anchor="middle" fill="#8b949e">2026-12-03</text>
+<line x1="257.3" x2="257.3" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="257.3" y="574" text-anchor="middle" fill="#8b949e">2026-12-04</text>
+<line x1="322.6" x2="322.6" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="322.6" y="574" text-anchor="middle" fill="#8b949e">2026-12-05</text>
+<line x1="387.9" x2="387.9" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="387.9" y="574" text-anchor="middle" fill="#8b949e">2026-12-06</text>
+<line x1="453.2" x2="453.2" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="453.2" y="574" text-anchor="middle" fill="#8b949e">2026-12-07</text>
+<line x1="518.5" x2="518.5" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="518.5" y="574" text-anchor="middle" fill="#8b949e">2026-12-08</text>
+<line x1="583.8" x2="583.8" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="583.8" y="574" text-anchor="middle" fill="#8b949e">2026-12-09</text>
+<line x1="649.1" x2="649.1" y1="30" y2="570" stroke="#30363d" stroke-dasharray="2 3"/>
+<text x="649.1" y="574" text-anchor="middle" fill="#8b949e">2026-12-10</text>
 </g>
 </svg>

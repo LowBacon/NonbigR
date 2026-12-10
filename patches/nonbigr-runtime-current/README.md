@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 133 commits in order (thirteen taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 141 commits in order (thirteen taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -96,6 +96,7 @@ cargo build --release -p nonbigr-runtime
 | `556f726` | **The title's render-target alias pool gets the most pages its count holds** (0xFFFF, 4 GiB less a page, from 2 GiB): at a high render size the title's placer broke at `+0x2473E88` when the targets alive at one step passed the pool. Reserved pages, committed only where touched: address space, not memory (larp `b9dc437` #4585 by gamingwithhomie). |
 | `40c32d5` | **Ray tracing shaders count rays only in diagnostics builds** (the six counting passes did a wave-wide vote and an atomic at 72 sites in every build; only diagnostics builds read them), and **every ray query skips procedural primitives** (254 queries; the runtime builds triangles only). After the idea of larp `91bd9f7` by xinsys, without its fp16 part. Not measured in game yet. |
 | `eaed204` | **Frame generation's pacer thread and the submission thread no longer use the graphics queue at once**: one lock over every ExecuteCommandLists, Signal, Wait and Present on it, against a race in NVIDIA's driver (`nvwgf2umx.dll` crashes). larp `278c845` #5673 by larping-clanker. |
+| `e8a7722` to `0215d1e` | Seven more fixes from larp, merged by hand where our code had moved: ray tracing builds in one batch that share scratch or destination memory get a barrier between them, and an update whose geometry or flags no longer match becomes a full build (gsucristo, #5464); shader cache files are synced before they are renamed into place, and a torn (empty) file is no longer moved into the shader pack (s3lverd, #4355, the pack check ours); pipelines kept by the commit guard sample the headroom when they finish (cjt42554-crypto, #4499); a relay keeps only what reached title memory (liam-mcelhaney122, #5122); the write-combined heap's locks and carded shadow copies (yaro, #5591, #5561); a twin copy's subresource range clamped (al-elessar, #5576). Not taken: #4726 (fixes a span cache we never took) and #5497 (marks the strides table static for the driver, but ours is written while lists run). |
 | `c83ab3d` to `5341553` | Eight guards from larp: cross-queue ray tracing writes ordered against reads (gsucristo, #5507); the write-combined heap's locks kept balanced, shadows retired outside the buffer lock, table fills, texture subresource bounds and copy-back footprints checked (yaro, #5466, #5470, #5556, #5557, #5681); a periodic warning when dynamic descriptor slots run out (Saurabh Bhoir, #4967); queued retirements reported on a device loss (Youness El Alami, #5469). |
 | `57f7afc`, `7b5825e`, `f3aa759` | A barrier before a copied acceleration structure is read (larp #5484 by yaro); rectangles' fourth vertex rounded to f16 ties-to-even (#5323 by Avttok); command allocators kept on the thread that reset them (#5573 by brutalizer69). |
 | `8c33f40` | **A crash at a known title address says its cause and what helps** in the console and `crashes.log` (larp `4daa5d7` #5348 by bangforyourbuck-sudo; names and launchers made ours). |
@@ -111,8 +112,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `eaed204` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
-**1303 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `0215d1e` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
+**1318 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

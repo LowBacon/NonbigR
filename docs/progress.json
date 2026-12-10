@@ -94,10 +94,10 @@
     {
       "name": "Runtime tests",
       "weight": 3,
-      "done": 1303,
-      "total": 1303,
+      "done": 1318,
+      "total": 1318,
       "kind": "measured",
-      "evidence": "cargo test --release --workspace (2026-12-10) on NonbigR's runtime eaed204 (upstream base 06c7b85, 133 commits on it, most of them other projects' work taken with their authors, named in THIRD-PARTY-NOTICES.txt): 1303 passed, 0 failed (nonbigr-gpu 564, nonbigr-hle 328, nonbigr-runtime 96, nonbigr-shader 102, nonbigr-game 65, other crates 148: formats 53, core 32, loader 26, pe 10, pipeline 18, shader sources 3, idle LDS reads 2, sources 2, SSR pre-passes 1, tiled shadows 1). Ignored by design: 57 (GPU benchmarks and machine-specific checks)."
+      "evidence": "cargo test --release --workspace (2026-12-10) on NonbigR's runtime 0215d1e (upstream base 06c7b85, 141 commits on it, most of them other projects' work taken with their authors, named in THIRD-PARTY-NOTICES.txt): 1318 passed, 0 failed (nonbigr-gpu 577, nonbigr-hle 328, nonbigr-runtime 96, nonbigr-shader 102, nonbigr-game 65, other crates 150: formats 53, core 32, loader 26, pe 10, pipeline 20, shader sources 3, idle LDS reads 2, sources 2, SSR pre-passes 1, tiled shadows 1). Ignored by design: 57 (GPU benchmarks and machine-specific checks)."
     },
     {
       "name": "Mouth animation",

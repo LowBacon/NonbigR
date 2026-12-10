@@ -57,8 +57,8 @@ STEP_NAMES = ['found', 'cause known', 'fixed and waiting for a game test', 'seen
 # is (label, n) when all n are done, else (label, done, total).
 SPLITS = {
     'Shader programs': [('vertex and pixel', 14247), ('mesh', 8765), ('compute', 2682)],
-    'Runtime tests': [('nonbigr-gpu', 564), ('nonbigr-hle', 328), ('nonbigr-runtime', 96),
-                      ('nonbigr-game', 65), ('nonbigr-shader', 102), ('other crates', 148)],
+    'Runtime tests': [('nonbigr-gpu', 577), ('nonbigr-hle', 328), ('nonbigr-runtime', 96),
+                      ('nonbigr-game', 65), ('nonbigr-shader', 102), ('other crates', 150)],
 }
 
 # The map's groups of measured areas: title, area name prefixes, what one item is.
