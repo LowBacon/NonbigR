@@ -35,7 +35,9 @@ bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
     fewer graphics API calls a draw (lixonik, #3043), cheaper per-draw table setup
     (muffincobra, #3072), the title's fence wait sleeping on the fence's address (ExzoTikStyle,
     #4477), a texture heap that refuses a texture without walking every free piece (popgirl993,
-    #3700), and the sampling profiler (fxceless's, from victory-gta6).
+    #3700), the sampling profiler (fxceless's, from victory-gta6), and the dynamic VRAM
+    governor that takes texture detail off while the card is over its memory budget (Androtim's,
+    MiniXS #500, https://github.com/Androtim/MiniXS).
     GPL-3.0-or-later, see LICENSE-GPL-3.0.txt. Source and the exact changes:
     https://github.com/LowBacon/NonbigR/tree/main/patches/nonbigr-runtime-current
     Built into it: AMD's D3D12 Memory Allocator 3.3.0 (Copyright (c) 2019 Advanced Micro Devices,

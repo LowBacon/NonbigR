@@ -3,6 +3,21 @@
 
 ## Unreleased
 
+- **Runtime `7f3c442`: texture detail drops by itself while the card's memory is over its budget**
+  (built, 1255 of 1255 tests pass, in the play folder; **not yet measured in game**). After
+  Androtim's governor in MiniXS (#500): over the system's budget for 2 s, or near it for 5 s,
+  streamed textures are asked one level coarser (two at most), and the level comes back after 15 s
+  with room. Both sessions of 2026-12-09 showed the game at about 32 fps with the card's memory under
+  95 % of its budget and 15-26 fps over it. `NONBIGR_DYNAMIC_VRAM=0` turns it off.
+- **Runtime `3f66e38`: the profiler shows what the game's threads did in each long frame**
+  (`cpu_profile = yes`; DURING LONG FRAMES in the report), to find the pauses at cutscene changes.
+- **Checked against upstream and MiniXS (2026-12-10):** 222 new larp commits since our base. Taken: the
+  governor above. Not taken, with the reason: the frame generation midpoint pacer (#5629, off on
+  Windows), the 25 ms fence-wait timeout (#5602, turns 5 rare missed wakes a session into 25 ms
+  stutters), coalesced fed-heap writes (#936, our sharded heap feed differs too far; later), whole
+  geometry in VRAM (#5499, 14 GB cards only). MiniXS's replacement shaders are the same as ours apart
+  from refactoring; its sharper look comes from its default 3840x2160 output (DLSS Quality renders
+  at 2560x1440 there, against 1707x960 at our 2560x1440 output) and no NIS sharpening.
 - **No more automatic key presses.** At the owner's request, nothing in NonbigR presses keys in the
   game any more. `tools/play-bench.ps1` starts the game and waits for the player to reach the world
   before it measures. The tools that pressed Enter and walked a route by themselves

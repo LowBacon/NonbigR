@@ -1,106 +1,108 @@
-ce47136 Frame pacing: LARP_EVEN_PACING=1, a frame begins at least one interval after the last, never sooner to catch up
-ac5e69a Performance panel: PC, card and session rows, ray tracing, upscaler, frame generation (from MrEikka/jaxe)
-ba15c86 NonbigR: larp renamed (tools/larp_to_nonbigr.py)
-360c083 NonbigR: keys, folders, credits (the hand-made part of the rename)
-3ea1342 F1 menu: 13 more settings (smoothness, memory, HDR, mouse camera)
-a877142 pipelines: NONBIGR_PIPELINE_HOLD=0 lets the title past its menu while listed pipelines are made
-e0667c5 pipelines: a pace line each minute while pipelines wait (finished, per second, translator vs driver thread-seconds)
-d263f0a NonbigR's own look and hold 30
-fbc9487 Upscaler mode: hold 30 taken out of the menu
-97e8c71 NonbigR: the start line in the log names NonbigR and where it is built from
-f1094dc Italian: NonbigR's 44 new keys in English until translated, title NONBIGR
-270fad2 Pipelines: draw later instead of holding the frame (NONBIGR_PIPELINE_WAIT_MS=late)
-92e735c Warm manifest: NonbigR's play and menu switches are runtime-only
-19b8649 F1 > Upscaling > DLSS model: K (NonbigR's default), M or L; pipeline wait 'late' reaches the runtime
-b6144ea Resolution left at default fits the monitor instead of the title's 3840x2160
-af1b57c docs: NONBIGR_RESOLUTION_FIT
-ec1f632 Benchmark frame-time figures; the convolution reverb on AVX2
-3d22e6a Heap pass: find the bound ranges a change meets by start order
-f37bcd9 Audio: no false "no audio output" warning as the title ends
-5f48898 test(gpu/readbacks): wait for an uncontested Equal in the seqlock concurrency test (#3565)
-bf69300 fix(shader): round a reciprocal that feeds a rounding correctly so SSR reflections stop resolving in 4x4 squares (#3251)
-5713b22 perf(gpu): a lighter heap feed: shards and bytes taken outside the lock
-353e467 test(gpu): cross-shard heap-feed copies reach the card in SEQ order
-1c57a38 perf(gpu/submit): coalesce consecutive Held::Run batches and remove hot-path allocations/locks
-1259fe0 perf(gpu/draw): deduplicate host vertex/index buffer views in State::input_buffers
-01a53ca perf(fsr): keep dispatch slots on the stack
-81c6b55 perf(hle): run the title's audio decode and DSP work off its own threads
-b95c4c0 fix(gpu): reserve the local placement budget atomically (pull request 727)
-ee0f956 sparse: the graphics queue goes behind the copies sent so far before it maps or unmaps tiles of the pieces' buffers (issue 698)
-c0d8e33 byteviews: a buffer view whose byte range does not fit 64 bits is made null
-87c5986 pipelines: the warm manifest survives a build that does not change descriptions
-4ab3e07 mods: Kerosene's hotkeys are moved off NonbigR's keys before it loads
-d3f7708 gameinput: the log says once whether the title reads the keyboard itself
-c33218b perf(gpu/descriptor): lock-free buffer_slot_freed fast-path and fix sampler fill_null
-b70fb56 Input: F7 no longer switches first person
-124b5ee Locales: the first-person text no longer names F7
-0b5769d test(gameinput): F7 sends nothing of NonbigR's menu
-514b4f5 perf(gpu/staging): back staging upload arenas with GPU_UPLOAD ReBAR memory when available
-23d8151 perf(pipeline): cap active background compiler workers to 2 once world load finishes
-8440091 fix(pipeline): retire sleeping excess workers under QUEUE lock on PHASES_DONE and add condvar tests
-27a568b fix(pipeline): publish HOLD release under QUEUE lock with notify_all to prevent lost wakeups
-38a86a9 fix(pipeline): cap in-play workers independently of explicit startup override (launchers set PRELOAD_THREADS=high)
-b1e8044 perf(gpu): defer loaded-texture detile off the title's placing thread
-36365ce fix(gpu): land failed detiles, guard a job's publication, scale the snapshot budget
-3eaed9e fix(gpu): bind the snapshot budget to measured memory, all the way to zero
-0a190e6 fix(gpu): a no-upload detile is told sent at its landing, leaving no reader gap
-00984ce fix(gpu): pin deferred detile jobs to their record's Arc<Land> identity
-6743508 perf(gpu): list calls written down and translated by threads of ours (opt-in)
-c2f59a3 feat(gpu): NONBIGR_DEFER_LISTS=auto tries both ways and keeps the faster
-0192114 test(gpu): every list method is written down or kept on purpose
-0593687 refactor(gpu): the translating thread count is fixed, no NONBIGR_DEFER_THREADS
-d35cf50 docs: NONBIGR_DEFER_LISTS (0, 1, auto) and the plan for its default
-1683c3a perf(gpu): a lock per persistent global table while the title rewrites it
-8f5742a perf(gpu): 10 translating threads on CPUs with up to 12 logical ones
-66b420f fix(gpu): a deferred list's AllocateUpload never hands out null
-b2dcdd9 fix(gpu/draw): build a table's list whole when the list before is short of records
-cd56783 fix(gpu/draw): build a table's list whole when the list before has words or places of another size
-5f3fabf fix(gpu/pipeline): pass over stale NVIDIA static-sampler blobs with a generation tag (#2206)
-71e62a1 fix(shader): stair-stepped tiled shadow edges on 32-lane NVIDIA (ten shaders as lane pairs) (#2586)
-0cd3097 perf(dstorage): read archives about 4x faster by giving each worker a file handle of its own (#3951)
-7c09c63 perf(gpu): sweep descriptor stage tables incrementally outside submit lock (#3986)
-27babef fix(shader): fix black and flickering objects on NVIDIA (stale user data in mesh-shader pipelines, #433) (#2811)
-b61178e perf(gpu): stop pipeline workers compiling the same new shader twice (#4434)
-5b74c5b fix(shader): run the SSR ray pre-passes wave-wide so paint and glass reflections stop showing 4x4 squares (#2935)
-20ede36 test(shader): move the SSR pre-pass rule test out of by_hash.rs into tests/
-826b283 fix(gpu/heaps): eliminate 128 MiB upload heap thrashing and serialize slow-path CreateHeap
-9f0e1c3 perf(shader-cache): keep test-only code and the package version out of the translator's key
-85387c8 fix(gpu): bound rectangles() vertex range in u64
-9250d45 fix(gpu): give Streamline frame generation the title's camera again (#3838)
-b5480ef fix(gpu): validate typed buffer formats against host D3D12 support (#4179)
-0e9ca73 fix(shader/rayquery): clamp negative TMin before ordering check and TraceRayInline (#3586)
-2e50d1a perf(shader/opt): add CFG simplification pass (branch pruning, coalescing, trampoline threading) (#3758)
-73b4bd4 fix(gpu): bring two frame generation fixes from v1.3.0 to main (Streamline bumper flicker #3838, missing-runtime message #4191) (#4420)
-334efc3 fix(gpu): give DLSS frame generation up when NGX refuses the feature at any size (#3280) (#4418)
-000b8d8 fix(gpu): warn once when a stream budget set at launch starves streaming (#4320) (#4414)
-b093751 perf(shader/opt): retype bitcast-only float phis and fold float bitcast selects (#3883)
-dbc4399 fix(hle/xgameui): guard null GWLP_USERDATA and negative text length in dialog (#3307)
-217cc10 fix(hle/dstorage): drain store queue and disable writes on failed open (#3292)
-904fd77 perf(gpu): inline 4-byte TableSlab bump allocator in draw::State
-d33b5d3 perf(gpu): deduplicate and batch read-only texture SHADER_READ transitions per list
-04ed925 perf(gpu): cache draw::State pipeline and use RwLock<FastSet> in rt walks
-f1fb97e Synchronize tiled cascade shadow flags
-246eb56 fix(shaders): count the local-shadow denoise records on the ballot taken before the branch
-ef31d4e fix(shader): guard idle LDS reads in water culling
-760e444 fix(shader): guard plane-shot idle LDS reads
-12a43e5 test(shader): check idle LDS entries from an integration test
-8df28ca fix(shader): apply the least level of cube samples with explicit gradients
-115b745 fix(settings): the LOD scale hold follows object_detail_distance, its option's key since #2309
-e1dd10e fix(gpu): bracket copy_into_block with COPY_SOURCE barrier for texture readback items
-9ec9f94 fix(gpu): resolve exact subresource layout in copy_into_block for multi-subresource textures
-805dcc5 test(gpu): add D3D12 Debug Layer validation test for copy_into_block enhanced barriers
-c15cdea fix(gpu): emit Wait::CopyAfter on no-bracket copy_into_block path and test subsequent write ordering
-b73ed80 test(gpu): drop ignored hardware-only D3D12 debug layer test, keep unit tests
-c64912d fix(gpu): fail closed on out-of-range subresource in copy_into_block
-f2b85d5 Shader signatures as the validator writes them: 81 more programs pass
-8a37b7e rpcrt4.dll: UuidCreate for the title's crash reporter
-86baff1 XApuConnect: a processing kind outside XApuProcessType is an invalid argument
-0762adb registry_dump example: the HLE registry and host allow-list as lines
-b6ededf Mesh link: oversized mesh programs made for their pixel program
-3be1c81 Ray tracing: no ray with a negative start or no direction, no read past an empty vertex buffer
-1ca6ebe Draws: no redundant COM calls or clones in ExecuteIndirect and bind
-b64c915 Draws: skip unused root slots at a list's end, and two per-bind lookups
-b7db769 Texture heaps: refuse a texture without walking every free piece
-d6f190a Fences: the title's fence wait sleeps on the fence's address
-64b4cec Profiler: a sampling profiler of the runtime's threads (NONBIGR_PROFILE)
-0622818 Logging: frames shown with frame generation, the card's waits, memory by pool
+ce47136f Frame pacing: LARP_EVEN_PACING=1, a frame begins at least one interval after the last, never sooner to catch up
+ac5e69af Performance panel: PC, card and session rows, ray tracing, upscaler, frame generation (from MrEikka/jaxe)
+ba15c86c NonbigR: larp renamed (tools/larp_to_nonbigr.py)
+360c083f NonbigR: keys, folders, credits (the hand-made part of the rename)
+3ea13427 F1 menu: 13 more settings (smoothness, memory, HDR, mouse camera)
+a877142b pipelines: NONBIGR_PIPELINE_HOLD=0 lets the title past its menu while listed pipelines are made
+e0667c56 pipelines: a pace line each minute while pipelines wait (finished, per second, translator vs driver thread-seconds)
+d263f0ad NonbigR's own look and hold 30
+fbc94870 Upscaler mode: hold 30 taken out of the menu
+97e8c71f NonbigR: the start line in the log names NonbigR and where it is built from
+f1094dc1 Italian: NonbigR's 44 new keys in English until translated, title NONBIGR
+270fad2e Pipelines: draw later instead of holding the frame (NONBIGR_PIPELINE_WAIT_MS=late)
+92e735cd Warm manifest: NonbigR's play and menu switches are runtime-only
+19b8649c F1 > Upscaling > DLSS model: K (NonbigR's default), M or L; pipeline wait 'late' reaches the runtime
+b6144eab Resolution left at default fits the monitor instead of the title's 3840x2160
+af1b57c3 docs: NONBIGR_RESOLUTION_FIT
+ec1f6327 Benchmark frame-time figures; the convolution reverb on AVX2
+3d22e6a9 Heap pass: find the bound ranges a change meets by start order
+f37bcd95 Audio: no false "no audio output" warning as the title ends
+5f48898e test(gpu/readbacks): wait for an uncontested Equal in the seqlock concurrency test (#3565)
+bf69300f fix(shader): round a reciprocal that feeds a rounding correctly so SSR reflections stop resolving in 4x4 squares (#3251)
+5713b224 perf(gpu): a lighter heap feed: shards and bytes taken outside the lock
+353e467a test(gpu): cross-shard heap-feed copies reach the card in SEQ order
+1c57a380 perf(gpu/submit): coalesce consecutive Held::Run batches and remove hot-path allocations/locks
+1259fe01 perf(gpu/draw): deduplicate host vertex/index buffer views in State::input_buffers
+01a53ca8 perf(fsr): keep dispatch slots on the stack
+81c6b55a perf(hle): run the title's audio decode and DSP work off its own threads
+b95c4c02 fix(gpu): reserve the local placement budget atomically (pull request 727)
+ee0f956c sparse: the graphics queue goes behind the copies sent so far before it maps or unmaps tiles of the pieces' buffers (issue 698)
+c0d8e33a byteviews: a buffer view whose byte range does not fit 64 bits is made null
+87c59865 pipelines: the warm manifest survives a build that does not change descriptions
+4ab3e077 mods: Kerosene's hotkeys are moved off NonbigR's keys before it loads
+d3f7708b gameinput: the log says once whether the title reads the keyboard itself
+c33218be perf(gpu/descriptor): lock-free buffer_slot_freed fast-path and fix sampler fill_null
+b70fb56b Input: F7 no longer switches first person
+124b5ee5 Locales: the first-person text no longer names F7
+0b5769d9 test(gameinput): F7 sends nothing of NonbigR's menu
+514b4f5c perf(gpu/staging): back staging upload arenas with GPU_UPLOAD ReBAR memory when available
+23d81518 perf(pipeline): cap active background compiler workers to 2 once world load finishes
+84400914 fix(pipeline): retire sleeping excess workers under QUEUE lock on PHASES_DONE and add condvar tests
+27a568ba fix(pipeline): publish HOLD release under QUEUE lock with notify_all to prevent lost wakeups
+38a86a97 fix(pipeline): cap in-play workers independently of explicit startup override (launchers set PRELOAD_THREADS=high)
+b1e8044b perf(gpu): defer loaded-texture detile off the title's placing thread
+36365cea fix(gpu): land failed detiles, guard a job's publication, scale the snapshot budget
+3eaed9e2 fix(gpu): bind the snapshot budget to measured memory, all the way to zero
+0a190e69 fix(gpu): a no-upload detile is told sent at its landing, leaving no reader gap
+00984ce8 fix(gpu): pin deferred detile jobs to their record's Arc<Land> identity
+6743508e perf(gpu): list calls written down and translated by threads of ours (opt-in)
+c2f59a3f feat(gpu): NONBIGR_DEFER_LISTS=auto tries both ways and keeps the faster
+01921145 test(gpu): every list method is written down or kept on purpose
+05936871 refactor(gpu): the translating thread count is fixed, no NONBIGR_DEFER_THREADS
+d35cf505 docs: NONBIGR_DEFER_LISTS (0, 1, auto) and the plan for its default
+1683c3a4 perf(gpu): a lock per persistent global table while the title rewrites it
+8f5742ae perf(gpu): 10 translating threads on CPUs with up to 12 logical ones
+66b420f2 fix(gpu): a deferred list's AllocateUpload never hands out null
+b2dcdd97 fix(gpu/draw): build a table's list whole when the list before is short of records
+cd56783c fix(gpu/draw): build a table's list whole when the list before has words or places of another size
+5f3fabfa fix(gpu/pipeline): pass over stale NVIDIA static-sampler blobs with a generation tag (#2206)
+71e62a12 fix(shader): stair-stepped tiled shadow edges on 32-lane NVIDIA (ten shaders as lane pairs) (#2586)
+0cd3097c perf(dstorage): read archives about 4x faster by giving each worker a file handle of its own (#3951)
+7c09c635 perf(gpu): sweep descriptor stage tables incrementally outside submit lock (#3986)
+27babef3 fix(shader): fix black and flickering objects on NVIDIA (stale user data in mesh-shader pipelines, #433) (#2811)
+b61178ed perf(gpu): stop pipeline workers compiling the same new shader twice (#4434)
+5b74c5b0 fix(shader): run the SSR ray pre-passes wave-wide so paint and glass reflections stop showing 4x4 squares (#2935)
+20ede367 test(shader): move the SSR pre-pass rule test out of by_hash.rs into tests/
+826b283d fix(gpu/heaps): eliminate 128 MiB upload heap thrashing and serialize slow-path CreateHeap
+9f0e1c31 perf(shader-cache): keep test-only code and the package version out of the translator's key
+85387c8c fix(gpu): bound rectangles() vertex range in u64
+9250d454 fix(gpu): give Streamline frame generation the title's camera again (#3838)
+b5480ef7 fix(gpu): validate typed buffer formats against host D3D12 support (#4179)
+0e9ca73a fix(shader/rayquery): clamp negative TMin before ordering check and TraceRayInline (#3586)
+2e50d1a5 perf(shader/opt): add CFG simplification pass (branch pruning, coalescing, trampoline threading) (#3758)
+73b4bd45 fix(gpu): bring two frame generation fixes from v1.3.0 to main (Streamline bumper flicker #3838, missing-runtime message #4191) (#4420)
+334efc30 fix(gpu): give DLSS frame generation up when NGX refuses the feature at any size (#3280) (#4418)
+000b8d8c fix(gpu): warn once when a stream budget set at launch starves streaming (#4320) (#4414)
+b093751a perf(shader/opt): retype bitcast-only float phis and fold float bitcast selects (#3883)
+dbc43991 fix(hle/xgameui): guard null GWLP_USERDATA and negative text length in dialog (#3307)
+217cc108 fix(hle/dstorage): drain store queue and disable writes on failed open (#3292)
+904fd77d perf(gpu): inline 4-byte TableSlab bump allocator in draw::State
+d33b5d33 perf(gpu): deduplicate and batch read-only texture SHADER_READ transitions per list
+04ed925c perf(gpu): cache draw::State pipeline and use RwLock<FastSet> in rt walks
+f1fb97e1 Synchronize tiled cascade shadow flags
+246eb56d fix(shaders): count the local-shadow denoise records on the ballot taken before the branch
+ef31d4e2 fix(shader): guard idle LDS reads in water culling
+760e444a fix(shader): guard plane-shot idle LDS reads
+12a43e51 test(shader): check idle LDS entries from an integration test
+8df28ca5 fix(shader): apply the least level of cube samples with explicit gradients
+115b7455 fix(settings): the LOD scale hold follows object_detail_distance, its option's key since #2309
+e1dd10e1 fix(gpu): bracket copy_into_block with COPY_SOURCE barrier for texture readback items
+9ec9f941 fix(gpu): resolve exact subresource layout in copy_into_block for multi-subresource textures
+805dcc55 test(gpu): add D3D12 Debug Layer validation test for copy_into_block enhanced barriers
+c15cdea1 fix(gpu): emit Wait::CopyAfter on no-bracket copy_into_block path and test subsequent write ordering
+b73ed801 test(gpu): drop ignored hardware-only D3D12 debug layer test, keep unit tests
+c64912d6 fix(gpu): fail closed on out-of-range subresource in copy_into_block
+f2b85d5c Shader signatures as the validator writes them: 81 more programs pass
+8a37b7ec rpcrt4.dll: UuidCreate for the title's crash reporter
+86baff19 XApuConnect: a processing kind outside XApuProcessType is an invalid argument
+0762adb7 registry_dump example: the HLE registry and host allow-list as lines
+b6ededff Mesh link: oversized mesh programs made for their pixel program
+3be1c81f Ray tracing: no ray with a negative start or no direction, no read past an empty vertex buffer
+1ca6ebe9 Draws: no redundant COM calls or clones in ExecuteIndirect and bind
+b64c915b Draws: skip unused root slots at a list's end, and two per-bind lookups
+b7db769d Texture heaps: refuse a texture without walking every free piece
+d6f190ae Fences: the title's fence wait sleeps on the fence's address
+64b4cec2 Profiler: a sampling profiler of the runtime's threads (NONBIGR_PROFILE)
+06228180 Logging: frames shown with frame generation, the card's waits, memory by pool
+3f66e389 Profiler: where the threads were during long frames (NONBIGR_PROFILE_LONG_MS)
+7f3c4420 Card memory: streamed textures take a level off while the card is over its budget (NONBIGR_DYNAMIC_VRAM)

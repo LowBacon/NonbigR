@@ -57,6 +57,40 @@ texture heap, done twice when the card is over its memory target. The next compa
 `stream_budget = default` against a lower budget (5000 MB, about 1.2 GB under the game's 6,236) on
 the same save, both for longer than an hour.
 
+### The first 15 minutes on `0622818` (2026-12-09, 22:49-23:04 UTC, a new game)
+
+The owner played a new game from the start (saves moved aside) at the same settings, with
+`card_times = yes`, until they closed the window. Their words: the cutscenes work and load in time,
+the frame rate is good but sits at 28-30 rather than a steady 30, and it drops when a cutscene changes.
+
+| | World minutes 0-10 | Minutes 10-14 |
+|---|---:|---:|
+| The game's own fps (median of 5-s windows, world) | 29.05 | 18.9 |
+| The same at 2,000-6,000 draws a frame | 30.9 | 21.8 |
+| Card busy (median) | 98 % | 90 % |
+| Card memory at most; the system's budget at its lowest | 11,110; 10,617 MB | 11,354; 10,852 MB |
+
+- **Over the budget the game slows down hard.** The runtime's card memory grew by about 1.4 GB in the
+  last minutes (geometry pieces +540 MB, streamed textures +433 MB, ray tracing +214 MB) and passed
+  the budget 18 times from 23:00 on. By how full the card's memory was in each 5-s window at
+  2,000-6,000 draws: under 95 % of the budget 32.1 fps (49 windows), 95-99 % 28.9 fps (36), over the
+  budget 15.2 fps (7). Last night's three hours: 31.9, 26.5 and 26.4 fps. The scenes differ between
+  the bands, so this is not proof, but both nights point the same way.
+- **The card is the limit in ordinary play.** It is busy 97-98 % of the time; it works 29.5 ms of a
+  world frame. Of that, frame generation is 2.2 ms, DLSS upscaling 1.0, the gaps between lists 4.3
+  (2.6 of them the card waiting for the game's next submission), and `card_times`' own timestamp
+  reads 0.8 ms (off when `card_times = no`).
+- **The drops at cutscene changes are the game itself pausing.** In each of the 21 windows of the
+  first 9 minutes with a frame over 120 ms, the card stood idle because the game had sent nothing
+  (one 447 ms gap at 22:58:17). The game's calls into the runtime were short in those windows, and
+  hardly any pipeline was made during play (3-15 a minute). What the game's threads did in those
+  pauses is what the profiler's DURING LONG FRAMES view (runtime `3f66e38`) answers, with
+  `cpu_profile = yes`.
+- **What followed the same day:** runtime `7f3c442` takes a level of texture detail off while the
+  card stays over its budget (after MiniXS #500), and gives it back with room. MiniXS's own formula
+  for the stream budget gives this card about 4,980 MB at 1440p with ray tracing, near the 5,000 MB
+  proposed above.
+
 ## 2026-12-08: where a heavy scene's time goes (story save, runtime `b6144ea`)
 
 The owner's own play on the story save, 56 minutes, RT at its lowest, DLSS balanced (1488x832 to

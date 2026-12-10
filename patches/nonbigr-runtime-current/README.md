@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 106 commits in order (thirteen taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 108 commits in order (thirteen taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -85,6 +85,8 @@ cargo build --release -p nonbigr-runtime
 | `d6f190a` | Upstream larp #4477 (ExzoTikStyle): **the title's fence wait sleeps on the fence's address**. The title's busy-wait for a fence value spins 64 times, then waits on the fence's address (1 ms timeout), woken when the layer sets a fence. Falls back to the title's own wait for every case it does not cover; skipped on other builds. `NONBIGR_OPT_FENCE_WAIT=0` turns it off. |
 | `64b4cec` | From fxceless's victory-gta6 (`crates/victory-gpu/src/profile.rs`): **a sampling profiler of the runtime's threads**. `NONBIGR_PROFILE=1` (the play folder's `cpu_profile = yes`) samples the submitting thread, the list translators, the layer's workers, `title-main` and the busiest other threads 1,000 times a second and writes where they spend their time every 30 s and at exit, with a `.folded` file for a flame graph. Off, it costs a load at a submit, a translated list and a present. |
 | `0622818` | **Release log lines for measuring**: the frames frame generation shows a second next to the title's own; the card's clock (how long nothing was queued and each queue waited for the other) at info when `NONBIGR_CARD_TIMES` is set; the layer's card memory by pool every 5 minutes and when the card passes its budget. |
+| `3f66e38` | **The profiler says where the threads were during long frames**: a frame with no present for over 100 ms (`NONBIGR_PROFILE_LONG_MS`) is a stutter; the samples past its first 100 ms are counted apart and each kind of thread's report has DURING LONG FRAMES (functions, heaviest stacks). For the pauses at cutscene changes. |
+| `7f3c442` | After Androtim's dynamic VRAM governor (MiniXS #500, `1beb5a4`): **streamed textures take a level off while the card is over its memory budget**. Over the system's budget for 2 s, or over the layer's target for 5 s, every streamed texture is asked a level coarser through the texture-detail band hook (two at most); a level comes back after 15 s well under the budget. `NONBIGR_DYNAMIC_VRAM=0` turns it off. On the test PC the game made about 32 fps under 95 % of the budget and 15 over it. |
 
 ## Tried and not taken
 
@@ -96,8 +98,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `0622818` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
-**1249 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `7f3c442` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
+**1255 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

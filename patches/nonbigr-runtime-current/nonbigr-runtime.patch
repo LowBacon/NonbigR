@@ -1,5 +1,5 @@
 diff --git a/.cargo/config.toml b/.cargo/config.toml
-index a285b02..8fa5330 100644
+index a285b02a..8fa5330c 100644
 --- a/.cargo/config.toml
 +++ b/.cargo/config.toml
 @@ -1,5 +1,5 @@
@@ -10,7 +10,7 @@ index a285b02..8fa5330 100644
  # symbols through DbgHelp and changes `_NT_SYMBOL_PATH`.
  TRACY_CLIENT_SYS_CXXFLAGS = "-DTRACY_NO_CALLSTACK"
 diff --git a/.gitattributes b/.gitattributes
-index 3ecf779..2815f3e 100644
+index 3ecf7793..2815f3e3 100644
 --- a/.gitattributes
 +++ b/.gitattributes
 @@ -1,4 +1,4 @@
@@ -21,7 +21,7 @@ index 3ecf779..2815f3e 100644
 +crates/nonbigr-shader/src/**/*.rs text eol=lf
 +crates/nonbigr-gpu/src/shader_cache.rs text eol=lf
 diff --git a/.github/CODEOWNERS b/.github/CODEOWNERS
-index b46f92f..14e3987 100644
+index b46f92f3..14e3987f 100644
 --- a/.github/CODEOWNERS
 +++ b/.github/CODEOWNERS
 @@ -1,6 +1,6 @@
@@ -47,7 +47,7 @@ index b46f92f..14e3987 100644
 +/crates/nonbigr-shader/ @gamingwithhomie @nonbigrcity/shader-reviewers @vanya890 @owsware @aptenstudio @SteamEngineAmur
 +/shaders/ @gamingwithhomie @nonbigrcity/shader-reviewers @vanya890 @owsware @aptenstudio
 diff --git a/.github/ISSUE_TEMPLATE/bug_report.yml b/.github/ISSUE_TEMPLATE/bug_report.yml
-index ce8b5df..c50f494 100644
+index ce8b5dfd..c50f4943 100644
 --- a/.github/ISSUE_TEMPLATE/bug_report.yml
 +++ b/.github/ISSUE_TEMPLATE/bug_report.yml
 @@ -25,8 +25,8 @@ body:
@@ -85,7 +85,7 @@ index ce8b5df..c50f494 100644
      validations:
        required: true
 diff --git a/.github/PULL_REQUEST_TEMPLATE.md b/.github/PULL_REQUEST_TEMPLATE.md
-index c1841d4..476f1c3 100644
+index c1841d45..476f1c3d 100644
 --- a/.github/PULL_REQUEST_TEMPLATE.md
 +++ b/.github/PULL_REQUEST_TEMPLATE.md
 @@ -6,7 +6,7 @@
@@ -131,7 +131,7 @@ index c1841d4..476f1c3 100644
 -- [ ] Preserves native Windows PSO blob scoping in `crates/larp-gpu/src/pipeline/blobs.rs` (PR #376)
 +- [ ] Preserves native Windows PSO blob scoping in `crates/nonbigr-gpu/src/pipeline/blobs.rs` (PR #376)
 diff --git a/.github/tests/pr-guardrails-cache.test.cjs b/.github/tests/pr-guardrails-cache.test.cjs
-index 908cebe..22f69e2 100644
+index 908cebe6..22f69e27 100644
 --- a/.github/tests/pr-guardrails-cache.test.cjs
 +++ b/.github/tests/pr-guardrails-cache.test.cjs
 @@ -33,11 +33,11 @@ async function classify(files, changedFiles = files.length) {
@@ -167,7 +167,7 @@ index 908cebe..22f69e2 100644
    ];
    const { summary } = await classify(changes.slice(0, 1), changes.length);
 diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-index 40c5279..e982f98 100644
+index 40c52792..e982f98a 100644
 --- a/.github/workflows/ci.yml
 +++ b/.github/workflows/ci.yml
 @@ -156,7 +156,7 @@ jobs:
@@ -202,7 +202,7 @@ index 40c5279..e982f98 100644
            retention-days: 7
            if-no-files-found: error
 diff --git a/.github/workflows/issue-triage.yml b/.github/workflows/issue-triage.yml
-index fa0dd3e..f386460 100644
+index fa0dd3e6..f386460c 100644
 --- a/.github/workflows/issue-triage.yml
 +++ b/.github/workflows/issue-triage.yml
 @@ -45,7 +45,7 @@ jobs:
@@ -226,7 +226,7 @@ index fa0dd3e..f386460 100644
                });
              }
 diff --git a/.github/workflows/pr-guardrails.yml b/.github/workflows/pr-guardrails.yml
-index abe5d8c..9cad0d2 100644
+index abe5d8c4..9cad0d22 100644
 --- a/.github/workflows/pr-guardrails.yml
 +++ b/.github/workflows/pr-guardrails.yml
 @@ -50,8 +50,8 @@ jobs:
@@ -280,7 +280,7 @@ index abe5d8c..9cad0d2 100644
              const comments = await github.paginate(github.rest.issues.listComments, {
                owner,
 diff --git a/.github/workflows/radicle-mirror.yml b/.github/workflows/radicle-mirror.yml
-index d08270c..f4fe998 100644
+index d08270c6..f4fe998b 100644
 --- a/.github/workflows/radicle-mirror.yml
 +++ b/.github/workflows/radicle-mirror.yml
 @@ -86,12 +86,12 @@ jobs:
@@ -308,7 +308,7 @@ index d08270c..f4fe998 100644
  
            git remote remove github 2>/dev/null || true
 diff --git a/.github/workflows/stale-needs-logs.yml b/.github/workflows/stale-needs-logs.yml
-index 2f5a987..6219c62 100644
+index 2f5a9878..6219c620 100644
 --- a/.github/workflows/stale-needs-logs.yml
 +++ b/.github/workflows/stale-needs-logs.yml
 @@ -22,11 +22,11 @@ jobs:
@@ -330,7 +330,7 @@ diff --git a/.larp-root b/.nonbigr-root
 similarity index 71%
 rename from .larp-root
 rename to .nonbigr-root
-index d701ad4..3b9ae7e 100644
+index d701ad4e..3b9ae7ea 100644
 --- a/.larp-root
 +++ b/.nonbigr-root
 @@ -1,4 +1,4 @@
@@ -340,7 +340,7 @@ index d701ad4..3b9ae7e 100644
  Tools refuse to write game-derived output (caches, converted assets, prepared
  images, logs containing game data) anywhere below a directory that contains
 diff --git a/AGENTS.md b/AGENTS.md
-index 08c1936..e705dae 100644
+index 08c19360..e705daef 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
 @@ -3,21 +3,21 @@
@@ -387,7 +387,7 @@ index 08c1936..e705dae 100644
  - **Honest verification:** Only check build/test/hardware boxes you actually ran.
  
 diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
-index 78503b6..8ed7bec 100644
+index 78503b6b..8ed7bece 100644
 --- a/CONTRIBUTING.md
 +++ b/CONTRIBUTING.md
 @@ -1,16 +1,16 @@
@@ -412,7 +412,7 @@ index 78503b6..8ed7bec 100644
     Clearly state whether a change was tested in-game (and on which GPU/driver/OS) or unit-tested only.
  5. **Respect `blobs.rs` scoping (PR #376).** Native Windows PSO blobs must stay scoped by adapter, driver version, and PIX mode (`legacy_windows_blobs_are_ignored_and_incomplete_identity_reuses_only_memory` must pass).
 diff --git a/Cargo.lock b/Cargo.lock
-index 26544f3..98b12d2 100644
+index 26544f3f..98b12d2a 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -206,21 +206,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -593,7 +593,7 @@ index 26544f3..98b12d2 100644
  dependencies = [
   "tracy-client",
 diff --git a/Cargo.toml b/Cargo.toml
-index f8f41c6..cb63502 100644
+index f8f41c63..cb635026 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -11,16 +11,16 @@ publish = false
@@ -656,7 +656,7 @@ index f8f41c6..cb63502 100644
  [profile.tracy]
  inherits = "release"
 diff --git a/README.md b/README.md
-index 6451449..ef173b2 100644
+index 64514492..ef173b2d 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,12 +1,37 @@
@@ -900,7 +900,7 @@ diff --git a/apps/larp/Cargo.toml b/apps/nonbigr-runtime/Cargo.toml
 similarity index 58%
 rename from apps/larp/Cargo.toml
 rename to apps/nonbigr-runtime/Cargo.toml
-index 14b5157..5f97db8 100644
+index 14b5157b..5f97db8e 100644
 --- a/apps/larp/Cargo.toml
 +++ b/apps/nonbigr-runtime/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -974,7 +974,7 @@ diff --git a/apps/larp/build.rs b/apps/nonbigr-runtime/build.rs
 similarity index 97%
 rename from apps/larp/build.rs
 rename to apps/nonbigr-runtime/build.rs
-index 037e90d..2dfd84f 100644
+index 037e90d5..2dfd84fb 100644
 --- a/apps/larp/build.rs
 +++ b/apps/nonbigr-runtime/build.rs
 @@ -42,7 +42,7 @@ fn main() {
@@ -1021,7 +1021,7 @@ diff --git a/apps/larp/src/advisor.rs b/apps/nonbigr-runtime/src/advisor.rs
 similarity index 93%
 rename from apps/larp/src/advisor.rs
 rename to apps/nonbigr-runtime/src/advisor.rs
-index 142b3be..93cf5f4 100644
+index 142b3be5..93cf5f4b 100644
 --- a/apps/larp/src/advisor.rs
 +++ b/apps/nonbigr-runtime/src/advisor.rs
 @@ -1,29 +1,29 @@
@@ -1064,7 +1064,7 @@ diff --git a/apps/larp/src/agility.rs b/apps/nonbigr-runtime/src/agility.rs
 similarity index 96%
 rename from apps/larp/src/agility.rs
 rename to apps/nonbigr-runtime/src/agility.rs
-index ded76ec..32f49e2 100644
+index ded76ecd..32f49e2f 100644
 --- a/apps/larp/src/agility.rs
 +++ b/apps/nonbigr-runtime/src/agility.rs
 @@ -5,13 +5,13 @@
@@ -1112,7 +1112,7 @@ diff --git a/apps/larp/src/census.rs b/apps/nonbigr-runtime/src/census.rs
 similarity index 97%
 rename from apps/larp/src/census.rs
 rename to apps/nonbigr-runtime/src/census.rs
-index 610be3a..b17d76c 100644
+index 610be3ae..b17d76c6 100644
 --- a/apps/larp/src/census.rs
 +++ b/apps/nonbigr-runtime/src/census.rs
 @@ -5,9 +5,9 @@ use std::io::Read;
@@ -1132,7 +1132,7 @@ diff --git a/apps/larp/src/copyback.rs b/apps/nonbigr-runtime/src/copyback.rs
 similarity index 96%
 rename from apps/larp/src/copyback.rs
 rename to apps/nonbigr-runtime/src/copyback.rs
-index 06e12ac..3c45979 100644
+index 06e12ac0..3c45979c 100644
 --- a/apps/larp/src/copyback.rs
 +++ b/apps/nonbigr-runtime/src/copyback.rs
 @@ -1,7 +1,7 @@
@@ -1253,7 +1253,7 @@ diff --git a/apps/larp/src/heap_events.rs b/apps/nonbigr-runtime/src/heap_events
 similarity index 98%
 rename from apps/larp/src/heap_events.rs
 rename to apps/nonbigr-runtime/src/heap_events.rs
-index 9a0013e..0632780 100644
+index 9a0013e8..0632780c 100644
 --- a/apps/larp/src/heap_events.rs
 +++ b/apps/nonbigr-runtime/src/heap_events.rs
 @@ -1,8 +1,8 @@
@@ -1366,7 +1366,7 @@ diff --git a/apps/larp/src/hooks.rs b/apps/nonbigr-runtime/src/hooks.rs
 similarity index 83%
 rename from apps/larp/src/hooks.rs
 rename to apps/nonbigr-runtime/src/hooks.rs
-index 00b94b0..da49952 100644
+index 00b94b0a..da499526 100644
 --- a/apps/larp/src/hooks.rs
 +++ b/apps/nonbigr-runtime/src/hooks.rs
 @@ -1,19 +1,138 @@
@@ -3320,7 +3320,7 @@ diff --git a/apps/larp/src/host_name.rs b/apps/nonbigr-runtime/src/host_name.rs
 similarity index 87%
 rename from apps/larp/src/host_name.rs
 rename to apps/nonbigr-runtime/src/host_name.rs
-index 8eb4f0d..43d468f 100644
+index 8eb4f0dd..43d468fe 100644
 --- a/apps/larp/src/host_name.rs
 +++ b/apps/nonbigr-runtime/src/host_name.rs
 @@ -1,4 +1,4 @@
@@ -3431,7 +3431,7 @@ diff --git a/apps/larp/src/hud_virtual.rs b/apps/nonbigr-runtime/src/hud_virtual
 similarity index 93%
 rename from apps/larp/src/hud_virtual.rs
 rename to apps/nonbigr-runtime/src/hud_virtual.rs
-index 91cf679..6b59c39 100644
+index 91cf6791..6b59c394 100644
 --- a/apps/larp/src/hud_virtual.rs
 +++ b/apps/nonbigr-runtime/src/hud_virtual.rs
 @@ -3,7 +3,7 @@
@@ -3507,7 +3507,7 @@ diff --git a/apps/larp/src/inspect.rs b/apps/nonbigr-runtime/src/inspect.rs
 similarity index 98%
 rename from apps/larp/src/inspect.rs
 rename to apps/nonbigr-runtime/src/inspect.rs
-index 6f06e2a..b46482e 100644
+index 6f06e2a4..b46482e5 100644
 --- a/apps/larp/src/inspect.rs
 +++ b/apps/nonbigr-runtime/src/inspect.rs
 @@ -2,8 +2,8 @@ use std::collections::BTreeMap;
@@ -3523,7 +3523,7 @@ index 6f06e2a..b46482e 100644
      let data = std::fs::read(file).with_context(|| format!("reading {}", file.display()))?;
 diff --git a/apps/nonbigr-runtime/src/kerosene.rs b/apps/nonbigr-runtime/src/kerosene.rs
 new file mode 100644
-index 0000000..ccfe54e
+index 00000000..ccfe54e7
 --- /dev/null
 +++ b/apps/nonbigr-runtime/src/kerosene.rs
 @@ -0,0 +1,279 @@
@@ -3810,7 +3810,7 @@ diff --git a/apps/larp/src/main.rs b/apps/nonbigr-runtime/src/main.rs
 similarity index 81%
 rename from apps/larp/src/main.rs
 rename to apps/nonbigr-runtime/src/main.rs
-index 0a9bd71..f186988 100644
+index 0a9bd71e..f1869881 100644
 --- a/apps/larp/src/main.rs
 +++ b/apps/nonbigr-runtime/src/main.rs
 @@ -1,4 +1,4 @@
@@ -4053,7 +4053,7 @@ diff --git a/apps/larp/src/mips.rs b/apps/nonbigr-runtime/src/mips.rs
 similarity index 99%
 rename from apps/larp/src/mips.rs
 rename to apps/nonbigr-runtime/src/mips.rs
-index c37776c..922fd30 100644
+index c37776c7..922fd30f 100644
 --- a/apps/larp/src/mips.rs
 +++ b/apps/nonbigr-runtime/src/mips.rs
 @@ -5,12 +5,12 @@
@@ -4171,7 +4171,7 @@ diff --git a/apps/larp/src/mods.rs b/apps/nonbigr-runtime/src/mods.rs
 similarity index 75%
 rename from apps/larp/src/mods.rs
 rename to apps/nonbigr-runtime/src/mods.rs
-index 5aba2ea..4267cae 100644
+index 5aba2eae..4267cae5 100644
 --- a/apps/larp/src/mods.rs
 +++ b/apps/nonbigr-runtime/src/mods.rs
 @@ -1,25 +1,26 @@
@@ -4734,7 +4734,7 @@ diff --git a/apps/larp/src/nvprofile.rs b/apps/nonbigr-runtime/src/nvprofile.rs
 similarity index 97%
 rename from apps/larp/src/nvprofile.rs
 rename to apps/nonbigr-runtime/src/nvprofile.rs
-index 70f7c98..c6f3deb 100644
+index 70f7c989..c6f3deb5 100644
 --- a/apps/larp/src/nvprofile.rs
 +++ b/apps/nonbigr-runtime/src/nvprofile.rs
 @@ -1,4 +1,4 @@
@@ -4786,7 +4786,7 @@ diff --git a/apps/larp/src/pieces.rs b/apps/nonbigr-runtime/src/pieces.rs
 similarity index 93%
 rename from apps/larp/src/pieces.rs
 rename to apps/nonbigr-runtime/src/pieces.rs
-index bb23c92..ecc88f8 100644
+index bb23c922..ecc88f8f 100644
 --- a/apps/larp/src/pieces.rs
 +++ b/apps/nonbigr-runtime/src/pieces.rs
 @@ -1,7 +1,7 @@
@@ -4952,7 +4952,7 @@ diff --git a/apps/larp/src/run.rs b/apps/nonbigr-runtime/src/run.rs
 similarity index 69%
 rename from apps/larp/src/run.rs
 rename to apps/nonbigr-runtime/src/run.rs
-index 485c3a0..7891d6b 100644
+index 485c3a0a..7891d6bf 100644
 --- a/apps/larp/src/run.rs
 +++ b/apps/nonbigr-runtime/src/run.rs
 @@ -15,17 +15,17 @@ pub fn run(
@@ -5851,7 +5851,7 @@ diff --git a/apps/larp/src/shader.rs b/apps/nonbigr-runtime/src/shader.rs
 similarity index 97%
 rename from apps/larp/src/shader.rs
 rename to apps/nonbigr-runtime/src/shader.rs
-index b705703..89b9813 100644
+index b705703d..89b9813e 100644
 --- a/apps/larp/src/shader.rs
 +++ b/apps/nonbigr-runtime/src/shader.rs
 @@ -5,9 +5,9 @@ use std::collections::BTreeMap;
@@ -5880,7 +5880,7 @@ diff --git a/apps/larp/src/subrender.rs b/apps/nonbigr-runtime/src/subrender.rs
 similarity index 87%
 rename from apps/larp/src/subrender.rs
 rename to apps/nonbigr-runtime/src/subrender.rs
-index 8b6f913..2cc4333 100644
+index 8b6f913a..2cc43336 100644
 --- a/apps/larp/src/subrender.rs
 +++ b/apps/nonbigr-runtime/src/subrender.rs
 @@ -1,5 +1,5 @@
@@ -6297,7 +6297,7 @@ diff --git a/apps/larp/src/translate.rs b/apps/nonbigr-runtime/src/translate.rs
 similarity index 80%
 rename from apps/larp/src/translate.rs
 rename to apps/nonbigr-runtime/src/translate.rs
-index e451064..2b45fe5 100644
+index e4510645..2b45fe52 100644
 --- a/apps/larp/src/translate.rs
 +++ b/apps/nonbigr-runtime/src/translate.rs
 @@ -7,16 +7,16 @@ use std::sync::Mutex;
@@ -6590,7 +6590,7 @@ diff --git a/apps/larp/src/ziplogs.rs b/apps/nonbigr-runtime/src/ziplogs.rs
 similarity index 92%
 rename from apps/larp/src/ziplogs.rs
 rename to apps/nonbigr-runtime/src/ziplogs.rs
-index b57a5be..451d1aa 100644
+index b57a5be4..451d1aa1 100644
 --- a/apps/larp/src/ziplogs.rs
 +++ b/apps/nonbigr-runtime/src/ziplogs.rs
 @@ -1,4 +1,4 @@
@@ -6866,7 +6866,7 @@ diff --git a/apps/larp/tests/shader_sources.rs b/apps/nonbigr-runtime/tests/shad
 similarity index 97%
 rename from apps/larp/tests/shader_sources.rs
 rename to apps/nonbigr-runtime/tests/shader_sources.rs
-index a3de414..e03f341 100644
+index a3de4140..e03f3419 100644
 --- a/apps/larp/tests/shader_sources.rs
 +++ b/apps/nonbigr-runtime/tests/shader_sources.rs
 @@ -4,7 +4,7 @@ mod shader_sources;
@@ -6880,7 +6880,7 @@ index a3de414..e03f341 100644
              .duration_since(std::time::UNIX_EPOCH)
 diff --git a/crates/larp-shader/src/emit/bitcode/opt.rs b/crates/larp-shader/src/emit/bitcode/opt.rs
 deleted file mode 100644
-index 94c5ce3..0000000
+index 94c5ce3e..00000000
 --- a/crates/larp-shader/src/emit/bitcode/opt.rs
 +++ /dev/null
 @@ -1,1874 +0,0 @@
@@ -8760,7 +8760,7 @@ index 94c5ce3..0000000
 -}
 diff --git a/crates/larp-shader/src/emit/rayquery.rs b/crates/larp-shader/src/emit/rayquery.rs
 deleted file mode 100644
-index a36fd30..0000000
+index a36fd30c..00000000
 --- a/crates/larp-shader/src/emit/rayquery.rs
 +++ /dev/null
 @@ -1,537 +0,0 @@
@@ -9303,7 +9303,7 @@ index a36fd30..0000000
 -}
 diff --git a/crates/larp-shader/tests/sources.rs b/crates/larp-shader/tests/sources.rs
 deleted file mode 100644
-index 4ce2147..0000000
+index 4ce2147b..00000000
 --- a/crates/larp-shader/tests/sources.rs
 +++ /dev/null
 @@ -1,68 +0,0 @@
@@ -9379,7 +9379,7 @@ diff --git a/crates/larp-core/Cargo.toml b/crates/nonbigr-core/Cargo.toml
 similarity index 85%
 rename from crates/larp-core/Cargo.toml
 rename to crates/nonbigr-core/Cargo.toml
-index f72e830..91cfff9 100644
+index f72e830c..91cfff93 100644
 --- a/crates/larp-core/Cargo.toml
 +++ b/crates/nonbigr-core/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -9406,7 +9406,7 @@ diff --git a/crates/larp-core/src/config.rs b/crates/nonbigr-core/src/config.rs
 similarity index 80%
 rename from crates/larp-core/src/config.rs
 rename to crates/nonbigr-core/src/config.rs
-index 91adaba..5c06584 100644
+index 91adabac..5c06584f 100644
 --- a/crates/larp-core/src/config.rs
 +++ b/crates/nonbigr-core/src/config.rs
 @@ -10,13 +10,13 @@ use crate::policy::ensure_outside_repo;
@@ -9546,7 +9546,7 @@ diff --git a/crates/larp-core/src/i18n.rs b/crates/nonbigr-core/src/i18n.rs
 similarity index 99%
 rename from crates/larp-core/src/i18n.rs
 rename to crates/nonbigr-core/src/i18n.rs
-index ad5dc57..b5f3971 100644
+index ad5dc579..b5f39716 100644
 --- a/crates/larp-core/src/i18n.rs
 +++ b/crates/nonbigr-core/src/i18n.rs
 @@ -4,7 +4,7 @@ use std::borrow::Cow;
@@ -9562,7 +9562,7 @@ diff --git a/crates/larp-core/src/lib.rs b/crates/nonbigr-core/src/lib.rs
 similarity index 91%
 rename from crates/larp-core/src/lib.rs
 rename to crates/nonbigr-core/src/lib.rs
-index 3d71ac7..32edd60 100644
+index 3d71ac72..32edd600 100644
 --- a/crates/larp-core/src/lib.rs
 +++ b/crates/nonbigr-core/src/lib.rs
 @@ -1,4 +1,4 @@
@@ -9575,7 +9575,7 @@ diff --git a/crates/larp-core/src/logging.rs b/crates/nonbigr-core/src/logging.r
 similarity index 89%
 rename from crates/larp-core/src/logging.rs
 rename to crates/nonbigr-core/src/logging.rs
-index e6f5cb1..6c5e169 100644
+index e6f5cb18..6c5e169b 100644
 --- a/crates/larp-core/src/logging.rs
 +++ b/crates/nonbigr-core/src/logging.rs
 @@ -1,7 +1,7 @@
@@ -9626,7 +9626,7 @@ diff --git a/crates/larp-core/src/policy.rs b/crates/nonbigr-core/src/policy.rs
 similarity index 90%
 rename from crates/larp-core/src/policy.rs
 rename to crates/nonbigr-core/src/policy.rs
-index dc01e2b..92dc5c7 100644
+index dc01e2ba..92dc5c7a 100644
 --- a/crates/larp-core/src/policy.rs
 +++ b/crates/nonbigr-core/src/policy.rs
 @@ -1,6 +1,6 @@
@@ -9694,7 +9694,7 @@ diff --git a/crates/larp-core/src/switch.rs b/crates/nonbigr-core/src/switch.rs
 similarity index 92%
 rename from crates/larp-core/src/switch.rs
 rename to crates/nonbigr-core/src/switch.rs
-index 7ea53d6..384b36e 100644
+index 7ea53d65..384b36e5 100644
 --- a/crates/larp-core/src/switch.rs
 +++ b/crates/nonbigr-core/src/switch.rs
 @@ -5,7 +5,7 @@
@@ -9757,7 +9757,7 @@ diff --git a/crates/larp-formats/Cargo.toml b/crates/nonbigr-formats/Cargo.toml
 similarity index 91%
 rename from crates/larp-formats/Cargo.toml
 rename to crates/nonbigr-formats/Cargo.toml
-index 92b486c..3a9537f 100644
+index 92b486cd..3a9537f4 100644
 --- a/crates/larp-formats/Cargo.toml
 +++ b/crates/nonbigr-formats/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -9775,7 +9775,7 @@ diff --git a/crates/larp-formats/src/bcpack.rs b/crates/nonbigr-formats/src/bcpa
 similarity index 99%
 rename from crates/larp-formats/src/bcpack.rs
 rename to crates/nonbigr-formats/src/bcpack.rs
-index 74f2a0b..4c21290 100644
+index 74f2a0bb..4c21290f 100644
 --- a/crates/larp-formats/src/bcpack.rs
 +++ b/crates/nonbigr-formats/src/bcpack.rs
 @@ -35,7 +35,7 @@ const LOW: u32 = 1 << 24;
@@ -9835,7 +9835,7 @@ diff --git a/crates/larp-formats/src/xma.rs b/crates/nonbigr-formats/src/xma.rs
 similarity index 99%
 rename from crates/larp-formats/src/xma.rs
 rename to crates/nonbigr-formats/src/xma.rs
-index 7af1e84..9a56fdf 100644
+index 7af1e84e..9a56fdfc 100644
 --- a/crates/larp-formats/src/xma.rs
 +++ b/crates/nonbigr-formats/src/xma.rs
 @@ -1765,7 +1765,7 @@ mod tests {
@@ -9903,7 +9903,7 @@ diff --git a/crates/larp-formats/tests/detile_bench.rs b/crates/nonbigr-formats/
 similarity index 97%
 rename from crates/larp-formats/tests/detile_bench.rs
 rename to crates/nonbigr-formats/tests/detile_bench.rs
-index 8ccd930..2aa323a 100644
+index 8ccd9300..2aa323ab 100644
 --- a/crates/larp-formats/tests/detile_bench.rs
 +++ b/crates/nonbigr-formats/tests/detile_bench.rs
 @@ -3,12 +3,12 @@
@@ -9925,7 +9925,7 @@ diff --git a/crates/larp-game/Cargo.toml b/crates/nonbigr-game/Cargo.toml
 similarity index 81%
 rename from crates/larp-game/Cargo.toml
 rename to crates/nonbigr-game/Cargo.toml
-index 6b9ea61..fb1da9b 100644
+index 6b9ea614..fb1da9be 100644
 --- a/crates/larp-game/Cargo.toml
 +++ b/crates/nonbigr-game/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -9957,7 +9957,7 @@ diff --git a/crates/larp-game/src/early_pipelines/b99f876b74d4a77f.txt b/crates/
 similarity index 99%
 rename from crates/larp-game/src/early_pipelines/b99f876b74d4a77f.txt
 rename to crates/nonbigr-game/src/early_pipelines/b99f876b74d4a77f.txt
-index 369afdd..bc48fa3 100644
+index 369afdd7..bc48fa37 100644
 --- a/crates/larp-game/src/early_pipelines/b99f876b74d4a77f.txt
 +++ b/crates/nonbigr-game/src/early_pipelines/b99f876b74d4a77f.txt
 @@ -1,6 +1,6 @@
@@ -9972,7 +9972,7 @@ diff --git a/crates/larp-game/src/hooks.rs b/crates/nonbigr-game/src/hooks.rs
 similarity index 97%
 rename from crates/larp-game/src/hooks.rs
 rename to crates/nonbigr-game/src/hooks.rs
-index 2a706e9..eb0b7b6 100644
+index 2a706e9a..eb0b7b6c 100644
 --- a/crates/larp-game/src/hooks.rs
 +++ b/crates/nonbigr-game/src/hooks.rs
 @@ -17,7 +17,7 @@ pub struct Function {
@@ -10239,7 +10239,7 @@ diff --git a/crates/larp-game/src/mips.rs b/crates/nonbigr-game/src/mips.rs
 similarity index 99%
 rename from crates/larp-game/src/mips.rs
 rename to crates/nonbigr-game/src/mips.rs
-index 3196f3a..61bb4dc 100644
+index 3196f3ab..61bb4dc7 100644
 --- a/crates/larp-game/src/mips.rs
 +++ b/crates/nonbigr-game/src/mips.rs
 @@ -1,5 +1,5 @@
@@ -10253,7 +10253,7 @@ diff --git a/crates/larp-game/src/prompts.rs b/crates/nonbigr-game/src/prompts.r
 similarity index 99%
 rename from crates/larp-game/src/prompts.rs
 rename to crates/nonbigr-game/src/prompts.rs
-index e51578c..a2676c9 100644
+index e51578ce..a2676c93 100644
 --- a/crates/larp-game/src/prompts.rs
 +++ b/crates/nonbigr-game/src/prompts.rs
 @@ -13,11 +13,11 @@
@@ -10294,7 +10294,7 @@ diff --git a/crates/larp-game/src/prompts/font.rs b/crates/nonbigr-game/src/prom
 similarity index 98%
 rename from crates/larp-game/src/prompts/font.rs
 rename to crates/nonbigr-game/src/prompts/font.rs
-index 31ab8cc..5e5e976 100644
+index 31ab8ccb..5e5e976a 100644
 --- a/crates/larp-game/src/prompts/font.rs
 +++ b/crates/nonbigr-game/src/prompts/font.rs
 @@ -11,7 +11,7 @@ use windows_sys::Win32::Graphics::Gdi::{
@@ -10323,7 +10323,7 @@ diff --git a/crates/larp-game/src/prompts/hook.rs b/crates/nonbigr-game/src/prom
 similarity index 99%
 rename from crates/larp-game/src/prompts/hook.rs
 rename to crates/nonbigr-game/src/prompts/hook.rs
-index 2c7d125..12defc5 100644
+index 2c7d125d..12defc5d 100644
 --- a/crates/larp-game/src/prompts/hook.rs
 +++ b/crates/nonbigr-game/src/prompts/hook.rs
 @@ -14,8 +14,8 @@ use std::mem::offset_of;
@@ -10341,7 +10341,7 @@ diff --git a/crates/larp-game/src/prompts/playstation.rs b/crates/nonbigr-game/s
 similarity index 99%
 rename from crates/larp-game/src/prompts/playstation.rs
 rename to crates/nonbigr-game/src/prompts/playstation.rs
-index 0c5e9bc..60feb83 100644
+index 0c5e9bc1..60feb83f 100644
 --- a/crates/larp-game/src/prompts/playstation.rs
 +++ b/crates/nonbigr-game/src/prompts/playstation.rs
 @@ -17,8 +17,8 @@
@@ -10370,7 +10370,7 @@ diff --git a/crates/larp-game/src/settings.rs b/crates/nonbigr-game/src/settings
 similarity index 95%
 rename from crates/larp-game/src/settings.rs
 rename to crates/nonbigr-game/src/settings.rs
-index af11e52..0658458 100644
+index af11e520..06584587 100644
 --- a/crates/larp-game/src/settings.rs
 +++ b/crates/nonbigr-game/src/settings.rs
 @@ -1,5 +1,5 @@
@@ -10577,7 +10577,7 @@ diff --git a/crates/larp-game/src/subrender.rs b/crates/nonbigr-game/src/subrend
 similarity index 99%
 rename from crates/larp-game/src/subrender.rs
 rename to crates/nonbigr-game/src/subrender.rs
-index f3f855b..6f47311 100644
+index f3f855b5..6f473116 100644
 --- a/crates/larp-game/src/subrender.rs
 +++ b/crates/nonbigr-game/src/subrender.rs
 @@ -1,6 +1,6 @@
@@ -10605,7 +10605,7 @@ diff --git a/crates/larp-gpu/Cargo.toml b/crates/nonbigr-gpu/Cargo.toml
 similarity index 86%
 rename from crates/larp-gpu/Cargo.toml
 rename to crates/nonbigr-gpu/Cargo.toml
-index a5fa043..09dc8d7 100644
+index a5fa043f..09dc8d75 100644
 --- a/crates/larp-gpu/Cargo.toml
 +++ b/crates/nonbigr-gpu/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -10646,7 +10646,7 @@ diff --git a/crates/larp-gpu/build.rs b/crates/nonbigr-gpu/build.rs
 similarity index 68%
 rename from crates/larp-gpu/build.rs
 rename to crates/nonbigr-gpu/build.rs
-index a18e7ed..6b22e0e 100644
+index a18e7edf..6b22e0e3 100644
 --- a/crates/larp-gpu/build.rs
 +++ b/crates/nonbigr-gpu/build.rs
 @@ -12,6 +12,9 @@ fn main() {
@@ -10664,7 +10664,7 @@ diff --git a/crates/larp-gpu/d3d12ma/D3D12MemAlloc.cpp b/crates/nonbigr-gpu/d3d1
 similarity index 99%
 rename from crates/larp-gpu/d3d12ma/D3D12MemAlloc.cpp
 rename to crates/nonbigr-gpu/d3d12ma/D3D12MemAlloc.cpp
-index 9439038..0786e15 100644
+index 9439038d..0786e159 100644
 --- a/crates/larp-gpu/d3d12ma/D3D12MemAlloc.cpp
 +++ b/crates/nonbigr-gpu/d3d12ma/D3D12MemAlloc.cpp
 @@ -4875,8 +4875,13 @@ bool BlockMetadata_TLSF::CreateAllocationRequest(
@@ -10699,7 +10699,7 @@ diff --git a/crates/larp-gpu/d3d12ma/shim.cpp b/crates/nonbigr-gpu/d3d12ma/shim.
 similarity index 93%
 rename from crates/larp-gpu/d3d12ma/shim.cpp
 rename to crates/nonbigr-gpu/d3d12ma/shim.cpp
-index 63e8c34..88e574b 100644
+index 63e8c349..88e574bc 100644
 --- a/crates/larp-gpu/d3d12ma/shim.cpp
 +++ b/crates/nonbigr-gpu/d3d12ma/shim.cpp
 @@ -1,5 +1,6 @@
@@ -10759,7 +10759,7 @@ index 63e8c34..88e574b 100644
      for (D3D12MA::Pool* pool : heaps->pools) {
 diff --git a/crates/nonbigr-gpu/d3d12ma/test_shim.cpp b/crates/nonbigr-gpu/d3d12ma/test_shim.cpp
 new file mode 100644
-index 0000000..f44c332
+index 00000000..f44c332c
 --- /dev/null
 +++ b/crates/nonbigr-gpu/d3d12ma/test_shim.cpp
 @@ -0,0 +1,81 @@
@@ -10848,7 +10848,7 @@ diff --git a/crates/larp-gpu/src/aftermath.rs b/crates/nonbigr-gpu/src/aftermath
 similarity index 95%
 rename from crates/larp-gpu/src/aftermath.rs
 rename to crates/nonbigr-gpu/src/aftermath.rs
-index b2cf6c3..3a2b983 100644
+index b2cf6c36..3a2b983a 100644
 --- a/crates/larp-gpu/src/aftermath.rs
 +++ b/crates/nonbigr-gpu/src/aftermath.rs
 @@ -1,4 +1,4 @@
@@ -10929,7 +10929,7 @@ diff --git a/crates/larp-gpu/src/askwhy.rs b/crates/nonbigr-gpu/src/askwhy.rs
 similarity index 98%
 rename from crates/larp-gpu/src/askwhy.rs
 rename to crates/nonbigr-gpu/src/askwhy.rs
-index 2fe8bf9..a79bc87 100644
+index 2fe8bf9a..a79bc877 100644
 --- a/crates/larp-gpu/src/askwhy.rs
 +++ b/crates/nonbigr-gpu/src/askwhy.rs
 @@ -1,5 +1,5 @@
@@ -10972,7 +10972,7 @@ diff --git a/crates/larp-gpu/src/barriers.rs b/crates/nonbigr-gpu/src/barriers.r
 similarity index 94%
 rename from crates/larp-gpu/src/barriers.rs
 rename to crates/nonbigr-gpu/src/barriers.rs
-index 6023185..2431d42 100644
+index 6023185b..2431d426 100644
 --- a/crates/larp-gpu/src/barriers.rs
 +++ b/crates/nonbigr-gpu/src/barriers.rs
 @@ -294,7 +294,7 @@ pub(crate) fn state_layout(state: u32) -> u32 {
@@ -11119,7 +11119,7 @@ diff --git a/crates/larp-gpu/src/bvh.rs b/crates/nonbigr-gpu/src/bvh.rs
 similarity index 95%
 rename from crates/larp-gpu/src/bvh.rs
 rename to crates/nonbigr-gpu/src/bvh.rs
-index 7d838b7..9765211 100644
+index 7d838b7d..97652114 100644
 --- a/crates/larp-gpu/src/bvh.rs
 +++ b/crates/nonbigr-gpu/src/bvh.rs
 @@ -1,5 +1,5 @@
@@ -11205,7 +11205,7 @@ diff --git a/crates/larp-gpu/src/byteviews.rs b/crates/nonbigr-gpu/src/byteviews
 similarity index 59%
 rename from crates/larp-gpu/src/byteviews.rs
 rename to crates/nonbigr-gpu/src/byteviews.rs
-index b572753..3515288 100644
+index b572753d..35152882 100644
 --- a/crates/larp-gpu/src/byteviews.rs
 +++ b/crates/nonbigr-gpu/src/byteviews.rs
 @@ -16,12 +16,12 @@
@@ -11377,7 +11377,7 @@ diff --git a/crates/larp-gpu/src/capture.rs b/crates/nonbigr-gpu/src/capture.rs
 similarity index 96%
 rename from crates/larp-gpu/src/capture.rs
 rename to crates/nonbigr-gpu/src/capture.rs
-index f357c01..ba40481 100644
+index f357c015..ba404814 100644
 --- a/crates/larp-gpu/src/capture.rs
 +++ b/crates/nonbigr-gpu/src/capture.rs
 @@ -1,9 +1,9 @@
@@ -11618,10 +11618,10 @@ index f357c01..ba40481 100644
  /// into the readback buffer, and gives the grid's first slot. Called before
  /// and after a draw, the two say which of the grid's pixels the draw
 diff --git a/crates/larp-gpu/src/cardmem.rs b/crates/nonbigr-gpu/src/cardmem.rs
-similarity index 89%
+similarity index 52%
 rename from crates/larp-gpu/src/cardmem.rs
 rename to crates/nonbigr-gpu/src/cardmem.rs
-index 6bf7434..994746b 100644
+index 6bf74340..9b90dc0e 100644
 --- a/crates/larp-gpu/src/cardmem.rs
 +++ b/crates/nonbigr-gpu/src/cardmem.rs
 @@ -14,7 +14,7 @@
@@ -11642,7 +11642,55 @@ index 6bf7434..994746b 100644
  /// --card-budget`), in bytes: it takes the place of the system's where it
  /// is lower. Call before the title runs.
  pub fn ask(budget: Option<u64>) {
-@@ -186,11 +186,11 @@ pub(crate) fn figures() -> Option<Figures> {
+@@ -145,9 +145,11 @@ struct Look {
+     at: Option<Instant>,
+     figures: Option<Figures>,
+     heaps: u64,
++    governor: Governor,
+ }
+ 
+-static LOOK: Mutex<Look> = Mutex::new(Look { frame: 0, at: None, figures: None, heaps: 0 });
++static LOOK: Mutex<Look> =
++    Mutex::new(Look { frame: 0, at: None, figures: None, heaps: 0, governor: Governor::new() });
+ 
+ /// The figures of this frame and the streamed textures' heaps' bytes at the
+ /// look that gave them; the system is asked at the first call of a frame
+@@ -172,12 +174,32 @@ fn look() -> (Option<Figures>, u64) {
+     });
+     l.heaps = crate::texheap::bytes().map_or(0, |[heaps, _]| heaps);
+     PLACED_SINCE.store(0, Relaxed);
+-    (l.frame, l.at) = (frame, Some(Instant::now()));
++    let now = Instant::now();
++    (l.frame, l.at) = (frame, Some(now));
+     add(LOOKS, 1);
+     if l.figures.is_some_and(|f| f.used > f.target()) {
+         add(LOOKS_OVER, 1);
+     }
+-    (l.figures, l.heaps)
++    let figures = l.figures;
++    let change = if governed() && TEXTURE_DROP_PLACED.load(Relaxed) {
++        l.governor.step(figures, now)
++    } else {
++        None
++    };
++    let heaps = l.heaps;
++    drop(l);
++    if let Some((old, new, why)) = change {
++        AUTO_TEXTURE_DROP.store(u64::from(new), Relaxed);
++        let mb = |pick: fn(&Figures) -> u64| figures.as_ref().map_or(0, |f| pick(f) >> 20);
++        tracing::info!(
++            "card memory: streamed textures {new} levels below the title's choice by the card's memory (was {old}; \
++             {why}; in use {} MB, target {} MB, budget {} MB; NONBIGR_DYNAMIC_VRAM=0 turns this off)",
++            mb(|f| f.used),
++            mb(Figures::target),
++            mb(|f| f.budget),
++        );
++    }
++    (figures, heaps)
+ }
+ 
+ /// The card's memory as the layer goes by it this frame; `None`: the
+@@ -186,14 +208,127 @@ pub(crate) fn figures() -> Option<Figures> {
      look().0
  }
  
@@ -11656,7 +11704,146 @@ index 6bf7434..994746b 100644
  /// levels through its own jobs and sets its own views. Textures loaded
  /// whole with their resource have no bands and keep every level.
  static TEXTURE_DROP: AtomicU64 = AtomicU64::new(0);
-@@ -226,7 +226,7 @@ pub fn texture_drop_status() -> String {
++/// The levels the card's memory takes off on top ([`Governor`], 0 to 2):
++/// the larger of the two holds.
++static AUTO_TEXTURE_DROP: AtomicU64 = AtomicU64::new(0);
++
++/// How long the use must stay over the budget, or over the target, before
++/// a level is taken off; the least time between two changes; how long it
++/// must stay well under the budget (by [`Governor`]'s margin) before a
++/// level is given back.
++const OVER_BUDGET_HOLD: Duration = Duration::from_secs(2);
++const OVER_BUDGET_COOLDOWN: Duration = Duration::from_secs(4);
++const OVER_TARGET_HOLD: Duration = Duration::from_secs(5);
++const OVER_TARGET_COOLDOWN: Duration = Duration::from_secs(6);
++const RECOVERY_HOLD: Duration = Duration::from_secs(15);
++const RECOVERY_COOLDOWN: Duration = Duration::from_secs(10);
++const RECOVERY_MARGIN_LEAST: u64 = 512 << 20;
++const RECOVERY_MARGIN_MOST: u64 = 1 << 30;
++
++/// The streamed textures' detail by the card's memory (after Androtim's
++/// governor in MiniXS #500, GPL-3.0-or-later): over the system's budget
++/// for [`OVER_BUDGET_HOLD`], or over the target for [`OVER_TARGET_HOLD`],
++/// every streamed texture is asked for a level coarser (at most
++/// [`MOST_TEXTURE_DROP`]); a level comes back once the use has stayed a
++/// sixth of the budget (512 MB to 1 GB) under it for [`RECOVERY_HOLD`].
++/// Between the two it holds. Past the budget the system moves the card's
++/// memory to the PC's and the card reads it from there: on the test PC
++/// the game made about 32 fps under 95 % of the budget and 15 over it
++/// (2026-12-09). The title's pool budget is left as it is.
++#[derive(Debug, Clone, Copy)]
++struct Governor {
++    level: u32,
++    over_budget_since: Option<Instant>,
++    over_target_since: Option<Instant>,
++    under_since: Option<Instant>,
++    changed: Option<Instant>,
++}
++
++impl Governor {
++    const fn new() -> Governor {
++        Governor { level: 0, over_budget_since: None, over_target_since: None, under_since: None, changed: None }
++    }
++
++    fn calm(&mut self) {
++        (self.over_budget_since, self.over_target_since, self.under_since) = (None, None, None);
++    }
++
++    fn rested(&self, now: Instant, cooldown: Duration) -> bool {
++        self.changed.is_none_or(|at| now.saturating_duration_since(at) >= cooldown)
++    }
++
++    fn take(&mut self, now: Instant, why: &'static str) -> Option<(u32, u32, &'static str)> {
++        let old = self.level;
++        self.level += 1;
++        self.calm();
++        self.changed = Some(now);
++        Some((old, self.level, why))
++    }
++
++    /// The change to make at a look: (from, to, why).
++    fn step(&mut self, figures: Option<Figures>, now: Instant) -> Option<(u32, u32, &'static str)> {
++        let Some(f) = figures.filter(|f| f.budget > 0) else {
++            self.calm();
++            return None;
++        };
++        if f.used > f.budget {
++            self.under_since = None;
++            self.over_target_since.get_or_insert(now);
++            let since = *self.over_budget_since.get_or_insert(now);
++            if self.level < MOST_TEXTURE_DROP
++                && now.saturating_duration_since(since) >= OVER_BUDGET_HOLD
++                && self.rested(now, OVER_BUDGET_COOLDOWN)
++            {
++                return self.take(now, "over the system's budget");
++            }
++            return None;
++        }
++        if f.used > f.target() {
++            (self.over_budget_since, self.under_since) = (None, None);
++            let since = *self.over_target_since.get_or_insert(now);
++            if self.level < MOST_TEXTURE_DROP
++                && now.saturating_duration_since(since) >= OVER_TARGET_HOLD
++                && self.rested(now, OVER_TARGET_COOLDOWN)
++            {
++                return self.take(now, "over the target");
++            }
++            return None;
++        }
++        (self.over_budget_since, self.over_target_since) = (None, None);
++        let margin = (f.budget / 6).clamp(RECOVERY_MARGIN_LEAST, RECOVERY_MARGIN_MOST);
++        if self.level > 0 && f.used.saturating_add(margin) <= f.budget {
++            let since = *self.under_since.get_or_insert(now);
++            if now.saturating_duration_since(since) >= RECOVERY_HOLD && self.rested(now, RECOVERY_COOLDOWN) {
++                let old = self.level;
++                self.level -= 1;
++                self.under_since = None;
++                self.changed = Some(now);
++                return Some((old, self.level, "room again"));
++            }
++        } else {
++            self.under_since = None;
++        }
++        None
++    }
++}
++
++/// Whether the card's memory may take texture detail off
++/// (`NONBIGR_DYNAMIC_VRAM`, on unless `0`, `off`, `false` or `no`).
++fn governed() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| {
++        std::env::var("NONBIGR_DYNAMIC_VRAM")
++            .map_or(true, |v| !matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "off" | "false" | "no"))
++    })
++}
+ 
+ /// Whether the title's band choice is the layer's (`stream_band` placed).
+ static TEXTURE_DROP_PLACED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+@@ -210,10 +345,20 @@ pub fn ask_texture_drop(levels: u32) {
+ /// coarsest stays.
+ const MOST_TEXTURE_DROP: u32 = 2;
+ 
+-/// The levels below the title's choice; read at every band the title
++/// The levels below the title's choice: the player's or the card
++/// memory's, the larger ([`Governor`]); read at every band the title
+ /// chooses.
+ pub fn texture_drop() -> u32 {
+-    TEXTURE_DROP.load(Relaxed) as u32
++    combined(TEXTURE_DROP.load(Relaxed), AUTO_TEXTURE_DROP.load(Relaxed))
++}
++
++fn combined(player: u64, memory: u64) -> u32 {
++    player.max(memory).min(u64::from(MOST_TEXTURE_DROP)) as u32
++}
++
++/// The levels the card's memory takes off at present ([`Governor`]).
++pub fn auto_texture_drop() -> u32 {
++    AUTO_TEXTURE_DROP.load(Relaxed).min(u64::from(MOST_TEXTURE_DROP)) as u32
+ }
+ 
+ /// The title's band choice is the layer's: [`ask_texture_drop`] reaches it.
+@@ -226,7 +371,7 @@ pub fn texture_drop_status() -> String {
      if TEXTURE_DROP_PLACED.load(Relaxed) {
          String::new()
      } else {
@@ -11665,7 +11852,7 @@ index 6bf7434..994746b 100644
      }
  }
  
-@@ -247,21 +247,24 @@ pub(crate) fn may_grow(bytes: u64) -> bool {
+@@ -247,21 +392,24 @@ pub(crate) fn may_grow(bytes: u64) -> bool {
  /// counted with the use: a load makes many copies between two looks.
  pub(crate) fn may_place(bytes: u64) -> bool {
      let Some(f) = figures() else { return true };
@@ -11697,7 +11884,7 @@ index 6bf7434..994746b 100644
              Ok("1") => Some(true),
              Ok("0") => Some(false),
              _ => None,
-@@ -358,3 +361,26 @@ pub(crate) fn line(a: &crate::hostmem::Account, kept: u64) -> String {
+@@ -358,3 +506,131 @@ pub(crate) fn line(a: &crate::hostmem::Account, kept: u64) -> String {
          mb(c[PLACED_SMALL_SAVED]),
      )
  }
@@ -11724,11 +11911,116 @@ index 6bf7434..994746b 100644
 +        assert_eq!(placed.load(Relaxed), 8);
 +    }
 +}
++
++#[cfg(test)]
++mod governor_tests {
++    //! After MiniXS #500's tests (Androtim).
++    use super::{Figures, Governor, MOST_TEXTURE_DROP, combined};
++    use std::time::{Duration, Instant};
++
++    const GB: u64 = 1 << 30;
++    const MB: u64 = 1 << 20;
++
++    fn figures(budget: u64, used: u64) -> Option<Figures> {
++        Some(Figures { budget, system: budget, used })
++    }
++
++    #[test]
++    fn the_larger_of_the_players_and_the_memorys_drop_holds_at_most_two() {
++        assert_eq!(combined(0, 0), 0);
++        assert_eq!(combined(1, 0), 1);
++        assert_eq!(combined(0, 1), 1);
++        assert_eq!(combined(2, 1), 2);
++        assert_eq!(combined(99, 0), MOST_TEXTURE_DROP);
++        assert_eq!(combined(0, 99), MOST_TEXTURE_DROP);
++    }
++
++    #[test]
++    fn over_the_budget_a_level_goes_after_two_seconds_then_four_at_most_two() {
++        let mut g = Governor::new();
++        let t0 = Instant::now();
++        let over = figures(11 * GB, 11 * GB + 100 * MB);
++        assert_eq!(g.step(over, t0), None);
++        assert_eq!(g.step(over, t0 + Duration::from_millis(1999)), None);
++        assert_eq!(g.step(over, t0 + Duration::from_secs(2)), Some((0, 1, "over the system's budget")));
++        let t1 = t0 + Duration::from_secs(2);
++        // A look every frame: the hold starts at the first look after a change.
++        assert_eq!(g.step(over, t1 + Duration::from_millis(500)), None);
++        assert_eq!(g.step(over, t1 + Duration::from_secs(3)), None);
++        assert_eq!(g.step(over, t1 + Duration::from_secs(4)), Some((1, 2, "over the system's budget")));
++        assert_eq!(g.step(over, t1 + Duration::from_secs(60)), None);
++        assert_eq!(g.level, MOST_TEXTURE_DROP);
++    }
++
++    #[test]
++    fn over_the_target_a_level_goes_after_five_seconds_and_a_short_spike_is_forgotten() {
++        let mut g = Governor::new();
++        let t0 = Instant::now();
++        let budget = 8 * GB;
++        let target = figures(budget, 0).unwrap().target();
++        let over = figures(budget, target + 64 * MB);
++        assert_eq!(g.step(over, t0), None);
++        assert_eq!(g.step(over, t0 + Duration::from_secs(4)), None);
++        assert_eq!(g.step(figures(budget, target), t0 + Duration::from_millis(4100)), None);
++        let t1 = t0 + Duration::from_secs(5);
++        assert_eq!(g.step(over, t1), None);
++        assert_eq!(g.step(over, t1 + Duration::from_secs(4)), None);
++        assert_eq!(g.step(over, t1 + Duration::from_secs(5)), Some((0, 1, "over the target")));
++        let t2 = t1 + Duration::from_secs(5);
++        assert_eq!(g.step(over, t2 + Duration::from_secs(1)), None);
++        assert_eq!(g.step(over, t2 + Duration::from_millis(5999)), None);
++        assert_eq!(g.step(over, t2 + Duration::from_secs(6)), Some((1, 2, "over the target")));
++    }
++
++    #[test]
++    fn a_level_comes_back_only_after_fifteen_seconds_well_under_the_budget() {
++        let mut g = Governor::new();
++        let t0 = Instant::now();
++        let budget = 8 * GB;
++        let target = figures(budget, 0).unwrap().target();
++        // 8 GiB: target 7680 MiB, margin 1024 MiB: room again at 7168 MiB or less.
++        let between = figures(budget, target - 128 * MB);
++        let room = figures(budget, budget - 1100 * MB);
++        let over = figures(budget, budget + MB);
++        assert_eq!(g.step(over, t0), None);
++        assert_eq!(g.step(over, t0 + Duration::from_secs(2)), Some((0, 1, "over the system's budget")));
++        assert_eq!(g.step(over, t0 + Duration::from_secs(3)), None);
++        assert_eq!(g.step(over, t0 + Duration::from_secs(6)), Some((1, 2, "over the system's budget")));
++        let t1 = t0 + Duration::from_secs(7);
++        assert_eq!(g.step(between, t1), None);
++        assert_eq!(g.step(between, t1 + Duration::from_secs(60)), None);
++        assert_eq!(g.level, 2);
++        let t2 = t1 + Duration::from_secs(61);
++        assert_eq!(g.step(room, t2), None);
++        assert_eq!(g.step(room, t2 + Duration::from_secs(14)), None);
++        assert_eq!(g.step(between, t2 + Duration::from_millis(14500)), None);
++        let t3 = t2 + Duration::from_secs(15);
++        assert_eq!(g.step(room, t3), None);
++        assert_eq!(g.step(room, t3 + Duration::from_secs(14)), None);
++        assert_eq!(g.step(room, t3 + Duration::from_secs(15)), Some((2, 1, "room again")));
++        let t4 = t3 + Duration::from_secs(30);
++        assert_eq!(g.step(room, t4), None);
++        assert_eq!(g.step(room, t4 + Duration::from_secs(15)), Some((1, 0, "room again")));
++        assert_eq!(g.step(None, t4 + Duration::from_secs(99)), None);
++    }
++
++    #[test]
++    fn tonights_twelve_gigabyte_card_would_have_taken_a_level_before_the_slowdown() {
++        // 2026-12-09 22:55-23:00: 10.7 GB in use of an 11.0 GB budget (over the target, under the budget).
++        let mut g = Governor::new();
++        let t0 = Instant::now();
++        let near = figures(11_017 * MB, 10_694 * MB);
++        assert!(near.unwrap().used > near.unwrap().target());
++        assert_eq!(g.step(near, t0), None);
++        assert_eq!(g.step(near, t0 + Duration::from_secs(5)), Some((0, 1, "over the target")));
++    }
++}
++
 diff --git a/crates/larp-gpu/src/cardzones.rs b/crates/nonbigr-gpu/src/cardzones.rs
 similarity index 97%
 rename from crates/larp-gpu/src/cardzones.rs
 rename to crates/nonbigr-gpu/src/cardzones.rs
-index ba7853a..88169cf 100644
+index ba7853a3..88169cf4 100644
 --- a/crates/larp-gpu/src/cardzones.rs
 +++ b/crates/nonbigr-gpu/src/cardzones.rs
 @@ -1,6 +1,6 @@
@@ -11889,7 +12181,7 @@ diff --git a/crates/larp-gpu/src/constcheck.rs b/crates/nonbigr-gpu/src/constche
 similarity index 99%
 rename from crates/larp-gpu/src/constcheck.rs
 rename to crates/nonbigr-gpu/src/constcheck.rs
-index 5a39645..c170339 100644
+index 5a39645d..c170339d 100644
 --- a/crates/larp-gpu/src/constcheck.rs
 +++ b/crates/nonbigr-gpu/src/constcheck.rs
 @@ -253,7 +253,7 @@ fn said(size: u32, transient: bool) -> bool {
@@ -11909,7 +12201,7 @@ diff --git a/crates/larp-gpu/src/copyback/buffers.rs b/crates/nonbigr-gpu/src/co
 similarity index 99%
 rename from crates/larp-gpu/src/copyback/buffers.rs
 rename to crates/nonbigr-gpu/src/copyback/buffers.rs
-index 4945368..17c3cc3 100644
+index 4945368a..17c3cc37 100644
 --- a/crates/larp-gpu/src/copyback/buffers.rs
 +++ b/crates/nonbigr-gpu/src/copyback/buffers.rs
 @@ -451,13 +451,13 @@ pub(super) fn written(runs: &[&HostList]) -> Vec<(Arc<Kept>, Arc<HostTexture>)>
@@ -11933,7 +12225,7 @@ diff --git a/crates/larp-gpu/src/copyback/readbacks.rs b/crates/nonbigr-gpu/src/
 similarity index 98%
 rename from crates/larp-gpu/src/copyback/readbacks.rs
 rename to crates/nonbigr-gpu/src/copyback/readbacks.rs
-index 4b276b2..f55ed7e 100644
+index 4b276b23..f55ed7ed 100644
 --- a/crates/larp-gpu/src/copyback/readbacks.rs
 +++ b/crates/nonbigr-gpu/src/copyback/readbacks.rs
 @@ -429,21 +429,24 @@ pub(super) fn copies(host: &Host, runs: &[&HostList], number: u64) -> Vec<Copy>
@@ -11984,7 +12276,7 @@ diff --git a/crates/larp-gpu/src/copyback/readbacks/tests.rs b/crates/nonbigr-gp
 similarity index 96%
 rename from crates/larp-gpu/src/copyback/readbacks/tests.rs
 rename to crates/nonbigr-gpu/src/copyback/readbacks/tests.rs
-index 7c9140a..35475cb 100644
+index 7c9140ab..35475cbc 100644
 --- a/crates/larp-gpu/src/copyback/readbacks/tests.rs
 +++ b/crates/nonbigr-gpu/src/copyback/readbacks/tests.rs
 @@ -265,7 +265,7 @@ fn compare_full_object(
@@ -12026,7 +12318,7 @@ diff --git a/crates/larp-gpu/src/copystat.rs b/crates/nonbigr-gpu/src/copystat.r
 similarity index 99%
 rename from crates/larp-gpu/src/copystat.rs
 rename to crates/nonbigr-gpu/src/copystat.rs
-index f5b4747..c35e594 100644
+index f5b4747c..c35e594e 100644
 --- a/crates/larp-gpu/src/copystat.rs
 +++ b/crates/nonbigr-gpu/src/copystat.rs
 @@ -173,7 +173,7 @@ static LONGEST: Mutex<(u64, String)> = Mutex::new((0, String::new()));
@@ -12060,7 +12352,7 @@ diff --git a/crates/larp-gpu/src/descriptor.rs b/crates/nonbigr-gpu/src/descript
 similarity index 98%
 rename from crates/larp-gpu/src/descriptor.rs
 rename to crates/nonbigr-gpu/src/descriptor.rs
-index 545b1ee..29a9490 100644
+index 545b1eea..29a94908 100644
 --- a/crates/larp-gpu/src/descriptor.rs
 +++ b/crates/nonbigr-gpu/src/descriptor.rs
 @@ -20,8 +20,8 @@ pub(crate) mod stage;
@@ -12186,7 +12478,7 @@ diff --git a/crates/larp-gpu/src/descriptor/host.rs b/crates/nonbigr-gpu/src/des
 similarity index 94%
 rename from crates/larp-gpu/src/descriptor/host.rs
 rename to crates/nonbigr-gpu/src/descriptor/host.rs
-index 5133338..3efb600 100644
+index 51333385..3efb600e 100644
 --- a/crates/larp-gpu/src/descriptor/host.rs
 +++ b/crates/nonbigr-gpu/src/descriptor/host.rs
 @@ -108,7 +108,7 @@ pub(crate) struct HostHeap {
@@ -12956,7 +13248,7 @@ diff --git a/crates/larp-gpu/src/descriptor/host/stripes.rs b/crates/nonbigr-gpu
 similarity index 96%
 rename from crates/larp-gpu/src/descriptor/host/stripes.rs
 rename to crates/nonbigr-gpu/src/descriptor/host/stripes.rs
-index 24dfd5d..681cd39 100644
+index 24dfd5d5..681cd39f 100644
 --- a/crates/larp-gpu/src/descriptor/host/stripes.rs
 +++ b/crates/nonbigr-gpu/src/descriptor/host/stripes.rs
 @@ -1,4 +1,4 @@
@@ -12973,7 +13265,7 @@ diff --git a/crates/larp-gpu/src/descriptor/stage.rs b/crates/nonbigr-gpu/src/de
 similarity index 87%
 rename from crates/larp-gpu/src/descriptor/stage.rs
 rename to crates/nonbigr-gpu/src/descriptor/stage.rs
-index f90af1f..505153b 100644
+index f90af1ff..505153b8 100644
 --- a/crates/larp-gpu/src/descriptor/stage.rs
 +++ b/crates/nonbigr-gpu/src/descriptor/stage.rs
 @@ -124,7 +124,7 @@
@@ -13541,7 +13833,7 @@ diff --git a/crates/larp-gpu/src/dlss.rs b/crates/nonbigr-gpu/src/dlss.rs
 similarity index 88%
 rename from crates/larp-gpu/src/dlss.rs
 rename to crates/nonbigr-gpu/src/dlss.rs
-index ba13aa4..b1cdbce 100644
+index ba13aa4f..b1cdbced 100644
 --- a/crates/larp-gpu/src/dlss.rs
 +++ b/crates/nonbigr-gpu/src/dlss.rs
 @@ -1,8 +1,8 @@
@@ -13997,7 +14289,7 @@ diff --git a/crates/larp-gpu/src/dlssfg.rs b/crates/nonbigr-gpu/src/dlssfg.rs
 similarity index 85%
 rename from crates/larp-gpu/src/dlssfg.rs
 rename to crates/nonbigr-gpu/src/dlssfg.rs
-index bc8d0d4..f589d33 100644
+index bc8d0d49..f589d338 100644
 --- a/crates/larp-gpu/src/dlssfg.rs
 +++ b/crates/nonbigr-gpu/src/dlssfg.rs
 @@ -25,7 +25,7 @@
@@ -14769,7 +15061,7 @@ diff --git a/crates/larp-gpu/src/dof.rs b/crates/nonbigr-gpu/src/dof.rs
 similarity index 96%
 rename from crates/larp-gpu/src/dof.rs
 rename to crates/nonbigr-gpu/src/dof.rs
-index a20bb88..17f5a6a 100644
+index a20bb88e..17f5a6ae 100644
 --- a/crates/larp-gpu/src/dof.rs
 +++ b/crates/nonbigr-gpu/src/dof.rs
 @@ -1,6 +1,6 @@
@@ -14804,7 +15096,7 @@ diff --git a/crates/larp-gpu/src/draw.rs b/crates/nonbigr-gpu/src/draw.rs
 similarity index 84%
 rename from crates/larp-gpu/src/draw.rs
 rename to crates/nonbigr-gpu/src/draw.rs
-index 872bf04..4174eb5 100644
+index 872bf04d..4174eb54 100644
 --- a/crates/larp-gpu/src/draw.rs
 +++ b/crates/nonbigr-gpu/src/draw.rs
 @@ -10,7 +10,7 @@
@@ -17320,7 +17612,7 @@ diff --git a/crates/larp-gpu/src/dxgi.rs b/crates/nonbigr-gpu/src/dxgi.rs
 similarity index 97%
 rename from crates/larp-gpu/src/dxgi.rs
 rename to crates/nonbigr-gpu/src/dxgi.rs
-index 0aee5dc..6771ff3 100644
+index 0aee5dc6..6771ff3f 100644
 --- a/crates/larp-gpu/src/dxgi.rs
 +++ b/crates/nonbigr-gpu/src/dxgi.rs
 @@ -138,7 +138,7 @@ extern "system" fn adapter_description(_: This, out: *mut AdapterDescription) ->
@@ -17345,7 +17637,7 @@ diff --git a/crates/larp-gpu/src/fence.rs b/crates/nonbigr-gpu/src/fence.rs
 similarity index 85%
 rename from crates/larp-gpu/src/fence.rs
 rename to crates/nonbigr-gpu/src/fence.rs
-index e7e3271..32adaca 100644
+index e7e32717..32adacae 100644
 --- a/crates/larp-gpu/src/fence.rs
 +++ b/crates/nonbigr-gpu/src/fence.rs
 @@ -3,7 +3,7 @@
@@ -17453,7 +17745,7 @@ diff --git a/crates/larp-gpu/src/ffx.rs b/crates/nonbigr-gpu/src/ffx.rs
 similarity index 96%
 rename from crates/larp-gpu/src/ffx.rs
 rename to crates/nonbigr-gpu/src/ffx.rs
-index a67fc2a..e0792ba 100644
+index a67fc2a2..e0792ba7 100644
 --- a/crates/larp-gpu/src/ffx.rs
 +++ b/crates/nonbigr-gpu/src/ffx.rs
 @@ -1,7 +1,7 @@
@@ -17521,7 +17813,7 @@ diff --git a/crates/larp-gpu/src/fillclose.rs b/crates/nonbigr-gpu/src/fillclose
 similarity index 98%
 rename from crates/larp-gpu/src/fillclose.rs
 rename to crates/nonbigr-gpu/src/fillclose.rs
-index 30a2452..49670df 100644
+index 30a2452d..49670df9 100644
 --- a/crates/larp-gpu/src/fillclose.rs
 +++ b/crates/nonbigr-gpu/src/fillclose.rs
 @@ -87,7 +87,7 @@ impl AtClose {
@@ -17537,7 +17829,7 @@ diff --git a/crates/larp-gpu/src/finals.rs b/crates/nonbigr-gpu/src/finals.rs
 similarity index 99%
 rename from crates/larp-gpu/src/finals.rs
 rename to crates/nonbigr-gpu/src/finals.rs
-index 3ab0e19..5e722b0 100644
+index 3ab0e190..5e722b00 100644
 --- a/crates/larp-gpu/src/finals.rs
 +++ b/crates/nonbigr-gpu/src/finals.rs
 @@ -978,8 +978,8 @@ pub(crate) mod counts {
@@ -17595,7 +17887,7 @@ diff --git a/crates/larp-gpu/src/frame.rs b/crates/nonbigr-gpu/src/frame.rs
 similarity index 76%
 rename from crates/larp-gpu/src/frame.rs
 rename to crates/nonbigr-gpu/src/frame.rs
-index d65b5f7..58d1d7a 100644
+index d65b5f7b..58d1d7ae 100644
 --- a/crates/larp-gpu/src/frame.rs
 +++ b/crates/nonbigr-gpu/src/frame.rs
 @@ -34,6 +34,21 @@ struct Clock {
@@ -17677,7 +17969,7 @@ diff --git a/crates/larp-gpu/src/framewaits.rs b/crates/nonbigr-gpu/src/framewai
 similarity index 96%
 rename from crates/larp-gpu/src/framewaits.rs
 rename to crates/nonbigr-gpu/src/framewaits.rs
-index 66b4bdc..708c453 100644
+index 66b4bdcf..708c4536 100644
 --- a/crates/larp-gpu/src/framewaits.rs
 +++ b/crates/nonbigr-gpu/src/framewaits.rs
 @@ -1,5 +1,5 @@
@@ -17718,7 +18010,7 @@ diff --git a/crates/larp-gpu/src/fsr.rs b/crates/nonbigr-gpu/src/fsr.rs
 similarity index 90%
 rename from crates/larp-gpu/src/fsr.rs
 rename to crates/nonbigr-gpu/src/fsr.rs
-index 65560db..4f858a0 100644
+index 65560dbd..4f858a07 100644
 --- a/crates/larp-gpu/src/fsr.rs
 +++ b/crates/nonbigr-gpu/src/fsr.rs
 @@ -67,7 +67,7 @@ struct DispatchUpscale {
@@ -17878,7 +18170,7 @@ diff --git a/crates/larp-gpu/src/halves.rs b/crates/nonbigr-gpu/src/halves.rs
 similarity index 97%
 rename from crates/larp-gpu/src/halves.rs
 rename to crates/nonbigr-gpu/src/halves.rs
-index 4d4991d..24038f6 100644
+index 4d4991d1..24038f60 100644
 --- a/crates/larp-gpu/src/halves.rs
 +++ b/crates/nonbigr-gpu/src/halves.rs
 @@ -1,5 +1,5 @@
@@ -17901,7 +18193,7 @@ diff --git a/crates/larp-gpu/src/hdr.rs b/crates/nonbigr-gpu/src/hdr.rs
 similarity index 84%
 rename from crates/larp-gpu/src/hdr.rs
 rename to crates/nonbigr-gpu/src/hdr.rs
-index 47fc40e..356b263 100644
+index 47fc40e7..356b263a 100644
 --- a/crates/larp-gpu/src/hdr.rs
 +++ b/crates/nonbigr-gpu/src/hdr.rs
 @@ -1,4 +1,4 @@
@@ -17988,7 +18280,7 @@ diff --git a/crates/larp-gpu/src/heapfeed.rs b/crates/nonbigr-gpu/src/heapfeed.r
 similarity index 79%
 rename from crates/larp-gpu/src/heapfeed.rs
 rename to crates/nonbigr-gpu/src/heapfeed.rs
-index 959a48e..b5cd3a1 100644
+index 959a48ee..b5cd3a1a 100644
 --- a/crates/larp-gpu/src/heapfeed.rs
 +++ b/crates/nonbigr-gpu/src/heapfeed.rs
 @@ -24,7 +24,7 @@
@@ -18692,7 +18984,7 @@ diff --git a/crates/larp-gpu/src/heaps.rs b/crates/nonbigr-gpu/src/heaps.rs
 similarity index 60%
 rename from crates/larp-gpu/src/heaps.rs
 rename to crates/nonbigr-gpu/src/heaps.rs
-index a5a1444..c3d425f 100644
+index a5a14442..c3d425f9 100644
 --- a/crates/larp-gpu/src/heaps.rs
 +++ b/crates/nonbigr-gpu/src/heaps.rs
 @@ -62,6 +62,12 @@ const HEAP: u64 = 128 << 20;
@@ -19093,7 +19385,7 @@ diff --git a/crates/larp-gpu/src/host.rs b/crates/nonbigr-gpu/src/host.rs
 similarity index 96%
 rename from crates/larp-gpu/src/host.rs
 rename to crates/nonbigr-gpu/src/host.rs
-index 36df1bc..d36ca5a 100644
+index 36df1bcb..d36ca5af 100644
 --- a/crates/larp-gpu/src/host.rs
 +++ b/crates/nonbigr-gpu/src/host.rs
 @@ -113,7 +113,7 @@ pub(crate) struct Host {
@@ -21027,7 +21319,7 @@ diff --git a/crates/larp-gpu/src/hostmem.rs b/crates/nonbigr-gpu/src/hostmem.rs
 similarity index 94%
 rename from crates/larp-gpu/src/hostmem.rs
 rename to crates/nonbigr-gpu/src/hostmem.rs
-index 382d5f1..d7c40e1 100644
+index 382d5f1d..d7c40e11 100644
 --- a/crates/larp-gpu/src/hostmem.rs
 +++ b/crates/nonbigr-gpu/src/hostmem.rs
 @@ -135,7 +135,7 @@ impl Pool {
@@ -21122,7 +21414,7 @@ diff --git a/crates/larp-gpu/src/hud_layout.rs b/crates/nonbigr-gpu/src/hud_layo
 similarity index 93%
 rename from crates/larp-gpu/src/hud_layout.rs
 rename to crates/nonbigr-gpu/src/hud_layout.rs
-index 5eb0746..13f19fe 100644
+index 5eb0746f..13f19fe0 100644
 --- a/crates/larp-gpu/src/hud_layout.rs
 +++ b/crates/nonbigr-gpu/src/hud_layout.rs
 @@ -33,12 +33,12 @@ pub fn ask_scale(value: f64) {
@@ -21171,7 +21463,7 @@ diff --git a/crates/larp-gpu/src/hudless.rs b/crates/nonbigr-gpu/src/hudless.rs
 similarity index 98%
 rename from crates/larp-gpu/src/hudless.rs
 rename to crates/nonbigr-gpu/src/hudless.rs
-index 38e1308..b84b754 100644
+index 38e13083..b84b7547 100644
 --- a/crates/larp-gpu/src/hudless.rs
 +++ b/crates/nonbigr-gpu/src/hudless.rs
 @@ -39,7 +39,7 @@ pub(crate) const INTERFACE_COMPOSITE: [&str; 2] = ["0602c2384acbb3b2", "a78d088f
@@ -21202,7 +21494,7 @@ diff --git a/crates/larp-gpu/src/indirect.rs b/crates/nonbigr-gpu/src/indirect.r
 similarity index 99%
 rename from crates/larp-gpu/src/indirect.rs
 rename to crates/nonbigr-gpu/src/indirect.rs
-index 183847d..a225e65 100644
+index 183847d8..a225e656 100644
 --- a/crates/larp-gpu/src/indirect.rs
 +++ b/crates/nonbigr-gpu/src/indirect.rs
 @@ -450,7 +450,7 @@ pub(crate) const PART_BYTES: u64 = 12;
@@ -21218,7 +21510,7 @@ diff --git a/crates/larp-gpu/src/lib.rs b/crates/nonbigr-gpu/src/lib.rs
 similarity index 93%
 rename from crates/larp-gpu/src/lib.rs
 rename to crates/nonbigr-gpu/src/lib.rs
-index 3ddd490..765b035 100644
+index 3ddd490a..765b035d 100644
 --- a/crates/larp-gpu/src/lib.rs
 +++ b/crates/nonbigr-gpu/src/lib.rs
 @@ -76,6 +76,7 @@ pub mod descriptor;
@@ -21270,7 +21562,7 @@ diff --git a/crates/larp-gpu/src/list.rs b/crates/nonbigr-gpu/src/list.rs
 similarity index 91%
 rename from crates/larp-gpu/src/list.rs
 rename to crates/nonbigr-gpu/src/list.rs
-index 9a021f8..d97840c 100644
+index 9a021f8a..d97840c4 100644
 --- a/crates/larp-gpu/src/list.rs
 +++ b/crates/nonbigr-gpu/src/list.rs
 @@ -136,6 +136,9 @@ struct List {
@@ -21932,7 +22224,7 @@ index 9a021f8..d97840c 100644
  
 diff --git a/crates/nonbigr-gpu/src/list/thin.rs b/crates/nonbigr-gpu/src/list/thin.rs
 new file mode 100644
-index 0000000..add1ded
+index 00000000..add1ded0
 --- /dev/null
 +++ b/crates/nonbigr-gpu/src/list/thin.rs
 @@ -0,0 +1,1391 @@
@@ -23329,7 +23621,7 @@ index 0000000..add1ded
 +}
 diff --git a/crates/nonbigr-gpu/src/list/thin/adapt.rs b/crates/nonbigr-gpu/src/list/thin/adapt.rs
 new file mode 100644
-index 0000000..85557dd
+index 00000000..85557ddc
 --- /dev/null
 +++ b/crates/nonbigr-gpu/src/list/thin/adapt.rs
 @@ -0,0 +1,319 @@
@@ -23660,7 +23952,7 @@ diff --git a/crates/larp-gpu/src/loopreport.rs b/crates/nonbigr-gpu/src/looprepo
 similarity index 86%
 rename from crates/larp-gpu/src/loopreport.rs
 rename to crates/nonbigr-gpu/src/loopreport.rs
-index 19492d5..33fb39b 100644
+index 19492d52..33fb39b1 100644
 --- a/crates/larp-gpu/src/loopreport.rs
 +++ b/crates/nonbigr-gpu/src/loopreport.rs
 @@ -1,11 +1,11 @@
@@ -23728,7 +24020,7 @@ diff --git a/crates/larp-gpu/src/memory.rs b/crates/nonbigr-gpu/src/memory.rs
 similarity index 99%
 rename from crates/larp-gpu/src/memory.rs
 rename to crates/nonbigr-gpu/src/memory.rs
-index 6c04ecd..66726f0 100644
+index 6c04ecde..66726f01 100644
 --- a/crates/larp-gpu/src/memory.rs
 +++ b/crates/nonbigr-gpu/src/memory.rs
 @@ -1,5 +1,5 @@
@@ -23767,7 +24059,7 @@ diff --git a/crates/larp-gpu/src/mfg.rs b/crates/nonbigr-gpu/src/mfg.rs
 similarity index 99%
 rename from crates/larp-gpu/src/mfg.rs
 rename to crates/nonbigr-gpu/src/mfg.rs
-index d4a49b5..b02a7b1 100644
+index d4a49b52..b02a7b19 100644
 --- a/crates/larp-gpu/src/mfg.rs
 +++ b/crates/nonbigr-gpu/src/mfg.rs
 @@ -4,7 +4,7 @@
@@ -23813,7 +24105,7 @@ diff --git a/crates/larp-gpu/src/mips.rs b/crates/nonbigr-gpu/src/mips.rs
 similarity index 71%
 rename from crates/larp-gpu/src/mips.rs
 rename to crates/nonbigr-gpu/src/mips.rs
-index 34a7edc..99eb875 100644
+index 34a7edc7..99eb875a 100644
 --- a/crates/larp-gpu/src/mips.rs
 +++ b/crates/nonbigr-gpu/src/mips.rs
 @@ -3,7 +3,7 @@
@@ -25158,7 +25450,7 @@ diff --git a/crates/larp-gpu/src/mvfg.hlsl b/crates/nonbigr-gpu/src/mvfg.hlsl
 similarity index 99%
 rename from crates/larp-gpu/src/mvfg.hlsl
 rename to crates/nonbigr-gpu/src/mvfg.hlsl
-index ada3f1c..09cf4f6 100644
+index ada3f1c0..09cf4f63 100644
 --- a/crates/larp-gpu/src/mvfg.hlsl
 +++ b/crates/nonbigr-gpu/src/mvfg.hlsl
 @@ -1,4 +1,4 @@
@@ -25171,7 +25463,7 @@ diff --git a/crates/larp-gpu/src/mvfg.rs b/crates/nonbigr-gpu/src/mvfg.rs
 similarity index 99%
 rename from crates/larp-gpu/src/mvfg.rs
 rename to crates/nonbigr-gpu/src/mvfg.rs
-index c88aafd..7ad8a98 100644
+index c88aafdc..7ad8a987 100644
 --- a/crates/larp-gpu/src/mvfg.rs
 +++ b/crates/nonbigr-gpu/src/mvfg.rs
 @@ -63,12 +63,12 @@ const F_DEPTH_INVERTED: u32 = 1;
@@ -25218,7 +25510,7 @@ diff --git a/crates/larp-gpu/src/nvapi.rs b/crates/nonbigr-gpu/src/nvapi.rs
 similarity index 97%
 rename from crates/larp-gpu/src/nvapi.rs
 rename to crates/nonbigr-gpu/src/nvapi.rs
-index 7f71863..673ade5 100644
+index 7f718638..673ade54 100644
 --- a/crates/larp-gpu/src/nvapi.rs
 +++ b/crates/nonbigr-gpu/src/nvapi.rs
 @@ -7,7 +7,7 @@
@@ -25269,7 +25561,7 @@ diff --git a/crates/larp-gpu/src/overlay.rs b/crates/nonbigr-gpu/src/overlay.rs
 similarity index 97%
 rename from crates/larp-gpu/src/overlay.rs
 rename to crates/nonbigr-gpu/src/overlay.rs
-index 98a15af..166337f 100644
+index 98a15af7..166337f0 100644
 --- a/crates/larp-gpu/src/overlay.rs
 +++ b/crates/nonbigr-gpu/src/overlay.rs
 @@ -1,5 +1,5 @@
@@ -25349,7 +25641,7 @@ diff --git a/crates/larp-gpu/src/overlay/font.rs b/crates/nonbigr-gpu/src/overla
 similarity index 99%
 rename from crates/larp-gpu/src/overlay/font.rs
 rename to crates/nonbigr-gpu/src/overlay/font.rs
-index 1f9cb14..68c935d 100644
+index 1f9cb140..68c935d0 100644
 --- a/crates/larp-gpu/src/overlay/font.rs
 +++ b/crates/nonbigr-gpu/src/overlay/font.rs
 @@ -307,7 +307,7 @@ mod windows_gdi {
@@ -25365,7 +25657,7 @@ diff --git a/crates/larp-gpu/src/overlay/painted.rs b/crates/nonbigr-gpu/src/ove
 similarity index 98%
 rename from crates/larp-gpu/src/overlay/painted.rs
 rename to crates/nonbigr-gpu/src/overlay/painted.rs
-index 8f92816..c7dfe04 100644
+index 8f92816a..c7dfe040 100644
 --- a/crates/larp-gpu/src/overlay/painted.rs
 +++ b/crates/nonbigr-gpu/src/overlay/painted.rs
 @@ -140,7 +140,7 @@ type Strip = Arc<(u32, u32, Vec<[u8; 4]>)>;
@@ -25406,7 +25698,7 @@ diff --git a/crates/larp-gpu/src/overlay/panels.rs b/crates/nonbigr-gpu/src/over
 similarity index 97%
 rename from crates/larp-gpu/src/overlay/panels.rs
 rename to crates/nonbigr-gpu/src/overlay/panels.rs
-index 4c2573c..c2a6eb6 100644
+index 4c2573c2..c2a6eb6c 100644
 --- a/crates/larp-gpu/src/overlay/panels.rs
 +++ b/crates/nonbigr-gpu/src/overlay/panels.rs
 @@ -1,5 +1,5 @@
@@ -25429,7 +25721,7 @@ diff --git a/crates/larp-gpu/src/overlay/perf.rs b/crates/nonbigr-gpu/src/overla
 similarity index 50%
 rename from crates/larp-gpu/src/overlay/perf.rs
 rename to crates/nonbigr-gpu/src/overlay/perf.rs
-index fbecd2c..bd638d4 100644
+index fbecd2c2..bd638d47 100644
 --- a/crates/larp-gpu/src/overlay/perf.rs
 +++ b/crates/nonbigr-gpu/src/overlay/perf.rs
 @@ -1,14 +1,23 @@
@@ -26062,7 +26354,7 @@ diff --git a/crates/larp-gpu/src/pager.rs b/crates/nonbigr-gpu/src/pager.rs
 similarity index 94%
 rename from crates/larp-gpu/src/pager.rs
 rename to crates/nonbigr-gpu/src/pager.rs
-index 211e3b2..c138cf0 100644
+index 211e3b22..c138cf0d 100644
 --- a/crates/larp-gpu/src/pager.rs
 +++ b/crates/nonbigr-gpu/src/pager.rs
 @@ -6,7 +6,7 @@
@@ -26214,7 +26506,7 @@ diff --git a/crates/larp-gpu/src/passrec.rs b/crates/nonbigr-gpu/src/passrec.rs
 similarity index 97%
 rename from crates/larp-gpu/src/passrec.rs
 rename to crates/nonbigr-gpu/src/passrec.rs
-index 5d7523e..6a31c03 100644
+index 5d7523ef..6a31c030 100644
 --- a/crates/larp-gpu/src/passrec.rs
 +++ b/crates/nonbigr-gpu/src/passrec.rs
 @@ -1,5 +1,5 @@
@@ -26352,7 +26644,7 @@ diff --git a/crates/larp-gpu/src/perf_flags.rs b/crates/nonbigr-gpu/src/perf_fla
 similarity index 76%
 rename from crates/larp-gpu/src/perf_flags.rs
 rename to crates/nonbigr-gpu/src/perf_flags.rs
-index 9598fd2..514d0e9 100644
+index 9598fd21..514d0e99 100644
 --- a/crates/larp-gpu/src/perf_flags.rs
 +++ b/crates/nonbigr-gpu/src/perf_flags.rs
 @@ -14,7 +14,7 @@ pub(crate) fn env_bool(cell: &OnceLock<bool>, var: &str, label: &str) -> bool {
@@ -26424,7 +26716,7 @@ diff --git a/crates/larp-gpu/src/pickwatch.rs b/crates/nonbigr-gpu/src/pickwatch
 similarity index 93%
 rename from crates/larp-gpu/src/pickwatch.rs
 rename to crates/nonbigr-gpu/src/pickwatch.rs
-index d748f4c..97426d5 100644
+index d748f4cc..97426d54 100644
 --- a/crates/larp-gpu/src/pickwatch.rs
 +++ b/crates/nonbigr-gpu/src/pickwatch.rs
 @@ -1,4 +1,4 @@
@@ -26469,7 +26761,7 @@ diff --git a/crates/larp-gpu/src/pieces.rs b/crates/nonbigr-gpu/src/pieces.rs
 similarity index 99%
 rename from crates/larp-gpu/src/pieces.rs
 rename to crates/nonbigr-gpu/src/pieces.rs
-index ca9ee9f..9b7ef08 100644
+index ca9ee9f1..9b7ef08d 100644
 --- a/crates/larp-gpu/src/pieces.rs
 +++ b/crates/nonbigr-gpu/src/pieces.rs
 @@ -12,7 +12,7 @@
@@ -26516,7 +26808,7 @@ diff --git a/crates/larp-gpu/src/pipeline.rs b/crates/nonbigr-gpu/src/pipeline.r
 similarity index 93%
 rename from crates/larp-gpu/src/pipeline.rs
 rename to crates/nonbigr-gpu/src/pipeline.rs
-index b29fb4e..7dc81c0 100644
+index b29fb4ea..7dc81c0c 100644
 --- a/crates/larp-gpu/src/pipeline.rs
 +++ b/crates/nonbigr-gpu/src/pipeline.rs
 @@ -119,8 +119,8 @@ fn shader_hashed(stage: &'static str, bytes: &[u8], full: blake3::Hash) -> Arc<S
@@ -26792,7 +27084,7 @@ diff --git a/crates/larp-gpu/src/pipeline/blobs.rs b/crates/nonbigr-gpu/src/pipe
 similarity index 96%
 rename from crates/larp-gpu/src/pipeline/blobs.rs
 rename to crates/nonbigr-gpu/src/pipeline/blobs.rs
-index a1854c1..b7f35ab 100644
+index a1854c14..b7f35ab0 100644
 --- a/crates/larp-gpu/src/pipeline/blobs.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/blobs.rs
 @@ -104,7 +104,7 @@ struct Store {
@@ -26933,7 +27225,7 @@ diff --git a/crates/larp-gpu/src/pipeline/blobs/tests.rs b/crates/nonbigr-gpu/sr
 similarity index 99%
 rename from crates/larp-gpu/src/pipeline/blobs/tests.rs
 rename to crates/nonbigr-gpu/src/pipeline/blobs/tests.rs
-index 5a031a8..f7f369b 100644
+index 5a031a87..f7f369bb 100644
 --- a/crates/larp-gpu/src/pipeline/blobs/tests.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/blobs/tests.rs
 @@ -30,7 +30,7 @@ impl Scratch {
@@ -26958,7 +27250,7 @@ diff --git a/crates/larp-gpu/src/pipeline/created.rs b/crates/nonbigr-gpu/src/pi
 similarity index 98%
 rename from crates/larp-gpu/src/pipeline/created.rs
 rename to crates/nonbigr-gpu/src/pipeline/created.rs
-index 9422909..44bfae2 100644
+index 9422909d..44bfae2c 100644
 --- a/crates/larp-gpu/src/pipeline/created.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/created.rs
 @@ -353,7 +353,7 @@ impl Disk {
@@ -27063,7 +27355,7 @@ diff --git a/crates/larp-gpu/src/pipeline/host.rs b/crates/nonbigr-gpu/src/pipel
 similarity index 93%
 rename from crates/larp-gpu/src/pipeline/host.rs
 rename to crates/nonbigr-gpu/src/pipeline/host.rs
-index c97e8d8..251efa7 100644
+index c97e8d8b..251efa78 100644
 --- a/crates/larp-gpu/src/pipeline/host.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/host.rs
 @@ -1,7 +1,7 @@
@@ -27310,7 +27602,7 @@ diff --git a/crates/larp-gpu/src/pipeline/make.rs b/crates/nonbigr-gpu/src/pipel
 similarity index 82%
 rename from crates/larp-gpu/src/pipeline/make.rs
 rename to crates/nonbigr-gpu/src/pipeline/make.rs
-index e6a1dca..3da001c 100644
+index e6a1dca1..3da001c2 100644
 --- a/crates/larp-gpu/src/pipeline/make.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/make.rs
 @@ -22,7 +22,7 @@
@@ -28612,7 +28904,7 @@ diff --git a/crates/larp-gpu/src/pipeline/manifest.rs b/crates/nonbigr-gpu/src/p
 similarity index 76%
 rename from crates/larp-gpu/src/pipeline/manifest.rs
 rename to crates/nonbigr-gpu/src/pipeline/manifest.rs
-index 394cd01..9e8fb03 100644
+index 394cd015..9e8fb031 100644
 --- a/crates/larp-gpu/src/pipeline/manifest.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/manifest.rs
 @@ -6,8 +6,9 @@
@@ -29044,7 +29336,7 @@ diff --git a/crates/larp-gpu/src/pipeline/samplers.rs b/crates/nonbigr-gpu/src/p
 similarity index 61%
 rename from crates/larp-gpu/src/pipeline/samplers.rs
 rename to crates/nonbigr-gpu/src/pipeline/samplers.rs
-index 7077646..468487a 100644
+index 70776464..468487a1 100644
 --- a/crates/larp-gpu/src/pipeline/samplers.rs
 +++ b/crates/nonbigr-gpu/src/pipeline/samplers.rs
 @@ -17,12 +17,20 @@
@@ -29273,7 +29565,7 @@ diff --git a/crates/larp-gpu/src/pix/mod.rs b/crates/nonbigr-gpu/src/pix/mod.rs
 similarity index 83%
 rename from crates/larp-gpu/src/pix/mod.rs
 rename to crates/nonbigr-gpu/src/pix/mod.rs
-index 6a49e34..b5e54fe 100644
+index 6a49e34d..b5e54fe8 100644
 --- a/crates/larp-gpu/src/pix/mod.rs
 +++ b/crates/nonbigr-gpu/src/pix/mod.rs
 @@ -1,8 +1,8 @@
@@ -29446,7 +29738,7 @@ diff --git a/crates/larp-gpu/src/planes.rs b/crates/nonbigr-gpu/src/planes.rs
 similarity index 97%
 rename from crates/larp-gpu/src/planes.rs
 rename to crates/nonbigr-gpu/src/planes.rs
-index 83b80c0..f4849f1 100644
+index 83b80c08..f4849f1d 100644
 --- a/crates/larp-gpu/src/planes.rs
 +++ b/crates/nonbigr-gpu/src/planes.rs
 @@ -86,7 +86,7 @@ float4 texel(Corner c) : SV_Target {
@@ -29498,7 +29790,7 @@ diff --git a/crates/larp-gpu/src/poolheap.rs b/crates/nonbigr-gpu/src/poolheap.r
 similarity index 99%
 rename from crates/larp-gpu/src/poolheap.rs
 rename to crates/nonbigr-gpu/src/poolheap.rs
-index 6c907ff..40d87a0 100644
+index 6c907ff1..40d87a01 100644
 --- a/crates/larp-gpu/src/poolheap.rs
 +++ b/crates/nonbigr-gpu/src/poolheap.rs
 @@ -33,7 +33,7 @@
@@ -29523,7 +29815,7 @@ diff --git a/crates/larp-gpu/src/primitive.rs b/crates/nonbigr-gpu/src/primitive
 similarity index 98%
 rename from crates/larp-gpu/src/primitive.rs
 rename to crates/nonbigr-gpu/src/primitive.rs
-index 2cdbac7..cb9a159 100644
+index 2cdbac7b..cb9a1591 100644
 --- a/crates/larp-gpu/src/primitive.rs
 +++ b/crates/nonbigr-gpu/src/primitive.rs
 @@ -13,7 +13,7 @@
@@ -29537,10 +29829,10 @@ index 2cdbac7..cb9a159 100644
  //! left for a pipeline that could not get that stage.
 diff --git a/crates/nonbigr-gpu/src/profile.rs b/crates/nonbigr-gpu/src/profile.rs
 new file mode 100644
-index 0000000..f584b69
+index 00000000..4c9a8980
 --- /dev/null
 +++ b/crates/nonbigr-gpu/src/profile.rs
-@@ -0,0 +1,2965 @@
+@@ -0,0 +1,3088 @@
 +//! Where the runtime's threads spend their time: a sampling profiler
 +//! (`NONBIGR_PROFILE=1`; off otherwise).
 +//!
@@ -29580,6 +29872,11 @@ index 0000000..f584b69
 +//! time by module, by function (own and with what it calls), where it
 +//! waited and for which of our functions, the hottest lines of ours. Times
 +//! are milliseconds per presented frame ([`frame`]).
++//!
++//! A frame that takes long (no present for over `NONBIGR_PROFILE_LONG_MS`,
++//! 100; 0 leaves it out) is where a stutter is: the samples taken in one
++//! are also counted apart, and each kind of thread says where it was
++//! during them (DURING LONG FRAMES), in milliseconds in all, not per frame.
 +
 +use std::cell::Cell;
 +use std::collections::HashMap;
@@ -29864,6 +30161,9 @@ index 0000000..f584b69
 +    /// Microseconds a tick is put off by at most, a different time each
 +    /// tick ([`Pace::wait`]).
 +    jitter: u64,
++    /// A frame is long once no frame was presented for this long; zero:
++    /// long frames are not told apart.
++    long: Duration,
 +}
 +
 +fn env_number(name: &str) -> Option<f64> {
@@ -29887,6 +30187,7 @@ index 0000000..f584b69
 +            reuse: true,
 +            budget: 0.03,
 +            jitter: 250,
++            long: Duration::from_millis(100),
 +        }
 +    }
 +
@@ -29917,6 +30218,7 @@ index 0000000..f584b69
 +        config.budget = env_number("NONBIGR_PROFILE_BUDGET")
 +            .map_or(config.budget, |v| v.clamp(0.0, 100.0) / 100.0);
 +        config.jitter = count("NONBIGR_PROFILE_JITTER_US", 250, 2000) as u64;
++        config.long = Duration::from_millis(count("NONBIGR_PROFILE_LONG_MS", 100, 60_000) as u64);
 +        if let Ok(list) = std::env::var("NONBIGR_PROFILE_THREADS") {
 +            let named: Vec<&str> = list.split(',').map(str::trim).collect();
 +            for role in Role::ALL {
@@ -29973,6 +30275,8 @@ index 0000000..f584b69
 +    wall: u64,
 +    cpu: u64,
 +    hits: u32,
++    /// Of `wall`, the microseconds sampled during long frames.
++    long: u64,
 +}
 +
 +/// The address of the node that stands for the frames not kept, between
@@ -29996,6 +30300,7 @@ index 0000000..f584b69
 +                wall: 0,
 +                cpu: 0,
 +                hits: 0,
++                long: 0,
 +            }],
 +            children: FastMap::default(),
 +        }
@@ -30009,6 +30314,7 @@ index 0000000..f584b69
 +                wall: 0,
 +                cpu: 0,
 +                hits: 0,
++                long: 0,
 +            });
 +            self.nodes.len() as u32 - 1
 +        })
@@ -30156,6 +30462,12 @@ index 0000000..f584b69
 +    held_by: [u64; 256],
 +    nodes: usize,
 +    symbols: Option<Symbols>,
++    /// On `clock`: the tick that last saw a frame presented. The wall
++    /// clock of the ticks inside long frames, and how many long frames.
++    presented_at: Duration,
++    long_wall: u64,
++    long_frames: u64,
++    in_long: bool,
 +}
 +
 +impl Sampler {
@@ -30197,6 +30509,10 @@ index 0000000..f584b69
 +            held_by: [0; 256],
 +            nodes: 0,
 +            symbols: None,
++            presented_at: Duration::ZERO,
++            long_wall: 0,
++            long_frames: 0,
++            in_long: false,
 +        }
 +    }
 +
@@ -30226,6 +30542,8 @@ index 0000000..f584b69
 +    fn resync(&mut self) {
 +        self.last = self.clock.elapsed();
 +        self.frames_then = self.presents.load(Relaxed);
++        self.presented_at = self.last;
++        self.in_long = false;
 +    }
 +
 +    /// One look at every followed thread.
@@ -30238,10 +30556,23 @@ index 0000000..f584b69
 +        let weight = passed.min(20 * period);
 +        self.late += u64::from(passed > 2 * period);
 +        let frames = self.presents.load(Relaxed);
-+        self.presented += frames.saturating_sub(self.frames_then);
++        let new = frames.saturating_sub(self.frames_then);
++        self.presented += new;
 +        self.frames_then = frames;
 +        self.wall += weight;
 +        self.ticks += 1;
++        // A frame is long from the moment it has taken `config.long`: the
++        // samples before that are an ordinary frame's.
++        if new > 0 {
++            self.presented_at = now;
++            self.in_long = false;
++        }
++        let long = !self.config.long.is_zero() && now.saturating_sub(self.presented_at) > self.config.long;
++        if long {
++            self.long_frames += u64::from(!self.in_long);
++            self.in_long = true;
++            self.long_wall += weight;
++        }
 +        for at in 0..self.threads.len() {
 +            let thread = &mut self.threads[at];
 +            if !thread.alive {
@@ -30254,12 +30585,12 @@ index 0000000..f584b69
 +            if thread.turn == 0 {
 +                thread.turn = thread.every;
 +                let weight = std::mem::take(&mut thread.owed);
-+                self.look(at, weight);
++                self.look(at, weight, long);
 +            }
 +        }
 +    }
 +
-+    fn look(&mut self, at: usize, weight: u64) {
++    fn look(&mut self, at: usize, weight: u64, long: bool) {
 +        let reuse = self.config.reuse;
 +        let thread = &mut self.threads[at];
 +        thread.looks += 1;
@@ -30327,6 +30658,7 @@ index 0000000..f584b69
 +        node.wall += weight;
 +        node.cpu += cpu;
 +        node.hits += 1;
++        node.long += if long { weight } else { 0 };
 +    }
 +
 +    /// Suspends the thread, reads its registers into `self.context` and
@@ -31712,6 +32044,11 @@ index 0000000..f584b69
 +    lines: FastMap<(u32, u32), u64>,
 +    /// Stacks as function indices, outermost first.
 +    stacks: HashMap<Vec<u32>, u64>,
++    /// During long frames: the time, by function (own, with what it
++    /// called) and by stack.
++    long: u64,
++    long_funcs: FastMap<u32, Row>,
++    long_stacks: HashMap<Vec<u32>, u64>,
 +}
 +
 +/// A written report, and its numbers for the tests.
@@ -31732,6 +32069,9 @@ index 0000000..f584b69
 +    functions: Vec<(String, u64, u64)>,
 +    /// (kind, the function that waited, time).
 +    waits: Vec<(String, String, u64)>,
++    /// During long frames: the time, and (name, own, with what it called).
++    long: u64,
++    long_functions: Vec<(String, u64, u64)>,
 +}
 +
 +/// The stacks written to the stacks file: those with this share of their
@@ -31787,9 +32127,10 @@ index 0000000..f584b69
 +                    path.extend(resolved.funcs.iter().rev().map(|&f| (f, resolved.kind)));
 +                    at = nodes[at].parent as usize;
 +                }
-+                let (wall, cpu) = (node.wall, node.cpu);
++                let (wall, cpu, long) = (node.wall, node.cpu, node.long);
 +                role.wall += wall;
 +                role.cpu += cpu;
++                role.long += long;
 +                per_thread[t][0] += wall;
 +                per_thread[t][1] += cpu;
 +                *mostly[t].entry(path[0].0).or_default() += wall;
@@ -31797,6 +32138,9 @@ index 0000000..f584b69
 +                let row = role.funcs.entry(leaf).or_default();
 +                row.own += wall;
 +                row.cpu += cpu;
++                if long > 0 {
++                    role.long_funcs.entry(leaf).or_default().own += long;
++                }
 +                stamp += 1;
 +                let mut kinds = [false; 6];
 +                // Every thread starts in the system's code: those outermost
@@ -31808,6 +32152,9 @@ index 0000000..f584b69
 +                    if seen[func as usize] != stamp {
 +                        seen[func as usize] = stamp;
 +                        role.funcs.entry(func).or_default().all += wall;
++                        if long > 0 {
++                            role.long_funcs.entry(func).or_default().all += long;
++                        }
 +                    }
 +                    if let Some(kind) = kind
 +                        && start.is_some_and(|start| at <= start)
@@ -31865,6 +32212,9 @@ index 0000000..f584b69
 +                    *role.lines.entry((line, leaf)).or_default() += wall;
 +                }
 +                let stack: Vec<u32> = path.iter().rev().map(|&(f, _)| f).collect();
++                if long > 0 {
++                    *role.long_stacks.entry(stack.clone()).or_default() += long;
++                }
 +                *role.stacks.entry(stack).or_default() += wall;
 +            }
 +        }
@@ -31943,6 +32293,17 @@ index 0000000..f584b69
 +                 whose looks cost more is looked at every 2nd, 3rd... tick while it runs (\"every\" \
 +                 below); its samples stand for more time each, so the times stay right",
 +                100.0 * self.config.budget
++            );
++        }
++        if !self.config.long.is_zero() {
++            let _ = writeln!(
++                w,
++                "long frames (no frame presented for over {} ms, NONBIGR_PROFILE_LONG_MS): {}, {:.2} s of the \
++                 sampling after their first {} ms; where each kind of thread was meanwhile: DURING LONG FRAMES",
++                self.config.long.as_millis(),
++                self.long_frames,
++                self.long_wall as f64 / 1e6,
++                self.config.long.as_millis(),
 +            );
 +        }
 +        let (mine, since) = (own_cpu(), self.clock.elapsed());
@@ -32228,6 +32589,54 @@ index 0000000..f584b69
 +                    100.0 * FOLD_LEAST
 +                );
 +            }
++            if r.long > 0 {
++                let total = |us: u64| us as f64 / 1000.0;
++                let _ = writeln!(
++                    w,
++                    "  DURING LONG FRAMES: {:.1} ms in all ({:.1} % of the role's sampled time), \
++                     where it was (ms in all, not a frame; % of the long frames' time)",
++                    total(r.long),
++                    share(r.long, r.wall),
++                );
++                let mut rows: Vec<(u32, Row)> = r
++                    .long_funcs
++                    .iter()
++                    .map(|(&f, &row)| (f, row))
++                    .filter(|&(func, _)| {
++                        let func = &symbols.funcs[func as usize];
++                        let start = ["!RtlUserThreadStart", "!BaseThreadInitThunk"];
++                        !func.runtime && !start.iter().any(|s| func.name.ends_with(s))
++                    })
++                    .collect();
++                rows.sort_by(|a, b| b.1.all.cmp(&a.1.all).then(a.0.cmp(&b.0)));
++                let _ = writeln!(w, "    {:>9} {:>6} {:>9} {:>6}  function", "own", "%", "with", "%");
++                for &(func, row) in rows.iter().take(25) {
++                    let _ = writeln!(
++                        w,
++                        "    {:>9.1} {:>6.1} {:>9.1} {:>6.1}  {}",
++                        total(row.own),
++                        share(row.own, r.long),
++                        total(row.all),
++                        share(row.all, r.long),
++                        short(func, 150),
++                    );
++                }
++                let mut stacks: Vec<(&Vec<u32>, u64)> =
++                    r.long_stacks.iter().map(|(s, &us)| (s, us)).collect();
++                stacks.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
++                let _ = writeln!(w, "    the 6 heaviest stacks of {}, their innermost 12 frames:", stacks.len());
++                for &(stack, us) in stacks.iter().take(6) {
++                    let from = stack.len().saturating_sub(12);
++                    let _ = writeln!(
++                        w,
++                        "    {:>9.1} {:>6.1}  {}{}",
++                        total(us),
++                        share(us, r.long),
++                        if from > 0 { "... " } else { "" },
++                        stack[from..].iter().map(|&f| short(f, 60)).collect::<Vec<_>>().join(" > "),
++                    );
++                }
++            }
 +            summaries.push(RoleSummary {
 +                role,
 +                wall: r.wall,
@@ -32240,6 +32649,12 @@ index 0000000..f584b69
 +                waits: waits
 +                    .iter()
 +                    .map(|&(us, (kind, caller, _))| (kind.to_owned(), name(caller).to_owned(), us))
++                    .collect(),
++                long: r.long,
++                long_functions: r
++                    .long_funcs
++                    .iter()
++                    .map(|(&f, row)| (name(f).to_owned(), row.own, row.all))
 +                    .collect(),
 +            });
 +        }
@@ -32508,10 +32923,10 @@ index 0000000..f584b69
 +mod tests;
 diff --git a/crates/nonbigr-gpu/src/profile/tests.rs b/crates/nonbigr-gpu/src/profile/tests.rs
 new file mode 100644
-index 0000000..78c2445
+index 00000000..b950bb0b
 --- /dev/null
 +++ b/crates/nonbigr-gpu/src/profile/tests.rs
-@@ -0,0 +1,1005 @@
+@@ -0,0 +1,1050 @@
 +//! The profiler on threads whose work is known. No graphics card is used.
 +
 +use super::*;
@@ -33087,6 +33502,51 @@ index 0000000..78c2445
 +    assert_eq!(tree.place(&[3, 2, 1], true, false), a);
 +}
 +
++/// Frames presented every 20 ms, then none for 400 ms: only the time past
++/// the first 100 ms of the long one is counted as a long frame's, once,
++/// and given to the function the thread was in.
++#[test]
++fn a_long_frame_says_where_the_threads_were() {
++    static PRESENTS: AtomicU64 = AtomicU64::new(0);
++    let stop = Arc::new(AtomicBool::new(false));
++    let (spinning, running) = thread({
++        let stop = stop.clone();
++        move || {
++            std::hint::black_box(profile_test_spins(&stop));
++        }
++    });
++    std::thread::sleep(Duration::from_millis(50));
++    let mut sampler = Sampler::new(config(1000));
++    sampler.presents = &PRESENTS;
++    sampler.follow(spinning, Role::TitleMain, null_mut(), Some("spins".into()));
++    let ms = Duration::from_millis(1);
++    sample(&mut sampler, Duration::from_millis(600), ms, &PRESENTS, 20);
++    assert_eq!((sampler.long_frames, sampler.long_wall), (0, 0), "frames of 20 ms are not long");
++    sample(&mut sampler, Duration::from_millis(400), ms, &PRESENTS, 0);
++    let report = sampler.report();
++    stop.store(true, Relaxed);
++    running.join().unwrap();
++    println!("{}", report.text);
++    assert_eq!(sampler.long_frames, 1);
++    let main = role(&report, Role::TitleMain);
++    assert!(
++        (200_000..=420_000).contains(&main.long) && main.long <= sampler.long_wall,
++        "{} us of {} in long frames",
++        main.long,
++        sampler.long_wall
++    );
++    let inner = main
++        .long_functions
++        .iter()
++        .filter(|f| f.0.contains("profile_test_spin_inner"))
++        .map(|f| f.2)
++        .max()
++        .unwrap_or(0);
++    assert!(inner * 100 >= main.long * 90, "inner {inner} of {}", main.long);
++    assert!(report.text.contains("DURING LONG FRAMES"), "{}", report.text);
++    assert!(report.text.contains("long frames (no frame presented for over 100 ms"));
++}
++
 +/// The hooks' own cost and the roles they give: a thread that submits is
 +/// followed as submitting once it has done so often enough.
 +#[test]
@@ -33525,7 +33985,7 @@ diff --git a/crates/larp-gpu/src/queue.rs b/crates/nonbigr-gpu/src/queue.rs
 similarity index 92%
 rename from crates/larp-gpu/src/queue.rs
 rename to crates/nonbigr-gpu/src/queue.rs
-index 1ff9952..a4c9a2b 100644
+index 1ff99524..a4c9a2b5 100644
 --- a/crates/larp-gpu/src/queue.rs
 +++ b/crates/nonbigr-gpu/src/queue.rs
 @@ -244,7 +244,7 @@ fn stands_at_value(stands: bool) {
@@ -33731,7 +34191,7 @@ diff --git a/crates/larp-gpu/src/queues.rs b/crates/nonbigr-gpu/src/queues.rs
 similarity index 98%
 rename from crates/larp-gpu/src/queues.rs
 rename to crates/nonbigr-gpu/src/queues.rs
-index 8d9f25d..8e07efc 100644
+index 8d9f25d9..8e07efc9 100644
 --- a/crates/larp-gpu/src/queues.rs
 +++ b/crates/nonbigr-gpu/src/queues.rs
 @@ -87,7 +87,7 @@ pub(crate) fn for_kind(kind: u32) -> usize {
@@ -33759,7 +34219,7 @@ diff --git a/crates/larp-gpu/src/reflex.rs b/crates/nonbigr-gpu/src/reflex.rs
 similarity index 96%
 rename from crates/larp-gpu/src/reflex.rs
 rename to crates/nonbigr-gpu/src/reflex.rs
-index d733248..d3e47a3 100644
+index d7332488..d3e47a3c 100644
 --- a/crates/larp-gpu/src/reflex.rs
 +++ b/crates/nonbigr-gpu/src/reflex.rs
 @@ -11,7 +11,7 @@
@@ -33832,7 +34292,7 @@ diff --git a/crates/larp-gpu/src/regions.rs b/crates/nonbigr-gpu/src/regions.rs
 similarity index 99%
 rename from crates/larp-gpu/src/regions.rs
 rename to crates/nonbigr-gpu/src/regions.rs
-index 5b2f394..5d0d54a 100644
+index 5b2f3942..5d0d54a1 100644
 --- a/crates/larp-gpu/src/regions.rs
 +++ b/crates/nonbigr-gpu/src/regions.rs
 @@ -4,7 +4,7 @@
@@ -33907,7 +34367,7 @@ diff --git a/crates/larp-gpu/src/residency.rs b/crates/nonbigr-gpu/src/residency
 similarity index 97%
 rename from crates/larp-gpu/src/residency.rs
 rename to crates/nonbigr-gpu/src/residency.rs
-index 1ad9591..4e648fb 100644
+index 1ad9591a..4e648fbd 100644
 --- a/crates/larp-gpu/src/residency.rs
 +++ b/crates/nonbigr-gpu/src/residency.rs
 @@ -25,7 +25,7 @@
@@ -33940,7 +34400,7 @@ diff --git a/crates/larp-gpu/src/resource.rs b/crates/nonbigr-gpu/src/resource.r
 similarity index 99%
 rename from crates/larp-gpu/src/resource.rs
 rename to crates/nonbigr-gpu/src/resource.rs
-index 27b7111..39f2435 100644
+index 27b71119..39f24356 100644
 --- a/crates/larp-gpu/src/resource.rs
 +++ b/crates/nonbigr-gpu/src/resource.rs
 @@ -9,7 +9,7 @@ use std::alloc::{Layout, alloc_zeroed, dealloc};
@@ -34058,7 +34518,7 @@ diff --git a/crates/larp-gpu/src/rootsize.rs b/crates/nonbigr-gpu/src/rootsize.r
 similarity index 99%
 rename from crates/larp-gpu/src/rootsize.rs
 rename to crates/nonbigr-gpu/src/rootsize.rs
-index d3a54bd..20b355f 100644
+index d3a54bdd..20b355f1 100644
 --- a/crates/larp-gpu/src/rootsize.rs
 +++ b/crates/nonbigr-gpu/src/rootsize.rs
 @@ -4,7 +4,7 @@
@@ -34074,7 +34534,7 @@ diff --git a/crates/larp-gpu/src/rt.rs b/crates/nonbigr-gpu/src/rt.rs
 similarity index 98%
 rename from crates/larp-gpu/src/rt.rs
 rename to crates/nonbigr-gpu/src/rt.rs
-index b7991cd..fa48b7c 100644
+index b7991cd6..fa48b7c0 100644
 --- a/crates/larp-gpu/src/rt.rs
 +++ b/crates/nonbigr-gpu/src/rt.rs
 @@ -59,7 +59,7 @@
@@ -34333,7 +34793,7 @@ diff --git a/crates/larp-gpu/src/safecopy.rs b/crates/nonbigr-gpu/src/safecopy.r
 similarity index 94%
 rename from crates/larp-gpu/src/safecopy.rs
 rename to crates/nonbigr-gpu/src/safecopy.rs
-index 0fc6617..47e92ad 100644
+index 0fc6617a..47e92ad8 100644
 --- a/crates/larp-gpu/src/safecopy.rs
 +++ b/crates/nonbigr-gpu/src/safecopy.rs
 @@ -26,7 +26,7 @@
@@ -34444,7 +34904,7 @@ diff --git a/crates/larp-gpu/src/shader_cache.rs b/crates/nonbigr-gpu/src/shader
 similarity index 76%
 rename from crates/larp-gpu/src/shader_cache.rs
 rename to crates/nonbigr-gpu/src/shader_cache.rs
-index 97f99ca..614f8d1 100644
+index 97f99ca8..614f8d15 100644
 --- a/crates/larp-gpu/src/shader_cache.rs
 +++ b/crates/nonbigr-gpu/src/shader_cache.rs
 @@ -2,11 +2,11 @@
@@ -34682,7 +35142,7 @@ diff --git a/crates/larp-gpu/src/shader_replace.rs b/crates/nonbigr-gpu/src/shad
 similarity index 94%
 rename from crates/larp-gpu/src/shader_replace.rs
 rename to crates/nonbigr-gpu/src/shader_replace.rs
-index 618ed69..5eef95e 100644
+index 618ed69a..5eef95e3 100644
 --- a/crates/larp-gpu/src/shader_replace.rs
 +++ b/crates/nonbigr-gpu/src/shader_replace.rs
 @@ -1,14 +1,14 @@
@@ -34973,7 +35433,7 @@ diff --git a/crates/larp-gpu/src/shadow.rs b/crates/nonbigr-gpu/src/shadow.rs
 similarity index 99%
 rename from crates/larp-gpu/src/shadow.rs
 rename to crates/nonbigr-gpu/src/shadow.rs
-index 26e7888..91d3a90 100644
+index 26e78881..91d3a908 100644
 --- a/crates/larp-gpu/src/shadow.rs
 +++ b/crates/nonbigr-gpu/src/shadow.rs
 @@ -895,7 +895,7 @@ fn workers() -> &'static Workers {
@@ -35088,7 +35548,7 @@ diff --git a/crates/larp-gpu/src/sharpen.rs b/crates/nonbigr-gpu/src/sharpen.rs
 similarity index 97%
 rename from crates/larp-gpu/src/sharpen.rs
 rename to crates/nonbigr-gpu/src/sharpen.rs
-index 32207fc..6515485 100644
+index 32207fc5..6515485e 100644
 --- a/crates/larp-gpu/src/sharpen.rs
 +++ b/crates/nonbigr-gpu/src/sharpen.rs
 @@ -468,23 +468,23 @@ pub(crate) fn record(list: &HostList, state: &mut crate::draw::State, output: *m
@@ -35138,7 +35598,7 @@ diff --git a/crates/larp-gpu/src/slfg.rs b/crates/nonbigr-gpu/src/slfg.rs
 similarity index 94%
 rename from crates/larp-gpu/src/slfg.rs
 rename to crates/nonbigr-gpu/src/slfg.rs
-index 456dd28..a03fee7 100644
+index 456dd284..a03fee70 100644
 --- a/crates/larp-gpu/src/slfg.rs
 +++ b/crates/nonbigr-gpu/src/slfg.rs
 @@ -3,7 +3,7 @@
@@ -35377,7 +35837,7 @@ diff --git a/crates/larp-gpu/src/slotfree.rs b/crates/nonbigr-gpu/src/slotfree.r
 similarity index 99%
 rename from crates/larp-gpu/src/slotfree.rs
 rename to crates/nonbigr-gpu/src/slotfree.rs
-index c9251c8..b2868fd 100644
+index c9251c82..b2868fdd 100644
 --- a/crates/larp-gpu/src/slotfree.rs
 +++ b/crates/nonbigr-gpu/src/slotfree.rs
 @@ -137,7 +137,7 @@ static QUEUE: Mutex<Queue> = Mutex::new(Queue::new());
@@ -35393,7 +35853,7 @@ diff --git a/crates/larp-gpu/src/sparse.rs b/crates/nonbigr-gpu/src/sparse.rs
 similarity index 93%
 rename from crates/larp-gpu/src/sparse.rs
 rename to crates/nonbigr-gpu/src/sparse.rs
-index 21821a5..c1ce817 100644
+index 21821a5a..c1ce817b 100644
 --- a/crates/larp-gpu/src/sparse.rs
 +++ b/crates/nonbigr-gpu/src/sparse.rs
 @@ -209,34 +209,34 @@ fn tier(device: &ID3D12Device) -> i32 {
@@ -35505,7 +35965,7 @@ diff --git a/crates/larp-gpu/src/staging.rs b/crates/nonbigr-gpu/src/staging.rs
 similarity index 87%
 rename from crates/larp-gpu/src/staging.rs
 rename to crates/nonbigr-gpu/src/staging.rs
-index 1b5cdbe..9843ee3 100644
+index 1b5cdbe0..9843ee38 100644
 --- a/crates/larp-gpu/src/staging.rs
 +++ b/crates/nonbigr-gpu/src/staging.rs
 @@ -223,13 +223,33 @@ pub(crate) struct Want {
@@ -35574,7 +36034,7 @@ diff --git a/crates/larp-gpu/src/stall.rs b/crates/nonbigr-gpu/src/stall.rs
 similarity index 92%
 rename from crates/larp-gpu/src/stall.rs
 rename to crates/nonbigr-gpu/src/stall.rs
-index dc6fb82..c745f12 100644
+index dc6fb825..c745f12b 100644
 --- a/crates/larp-gpu/src/stall.rs
 +++ b/crates/nonbigr-gpu/src/stall.rs
 @@ -8,7 +8,7 @@
@@ -35689,7 +36149,7 @@ diff --git a/crates/larp-gpu/src/streamed.rs b/crates/nonbigr-gpu/src/streamed.r
 similarity index 96%
 rename from crates/larp-gpu/src/streamed.rs
 rename to crates/nonbigr-gpu/src/streamed.rs
-index 1f4a04e..242a151 100644
+index 1f4a04e0..242a1514 100644
 --- a/crates/larp-gpu/src/streamed.rs
 +++ b/crates/nonbigr-gpu/src/streamed.rs
 @@ -20,7 +20,7 @@
@@ -35759,7 +36219,7 @@ diff --git a/crates/larp-gpu/src/submitzones.rs b/crates/nonbigr-gpu/src/submitz
 similarity index 93%
 rename from crates/larp-gpu/src/submitzones.rs
 rename to crates/nonbigr-gpu/src/submitzones.rs
-index 68914b8..56da1d9 100644
+index 68914b82..56da1d93 100644
 --- a/crates/larp-gpu/src/submitzones.rs
 +++ b/crates/nonbigr-gpu/src/submitzones.rs
 @@ -1,5 +1,5 @@
@@ -35843,7 +36303,7 @@ diff --git a/crates/larp-gpu/src/tablefill.rs b/crates/nonbigr-gpu/src/tablefill
 similarity index 95%
 rename from crates/larp-gpu/src/tablefill.rs
 rename to crates/nonbigr-gpu/src/tablefill.rs
-index b7b0c65..052c849 100644
+index b7b0c659..052c849e 100644
 --- a/crates/larp-gpu/src/tablefill.rs
 +++ b/crates/nonbigr-gpu/src/tablefill.rs
 @@ -259,6 +259,29 @@ pub(crate) fn writes(i: u32) -> u64 {
@@ -35899,7 +36359,7 @@ diff --git a/crates/larp-gpu/src/tdr.rs b/crates/nonbigr-gpu/src/tdr.rs
 similarity index 98%
 rename from crates/larp-gpu/src/tdr.rs
 rename to crates/nonbigr-gpu/src/tdr.rs
-index 3ec0d77..faf55b1 100644
+index 3ec0d776..faf55b1e 100644
 --- a/crates/larp-gpu/src/tdr.rs
 +++ b/crates/nonbigr-gpu/src/tdr.rs
 @@ -134,7 +134,7 @@ mod tests {
@@ -35915,7 +36375,7 @@ diff --git a/crates/larp-gpu/src/texevents.rs b/crates/nonbigr-gpu/src/texevents
 similarity index 97%
 rename from crates/larp-gpu/src/texevents.rs
 rename to crates/nonbigr-gpu/src/texevents.rs
-index 8118552..a2d0851 100644
+index 81185525..a2d0851a 100644
 --- a/crates/larp-gpu/src/texevents.rs
 +++ b/crates/nonbigr-gpu/src/texevents.rs
 @@ -94,7 +94,7 @@
@@ -36233,7 +36693,7 @@ diff --git a/crates/larp-gpu/src/texheap.rs b/crates/nonbigr-gpu/src/texheap.rs
 similarity index 59%
 rename from crates/larp-gpu/src/texheap.rs
 rename to crates/nonbigr-gpu/src/texheap.rs
-index 28da719..35e5e8e 100644
+index 28da719c..35e5e8ea 100644
 --- a/crates/larp-gpu/src/texheap.rs
 +++ b/crates/nonbigr-gpu/src/texheap.rs
 @@ -45,8 +45,8 @@ use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory2, DXGI_CREATE_FACTORY_FLA
@@ -36407,7 +36867,7 @@ diff --git a/crates/larp-gpu/src/texture.rs b/crates/nonbigr-gpu/src/texture.rs
 similarity index 99%
 rename from crates/larp-gpu/src/texture.rs
 rename to crates/nonbigr-gpu/src/texture.rs
-index acf9f95..47ed7bc 100644
+index acf9f955..47ed7bc0 100644
 --- a/crates/larp-gpu/src/texture.rs
 +++ b/crates/nonbigr-gpu/src/texture.rs
 @@ -404,8 +404,8 @@ pub(crate) struct Part {
@@ -36425,7 +36885,7 @@ diff --git a/crates/larp-gpu/src/titleviews.rs b/crates/nonbigr-gpu/src/titlevie
 similarity index 98%
 rename from crates/larp-gpu/src/titleviews.rs
 rename to crates/nonbigr-gpu/src/titleviews.rs
-index 6a3b37d..27d43ff 100644
+index 6a3b37db..27d43ff0 100644
 --- a/crates/larp-gpu/src/titleviews.rs
 +++ b/crates/nonbigr-gpu/src/titleviews.rs
 @@ -1,5 +1,5 @@
@@ -36448,7 +36908,7 @@ diff --git a/crates/larp-gpu/src/vmcalls.rs b/crates/nonbigr-gpu/src/vmcalls.rs
 similarity index 99%
 rename from crates/larp-gpu/src/vmcalls.rs
 rename to crates/nonbigr-gpu/src/vmcalls.rs
-index 81da8be..799d340 100644
+index 81da8bef..799d340c 100644
 --- a/crates/larp-gpu/src/vmcalls.rs
 +++ b/crates/nonbigr-gpu/src/vmcalls.rs
 @@ -32,7 +32,7 @@ pub(crate) enum Vm {
@@ -36464,7 +36924,7 @@ diff --git a/crates/larp-gpu/src/watch.rs b/crates/nonbigr-gpu/src/watch.rs
 similarity index 99%
 rename from crates/larp-gpu/src/watch.rs
 rename to crates/nonbigr-gpu/src/watch.rs
-index 58201a5..1fed2e5 100644
+index 58201a50..1fed2e5d 100644
 --- a/crates/larp-gpu/src/watch.rs
 +++ b/crates/nonbigr-gpu/src/watch.rs
 @@ -1,6 +1,6 @@
@@ -36591,7 +37051,7 @@ diff --git a/crates/larp-gpu/src/wcheap.rs b/crates/nonbigr-gpu/src/wcheap.rs
 similarity index 99%
 rename from crates/larp-gpu/src/wcheap.rs
 rename to crates/nonbigr-gpu/src/wcheap.rs
-index 4cd1423..4b5b118 100644
+index 4cd14233..4b5b1189 100644
 --- a/crates/larp-gpu/src/wcheap.rs
 +++ b/crates/nonbigr-gpu/src/wcheap.rs
 @@ -17,7 +17,7 @@
@@ -36634,7 +37094,7 @@ diff --git a/crates/larp-gpu/src/writers.rs b/crates/nonbigr-gpu/src/writers.rs
 similarity index 98%
 rename from crates/larp-gpu/src/writers.rs
 rename to crates/nonbigr-gpu/src/writers.rs
-index 4d82f4b..e65f486 100644
+index 4d82f4b3..e65f4868 100644
 --- a/crates/larp-gpu/src/writers.rs
 +++ b/crates/nonbigr-gpu/src/writers.rs
 @@ -6,7 +6,7 @@
@@ -36690,7 +37150,7 @@ diff --git a/crates/larp-hle/Cargo.toml b/crates/nonbigr-hle/Cargo.toml
 similarity index 79%
 rename from crates/larp-hle/Cargo.toml
 rename to crates/nonbigr-hle/Cargo.toml
-index 004299d..ff68326 100644
+index 004299d2..ff683266 100644
 --- a/crates/larp-hle/Cargo.toml
 +++ b/crates/nonbigr-hle/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -36740,7 +37200,7 @@ index 004299d..ff68326 100644
  workspace = true
 diff --git a/crates/nonbigr-hle/examples/registry_dump.rs b/crates/nonbigr-hle/examples/registry_dump.rs
 new file mode 100644
-index 0000000..93adaf5
+index 00000000..93adaf57
 --- /dev/null
 +++ b/crates/nonbigr-hle/examples/registry_dump.rs
 @@ -0,0 +1,22 @@
@@ -36770,7 +37230,7 @@ diff --git a/crates/larp-hle/src/firstperson.rs b/crates/nonbigr-hle/src/firstpe
 similarity index 93%
 rename from crates/larp-hle/src/firstperson.rs
 rename to crates/nonbigr-hle/src/firstperson.rs
-index 3de8908..c2aa762 100644
+index 3de8908d..c2aa762a 100644
 --- a/crates/larp-hle/src/firstperson.rs
 +++ b/crates/nonbigr-hle/src/firstperson.rs
 @@ -1,13 +1,13 @@
@@ -36794,7 +37254,7 @@ diff --git a/crates/larp-hle/src/host.rs b/crates/nonbigr-hle/src/host.rs
 similarity index 98%
 rename from crates/larp-hle/src/host.rs
 rename to crates/nonbigr-hle/src/host.rs
-index 03110c2..fd28753 100644
+index 03110c23..fd28753e 100644
 --- a/crates/larp-hle/src/host.rs
 +++ b/crates/nonbigr-hle/src/host.rs
 @@ -1,6 +1,6 @@
@@ -36822,7 +37282,7 @@ diff --git a/crates/larp-hle/src/lib.rs b/crates/nonbigr-hle/src/lib.rs
 similarity index 73%
 rename from crates/larp-hle/src/lib.rs
 rename to crates/nonbigr-hle/src/lib.rs
-index 205d9c7..f6a0d2b 100644
+index 205d9c70..f6a0d2b0 100644
 --- a/crates/larp-hle/src/lib.rs
 +++ b/crates/nonbigr-hle/src/lib.rs
 @@ -43,40 +43,42 @@ pub mod vehicle;
@@ -36928,7 +37388,7 @@ diff --git a/crates/larp-hle/src/mapmouse.rs b/crates/nonbigr-hle/src/mapmouse.r
 similarity index 97%
 rename from crates/larp-hle/src/mapmouse.rs
 rename to crates/nonbigr-hle/src/mapmouse.rs
-index 159625a..24673ef 100644
+index 159625a5..24673ef8 100644
 --- a/crates/larp-hle/src/mapmouse.rs
 +++ b/crates/nonbigr-hle/src/mapmouse.rs
 @@ -1,6 +1,6 @@
@@ -37053,7 +37513,7 @@ diff --git a/crates/larp-hle/src/modules/apu.rs b/crates/nonbigr-hle/src/modules
 similarity index 78%
 rename from crates/larp-hle/src/modules/apu.rs
 rename to crates/nonbigr-hle/src/modules/apu.rs
-index 1b7ad61..25b31c6 100644
+index 1b7ad61b..25b31c6b 100644
 --- a/crates/larp-hle/src/modules/apu.rs
 +++ b/crates/nonbigr-hle/src/modules/apu.rs
 @@ -5,15 +5,21 @@
@@ -37653,7 +38113,7 @@ diff --git a/crates/larp-hle/src/modules/audio.rs b/crates/nonbigr-hle/src/modul
 similarity index 98%
 rename from crates/larp-hle/src/modules/audio.rs
 rename to crates/nonbigr-hle/src/modules/audio.rs
-index 57c2a66..f009735 100644
+index 57c2a668..f0097356 100644
 --- a/crates/larp-hle/src/modules/audio.rs
 +++ b/crates/nonbigr-hle/src/modules/audio.rs
 @@ -33,7 +33,7 @@ pub fn timing_probe() {
@@ -37804,7 +38264,7 @@ diff --git a/crates/larp-hle/src/modules/bink.rs b/crates/nonbigr-hle/src/module
 similarity index 95%
 rename from crates/larp-hle/src/modules/bink.rs
 rename to crates/nonbigr-hle/src/modules/bink.rs
-index 5e09135..f5af25e 100644
+index 5e09135d..f5af25ea 100644
 --- a/crates/larp-hle/src/modules/bink.rs
 +++ b/crates/nonbigr-hle/src/modules/bink.rs
 @@ -1,10 +1,10 @@
@@ -37876,7 +38336,7 @@ diff --git a/crates/larp-hle/src/modules/d3d12x.rs b/crates/nonbigr-hle/src/modu
 similarity index 77%
 rename from crates/larp-hle/src/modules/d3d12x.rs
 rename to crates/nonbigr-hle/src/modules/d3d12x.rs
-index 922ad51..9d557b9 100644
+index 922ad511..9d557b97 100644
 --- a/crates/larp-hle/src/modules/d3d12x.rs
 +++ b/crates/nonbigr-hle/src/modules/d3d12x.rs
 @@ -1,11 +1,11 @@
@@ -37984,7 +38444,7 @@ diff --git a/crates/larp-hle/src/modules/display.rs b/crates/nonbigr-hle/src/mod
 similarity index 96%
 rename from crates/larp-hle/src/modules/display.rs
 rename to crates/nonbigr-hle/src/modules/display.rs
-index 9b98751..ed41a23 100644
+index 9b987518..ed41a233 100644
 --- a/crates/larp-hle/src/modules/display.rs
 +++ b/crates/nonbigr-hle/src/modules/display.rs
 @@ -57,9 +57,9 @@ pub const INTERFACES: &[Interface] = &[
@@ -38012,7 +38472,7 @@ diff --git a/crates/larp-hle/src/modules/dsp.rs b/crates/nonbigr-hle/src/modules
 similarity index 55%
 rename from crates/larp-hle/src/modules/dsp.rs
 rename to crates/nonbigr-hle/src/modules/dsp.rs
-index a92113a..d8a10f6 100644
+index a92113a4..d8a10f63 100644
 --- a/crates/larp-hle/src/modules/dsp.rs
 +++ b/crates/nonbigr-hle/src/modules/dsp.rs
 @@ -7,7 +7,10 @@
@@ -38377,7 +38837,7 @@ diff --git a/crates/larp-hle/src/modules/dsp/convolution.rs b/crates/nonbigr-hle
 similarity index 92%
 rename from crates/larp-hle/src/modules/dsp/convolution.rs
 rename to crates/nonbigr-hle/src/modules/dsp/convolution.rs
-index a3d4c31..7eb56f9 100644
+index a3d4c31b..7eb56f98 100644
 --- a/crates/larp-hle/src/modules/dsp/convolution.rs
 +++ b/crates/nonbigr-hle/src/modules/dsp/convolution.rs
 @@ -80,7 +80,27 @@ impl ConvolutionState {
@@ -38448,7 +38908,7 @@ diff --git a/crates/larp-hle/src/modules/dsp/fft.rs b/crates/nonbigr-hle/src/mod
 similarity index 99%
 rename from crates/larp-hle/src/modules/dsp/fft.rs
 rename to crates/nonbigr-hle/src/modules/dsp/fft.rs
-index 5637e8b..972c0b0 100644
+index 5637e8b2..972c0b08 100644
 --- a/crates/larp-hle/src/modules/dsp/fft.rs
 +++ b/crates/nonbigr-hle/src/modules/dsp/fft.rs
 @@ -106,7 +106,7 @@ pub(super) fn fft_plan() -> &'static FftPlan {
@@ -38497,7 +38957,7 @@ diff --git a/crates/larp-hle/src/modules/dstorage.rs b/crates/nonbigr-hle/src/mo
 similarity index 83%
 rename from crates/larp-hle/src/modules/dstorage.rs
 rename to crates/nonbigr-hle/src/modules/dstorage.rs
-index 54bdd5c..2d22a32 100644
+index 54bdd5c4..2d22a327 100644
 --- a/crates/larp-hle/src/modules/dstorage.rs
 +++ b/crates/nonbigr-hle/src/modules/dstorage.rs
 @@ -27,12 +27,12 @@ use std::borrow::Cow;
@@ -39102,7 +39562,7 @@ diff --git a/crates/larp-hle/src/modules/dstorage/stats.rs b/crates/nonbigr-hle/
 similarity index 99%
 rename from crates/larp-hle/src/modules/dstorage/stats.rs
 rename to crates/nonbigr-hle/src/modules/dstorage/stats.rs
-index ee9dd8e..01bf89f 100644
+index ee9dd8ec..01bf89f4 100644
 --- a/crates/larp-hle/src/modules/dstorage/stats.rs
 +++ b/crates/nonbigr-hle/src/modules/dstorage/stats.rs
 @@ -1,6 +1,6 @@
@@ -39117,7 +39577,7 @@ diff --git a/crates/larp-hle/src/modules/dstorage/store.rs b/crates/nonbigr-hle/
 similarity index 91%
 rename from crates/larp-hle/src/modules/dstorage/store.rs
 rename to crates/nonbigr-hle/src/modules/dstorage/store.rs
-index 53a5cc3..28a5ce9 100644
+index 53a5cc3f..28a5ce97 100644
 --- a/crates/larp-hle/src/modules/dstorage/store.rs
 +++ b/crates/nonbigr-hle/src/modules/dstorage/store.rs
 @@ -24,7 +24,7 @@
@@ -39340,7 +39800,7 @@ diff --git a/crates/larp-hle/src/modules/files.rs b/crates/nonbigr-hle/src/modul
 similarity index 97%
 rename from crates/larp-hle/src/modules/files.rs
 rename to crates/nonbigr-hle/src/modules/files.rs
-index a764450..91b58bd 100644
+index a764450d..91b58bdf 100644
 --- a/crates/larp-hle/src/modules/files.rs
 +++ b/crates/nonbigr-hle/src/modules/files.rs
 @@ -568,14 +568,14 @@ pub extern "system" fn ReadFile(
@@ -39429,7 +39889,7 @@ diff --git a/crates/larp-hle/src/modules/gameinput.rs b/crates/nonbigr-hle/src/m
 similarity index 95%
 rename from crates/larp-hle/src/modules/gameinput.rs
 rename to crates/nonbigr-hle/src/modules/gameinput.rs
-index 1d222b2..35740b3 100644
+index 1d222b25..35740b33 100644
 --- a/crates/larp-hle/src/modules/gameinput.rs
 +++ b/crates/nonbigr-hle/src/modules/gameinput.rs
 @@ -4,7 +4,7 @@
@@ -39655,7 +40115,7 @@ diff --git a/crates/larp-hle/src/modules/gameinput/haptics.rs b/crates/nonbigr-h
 similarity index 97%
 rename from crates/larp-hle/src/modules/gameinput/haptics.rs
 rename to crates/nonbigr-hle/src/modules/gameinput/haptics.rs
-index 3d775ea..cc54ebe 100644
+index 3d775eae..cc54ebed 100644
 --- a/crates/larp-hle/src/modules/gameinput/haptics.rs
 +++ b/crates/nonbigr-hle/src/modules/gameinput/haptics.rs
 @@ -1,4 +1,4 @@
@@ -39773,7 +40233,7 @@ diff --git a/crates/larp-hle/src/modules/gameinput/mouse.rs b/crates/nonbigr-hle
 similarity index 96%
 rename from crates/larp-hle/src/modules/gameinput/mouse.rs
 rename to crates/nonbigr-hle/src/modules/gameinput/mouse.rs
-index c1ca8e9..96f64a7 100644
+index c1ca8e95..96f64a7f 100644
 --- a/crates/larp-hle/src/modules/gameinput/mouse.rs
 +++ b/crates/nonbigr-hle/src/modules/gameinput/mouse.rs
 @@ -1,10 +1,10 @@
@@ -40460,7 +40920,7 @@ diff --git a/crates/larp-hle/src/modules/gameinput/playstation.rs b/crates/nonbi
 similarity index 97%
 rename from crates/larp-hle/src/modules/gameinput/playstation.rs
 rename to crates/nonbigr-hle/src/modules/gameinput/playstation.rs
-index 12493e4..0055727 100644
+index 12493e41..00557277 100644
 --- a/crates/larp-hle/src/modules/gameinput/playstation.rs
 +++ b/crates/nonbigr-hle/src/modules/gameinput/playstation.rs
 @@ -7,7 +7,7 @@
@@ -40741,7 +41201,7 @@ diff --git a/crates/larp-hle/src/modules/gameinput/ps5_trigger.rs b/crates/nonbi
 similarity index 99%
 rename from crates/larp-hle/src/modules/gameinput/ps5_trigger.rs
 rename to crates/nonbigr-hle/src/modules/gameinput/ps5_trigger.rs
-index 1f3757f..ddb5f3a 100644
+index 1f3757f6..ddb5f3ad 100644
 --- a/crates/larp-hle/src/modules/gameinput/ps5_trigger.rs
 +++ b/crates/nonbigr-hle/src/modules/gameinput/ps5_trigger.rs
 @@ -3,7 +3,7 @@
@@ -40757,7 +41217,7 @@ diff --git a/crates/larp-hle/src/modules/gameinput/script.rs b/crates/nonbigr-hl
 similarity index 97%
 rename from crates/larp-hle/src/modules/gameinput/script.rs
 rename to crates/nonbigr-hle/src/modules/gameinput/script.rs
-index 1560286..5bddd25 100644
+index 15602865..5bddd254 100644
 --- a/crates/larp-hle/src/modules/gameinput/script.rs
 +++ b/crates/nonbigr-hle/src/modules/gameinput/script.rs
 @@ -1,4 +1,4 @@
@@ -40792,7 +41252,7 @@ diff --git a/crates/larp-hle/src/modules/gameinput/sdl.rs b/crates/nonbigr-hle/s
 similarity index 98%
 rename from crates/larp-hle/src/modules/gameinput/sdl.rs
 rename to crates/nonbigr-hle/src/modules/gameinput/sdl.rs
-index a271708..a9457fb 100644
+index a271708c..a9457fbb 100644
 --- a/crates/larp-hle/src/modules/gameinput/sdl.rs
 +++ b/crates/nonbigr-hle/src/modules/gameinput/sdl.rs
 @@ -1,6 +1,6 @@
@@ -40838,7 +41298,7 @@ diff --git a/crates/larp-hle/src/modules/gameinput/stats.rs b/crates/nonbigr-hle
 similarity index 99%
 rename from crates/larp-hle/src/modules/gameinput/stats.rs
 rename to crates/nonbigr-hle/src/modules/gameinput/stats.rs
-index 86df899..f4c0cbd 100644
+index 86df8999..f4c0cbd1 100644
 --- a/crates/larp-hle/src/modules/gameinput/stats.rs
 +++ b/crates/nonbigr-hle/src/modules/gameinput/stats.rs
 @@ -1,5 +1,5 @@
@@ -40883,7 +41343,7 @@ diff --git a/crates/larp-hle/src/modules/gameinput/touchpad.rs b/crates/nonbigr-
 similarity index 99%
 rename from crates/larp-hle/src/modules/gameinput/touchpad.rs
 rename to crates/nonbigr-hle/src/modules/gameinput/touchpad.rs
-index 423b952..3dbc04d 100644
+index 423b952e..3dbc04d8 100644
 --- a/crates/larp-hle/src/modules/gameinput/touchpad.rs
 +++ b/crates/nonbigr-hle/src/modules/gameinput/touchpad.rs
 @@ -8,7 +8,7 @@
@@ -40917,7 +41377,7 @@ diff --git a/crates/larp-hle/src/modules/kernel.rs b/crates/nonbigr-hle/src/modu
 similarity index 98%
 rename from crates/larp-hle/src/modules/kernel.rs
 rename to crates/nonbigr-hle/src/modules/kernel.rs
-index 87f6042..71eacaa 100644
+index 87f60427..71eacaa2 100644
 --- a/crates/larp-hle/src/modules/kernel.rs
 +++ b/crates/nonbigr-hle/src/modules/kernel.rs
 @@ -210,7 +210,7 @@ pub extern "system" fn FreeLibrary(module: *mut c_void) -> i32 {
@@ -40978,7 +41438,7 @@ diff --git a/crates/larp-hle/src/modules/lifecycle.rs b/crates/nonbigr-hle/src/m
 similarity index 94%
 rename from crates/larp-hle/src/modules/lifecycle.rs
 rename to crates/nonbigr-hle/src/modules/lifecycle.rs
-index 169a730..feccdce 100644
+index 169a7301..feccdce2 100644
 --- a/crates/larp-hle/src/modules/lifecycle.rs
 +++ b/crates/nonbigr-hle/src/modules/lifecycle.rs
 @@ -2,7 +2,7 @@
@@ -41122,7 +41582,7 @@ diff --git a/crates/larp-hle/src/modules/mod.rs b/crates/nonbigr-hle/src/modules
 similarity index 84%
 rename from crates/larp-hle/src/modules/mod.rs
 rename to crates/nonbigr-hle/src/modules/mod.rs
-index 5571c22..2eb7b29 100644
+index 5571c22d..2eb7b296 100644
 --- a/crates/larp-hle/src/modules/mod.rs
 +++ b/crates/nonbigr-hle/src/modules/mod.rs
 @@ -2,7 +2,7 @@
@@ -41197,7 +41657,7 @@ diff --git a/crates/larp-hle/src/modules/placement.rs b/crates/nonbigr-hle/src/m
 similarity index 97%
 rename from crates/larp-hle/src/modules/placement.rs
 rename to crates/nonbigr-hle/src/modules/placement.rs
-index a775d20..287d828 100644
+index a775d202..287d828d 100644
 --- a/crates/larp-hle/src/modules/placement.rs
 +++ b/crates/nonbigr-hle/src/modules/placement.rs
 @@ -9,7 +9,7 @@
@@ -41273,7 +41733,7 @@ index a775d20..287d828 100644
  }
 diff --git a/crates/nonbigr-hle/src/modules/rpcrt.rs b/crates/nonbigr-hle/src/modules/rpcrt.rs
 new file mode 100644
-index 0000000..c62b3c0
+index 00000000..c62b3c01
 --- /dev/null
 +++ b/crates/nonbigr-hle/src/modules/rpcrt.rs
 @@ -0,0 +1,72 @@
@@ -41361,7 +41821,7 @@ diff --git a/crates/larp-hle/src/modules/theme.rs b/crates/nonbigr-hle/src/modul
 similarity index 95%
 rename from crates/larp-hle/src/modules/theme.rs
 rename to crates/nonbigr-hle/src/modules/theme.rs
-index c7b0739..159bb93 100644
+index c7b07390..159bb935 100644
 --- a/crates/larp-hle/src/modules/theme.rs
 +++ b/crates/nonbigr-hle/src/modules/theme.rs
 @@ -1,6 +1,6 @@
@@ -41385,7 +41845,7 @@ diff --git a/crates/larp-hle/src/modules/waits.rs b/crates/nonbigr-hle/src/modul
 similarity index 96%
 rename from crates/larp-hle/src/modules/waits.rs
 rename to crates/nonbigr-hle/src/modules/waits.rs
-index 88724a6..2a95b80 100644
+index 88724a6d..2a95b802 100644
 --- a/crates/larp-hle/src/modules/waits.rs
 +++ b/crates/nonbigr-hle/src/modules/waits.rs
 @@ -1,9 +1,9 @@
@@ -41436,7 +41896,7 @@ diff --git a/crates/larp-hle/src/modules/xasync.rs b/crates/nonbigr-hle/src/modu
 similarity index 99%
 rename from crates/larp-hle/src/modules/xasync.rs
 rename to crates/nonbigr-hle/src/modules/xasync.rs
-index a125a5c..641b974 100644
+index a125a5cc..641b9749 100644
 --- a/crates/larp-hle/src/modules/xasync.rs
 +++ b/crates/nonbigr-hle/src/modules/xasync.rs
 @@ -183,7 +183,7 @@ impl QueueAccounting {
@@ -41488,7 +41948,7 @@ diff --git a/crates/larp-hle/src/modules/xg.rs b/crates/nonbigr-hle/src/modules/
 similarity index 99%
 rename from crates/larp-hle/src/modules/xg.rs
 rename to crates/nonbigr-hle/src/modules/xg.rs
-index 4d77dcf..3ac8d8d 100644
+index 4d77dcf4..3ac8d8d9 100644
 --- a/crates/larp-hle/src/modules/xg.rs
 +++ b/crates/nonbigr-hle/src/modules/xg.rs
 @@ -1,7 +1,7 @@
@@ -41513,7 +41973,7 @@ diff --git a/crates/larp-hle/src/modules/xgame.rs b/crates/nonbigr-hle/src/modul
 similarity index 98%
 rename from crates/larp-hle/src/modules/xgame.rs
 rename to crates/nonbigr-hle/src/modules/xgame.rs
-index 7f1f5b6..1a5669b 100644
+index 7f1f5b6f..1a5669b1 100644
 --- a/crates/larp-hle/src/modules/xgame.rs
 +++ b/crates/nonbigr-hle/src/modules/xgame.rs
 @@ -65,7 +65,7 @@ extern "system" fn title_id(_: This, out: *mut u32) -> HRESULT {
@@ -41533,7 +41993,7 @@ diff --git a/crates/larp-hle/src/modules/xgamesave.rs b/crates/nonbigr-hle/src/m
 similarity index 99%
 rename from crates/larp-hle/src/modules/xgamesave.rs
 rename to crates/nonbigr-hle/src/modules/xgamesave.rs
-index 25da040..d58c6ac 100644
+index 25da040a..d58c6acc 100644
 --- a/crates/larp-hle/src/modules/xgamesave.rs
 +++ b/crates/nonbigr-hle/src/modules/xgamesave.rs
 @@ -525,7 +525,7 @@ impl Update {
@@ -41567,7 +42027,7 @@ diff --git a/crates/larp-hle/src/modules/xgameui.rs b/crates/nonbigr-hle/src/mod
 similarity index 72%
 rename from crates/larp-hle/src/modules/xgameui.rs
 rename to crates/nonbigr-hle/src/modules/xgameui.rs
-index 29b89c5..8102d69 100644
+index 29b89c5e..8102d690 100644
 --- a/crates/larp-hle/src/modules/xgameui.rs
 +++ b/crates/nonbigr-hle/src/modules/xgameui.rs
 @@ -122,7 +122,7 @@ mod dialog {
@@ -41689,7 +42149,7 @@ diff --git a/crates/larp-hle/src/modules/xmem.rs b/crates/nonbigr-hle/src/module
 similarity index 95%
 rename from crates/larp-hle/src/modules/xmem.rs
 rename to crates/nonbigr-hle/src/modules/xmem.rs
-index 0205e51..7518734 100644
+index 0205e512..7518734b 100644
 --- a/crates/larp-hle/src/modules/xmem.rs
 +++ b/crates/nonbigr-hle/src/modules/xmem.rs
 @@ -69,7 +69,7 @@ fn record_reservation(base: usize, size: usize) {
@@ -42126,7 +42586,7 @@ diff --git a/crates/larp-hle/src/modules/xsystem.rs b/crates/nonbigr-hle/src/mod
 similarity index 98%
 rename from crates/larp-hle/src/modules/xsystem.rs
 rename to crates/nonbigr-hle/src/modules/xsystem.rs
-index 434e4d9..bd4c118 100644
+index 434e4d9e..bd4c1188 100644
 --- a/crates/larp-hle/src/modules/xsystem.rs
 +++ b/crates/nonbigr-hle/src/modules/xsystem.rs
 @@ -1,6 +1,6 @@
@@ -42163,7 +42623,7 @@ diff --git a/crates/larp-hle/src/mousehook.rs b/crates/nonbigr-hle/src/mousehook
 similarity index 95%
 rename from crates/larp-hle/src/mousehook.rs
 rename to crates/nonbigr-hle/src/mousehook.rs
-index 8951101..c518e53 100644
+index 8951101d..c518e539 100644
 --- a/crates/larp-hle/src/mousehook.rs
 +++ b/crates/nonbigr-hle/src/mousehook.rs
 @@ -1,6 +1,6 @@
@@ -42233,7 +42693,7 @@ diff --git a/crates/larp-hle/src/rainrange.rs b/crates/nonbigr-hle/src/rainrange
 similarity index 95%
 rename from crates/larp-hle/src/rainrange.rs
 rename to crates/nonbigr-hle/src/rainrange.rs
-index 742b1a8..1af5a33 100644
+index 742b1a80..1af5a33d 100644
 --- a/crates/larp-hle/src/rainrange.rs
 +++ b/crates/nonbigr-hle/src/rainrange.rs
 @@ -16,13 +16,13 @@
@@ -42274,7 +42734,7 @@ diff --git a/crates/larp-hle/src/settings.rs b/crates/nonbigr-hle/src/settings.r
 similarity index 84%
 rename from crates/larp-hle/src/settings.rs
 rename to crates/nonbigr-hle/src/settings.rs
-index 4cd2de8..ed87e60 100644
+index 4cd2de87..ed87e60b 100644
 --- a/crates/larp-hle/src/settings.rs
 +++ b/crates/nonbigr-hle/src/settings.rs
 @@ -1,4 +1,4 @@
@@ -42789,7 +43249,7 @@ diff --git a/crates/larp-hle/src/settings/extra.rs b/crates/nonbigr-hle/src/sett
 similarity index 81%
 rename from crates/larp-hle/src/settings/extra.rs
 rename to crates/nonbigr-hle/src/settings/extra.rs
-index faeb62c..06bfda7 100644
+index faeb62c0..06bfda71 100644
 --- a/crates/larp-hle/src/settings/extra.rs
 +++ b/crates/nonbigr-hle/src/settings/extra.rs
 @@ -1,9 +1,9 @@
@@ -43245,7 +43705,7 @@ diff --git a/crates/larp-hle/src/settings/file.rs b/crates/nonbigr-hle/src/setti
 similarity index 94%
 rename from crates/larp-hle/src/settings/file.rs
 rename to crates/nonbigr-hle/src/settings/file.rs
-index 37280f0..e920ebd 100644
+index 37280f07..e920ebd5 100644
 --- a/crates/larp-hle/src/settings/file.rs
 +++ b/crates/nonbigr-hle/src/settings/file.rs
 @@ -2,7 +2,7 @@
@@ -43307,7 +43767,7 @@ diff --git a/crates/larp-hle/src/settings/look.rs b/crates/nonbigr-hle/src/setti
 similarity index 93%
 rename from crates/larp-hle/src/settings/look.rs
 rename to crates/nonbigr-hle/src/settings/look.rs
-index 4fba224..fe3f7e1 100644
+index 4fba2249..fe3f7e1d 100644
 --- a/crates/larp-hle/src/settings/look.rs
 +++ b/crates/nonbigr-hle/src/settings/look.rs
 @@ -1,12 +1,13 @@
@@ -43659,7 +44119,7 @@ diff --git a/crates/larp-hle/src/settings/menu.rs b/crates/nonbigr-hle/src/setti
 similarity index 93%
 rename from crates/larp-hle/src/settings/menu.rs
 rename to crates/nonbigr-hle/src/settings/menu.rs
-index 14b7db3..e39db71 100644
+index 14b7db33..e39db713 100644
 --- a/crates/larp-hle/src/settings/menu.rs
 +++ b/crates/nonbigr-hle/src/settings/menu.rs
 @@ -3,12 +3,12 @@
@@ -43932,7 +44392,7 @@ diff --git a/crates/larp-hle/src/settings/share.rs b/crates/nonbigr-hle/src/sett
 similarity index 91%
 rename from crates/larp-hle/src/settings/share.rs
 rename to crates/nonbigr-hle/src/settings/share.rs
-index 25f92dc..65d5ae0 100644
+index 25f92dca..65d5ae07 100644
 --- a/crates/larp-hle/src/settings/share.rs
 +++ b/crates/nonbigr-hle/src/settings/share.rs
 @@ -3,7 +3,7 @@
@@ -44219,7 +44679,7 @@ diff --git a/crates/larp-hle/src/spatial_fallback.rs b/crates/nonbigr-hle/src/sp
 similarity index 98%
 rename from crates/larp-hle/src/spatial_fallback.rs
 rename to crates/nonbigr-hle/src/spatial_fallback.rs
-index deaf8dc..63cef84 100644
+index deaf8dc3..63cef845 100644
 --- a/crates/larp-hle/src/spatial_fallback.rs
 +++ b/crates/nonbigr-hle/src/spatial_fallback.rs
 @@ -1,5 +1,5 @@
@@ -44267,7 +44727,7 @@ diff --git a/crates/larp-hle/src/vehicle.rs b/crates/nonbigr-hle/src/vehicle.rs
 similarity index 99%
 rename from crates/larp-hle/src/vehicle.rs
 rename to crates/nonbigr-hle/src/vehicle.rs
-index 2d47c53..726b7a8 100644
+index 2d47c532..726b7a86 100644
 --- a/crates/larp-hle/src/vehicle.rs
 +++ b/crates/nonbigr-hle/src/vehicle.rs
 @@ -4,7 +4,7 @@
@@ -44301,7 +44761,7 @@ diff --git a/crates/larp-loader/Cargo.toml b/crates/nonbigr-loader/Cargo.toml
 similarity index 87%
 rename from crates/larp-loader/Cargo.toml
 rename to crates/nonbigr-loader/Cargo.toml
-index 72cef6a..24366fc 100644
+index 72cef6a2..24366fcf 100644
 --- a/crates/larp-loader/Cargo.toml
 +++ b/crates/nonbigr-loader/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -44331,7 +44791,7 @@ diff --git a/crates/larp-loader/src/after.rs b/crates/nonbigr-loader/src/after.r
 similarity index 95%
 rename from crates/larp-loader/src/after.rs
 rename to crates/nonbigr-loader/src/after.rs
-index 016f34a..9ed477c 100644
+index 016f34a3..9ed477ce 100644
 --- a/crates/larp-loader/src/after.rs
 +++ b/crates/nonbigr-loader/src/after.rs
 @@ -51,14 +51,14 @@ extern "C" fn leave() -> usize {
@@ -44366,7 +44826,7 @@ diff --git a/crates/larp-loader/src/callhook.rs b/crates/nonbigr-loader/src/call
 similarity index 99%
 rename from crates/larp-loader/src/callhook.rs
 rename to crates/nonbigr-loader/src/callhook.rs
-index 3553256..608c014 100644
+index 35532562..608c0142 100644
 --- a/crates/larp-loader/src/callhook.rs
 +++ b/crates/nonbigr-loader/src/callhook.rs
 @@ -1,6 +1,6 @@
@@ -44385,7 +44845,7 @@ diff --git a/crates/larp-loader/src/crash.rs b/crates/nonbigr-loader/src/crash.r
 similarity index 98%
 rename from crates/larp-loader/src/crash.rs
 rename to crates/nonbigr-loader/src/crash.rs
-index 9b4b388..a9c4e54 100644
+index 9b4b3888..a9c4e542 100644
 --- a/crates/larp-loader/src/crash.rs
 +++ b/crates/nonbigr-loader/src/crash.rs
 @@ -41,7 +41,7 @@ pub fn log_crashes_to(file: std::path::PathBuf) {
@@ -44451,7 +44911,7 @@ diff --git a/crates/larp-loader/src/lib.rs b/crates/nonbigr-loader/src/lib.rs
 similarity index 97%
 rename from crates/larp-loader/src/lib.rs
 rename to crates/nonbigr-loader/src/lib.rs
-index d4b44fb..c001104 100644
+index d4b44fbd..c0011045 100644
 --- a/crates/larp-loader/src/lib.rs
 +++ b/crates/nonbigr-loader/src/lib.rs
 @@ -14,7 +14,7 @@
@@ -44467,7 +44927,7 @@ diff --git a/crates/larp-loader/src/prepare.rs b/crates/nonbigr-loader/src/prepa
 similarity index 97%
 rename from crates/larp-loader/src/prepare.rs
 rename to crates/nonbigr-loader/src/prepare.rs
-index b6b3868..1e03b88 100644
+index b6b3868e..1e03b887 100644
 --- a/crates/larp-loader/src/prepare.rs
 +++ b/crates/nonbigr-loader/src/prepare.rs
 @@ -1,8 +1,8 @@
@@ -44502,7 +44962,7 @@ diff --git a/crates/larp-loader/src/replay.rs b/crates/nonbigr-loader/src/replay
 similarity index 98%
 rename from crates/larp-loader/src/replay.rs
 rename to crates/nonbigr-loader/src/replay.rs
-index 350c3d9..72bfe08 100644
+index 350c3d99..72bfe082 100644
 --- a/crates/larp-loader/src/replay.rs
 +++ b/crates/nonbigr-loader/src/replay.rs
 @@ -204,10 +204,10 @@ macro_rules! run {
@@ -44542,7 +45002,7 @@ diff --git a/crates/larp-loader/src/resolve.rs b/crates/nonbigr-loader/src/resol
 similarity index 96%
 rename from crates/larp-loader/src/resolve.rs
 rename to crates/nonbigr-loader/src/resolve.rs
-index eaf0c2f..32676c3 100644
+index eaf0c2fa..32676c31 100644
 --- a/crates/larp-loader/src/resolve.rs
 +++ b/crates/nonbigr-loader/src/resolve.rs
 @@ -1,6 +1,6 @@
@@ -44557,7 +45017,7 @@ diff --git a/crates/larp-loader/src/stacks.rs b/crates/nonbigr-loader/src/stacks
 similarity index 96%
 rename from crates/larp-loader/src/stacks.rs
 rename to crates/nonbigr-loader/src/stacks.rs
-index 03075f9..5ae7423 100644
+index 03075f9b..5ae74237 100644
 --- a/crates/larp-loader/src/stacks.rs
 +++ b/crates/nonbigr-loader/src/stacks.rs
 @@ -1,4 +1,4 @@
@@ -44605,7 +45065,7 @@ diff --git a/crates/larp-loader/src/thunks.rs b/crates/nonbigr-loader/src/thunks
 similarity index 98%
 rename from crates/larp-loader/src/thunks.rs
 rename to crates/nonbigr-loader/src/thunks.rs
-index da7d291..5dd1585 100644
+index da7d2917..5dd15857 100644
 --- a/crates/larp-loader/src/thunks.rs
 +++ b/crates/nonbigr-loader/src/thunks.rs
 @@ -57,7 +57,7 @@ extern "system" fn unimplemented_import(site: &'static ImportSite) -> u64 {
@@ -44621,7 +45081,7 @@ diff --git a/crates/larp-loader/src/tls.rs b/crates/nonbigr-loader/src/tls.rs
 similarity index 99%
 rename from crates/larp-loader/src/tls.rs
 rename to crates/nonbigr-loader/src/tls.rs
-index 4a3b5d7..5902f05 100644
+index 4a3b5d7c..5902f053 100644
 --- a/crates/larp-loader/src/tls.rs
 +++ b/crates/nonbigr-loader/src/tls.rs
 @@ -10,7 +10,7 @@
@@ -44645,7 +45105,7 @@ diff --git a/crates/larp-loader/src/windows.rs b/crates/nonbigr-loader/src/windo
 similarity index 99%
 rename from crates/larp-loader/src/windows.rs
 rename to crates/nonbigr-loader/src/windows.rs
-index 7aa76b3..945a2ef 100644
+index 7aa76b3f..945a2ef5 100644
 --- a/crates/larp-loader/src/windows.rs
 +++ b/crates/nonbigr-loader/src/windows.rs
 @@ -8,7 +8,7 @@ use std::sync::Arc;
@@ -44670,7 +45130,7 @@ diff --git a/crates/larp-pe/Cargo.toml b/crates/nonbigr-pe/Cargo.toml
 similarity index 93%
 rename from crates/larp-pe/Cargo.toml
 rename to crates/nonbigr-pe/Cargo.toml
-index f0f495e..61eb72c 100644
+index f0f495ed..61eb72c6 100644
 --- a/crates/larp-pe/Cargo.toml
 +++ b/crates/nonbigr-pe/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -44696,7 +45156,7 @@ diff --git a/crates/larp-pe/src/lib.rs b/crates/nonbigr-pe/src/lib.rs
 similarity index 93%
 rename from crates/larp-pe/src/lib.rs
 rename to crates/nonbigr-pe/src/lib.rs
-index 24a2b8b..c3a775b 100644
+index 24a2b8b3..c3a775b2 100644
 --- a/crates/larp-pe/src/lib.rs
 +++ b/crates/nonbigr-pe/src/lib.rs
 @@ -3,7 +3,7 @@
@@ -44712,7 +45172,7 @@ diff --git a/crates/larp-pipeline/Cargo.toml b/crates/nonbigr-pipeline/Cargo.tom
 similarity index 80%
 rename from crates/larp-pipeline/Cargo.toml
 rename to crates/nonbigr-pipeline/Cargo.toml
-index da3df3f..13f9be2 100644
+index da3df3fd..13f9be25 100644
 --- a/crates/larp-pipeline/Cargo.toml
 +++ b/crates/nonbigr-pipeline/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -44740,7 +45200,7 @@ diff --git a/crates/larp-pipeline/src/cache.rs b/crates/nonbigr-pipeline/src/cac
 similarity index 98%
 rename from crates/larp-pipeline/src/cache.rs
 rename to crates/nonbigr-pipeline/src/cache.rs
-index 13dd9d9..6a8210a 100644
+index 13dd9d97..6a8210a2 100644
 --- a/crates/larp-pipeline/src/cache.rs
 +++ b/crates/nonbigr-pipeline/src/cache.rs
 @@ -36,7 +36,7 @@ impl Cache {
@@ -44778,7 +45238,7 @@ diff --git a/crates/larp-shader/Cargo.toml b/crates/nonbigr-shader/Cargo.toml
 similarity index 95%
 rename from crates/larp-shader/Cargo.toml
 rename to crates/nonbigr-shader/Cargo.toml
-index 2e23963..a8d6aba 100644
+index 2e239632..a8d6aba3 100644
 --- a/crates/larp-shader/Cargo.toml
 +++ b/crates/nonbigr-shader/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -44817,7 +45277,7 @@ diff --git a/crates/larp-shader/src/emit/bitcode.rs b/crates/nonbigr-shader/src/
 similarity index 92%
 rename from crates/larp-shader/src/emit/bitcode.rs
 rename to crates/nonbigr-shader/src/emit/bitcode.rs
-index 4dbf263..e783e2c 100644
+index 4dbf2638..e783e2c6 100644
 --- a/crates/larp-shader/src/emit/bitcode.rs
 +++ b/crates/nonbigr-shader/src/emit/bitcode.rs
 @@ -299,6 +299,72 @@ pub(crate) struct Module {
@@ -44921,7 +45381,7 @@ index 4dbf263..e783e2c 100644
          if let (V::Const(o), V::Const(n)) = (old, new) {
 diff --git a/crates/nonbigr-shader/src/emit/bitcode/opt.rs b/crates/nonbigr-shader/src/emit/bitcode/opt.rs
 new file mode 100644
-index 0000000..36acffc
+index 00000000..36acffcf
 --- /dev/null
 +++ b/crates/nonbigr-shader/src/emit/bitcode/opt.rs
 @@ -0,0 +1,3814 @@
@@ -48747,7 +49207,7 @@ diff --git a/crates/larp-shader/src/emit/buffer_tests.rs b/crates/nonbigr-shader
 similarity index 98%
 rename from crates/larp-shader/src/emit/buffer_tests.rs
 rename to crates/nonbigr-shader/src/emit/buffer_tests.rs
-index 2f77ec8..83332ee 100644
+index 2f77ec8a..83332ee0 100644
 --- a/crates/larp-shader/src/emit/buffer_tests.rs
 +++ b/crates/nonbigr-shader/src/emit/buffer_tests.rs
 @@ -588,6 +588,7 @@ mod gpu {
@@ -48834,7 +49294,7 @@ diff --git a/crates/larp-shader/src/emit/by_hash.rs b/crates/nonbigr-shader/src/
 similarity index 99%
 rename from crates/larp-shader/src/emit/by_hash.rs
 rename to crates/nonbigr-shader/src/emit/by_hash.rs
-index e63b912..57f0231 100644
+index e63b9129..57f02313 100644
 --- a/crates/larp-shader/src/emit/by_hash.rs
 +++ b/crates/nonbigr-shader/src/emit/by_hash.rs
 @@ -448,7 +448,7 @@ pub const NO_RULES: [u8; 32] = [0; 32];
@@ -48882,7 +49342,7 @@ diff --git a/crates/larp-shader/src/emit/by_hash/idle_lds_reads.rs b/crates/nonb
 similarity index 96%
 rename from crates/larp-shader/src/emit/by_hash/idle_lds_reads.rs
 rename to crates/nonbigr-shader/src/emit/by_hash/idle_lds_reads.rs
-index 85c6e58..aff0388 100644
+index 85c6e58a..aff03882 100644
 --- a/crates/larp-shader/src/emit/by_hash/idle_lds_reads.rs
 +++ b/crates/nonbigr-shader/src/emit/by_hash/idle_lds_reads.rs
 @@ -56,4 +56,6 @@
@@ -48912,7 +49372,7 @@ diff --git a/crates/larp-shader/src/emit/by_hash/whole.rs b/crates/nonbigr-shade
 similarity index 87%
 rename from crates/larp-shader/src/emit/by_hash/whole.rs
 rename to crates/nonbigr-shader/src/emit/by_hash/whole.rs
-index ff77b26..0a1b759 100644
+index ff77b26d..0a1b7591 100644
 --- a/crates/larp-shader/src/emit/by_hash/whole.rs
 +++ b/crates/nonbigr-shader/src/emit/by_hash/whole.rs
 @@ -6,13 +6,40 @@
@@ -48978,7 +49438,7 @@ diff --git a/crates/larp-shader/src/emit/container.rs b/crates/nonbigr-shader/sr
 similarity index 81%
 rename from crates/larp-shader/src/emit/container.rs
 rename to crates/nonbigr-shader/src/emit/container.rs
-index 3bfcf7e..6af165e 100644
+index 3bfcf7eb..6af165e4 100644
 --- a/crates/larp-shader/src/emit/container.rs
 +++ b/crates/nonbigr-shader/src/emit/container.rs
 @@ -89,8 +89,14 @@ pub(crate) fn signature(elements: &[SigElement], input: bool) -> Vec<u8> {
@@ -49115,7 +49575,7 @@ diff --git a/crates/larp-shader/src/emit/host.rs b/crates/nonbigr-shader/src/emi
 similarity index 97%
 rename from crates/larp-shader/src/emit/host.rs
 rename to crates/nonbigr-shader/src/emit/host.rs
-index b56d83a..1d74d62 100644
+index b56d83ac..1d74d62b 100644
 --- a/crates/larp-shader/src/emit/host.rs
 +++ b/crates/nonbigr-shader/src/emit/host.rs
 @@ -67,14 +67,14 @@ fn err(e: windows::core::Error) -> String {
@@ -49179,7 +49639,7 @@ diff --git a/crates/larp-shader/src/emit/lower.rs b/crates/nonbigr-shader/src/em
 similarity index 95%
 rename from crates/larp-shader/src/emit/lower.rs
 rename to crates/nonbigr-shader/src/emit/lower.rs
-index 15802cc..0cbecd7 100644
+index 15802cc1..0cbecd79 100644
 --- a/crates/larp-shader/src/emit/lower.rs
 +++ b/crates/nonbigr-shader/src/emit/lower.rs
 @@ -61,6 +61,10 @@ pub(crate) struct Lowered {
@@ -49983,7 +50443,7 @@ diff --git a/crates/larp-shader/src/emit/lower/perm.rs b/crates/nonbigr-shader/s
 similarity index 99%
 rename from crates/larp-shader/src/emit/lower/perm.rs
 rename to crates/nonbigr-shader/src/emit/lower/perm.rs
-index 7eeac45..2354197 100644
+index 7eeac455..23541974 100644
 --- a/crates/larp-shader/src/emit/lower/perm.rs
 +++ b/crates/nonbigr-shader/src/emit/lower/perm.rs
 @@ -608,6 +608,7 @@ mod tests {
@@ -50000,7 +50460,7 @@ rename from crates/larp-shader/src/emit/made.rs
 rename to crates/nonbigr-shader/src/emit/made.rs
 diff --git a/crates/nonbigr-shader/src/emit/mesh_link.rs b/crates/nonbigr-shader/src/emit/mesh_link.rs
 new file mode 100644
-index 0000000..3a30f3a
+index 00000000..3a30f3a9
 --- /dev/null
 +++ b/crates/nonbigr-shader/src/emit/mesh_link.rs
 @@ -0,0 +1,259 @@
@@ -50267,7 +50727,7 @@ diff --git a/crates/larp-shader/src/emit/mod.rs b/crates/nonbigr-shader/src/emit
 similarity index 97%
 rename from crates/larp-shader/src/emit/mod.rs
 rename to crates/nonbigr-shader/src/emit/mod.rs
-index 819215e..b4baed6 100644
+index 819215e1..b4baed6b 100644
 --- a/crates/larp-shader/src/emit/mod.rs
 +++ b/crates/nonbigr-shader/src/emit/mod.rs
 @@ -110,6 +110,8 @@ mod counted;
@@ -50412,7 +50872,7 @@ rename from crates/larp-shader/src/emit/own_bits.rs
 rename to crates/nonbigr-shader/src/emit/own_bits.rs
 diff --git a/crates/nonbigr-shader/src/emit/rayquery.rs b/crates/nonbigr-shader/src/emit/rayquery.rs
 new file mode 100644
-index 0000000..964f821
+index 00000000..964f821d
 --- /dev/null
 +++ b/crates/nonbigr-shader/src/emit/rayquery.rs
 @@ -0,0 +1,1140 @@
@@ -51568,7 +52028,7 @@ diff --git a/crates/larp-shader/src/emit/shader.rs b/crates/nonbigr-shader/src/e
 similarity index 98%
 rename from crates/larp-shader/src/emit/shader.rs
 rename to crates/nonbigr-shader/src/emit/shader.rs
-index a3375b0..78cab10 100644
+index a3375b01..78cab10a 100644
 --- a/crates/larp-shader/src/emit/shader.rs
 +++ b/crates/nonbigr-shader/src/emit/shader.rs
 @@ -65,7 +65,7 @@ pub const VIEW_SIGNED: u32 = 1 << 30;
@@ -51619,7 +52079,7 @@ diff --git a/crates/larp-shader/src/emit/sites.rs b/crates/nonbigr-shader/src/em
 similarity index 99%
 rename from crates/larp-shader/src/emit/sites.rs
 rename to crates/nonbigr-shader/src/emit/sites.rs
-index 03af746..61be96f 100644
+index 03af746b..61be96f6 100644
 --- a/crates/larp-shader/src/emit/sites.rs
 +++ b/crates/nonbigr-shader/src/emit/sites.rs
 @@ -3,7 +3,7 @@
@@ -51652,7 +52112,7 @@ diff --git a/crates/larp-shader/src/emit/validator.rs b/crates/nonbigr-shader/sr
 similarity index 98%
 rename from crates/larp-shader/src/emit/validator.rs
 rename to crates/nonbigr-shader/src/emit/validator.rs
-index 6c220a3..518bbd8 100644
+index 6c220a3f..518bbd8b 100644
 --- a/crates/larp-shader/src/emit/validator.rs
 +++ b/crates/nonbigr-shader/src/emit/validator.rs
 @@ -2,7 +2,7 @@
@@ -51697,7 +52157,7 @@ diff --git a/crates/larp-shader/src/io.rs b/crates/nonbigr-shader/src/io.rs
 similarity index 99%
 rename from crates/larp-shader/src/io.rs
 rename to crates/nonbigr-shader/src/io.rs
-index bfa3a47..d6fb620 100644
+index bfa3a473..d6fb6206 100644
 --- a/crates/larp-shader/src/io.rs
 +++ b/crates/nonbigr-shader/src/io.rs
 @@ -195,7 +195,7 @@ pub struct Io {
@@ -51717,7 +52177,7 @@ diff --git a/crates/larp-shader/src/lib.rs b/crates/nonbigr-shader/src/lib.rs
 similarity index 91%
 rename from crates/larp-shader/src/lib.rs
 rename to crates/nonbigr-shader/src/lib.rs
-index 49e4b20..f6ecc95 100644
+index 49e4b201..f6ecc95f 100644
 --- a/crates/larp-shader/src/lib.rs
 +++ b/crates/nonbigr-shader/src/lib.rs
 @@ -38,7 +38,7 @@ pub enum ShaderError {
@@ -51766,7 +52226,7 @@ diff --git a/crates/larp-shader/src/native.rs b/crates/nonbigr-shader/src/native
 similarity index 99%
 rename from crates/larp-shader/src/native.rs
 rename to crates/nonbigr-shader/src/native.rs
-index 476164a..ca3da21 100644
+index 476164ac..ca3da211 100644
 --- a/crates/larp-shader/src/native.rs
 +++ b/crates/nonbigr-shader/src/native.rs
 @@ -414,7 +414,7 @@ pub struct UsedResource {
@@ -51782,7 +52242,7 @@ diff --git a/crates/larp-shader/src/resource.rs b/crates/nonbigr-shader/src/reso
 similarity index 99%
 rename from crates/larp-shader/src/resource.rs
 rename to crates/nonbigr-shader/src/resource.rs
-index b6aae5a..7550a88 100644
+index b6aae5ac..7550a88c 100644
 --- a/crates/larp-shader/src/resource.rs
 +++ b/crates/nonbigr-shader/src/resource.rs
 @@ -204,7 +204,7 @@ pub fn track(
@@ -51798,7 +52258,7 @@ diff --git a/crates/larp-shader/src/spill.rs b/crates/nonbigr-shader/src/spill.r
 similarity index 99%
 rename from crates/larp-shader/src/spill.rs
 rename to crates/nonbigr-shader/src/spill.rs
-index 87504a5..bbf5815 100644
+index 87504a5c..bbf58154 100644
 --- a/crates/larp-shader/src/spill.rs
 +++ b/crates/nonbigr-shader/src/spill.rs
 @@ -27,7 +27,7 @@ const FIRST: u32 = 16;
@@ -51814,7 +52274,7 @@ diff --git a/crates/larp-shader/src/structure.rs b/crates/nonbigr-shader/src/str
 similarity index 99%
 rename from crates/larp-shader/src/structure.rs
 rename to crates/nonbigr-shader/src/structure.rs
-index 5761279..d7b0954 100644
+index 57612792..d7b09542 100644
 --- a/crates/larp-shader/src/structure.rs
 +++ b/crates/nonbigr-shader/src/structure.rs
 @@ -798,7 +798,7 @@ pub fn structure(program: &Program) -> Result<Structured, ShaderError> {
@@ -51828,7 +52288,7 @@ index 5761279..d7b0954 100644
      for &b in wide {
 diff --git a/crates/nonbigr-shader/tests/idle_lds_reads.rs b/crates/nonbigr-shader/tests/idle_lds_reads.rs
 new file mode 100644
-index 0000000..dd2432c
+index 00000000..dd2432c6
 --- /dev/null
 +++ b/crates/nonbigr-shader/tests/idle_lds_reads.rs
 @@ -0,0 +1,15 @@
@@ -51855,7 +52315,7 @@ diff --git a/crates/larp-shader/tests/page_boundaries/dispatch.rs b/crates/nonbi
 similarity index 98%
 rename from crates/larp-shader/tests/page_boundaries/dispatch.rs
 rename to crates/nonbigr-shader/tests/page_boundaries/dispatch.rs
-index a69f5ea..ebc7b3b 100644
+index a69f5ead..ebc7b3b1 100644
 --- a/crates/larp-shader/tests/page_boundaries/dispatch.rs
 +++ b/crates/nonbigr-shader/tests/page_boundaries/dispatch.rs
 @@ -3,9 +3,9 @@
@@ -51892,7 +52352,7 @@ diff --git a/crates/larp-shader/tests/page_boundaries/dxil.rs b/crates/nonbigr-s
 similarity index 97%
 rename from crates/larp-shader/tests/page_boundaries/dxil.rs
 rename to crates/nonbigr-shader/tests/page_boundaries/dxil.rs
-index b65c68c..5304949 100644
+index b65c68cb..53049490 100644
 --- a/crates/larp-shader/tests/page_boundaries/dxil.rs
 +++ b/crates/nonbigr-shader/tests/page_boundaries/dxil.rs
 @@ -2,10 +2,10 @@ use std::collections::{HashMap, HashSet};
@@ -51914,7 +52374,7 @@ rename from crates/larp-shader/tests/page_boundaries/page_boundary_input.rs
 rename to crates/nonbigr-shader/tests/page_boundaries/page_boundary_input.rs
 diff --git a/crates/nonbigr-shader/tests/sources.rs b/crates/nonbigr-shader/tests/sources.rs
 new file mode 100644
-index 0000000..255b835
+index 00000000..255b8352
 --- /dev/null
 +++ b/crates/nonbigr-shader/tests/sources.rs
 @@ -0,0 +1,112 @@
@@ -52032,7 +52492,7 @@ index 0000000..255b835
 +}
 diff --git a/crates/nonbigr-shader/tests/ssr_pre_passes.rs b/crates/nonbigr-shader/tests/ssr_pre_passes.rs
 new file mode 100644
-index 0000000..fee1e30
+index 00000000..fee1e305
 --- /dev/null
 +++ b/crates/nonbigr-shader/tests/ssr_pre_passes.rs
 @@ -0,0 +1,34 @@
@@ -52072,7 +52532,7 @@ index 0000000..fee1e30
 +}
 diff --git a/crates/nonbigr-shader/tests/tiled_shadows.rs b/crates/nonbigr-shader/tests/tiled_shadows.rs
 new file mode 100644
-index 0000000..07040a4
+index 00000000..07040a40
 --- /dev/null
 +++ b/crates/nonbigr-shader/tests/tiled_shadows.rs
 @@ -0,0 +1,53 @@
@@ -52133,7 +52593,7 @@ diff --git a/crates/larp-tracy/Cargo.toml b/crates/nonbigr-tracy/Cargo.toml
 similarity index 98%
 rename from crates/larp-tracy/Cargo.toml
 rename to crates/nonbigr-tracy/Cargo.toml
-index a6508e7..3abb1b7 100644
+index a6508e7d..3abb1b76 100644
 --- a/crates/larp-tracy/Cargo.toml
 +++ b/crates/nonbigr-tracy/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -52147,7 +52607,7 @@ diff --git a/crates/larp-tracy/src/lib.rs b/crates/nonbigr-tracy/src/lib.rs
 similarity index 96%
 rename from crates/larp-tracy/src/lib.rs
 rename to crates/nonbigr-tracy/src/lib.rs
-index 73d4536..bf9c949 100644
+index 73d45369..bf9c949c 100644
 --- a/crates/larp-tracy/src/lib.rs
 +++ b/crates/nonbigr-tracy/src/lib.rs
 @@ -1,6 +1,6 @@
@@ -52235,7 +52695,7 @@ index 73d4536..bf9c949 100644
  #[macro_export]
  macro_rules! zone_fine {
 diff --git a/docs/backlog-maintenance.md b/docs/backlog-maintenance.md
-index bebd51e..e8ed84d 100644
+index bebd51e5..e8ed84de 100644
 --- a/docs/backlog-maintenance.md
 +++ b/docs/backlog-maintenance.md
 @@ -14,7 +14,7 @@ Nobody edits either description except the backlog maintainers who apply the upd
@@ -52248,7 +52708,7 @@ index bebd51e..e8ed84d 100644
  ### Claims
  
 diff --git a/docs/controls-and-input.md b/docs/controls-and-input.md
-index af2f799..91b1636 100644
+index af2f7998..91b16361 100644
 --- a/docs/controls-and-input.md
 +++ b/docs/controls-and-input.md
 @@ -2,14 +2,14 @@
@@ -52412,7 +52872,7 @@ index af2f799..91b1636 100644
 +3. **Z-ROX Controller Hold (`NONBIGR_TRAINER=1`):** When `NONBIGR_TRAINER=1` is set, `nonbigr-runtime.exe` maps the shared Z-ROX memory page (`0x5A52_4F58_0000`) so navigating the Z-ROX menu on a gamepad pauses D-Pad / A / B / LB / RB inputs in-game automatically.
 +4. Set `$env:NONBIGR_NO_MODS = '1'` if you want to temporarily boot with all mods disabled.
 diff --git a/docs/controls.example.ini b/docs/controls.example.ini
-index a12c23d..484991d 100644
+index a12c23d3..484991dd 100644
 --- a/docs/controls.example.ini
 +++ b/docs/controls.example.ini
 @@ -1,5 +1,5 @@
@@ -52451,7 +52911,7 @@ index a12c23d..484991d 100644
 +; of turning the camera in the pilot's seat (off by default). NONBIGR_FLIGHT_MOUSE=1.
  ; flight_mouse = 0
 diff --git a/docs/dstorage-submit-benchmark.md b/docs/dstorage-submit-benchmark.md
-index 1b317f6..4ecd7be 100644
+index 1b317f6e..4ecd7be4 100644
 --- a/docs/dstorage-submit-benchmark.md
 +++ b/docs/dstorage-submit-benchmark.md
 @@ -3,7 +3,7 @@
@@ -52464,10 +52924,10 @@ index 1b317f6..4ecd7be 100644
  
  The ignored test exercises the actual `Lanes::submit` implementation using actual
 diff --git a/docs/environment-variables.md b/docs/environment-variables.md
-index 58c2f3d..5ed4f53 100644
+index 58c2f3d8..53a38163 100644
 --- a/docs/environment-variables.md
 +++ b/docs/environment-variables.md
-@@ -2,174 +2,185 @@
+@@ -2,174 +2,186 @@
  
  ---
  
@@ -52615,6 +53075,7 @@ index 58c2f3d..5ed4f53 100644
 +| `NONBIGR_FRAME_GENERATION` | `off`, `2x`..`6x` (or `0`..`6`) | `off` | Pictures generated between the title's frames: the numbers map `0` off, `1`/`2` → 2x, `3` → 3x, `4` → 4x, `5` → 5x, `6` → 6x. Needs DLSS, FSR or DittoSR upscaling (and see `NONBIGR_FRAME_GENERATOR` for what generates them). |
 +| `NONBIGR_REFLEX` | `off`, `on`, `boost` | `on` | NVIDIA Reflex low-latency mode: the driver starts each frame's game tick as late as the card can take the frame; `boost` also holds the card at its highest clock. (Distinct from `NONBIGR_REFLEX_SLEEP` below.) |
 +| `NONBIGR_TEXTURE_DETAIL` | `full`, `1 level down`, `2 levels down` (or `0`, `1`, `2`) | `full` (`0`) | Streamed textures one or two levels coarser than the title asks for, at every distance — for a card whose memory fills. |
++| `NONBIGR_DYNAMIC_VRAM` | `0`, `off`, `false`, `no` to disable | on | When the card's memory stays over the system's budget for 2 s, or over the layer's target (the budget less a sixteenth) for 5 s, streamed textures are asked for one level coarser, then two at most; a level comes back after the use has stayed a sixth of the budget (512 MB to 1 GB) under it for 15 s. The larger of this and `NONBIGR_TEXTURE_DETAIL` holds. Past the budget the system moves card memory to the PC's: on the test PC the game made about 32 fps under 95 % of the budget and 15 over it. Each change is logged. After Androtim's governor in MiniXS #500. |
 +| `NONBIGR_HUD_PLACEMENT` | `centered`, `screen edges` | `centered` | Experimental radar placement on native ultrawide output. |
 +| `NONBIGR_HUD_SCALE` | `50%`, `75%`, `100%`, `125%`, `150%` | `100%` | Experimental radar size, anchored at the bottom left. |
 +| `NONBIGR_FRAME_GENERATOR` | `dlss`, `fsr`, `mvfg`, `ditto` (or `1`..`4`, in that order) | unset: DLSS where it can generate, else FSR | What generates the frames between the title's (also the `F10` **Frame generator** row; the variable wins over it): NVIDIA DLSS frame generation, AMD FSR's, MVFG (the layer's own, any card) or DittoSR's. A generator named here is not replaced when it fails: frame generation then stays off for the run. |
@@ -52760,7 +53221,7 @@ index 58c2f3d..5ed4f53 100644
 +| `NONBIGR_GPU_TIMING` | `0`, `1` (and the other words `NONBIGR_D3D12_DEBUG` takes) | `0` | `1` turns late submission off, in every build: each submission is sent to the card, waited for and copied back before the next one is prepared, which is slower but keeps the title and the card in step (for telling whether a fault needs late submission). In a diagnostics build each list is also run and timed on its own, and slow ones are logged with their commands. `0` and the other off words leave late submission on. |
 +| `NONBIGR_CARD_TIMES` | `0`, `1` | unset (off) | Any value but empty or `0` sums the card's time by what ran (the title's render phases by pipeline, the layer's own lists, frame generation) and prints it with the frame line every 5 s, with where the title's frame waits (its calls' times, its `Sleep` polls, how long after its signal a fence has its value), and with the card's clock line (how long nothing of ours was queued, and how long each host queue stood waiting for the other) at info. Each host list takes timestamps of the card's clock: a small cost on the card. |
 +| `NONBIGR_PROFILE` | `1` | unset (off) | `1` starts the sampling profiler (`crates/nonbigr-gpu/src/profile.rs`, ported from fxceless's in victory-gta6): a thread of its own looks 1,000 times a second at the submitting thread, the threads that translate lists, the layer's workers, `title-main` and the busiest other threads, and writes where they spend their time (ms per presented frame, by module, function, line and wait) every 30 s and at exit, with a `.folded` file beside it for a flame graph. A followed thread stands still for the looks at most 3 % of its time (`NONBIGR_PROFILE_BUDGET`). Names of the runtime's own functions need `nonbigr_runtime.pdb` beside the executable. |
-+| `NONBIGR_PROFILE_OUT`, `NONBIGR_PROFILE_HZ`, `NONBIGR_PROFILE_EVERY`, `NONBIGR_PROFILE_AFTER`, `NONBIGR_PROFILE_FOR`, `NONBIGR_PROFILE_THREADS`, `NONBIGR_PROFILE_DEPTH`, `NONBIGR_PROFILE_STACK_KB`, `NONBIGR_PROFILE_MAX_THREADS`, `NONBIGR_PROFILE_BUSY`, `NONBIGR_PROFILE_BUDGET`, `NONBIGR_PROFILE_INLINE`, `NONBIGR_PROFILE_REUSE`, `NONBIGR_PROFILE_JITTER_US` | see the description | `%TEMP%\nonbigr_profile_<pid>.txt`, `1000`, `30`, `0`, unset, all roles, `48`, `128`, `24`, `6`, `3`, `1`, `1`, `250` | The profiler's report file; looks a second (1-4000); seconds between reports; seconds before the first look; seconds it looks for; the roles followed (`submit,record,late-wait,wide,pipelines,title-main,busy`); stack frames kept (4-96); KiB copied of a stack; threads followed at most; busy threads with no role followed; percent of a thread's time it may stand still for looks (0: no limit); `0` leaves inlined calls out; `0` looks again at a thread that used no cycles; microseconds a tick is put off by at most. |
++| `NONBIGR_PROFILE_OUT`, `NONBIGR_PROFILE_HZ`, `NONBIGR_PROFILE_EVERY`, `NONBIGR_PROFILE_AFTER`, `NONBIGR_PROFILE_FOR`, `NONBIGR_PROFILE_THREADS`, `NONBIGR_PROFILE_DEPTH`, `NONBIGR_PROFILE_STACK_KB`, `NONBIGR_PROFILE_MAX_THREADS`, `NONBIGR_PROFILE_BUSY`, `NONBIGR_PROFILE_BUDGET`, `NONBIGR_PROFILE_INLINE`, `NONBIGR_PROFILE_REUSE`, `NONBIGR_PROFILE_JITTER_US`, `NONBIGR_PROFILE_LONG_MS` | see the description | `%TEMP%\nonbigr_profile_<pid>.txt`, `1000`, `30`, `0`, unset, all roles, `48`, `128`, `24`, `6`, `3`, `1`, `1`, `250`, `100` | The profiler's report file; looks a second (1-4000); seconds between reports; seconds before the first look; seconds it looks for; the roles followed (`submit,record,late-wait,wide,pipelines,title-main,busy`); stack frames kept (4-96); KiB copied of a stack; threads followed at most; busy threads with no role followed; percent of a thread's time it may stand still for looks (0: no limit); `0` leaves inlined calls out; `0` looks again at a thread that used no cycles; microseconds a tick is put off by at most; milliseconds with no frame presented after which a frame is long (the report's DURING LONG FRAMES says where each kind of thread was then: a stutter's cause; `0` leaves it out). |
 +| `NONBIGR_MEMORY_ORPHANS` | `0`, `1` | `0` | Experimental (#468): releases the host copies of buffers the game has freed that only the address table of memory-reading shaders still holds, once idle for 8 frames, instead of keeping them until all 1,023 numbers are in use. Not yet checked in play; the `memory:` lines in the log (once a minute) show what it lets go. |
 +| `NONBIGR_HOST_RAM_FLOOR_MB` | `<MiB>`, `0` | `768` | Least free physical RAM (MiB) for making a new card-side shadow copy; below it copies stay on the host instead. `0` = off. Uploads that return host memory are never gated. |
 +| `NONBIGR_NO_ADVISOR` | `0`, `1` | `0` | Silences startup NVIDIA shader heap and XMP/EXPO RAM speed warnings. |
@@ -52800,7 +53261,7 @@ index 58c2f3d..5ed4f53 100644
 +| `NONBIGR_TEXTURE_AT_CACHE` | `1`, `on`, `true`, `yes` to enable | `0` (off) | Caches up to 16,384 canonicalized `(address, desc)` lookups per thread in `resource::texture_at`. Repeated hits avoid the `PLACED_TEXTURES` mutex at a cost of up to ~1 MiB per recording thread. Tested on RTX 5090 under Linux (Proton / vkd3d-proton) and native Windows D3D12. The Windows run showed no consistent 1% low improvement in a GPU-bound scene. [Windows measurements](https://github.com/gamingwithhomie/larp/pull/1279#issuecomment-7464163000) |
 +| `NONBIGR_COPY_MEMO` | `1`, `on`, `true`, `yes` to enable | `0` (off) | Opt-in per-list 64-slot thread-local weak memo (`Weak<Shadow>`) for repeated `shadow::find` lookups within a command list's `draw::State::bind` scope (invalidated on list close/reset, stage sequence, or frame change, without pinning idle streaming windows above `Arc::strong_count == 1`). Tested only on Linux (Proton / vkd3d-proton) with NVIDIA GeForce RTX 5090; native Windows D3D12, AMD, and Intel are not yet validated. |
 diff --git a/docs/faq.md b/docs/faq.md
-index fcacd6e..7622658 100644
+index fcacd6e6..76226584 100644
 --- a/docs/faq.md
 +++ b/docs/faq.md
 @@ -4,86 +4,86 @@ Answers to the most common questions from Reddit and GitHub Issues.
@@ -52927,7 +53388,7 @@ index fcacd6e..7622658 100644
 +- **Moving them:** set `NONBIGR_CACHE_DIR` and `NONBIGR_DATA_DIR` in the environment that starts `nonbigr-runtime.exe`, or launch `nonbigr-runtime.exe` directly. The compiled pipeline cache can be moved separately with `NONBIGR_PIPELINE_CACHE_DIR` or `pipeline_cache_dir` in `data\<title id>\settings.ini`. `nonbigr-runtime.exe config` prints the paths actually in use.
 +- **What is safe:** `cache` is derived data and can be recreated; `data` holds saves and must be kept. Both must stay outside the nonbigr source tree, which refuses game-derived output inside it.
 diff --git a/docs/launchers/1-Select-Game-Folder.bat b/docs/launchers/1-Select-Game-Folder.bat
-index dec395b..8a6f9f9 100644
+index dec395b2..8a6f9f95 100644
 --- a/docs/launchers/1-Select-Game-Folder.bat
 +++ b/docs/launchers/1-Select-Game-Folder.bat
 @@ -1,14 +1,14 @@
@@ -52950,7 +53411,7 @@ index dec395b..8a6f9f9 100644
      echo.
      echo You can also create game-dir.txt manually in this folder with the full path to the game folder.
 diff --git a/docs/launchers/2-Fix-NVIDIA-ShaderHeap-RunAsAdmin.bat b/docs/launchers/2-Fix-NVIDIA-ShaderHeap-RunAsAdmin.bat
-index 8c0030e..28f0840 100644
+index 8c0030ec..28f08409 100644
 --- a/docs/launchers/2-Fix-NVIDIA-ShaderHeap-RunAsAdmin.bat
 +++ b/docs/launchers/2-Fix-NVIDIA-ShaderHeap-RunAsAdmin.bat
 @@ -1,8 +1,8 @@
@@ -52990,7 +53451,7 @@ index 8c0030e..28f0840 100644
  echo Done! Now launch one of the Play .bat files normally (NOT as administrator).
  echo.
 diff --git a/docs/launchers/2b-Optional-Defender-Exclusion-RunAsAdmin.bat b/docs/launchers/2b-Optional-Defender-Exclusion-RunAsAdmin.bat
-index df28097..537fd85 100644
+index df280978..537fd857 100644
 --- a/docs/launchers/2b-Optional-Defender-Exclusion-RunAsAdmin.bat
 +++ b/docs/launchers/2b-Optional-Defender-Exclusion-RunAsAdmin.bat
 @@ -1,10 +1,10 @@
@@ -53010,7 +53471,7 @@ index df28097..537fd85 100644
  net session >nul 2>&1
  if errorlevel 1 (
 diff --git a/docs/launchers/3-Play-SeriesS-KBM.bat b/docs/launchers/3-Play-SeriesS-KBM.bat
-index b8498c5..11fbcf2 100644
+index b8498c53..11fbcf23 100644
 --- a/docs/launchers/3-Play-SeriesS-KBM.bat
 +++ b/docs/launchers/3-Play-SeriesS-KBM.bat
 @@ -1,10 +1,10 @@
@@ -53115,7 +53576,7 @@ index b8498c5..11fbcf2 100644
  popd
  if not "%RC%"=="0" pause
 diff --git a/docs/launchers/3-Play-SeriesX-KBM.bat b/docs/launchers/3-Play-SeriesX-KBM.bat
-index d399b57..0091a0f 100644
+index d399b57a..0091a0fb 100644
 --- a/docs/launchers/3-Play-SeriesX-KBM.bat
 +++ b/docs/launchers/3-Play-SeriesX-KBM.bat
 @@ -1,10 +1,10 @@
@@ -53220,7 +53681,7 @@ index d399b57..0091a0f 100644
  popd
  if not "%RC%"=="0" pause
 diff --git a/docs/launchers/4-Play-SeriesS-Gamepad-Xbox.bat b/docs/launchers/4-Play-SeriesS-Gamepad-Xbox.bat
-index 83f3721..bcff372 100644
+index 83f37219..bcff372a 100644
 --- a/docs/launchers/4-Play-SeriesS-Gamepad-Xbox.bat
 +++ b/docs/launchers/4-Play-SeriesS-Gamepad-Xbox.bat
 @@ -1,10 +1,10 @@
@@ -53319,7 +53780,7 @@ index 83f3721..bcff372 100644
  popd
  if not "%RC%"=="0" pause
 diff --git a/docs/launchers/4-Play-SeriesX-Gamepad-Xbox.bat b/docs/launchers/4-Play-SeriesX-Gamepad-Xbox.bat
-index 8d2f21e..3d69db9 100644
+index 8d2f21e0..3d69db98 100644
 --- a/docs/launchers/4-Play-SeriesX-Gamepad-Xbox.bat
 +++ b/docs/launchers/4-Play-SeriesX-Gamepad-Xbox.bat
 @@ -1,10 +1,10 @@
@@ -53418,7 +53879,7 @@ index 8d2f21e..3d69db9 100644
  popd
  if not "%RC%"=="0" pause
 diff --git a/docs/launchers/5-Play-SeriesS-Gamepad-PS.bat b/docs/launchers/5-Play-SeriesS-Gamepad-PS.bat
-index 784cb6f..8435a87 100644
+index 784cb6ff..8435a875 100644
 --- a/docs/launchers/5-Play-SeriesS-Gamepad-PS.bat
 +++ b/docs/launchers/5-Play-SeriesS-Gamepad-PS.bat
 @@ -1,10 +1,10 @@
@@ -53519,7 +53980,7 @@ index 784cb6f..8435a87 100644
  popd
  if not "%RC%"=="0" pause
 diff --git a/docs/launchers/5-Play-SeriesX-Gamepad-PS.bat b/docs/launchers/5-Play-SeriesX-Gamepad-PS.bat
-index e513b29..323521e 100644
+index e513b29c..323521eb 100644
 --- a/docs/launchers/5-Play-SeriesX-Gamepad-PS.bat
 +++ b/docs/launchers/5-Play-SeriesX-Gamepad-PS.bat
 @@ -1,10 +1,10 @@
@@ -53620,7 +54081,7 @@ index e513b29..323521e 100644
  popd
  if not "%RC%"=="0" pause
 diff --git a/docs/launchers/README.md b/docs/launchers/README.md
-index 464b057..5a0bf15 100644
+index 464b0576..5a0bf151 100644
 --- a/docs/launchers/README.md
 +++ b/docs/launchers/README.md
 @@ -1,42 +1,42 @@
@@ -53682,7 +54143,7 @@ index 464b057..5a0bf15 100644
  
  > [!NOTE]
 diff --git a/docs/releases.md b/docs/releases.md
-index eee68c1..90f4b75 100644
+index eee68c1e..90f4b75c 100644
 --- a/docs/releases.md
 +++ b/docs/releases.md
 @@ -1,13 +1,13 @@
@@ -53743,7 +54204,7 @@ index eee68c1..90f4b75 100644
 -Every release lists the SHA-256 of its zips and of `bin\larp.exe` in its notes. In PowerShell: `Get-FileHash .\the-file.zip -Algorithm SHA256`.
 +Every release lists the SHA-256 of its zips and of `bin\nonbigr-runtime.exe` in its notes. In PowerShell: `Get-FileHash .\the-file.zip -Algorithm SHA256`.
 diff --git a/docs/setup-and-quickstart.md b/docs/setup-and-quickstart.md
-index 03dd916..69955a4 100644
+index 03dd9162..69955a4f 100644
 --- a/docs/setup-and-quickstart.md
 +++ b/docs/setup-and-quickstart.md
 @@ -1,6 +1,6 @@
@@ -53983,7 +54444,7 @@ index 03dd916..69955a4 100644
 -`LARP_FG_BACKEND` also accepts `sl` as a synonym of `streamline`.
 +`NONBIGR_FG_BACKEND` also accepts `sl` as a synonym of `streamline`.
 diff --git a/docs/troubleshooting-and-crashes.md b/docs/troubleshooting-and-crashes.md
-index 60ba4fe..4312f10 100644
+index 60ba4fe4..4312f10f 100644
 --- a/docs/troubleshooting-and-crashes.md
 +++ b/docs/troubleshooting-and-crashes.md
 @@ -1,6 +1,6 @@
@@ -54213,7 +54674,7 @@ index 60ba4fe..4312f10 100644
     - Your **GPU model + VRAM**, **driver version**, **CPU**, and **RAM**
     - Whether you launched **`series-s.cmd`** or **`series-x.cmd`**
 diff --git a/locales/de.json b/locales/de.json
-index fd53a26..338a266 100644
+index fd53a26f..338a266b 100644
 --- a/locales/de.json
 +++ b/locales/de.json
 @@ -9,12 +9,14 @@
@@ -54422,7 +54883,7 @@ index fd53a26..338a266 100644
          "setting.texture_distance_all.about": "Texturdetail-Distanzskala für alle Texturen.",
          "setting.texture_distance_all.label": "Texturdistanz, alle",
 diff --git a/locales/en.json b/locales/en.json
-index 3df817a..a15e939 100644
+index 3df817ae..a15e9391 100644
 --- a/locales/en.json
 +++ b/locales/en.json
 @@ -6,12 +6,14 @@
@@ -54640,7 +55101,7 @@ index 3df817a..a15e939 100644
          "setting.upscaler_mode.about": "Render size while DLSS, FSR or DittoSR upscales, each side as a part of the output's: native 1 (anti-aliasing alone), ultra quality 0.77, quality 0.667, balanced 0.58, performance 0.5, ultra performance 0.333, to the nearest multiple of 16 pixels.",
          "setting.upscaler_mode.label": "Upscaler mode",
 diff --git a/locales/es.json b/locales/es.json
-index e95ff44..7afe7e8 100644
+index e95ff443..7afe7e8a 100644
 --- a/locales/es.json
 +++ b/locales/es.json
 @@ -7,12 +7,14 @@
@@ -54863,7 +55324,7 @@ index e95ff44..7afe7e8 100644
          "setting.upscaler_mode.about": "Con DLSS, FSR o DittoSR, cada dimensión se calcula como un porcentaje de la de salida y se redondea al múltiplo de 16 píxeles más cercano. Nativo 100 % (solo antialiasing), ultra calidad 77 %, calidad 66,7 %, equilibrado 58 %, rendimiento 50 % y rendimiento ultra 33,3 %.",
          "setting.upscaler_mode.label": "Modo del escalador",
 diff --git a/locales/fr.json b/locales/fr.json
-index e4fd95d..028c3dc 100644
+index e4fd95dd..028c3dc6 100644
 --- a/locales/fr.json
 +++ b/locales/fr.json
 @@ -9,12 +9,14 @@
@@ -55072,7 +55533,7 @@ index e4fd95d..028c3dc 100644
          "setting.texture_distance_all.about": "Échelle de distance des détails pour toutes les textures.",
          "setting.texture_distance_all.label": "Dist. textures, toutes",
 diff --git a/locales/it.json b/locales/it.json
-index 106b56c..dc1c58e 100644
+index 106b56cd..dc1c58ea 100644
 --- a/locales/it.json
 +++ b/locales/it.json
 @@ -6,12 +6,14 @@
@@ -55343,7 +55804,7 @@ index 106b56c..dc1c58e 100644
          "setting.upscaler_mode.about": "Dimensione di rendering mentre DLSS, FSR o DittoSR fanno l'upscaling, ogni lato come frazione di quello dell'uscita: nativo 1 (solo anti-aliasing), ultra qualità 0,77, qualità 0,667, bilanciato 0,58, prestazioni 0,5, ultra prestazioni 0,333, al multiplo di 16 pixel più vicino.",
          "setting.upscaler_mode.label": "Modalità upscaler",
 diff --git a/locales/pl.json b/locales/pl.json
-index 5972fad..8ac4c7d 100644
+index 5972fad0..8ac4c7df 100644
 --- a/locales/pl.json
 +++ b/locales/pl.json
 @@ -5,12 +5,14 @@
@@ -55561,7 +56022,7 @@ index 5972fad..8ac4c7d 100644
          "setting.upscaler_mode.about": "Rozmiar renderowania, gdy skaluje DLSS, FSR lub DittoSR, każdy bok jako część boku wyjścia: natywna 1 (samo wygładzanie krawędzi), ultra jakość 0,77, jakość 0,667, zrównoważony 0,58, wydajność 0,5, ultra wydajność 0,333, zaokrąglone do najbliższej wielokrotności 16 pikseli.",
          "setting.upscaler_mode.label": "Tryb skalera",
 diff --git a/locales/pt-BR.json b/locales/pt-BR.json
-index ee919e8..85eeac3 100644
+index ee919e8c..85eeac3f 100644
 --- a/locales/pt-BR.json
 +++ b/locales/pt-BR.json
 @@ -5,12 +5,14 @@
@@ -55770,7 +56231,7 @@ index ee919e8..85eeac3 100644
          "setting.texture_distance_all.about": "Escala de distância de detalhe de textura, todas as texturas.",
          "setting.texture_distance_all.label": "Distância de textura, todas",
 diff --git a/locales/ru.json b/locales/ru.json
-index 518469c..dc0bb12 100644
+index 518469cb..dc0bb120 100644
 --- a/locales/ru.json
 +++ b/locales/ru.json
 @@ -3,12 +3,14 @@
@@ -55990,7 +56451,7 @@ index 518469c..dc0bb12 100644
      "setting.upscaler_mode.about": "Масштаб рендера для DLSS, FSR или DittoSR: натив 1.0 (только сглаживание), ультра кач. 0.77, качество 0.667, баланс 0.58, производ. 0.5, ультра произв. 0.333.",
      "setting.upscaler_mode.label": "Режим апскейлера",
 diff --git a/locales/tr.json b/locales/tr.json
-index 5e6b43f..417333d 100644
+index 5e6b43f4..417333d4 100644
 --- a/locales/tr.json
 +++ b/locales/tr.json
 @@ -6,12 +6,14 @@
@@ -56199,7 +56660,7 @@ index 5e6b43f..417333d 100644
          "setting.texture_distance_all.about": "Tüm dokular için ayrıntı mesafesi ölçeği.",
          "setting.texture_distance_all.label": "Doku mesafesi, tümü",
 diff --git a/locales/zh-CN.json b/locales/zh-CN.json
-index 0de2a36..06cc083 100644
+index 0de2a36e..06cc0830 100644
 --- a/locales/zh-CN.json
 +++ b/locales/zh-CN.json
 @@ -9,12 +9,14 @@
@@ -56408,7 +56869,7 @@ index 0de2a36..06cc083 100644
          "setting.texture_distance_all.about": "所有纹理的细节距离缩放。",
          "setting.texture_distance_all.label": "纹理距离 (全部)",
 diff --git a/locales/zh-TW.json b/locales/zh-TW.json
-index 44bf464..96d8570 100644
+index 44bf4643..96d85708 100644
 --- a/locales/zh-TW.json
 +++ b/locales/zh-TW.json
 @@ -8,12 +8,14 @@
@@ -56617,7 +57078,7 @@ index 44bf464..96d8570 100644
          "setting.texture_distance_all.about": "所有紋理的細節距離縮放。",
          "setting.texture_distance_all.label": "紋理距離 (全部)",
 diff --git a/shaders/replace/002e93a6cc2aa355.compute.hlsl b/shaders/replace/002e93a6cc2aa355.compute.hlsl
-index 322fcda..2c68341 100644
+index 322fcda7..2c683411 100644
 --- a/shaders/replace/002e93a6cc2aa355.compute.hlsl
 +++ b/shaders/replace/002e93a6cc2aa355.compute.hlsl
 @@ -4370,7 +4370,11 @@ void comp_main()
@@ -56647,7 +57108,7 @@ index 322fcda..2c68341 100644
                          {
                              uint _17780 = min(asuint(asfloat(_54.Load<uint>((min((((_108 + 416u) >> 5u) << 2u), 2147483584u) >> 2u) * 4 + 0))), NULL_SLOT);
 diff --git a/shaders/replace/0873f80dd84a3c5c.compute.hlsl b/shaders/replace/0873f80dd84a3c5c.compute.hlsl
-index 14c5b9e..3e4b1db 100644
+index 14c5b9ea..3e4b1dbe 100644
 --- a/shaders/replace/0873f80dd84a3c5c.compute.hlsl
 +++ b/shaders/replace/0873f80dd84a3c5c.compute.hlsl
 @@ -416,7 +416,7 @@ void comp_main()
@@ -56669,7 +57130,7 @@ index 14c5b9e..3e4b1db 100644
                      if (_1223)
                      {
 diff --git a/shaders/replace/08e50a381bf0a55d.compute.hlsl b/shaders/replace/08e50a381bf0a55d.compute.hlsl
-index 89fd798..0f3b23e 100644
+index 89fd7982..0f3b23e8 100644
 --- a/shaders/replace/08e50a381bf0a55d.compute.hlsl
 +++ b/shaders/replace/08e50a381bf0a55d.compute.hlsl
 @@ -96,7 +96,7 @@ ByteAddressBuffer view_shifts : register(t253, space1);
@@ -56682,7 +57143,7 @@ index 89fd798..0f3b23e 100644
  // triangles, then from byte 4 (G + 2) 36 bytes a triangle: its vertices' float3 in index order,
  // in the bottom level's space. Read only.
 diff --git a/shaders/replace/0e64f14fae060d04.compute.hlsl b/shaders/replace/0e64f14fae060d04.compute.hlsl
-index d82dbad..f5154db 100644
+index d82dbad7..f5154db0 100644
 --- a/shaders/replace/0e64f14fae060d04.compute.hlsl
 +++ b/shaders/replace/0e64f14fae060d04.compute.hlsl
 @@ -5687,7 +5687,11 @@ void comp_main()
@@ -56712,7 +57173,7 @@ index d82dbad..f5154db 100644
                          {
                              uint _19477 = min(asuint(asfloat(_54.Load<uint>((min((((_118 + 448u) >> 5u) << 2u), 2147483584u) >> 2u) * 4 + 0))), NULL_SLOT);
 diff --git a/shaders/replace/0fa0a1fcb90a8d21.compute.hlsl b/shaders/replace/0fa0a1fcb90a8d21.compute.hlsl
-index 71819d3..d3948c0 100644
+index 71819d3a..d3948c07 100644
 --- a/shaders/replace/0fa0a1fcb90a8d21.compute.hlsl
 +++ b/shaders/replace/0fa0a1fcb90a8d21.compute.hlsl
 @@ -94,7 +94,7 @@ ByteAddressBuffer view_shifts : register(t253, space1);
@@ -56725,7 +57186,7 @@ index 71819d3..d3948c0 100644
  // triangles, then from byte 4 (G + 2) 36 bytes a triangle: its vertices' float3 in index order,
  // in the bottom level's space. Read only.
 diff --git a/shaders/replace/136986812880cead.compute.hlsl b/shaders/replace/136986812880cead.compute.hlsl
-index bcd8278..bb901d8 100644
+index bcd82785..bb901d86 100644
 --- a/shaders/replace/136986812880cead.compute.hlsl
 +++ b/shaders/replace/136986812880cead.compute.hlsl
 @@ -33,7 +33,7 @@
@@ -56738,7 +57199,7 @@ index bcd8278..bb901d8 100644
  // registers and reads back by v_readfirstlane (0x104-0x5d4: differences and reciprocals of constants) and its
  // spills through v37 (0x3f0-0x450, read at 0x928-0xa40) are plain values here.
 diff --git a/shaders/replace/17829ac71aab4e8d.compute.hlsl b/shaders/replace/17829ac71aab4e8d.compute.hlsl
-index 3e5b002..fc2abb3 100644
+index 3e5b002a..fc2abb3c 100644
 --- a/shaders/replace/17829ac71aab4e8d.compute.hlsl
 +++ b/shaders/replace/17829ac71aab4e8d.compute.hlsl
 @@ -58,7 +58,7 @@ RaytracingAccelerationStructure scene0 : register(t248, space1);
@@ -56751,7 +57212,7 @@ index 3e5b002..fc2abb3 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  uint shifted(uint slot, uint off) { uint s = view_shifts.Load<uint>(min(slot, 2097151u) * 4); uint b = off + s; return b < s ? off : b; }
 diff --git a/shaders/replace/191ecaed66eea3b1.compute.hlsl b/shaders/replace/191ecaed66eea3b1.compute.hlsl
-index ee5b391..b21b9a9 100644
+index ee5b3919..b21b9a9e 100644
 --- a/shaders/replace/191ecaed66eea3b1.compute.hlsl
 +++ b/shaders/replace/191ecaed66eea3b1.compute.hlsl
 @@ -35,14 +35,13 @@
@@ -56848,7 +57309,7 @@ index ee5b391..b21b9a9 100644
          uint2 wh = raw_const(e_1_80, sh_1_80, 0x44u);                          // 0x7dfc
          uint nx = (uint(asfloat(view_dword(wh, 0u))) + 15u) >> 4u;      // 0x7e08, 0x7e1c, 0x7e24
 diff --git a/shaders/replace/1f1fbd86759b3da2.compute.hlsl b/shaders/replace/1f1fbd86759b3da2.compute.hlsl
-index e8f955e..3a0a963 100644
+index e8f955e1..3a0a963d 100644
 --- a/shaders/replace/1f1fbd86759b3da2.compute.hlsl
 +++ b/shaders/replace/1f1fbd86759b3da2.compute.hlsl
 @@ -119,7 +119,7 @@ cbuffer UserData : register(b0, space0) { uint4 ud[2]; };
@@ -56861,7 +57322,7 @@ index e8f955e..3a0a963 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  
 diff --git a/shaders/replace/2561af9577c47289.compute.hlsl b/shaders/replace/2561af9577c47289.compute.hlsl
-index 3116b23..3af1671 100644
+index 3116b239..3af16716 100644
 --- a/shaders/replace/2561af9577c47289.compute.hlsl
 +++ b/shaders/replace/2561af9577c47289.compute.hlsl
 @@ -81,7 +81,7 @@
@@ -56892,7 +57353,7 @@ index 3116b23..3af1671 100644
          uint tl_255_0 = table_lists.Load(((_255 >> 5u) << 2u));
          uint tl_255_480 = table_lists.Load((((_255 + 480u) >> 5u) << 2u));
 diff --git a/shaders/replace/32ed072b9f845048.compute.hlsl b/shaders/replace/32ed072b9f845048.compute.hlsl
-index c773597..1d4621c 100644
+index c773597b..1d4621c9 100644
 --- a/shaders/replace/32ed072b9f845048.compute.hlsl
 +++ b/shaders/replace/32ed072b9f845048.compute.hlsl
 @@ -108,13 +108,14 @@ void comp_main()
@@ -56913,7 +57374,7 @@ index c773597..1d4621c 100644
              RayDesc _1ident = {float3(_146, _147, _148), 0.0f, float3(_205, _206, _207), _157};
              // Site 1 (console entry 0x170): structure view 0, flags RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_CULL_BACK_FACING_TRIANGLES, mask 0xd5.
 diff --git a/shaders/replace/3592426e3e9142d8.compute.hlsl b/shaders/replace/3592426e3e9142d8.compute.hlsl
-index b7dc69e..3e30059 100644
+index b7dc69e2..3e30059e 100644
 --- a/shaders/replace/3592426e3e9142d8.compute.hlsl
 +++ b/shaders/replace/3592426e3e9142d8.compute.hlsl
 @@ -18,7 +18,7 @@
@@ -56935,7 +57396,7 @@ index b7dc69e..3e30059 100644
  // - buffer offsets the listing bounds: their clamp (2^31 - 64) gone, and the translation's test that the offset
  //   plus the view's shift (a dword of t253, the layer's 0, 4, 8 or 12: emit/shader.rs SLOT_SHIFTS) wraps gone
 diff --git a/shaders/replace/36f04a4ed0ad1d9b.compute.hlsl b/shaders/replace/36f04a4ed0ad1d9b.compute.hlsl
-index 26f7fa3..f455528 100644
+index 26f7fa33..f4555283 100644
 --- a/shaders/replace/36f04a4ed0ad1d9b.compute.hlsl
 +++ b/shaders/replace/36f04a4ed0ad1d9b.compute.hlsl
 @@ -18,7 +18,7 @@
@@ -56957,7 +57418,7 @@ index 26f7fa3..f455528 100644
  // - buffer offsets the listing bounds: their clamp (2^31 - 64) gone, and the translation's test that the offset
  //   plus the view's shift (a dword of t253, the layer's 0, 4, 8 or 12: emit/shader.rs SLOT_SHIFTS) wraps gone
 diff --git a/shaders/replace/381ef16494cc782d.compute.hlsl b/shaders/replace/381ef16494cc782d.compute.hlsl
-index c35df62..ae2b53f 100644
+index c35df626..ae2b53f7 100644
 --- a/shaders/replace/381ef16494cc782d.compute.hlsl
 +++ b/shaders/replace/381ef16494cc782d.compute.hlsl
 @@ -137,7 +137,7 @@ RaytracingAccelerationStructure scene0 : register(t248, space1);
@@ -56970,7 +57431,7 @@ index c35df62..ae2b53f 100644
  // triangles, then from byte 4 (G + 2) 36 bytes a triangle: its vertices' float3 in index order,
  // in the bottom level's space. Read only.
 diff --git a/shaders/replace/41d9434155880e8a.compute.hlsl b/shaders/replace/41d9434155880e8a.compute.hlsl
-index a3265ee..6eb439c 100644
+index a3265ee3..6eb439c6 100644
 --- a/shaders/replace/41d9434155880e8a.compute.hlsl
 +++ b/shaders/replace/41d9434155880e8a.compute.hlsl
 @@ -159,7 +159,7 @@ ByteAddressBuffer view_shifts : register(t253, space1);
@@ -56983,7 +57444,7 @@ index a3265ee..6eb439c 100644
  // triangles, then from byte 4 (G + 2) 36 bytes a triangle: its vertices' float3 in index order,
  // in the bottom level's space. Read only.
 diff --git a/shaders/replace/559d9f0184e15fe3.compute.hlsl b/shaders/replace/559d9f0184e15fe3.compute.hlsl
-index fd22652..95069a1 100644
+index fd22652d..95069a16 100644
 --- a/shaders/replace/559d9f0184e15fe3.compute.hlsl
 +++ b/shaders/replace/559d9f0184e15fe3.compute.hlsl
 @@ -42,7 +42,7 @@ float4 table_cbv(uint e, uint row)
@@ -56996,7 +57457,7 @@ index fd22652..95069a1 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  uint shifted(uint slot, uint off) { uint s = view_shifts.Load<uint>(min(slot, 2097151u) * 4); uint b = off + s; return b < s ? off : b; }
 diff --git a/shaders/replace/6871d6e4b3ac9a10.compute.hlsl b/shaders/replace/6871d6e4b3ac9a10.compute.hlsl
-index 50fa4d7..9e726fd 100644
+index 50fa4d7c..9e726fd3 100644
 --- a/shaders/replace/6871d6e4b3ac9a10.compute.hlsl
 +++ b/shaders/replace/6871d6e4b3ac9a10.compute.hlsl
 @@ -44,7 +44,7 @@
@@ -57009,7 +57470,7 @@ index 50fa4d7..9e726fd 100644
  // that runs, whichever copy it belongs to, then a barrier, the copy's lanes' atomics, a barrier: a group whose
  // thread 0 is dry and other lanes water gets the least and greatest of the copy's own lanes, by_hash's values.
 diff --git a/shaders/replace/6d7fe7745ab9c6d8.compute.hlsl b/shaders/replace/6d7fe7745ab9c6d8.compute.hlsl
-index c558020..0f3039c 100644
+index c558020a..0f3039cd 100644
 --- a/shaders/replace/6d7fe7745ab9c6d8.compute.hlsl
 +++ b/shaders/replace/6d7fe7745ab9c6d8.compute.hlsl
 @@ -136,7 +136,7 @@ RaytracingAccelerationStructure scene0 : register(t248, space1);
@@ -57031,7 +57492,7 @@ index c558020..0f3039c 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  // The same with the slot's shift read already (the table views' sh_ in comp_main).
 diff --git a/shaders/replace/7c1419b5888b6d38.compute.hlsl b/shaders/replace/7c1419b5888b6d38.compute.hlsl
-index 38d31e1..1227610 100644
+index 38d31e1b..12276100 100644
 --- a/shaders/replace/7c1419b5888b6d38.compute.hlsl
 +++ b/shaders/replace/7c1419b5888b6d38.compute.hlsl
 @@ -63,7 +63,7 @@
@@ -57053,7 +57514,7 @@ index 38d31e1..1227610 100644
  // v_med3_f32 with its NaN test; v_fma_f32 / v_fmac_f32 mad; the clamp modifier saturate; every float value
  // precise. The host's plain form where the form itself shows the two give the same value for every operand:
 diff --git a/shaders/replace/7c649c422f6208e4.pixel.hlsl b/shaders/replace/7c649c422f6208e4.pixel.hlsl
-index 90bd15c..b921df4 100644
+index 90bd15c0..b921df4c 100644
 --- a/shaders/replace/7c649c422f6208e4.pixel.hlsl
 +++ b/shaders/replace/7c649c422f6208e4.pixel.hlsl
 @@ -46,7 +46,7 @@
@@ -57075,7 +57536,7 @@ index 90bd15c..b921df4 100644
  // v_med3_f32 with its NaN test; v_fma_f32 / v_fmac_f32 mad; the clamp modifier saturate; precise kept on every
  // statement that has it. The host's plain form where the form shows the two give the same value:
 diff --git a/shaders/replace/8e5d070d8d4793ea.compute.hlsl b/shaders/replace/8e5d070d8d4793ea.compute.hlsl
-index 9336722..d71df20 100644
+index 9336722d..d71df201 100644
 --- a/shaders/replace/8e5d070d8d4793ea.compute.hlsl
 +++ b/shaders/replace/8e5d070d8d4793ea.compute.hlsl
 @@ -143,7 +143,7 @@ RaytracingAccelerationStructure scene0 : register(t248, space1);
@@ -57088,7 +57549,7 @@ index 9336722..d71df20 100644
  // triangles, then from byte 4 (G + 2) 36 bytes a triangle: its vertices' float3 in index order,
  // in the bottom level's space. Read only.
 diff --git a/shaders/replace/96ccb14ef981fd85.compute.hlsl b/shaders/replace/96ccb14ef981fd85.compute.hlsl
-index aecc3b4..2bb8f4a 100644
+index aecc3b43..2bb8f4ae 100644
 --- a/shaders/replace/96ccb14ef981fd85.compute.hlsl
 +++ b/shaders/replace/96ccb14ef981fd85.compute.hlsl
 @@ -7220,7 +7220,11 @@ void comp_main()
@@ -57118,7 +57579,7 @@ index aecc3b4..2bb8f4a 100644
                          {
                              uint _22547 = min(asuint(asfloat(_54.Load<uint>((min((((_118 + 416u) >> 5u) << 2u), 2147483584u) >> 2u) * 4 + 0))), NULL_SLOT);
 diff --git a/shaders/replace/9ac4b1d124bf5473.compute.hlsl b/shaders/replace/9ac4b1d124bf5473.compute.hlsl
-index 83eaac8..854cdcb 100644
+index 83eaac80..854cdcb4 100644
 --- a/shaders/replace/9ac4b1d124bf5473.compute.hlsl
 +++ b/shaders/replace/9ac4b1d124bf5473.compute.hlsl
 @@ -32,7 +32,7 @@
@@ -57131,7 +57592,7 @@ index 83eaac8..854cdcb 100644
  //   once by the console code, `s_load_dwordx4` at 0x60, 0x28, 0x30c, 0x13c, 0xb4, 0x36b4, 0x2efc, 0x367c, 0x3590,
  //   0x3598, 0x274) and T4 +0xe0, 0x260, 0x380, 0xec0 (0xac, 0x614, 0x3f0, 0x30a8). The translation read the slots 41
 diff --git a/shaders/replace/README.md b/shaders/replace/README.md
-index b3e15a9..c229626 100644
+index b3e15a97..c2296267 100644
 --- a/shaders/replace/README.md
 +++ b/shaders/replace/README.md
 @@ -4,8 +4,8 @@ HLSL of our own for title programs whose translation is the wrong shape: written
@@ -57221,7 +57682,7 @@ index b3e15a9..c229626 100644
  refuses a source changed since the build. One file by hand, into a folder of one's own:
  dxc with the build script's flags (validated, so the container's digest is set, and
 diff --git a/shaders/replace/a10179ab7eda0dc3.compute.hlsl b/shaders/replace/a10179ab7eda0dc3.compute.hlsl
-index 116c345..7cab3d0 100644
+index 116c3458..7cab3d07 100644
 --- a/shaders/replace/a10179ab7eda0dc3.compute.hlsl
 +++ b/shaders/replace/a10179ab7eda0dc3.compute.hlsl
 @@ -52,7 +52,7 @@
@@ -57234,7 +57695,7 @@ index 116c345..7cab3d0 100644
  // that runs, whichever copy it belongs to, then a barrier, the copy's lanes' atomics, a barrier: a group whose
  // thread 0 is dry and other lanes water gets the least and greatest of the copy's own lanes, by_hash's values.
 diff --git a/shaders/replace/a1b20bc47e3c9597.compute.hlsl b/shaders/replace/a1b20bc47e3c9597.compute.hlsl
-index 3630d13..baf6168 100644
+index 3630d13e..baf6168f 100644
 --- a/shaders/replace/a1b20bc47e3c9597.compute.hlsl
 +++ b/shaders/replace/a1b20bc47e3c9597.compute.hlsl
 @@ -55,7 +55,7 @@ float4 table_cbv(uint e, uint row)
@@ -57247,7 +57708,7 @@ index 3630d13..baf6168 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  uint shifted(uint slot, uint off) { uint s = view_shifts.Load<uint>(min(slot, 2097151u) * 4); uint b = off + s; return b < s ? off : b; }
 diff --git a/shaders/replace/afeea48bbb9913ad.compute.hlsl b/shaders/replace/afeea48bbb9913ad.compute.hlsl
-index 423f186..8d2059c 100644
+index 423f1860..8d2059c4 100644
 --- a/shaders/replace/afeea48bbb9913ad.compute.hlsl
 +++ b/shaders/replace/afeea48bbb9913ad.compute.hlsl
 @@ -60,7 +60,7 @@ RaytracingAccelerationStructure scene_p : register(t249, space1);
@@ -57260,7 +57721,7 @@ index 423f186..8d2059c 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  uint shifted(uint slot, uint off) { uint s = view_shifts.Load<uint>(min(slot, 2097151u) * 4); uint b = off + s; return b < s ? off : b; }
 diff --git a/shaders/replace/b1eb5db361c10621.compute.hlsl b/shaders/replace/b1eb5db361c10621.compute.hlsl
-index 8d656f1..399ff91 100644
+index 8d656f1e..399ff91d 100644
 --- a/shaders/replace/b1eb5db361c10621.compute.hlsl
 +++ b/shaders/replace/b1eb5db361c10621.compute.hlsl
 @@ -70,7 +70,7 @@
@@ -57291,7 +57752,7 @@ index 8d656f1..399ff91 100644
      uint tl_0_768 = table_lists.Load(((_135 + 768u) >> 5u) << 2u);
      uint tl_0_3520 = table_lists.Load(((_135 + 3520u) >> 5u) << 2u);
 diff --git a/shaders/replace/b58eb3ca6ee46427.compute.hlsl b/shaders/replace/b58eb3ca6ee46427.compute.hlsl
-index 2f3ba04..9147630 100644
+index 2f3ba04f..9147630b 100644
 --- a/shaders/replace/b58eb3ca6ee46427.compute.hlsl
 +++ b/shaders/replace/b58eb3ca6ee46427.compute.hlsl
 @@ -18,7 +18,7 @@
@@ -57313,7 +57774,7 @@ index 2f3ba04..9147630 100644
  // - buffer offsets the listing bounds: their clamp (2^31 - 64) gone, and the translation's test that the offset
  //   plus the view's shift (a dword of t253, the layer's 0, 4, 8 or 12: emit/shader.rs SLOT_SHIFTS) wraps gone
 diff --git a/shaders/replace/b96880482a17f632.compute.hlsl b/shaders/replace/b96880482a17f632.compute.hlsl
-index 0d056ce..ad899c9 100644
+index 0d056cef..ad899c99 100644
 --- a/shaders/replace/b96880482a17f632.compute.hlsl
 +++ b/shaders/replace/b96880482a17f632.compute.hlsl
 @@ -54,7 +54,7 @@ cbuffer UserData : register(b0, space0) { uint4 ud[2]; };
@@ -57326,7 +57787,7 @@ index 0d056ce..ad899c9 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  
 diff --git a/shaders/replace/c07823591d4c66c0.compute.hlsl b/shaders/replace/c07823591d4c66c0.compute.hlsl
-index 422e8b7..b122cf7 100644
+index 422e8b75..b122cf7c 100644
 --- a/shaders/replace/c07823591d4c66c0.compute.hlsl
 +++ b/shaders/replace/c07823591d4c66c0.compute.hlsl
 @@ -72,7 +72,7 @@
@@ -57357,7 +57818,7 @@ index 422e8b7..b122cf7 100644
      uint tl_0_768 = table_lists.Load(((_138 + 768u) >> 5u) << 2u);
      uint tl_0_3520 = table_lists.Load(((_138 + 3520u) >> 5u) << 2u);
 diff --git a/shaders/replace/c4183d3cbee28e8e.compute.hlsl b/shaders/replace/c4183d3cbee28e8e.compute.hlsl
-index 6dcf3e7..d308fdf 100644
+index 6dcf3e71..d308fdfd 100644
 --- a/shaders/replace/c4183d3cbee28e8e.compute.hlsl
 +++ b/shaders/replace/c4183d3cbee28e8e.compute.hlsl
 @@ -110,7 +110,7 @@ cbuffer UserData : register(b0, space0) { uint4 ud[3]; };
@@ -57370,7 +57831,7 @@ index 6dcf3e7..d308fdf 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  // The console's immediate sampler (s[0:3] = 0x92, 0x00c00000, 0x14500000, 0 at every sample).
 diff --git a/shaders/replace/caf96a3229145fa6.compute.hlsl b/shaders/replace/caf96a3229145fa6.compute.hlsl
-index 8aa0547..720dc70 100644
+index 8aa05475..720dc70a 100644
 --- a/shaders/replace/caf96a3229145fa6.compute.hlsl
 +++ b/shaders/replace/caf96a3229145fa6.compute.hlsl
 @@ -58,7 +58,7 @@ SamplerState _57 : register(s2, space0);
@@ -57383,7 +57844,7 @@ index 8aa0547..720dc70 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  uint shifted(uint slot, uint off) { uint s = view_shifts.Load<uint>(min(slot, 2097151u) * 4); uint b = off + s; return b < s ? off : b; }
 diff --git a/shaders/replace/dbdbf36298727135.compute.hlsl b/shaders/replace/dbdbf36298727135.compute.hlsl
-index 7cfd5ef..37a9988 100644
+index 7cfd5ef6..37a99885 100644
 --- a/shaders/replace/dbdbf36298727135.compute.hlsl
 +++ b/shaders/replace/dbdbf36298727135.compute.hlsl
 @@ -8330,7 +8330,11 @@ void comp_main()
@@ -57413,7 +57874,7 @@ index 7cfd5ef..37a9988 100644
                                  {
                                      uint _33565 = asuint(asfloat(table_lists.Load<uint>((min((((_106 + 448u) >> 5u) << 2u), 2147483584u) >> 2u) * 4 + 0)));
 diff --git a/shaders/replace/e4a9f58e3acfcf7b.compute.hlsl b/shaders/replace/e4a9f58e3acfcf7b.compute.hlsl
-index e13631b..0bdd010 100644
+index e13631b7..0bdd010c 100644
 --- a/shaders/replace/e4a9f58e3acfcf7b.compute.hlsl
 +++ b/shaders/replace/e4a9f58e3acfcf7b.compute.hlsl
 @@ -118,7 +118,7 @@
@@ -57435,7 +57896,7 @@ index e13631b..0bdd010 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  // The console's immediate sampler (s[0:3] = 0x92, 0x00c00000, 0x14500000, 0 at every sample).
 diff --git a/shaders/replace/e8c962358d862e3f.compute.hlsl b/shaders/replace/e8c962358d862e3f.compute.hlsl
-index 2f90c02..c258f11 100644
+index 2f90c02b..c258f117 100644
 --- a/shaders/replace/e8c962358d862e3f.compute.hlsl
 +++ b/shaders/replace/e8c962358d862e3f.compute.hlsl
 @@ -77,7 +77,7 @@ RaytracingAccelerationStructure scene_p : register(t249, space1);
@@ -57448,7 +57909,7 @@ index 2f90c02..c258f11 100644
  ByteAddressBuffer view_shifts : register(t253, space1);
  uint shifted(uint slot, uint off) { uint s = view_shifts.Load<uint>(min(slot, 2097151u) * 4); uint b = off + s; return b < s ? off : b; }
 diff --git a/shaders/replace/f22a76fcb967ee59.compute.hlsl b/shaders/replace/f22a76fcb967ee59.compute.hlsl
-index 316ba0e..5f5a1c3 100644
+index 316ba0e7..5f5a1c32 100644
 --- a/shaders/replace/f22a76fcb967ee59.compute.hlsl
 +++ b/shaders/replace/f22a76fcb967ee59.compute.hlsl
 @@ -39,7 +39,7 @@
@@ -57461,7 +57922,7 @@ index 316ba0e..5f5a1c3 100644
  //   once by the console code, `s_load_dwordx4` at 0x60, 0x28, 0x310, 0x140, 0xb4, 0x4f74, 0x47ac, 0x4f3c, 0x4e48,
  //   0x4e58, 0x278) and T4 +0xe0, 0x260, 0x380, 0xec0 (0xac, 0x5f8, 0x3ec, 0x4954). The translation read the slots 44
 diff --git a/shaders/replace/trace_shadow_rays.hlsli b/shaders/replace/trace_shadow_rays.hlsli
-index 66af53d..2f43148 100644
+index 66af53d6..2f43148c 100644
 --- a/shaders/replace/trace_shadow_rays.hlsli
 +++ b/shaders/replace/trace_shadow_rays.hlsli
 @@ -44,12 +44,12 @@ float4 table_cbv(uint e, uint row)
@@ -57480,7 +57941,7 @@ index 66af53d..2f43148 100644
  // or null view read as a structure is undefined, and on AMD RDNA 2 the walk took its bytes as a node
  // address and page-faulted or hung the GPU at the world's first frames.
 diff --git a/shaders/replace/view_heap_layout.hlsli b/shaders/replace/view_heap_layout.hlsli
-index 69d74b3..d86b88d 100644
+index 69d74b31..d86b88d1 100644
 --- a/shaders/replace/view_heap_layout.hlsli
 +++ b/shaders/replace/view_heap_layout.hlsli
 @@ -1,12 +1,12 @@
@@ -57502,7 +57963,7 @@ index 69d74b3..d86b88d 100644
  static const uint HEAP_VIEW_SLOT = TITLE_LIMIT + 1u;
  
 diff --git a/tools/audio-tests/Cargo.lock b/tools/audio-tests/Cargo.lock
-index 949f3e1..70e911a 100644
+index 949f3e10..70e911a7 100644
 --- a/tools/audio-tests/Cargo.lock
 +++ b/tools/audio-tests/Cargo.lock
 @@ -3,15 +3,15 @@
@@ -57525,7 +57986,7 @@ index 949f3e1..70e911a 100644
  
  [[package]]
 diff --git a/tools/audio-tests/Cargo.toml b/tools/audio-tests/Cargo.toml
-index e9a6b30..6f94714 100644
+index e9a6b30e..6f947140 100644
 --- a/tools/audio-tests/Cargo.toml
 +++ b/tools/audio-tests/Cargo.toml
 @@ -1,5 +1,5 @@
@@ -57545,7 +58006,7 @@ index e9a6b30..6f94714 100644
  
  [features]
 diff --git a/tools/audio-tests/README.md b/tools/audio-tests/README.md
-index 2d654c0..bb27ccb 100644
+index 2d654c07..bb27ccb1 100644
 --- a/tools/audio-tests/README.md
 +++ b/tools/audio-tests/README.md
 @@ -1,16 +1,16 @@
@@ -57588,7 +58049,7 @@ index 2d654c0..bb27ccb 100644
  ```
  
 diff --git a/tools/audio-tests/src/lib.rs b/tools/audio-tests/src/lib.rs
-index 1f7e7d8..91eeceb 100644
+index 1f7e7d82..91eeceb7 100644
 --- a/tools/audio-tests/src/lib.rs
 +++ b/tools/audio-tests/src/lib.rs
 @@ -4,7 +4,7 @@
@@ -57610,7 +58071,7 @@ index 1f7e7d8..91eeceb 100644
  
  // One existing ABI test references the main workspace module path.
 diff --git a/tools/descriptor_locks.rs b/tools/descriptor_locks.rs
-index dd668b8..747281d 100644
+index dd668b85..747281dc 100644
 --- a/tools/descriptor_locks.rs
 +++ b/tools/descriptor_locks.rs
 @@ -6,10 +6,10 @@
@@ -57627,7 +58088,7 @@ index dd668b8..747281d 100644
  use std::{
      hint::black_box,
 diff --git a/tools/frame-report/README.md b/tools/frame-report/README.md
-index 6dc93d3..e2485af 100644
+index 6dc93d33..e2485afb 100644
 --- a/tools/frame-report/README.md
 +++ b/tools/frame-report/README.md
 @@ -17,7 +17,7 @@ summary. The JSON gives FPS from frame-weighted milliseconds, the median of
@@ -57640,7 +58101,7 @@ index 6dc93d3..e2485af 100644
  coverage counts reports containing each metric. Queue waits may overlap.
  
 diff --git a/tools/frame-report/frame_report.py b/tools/frame-report/frame_report.py
-index 346a091..0d2cb13 100644
+index 346a091e..0d2cb13e 100644
 --- a/tools/frame-report/frame_report.py
 +++ b/tools/frame-report/frame_report.py
 @@ -1,4 +1,4 @@
@@ -57650,7 +58111,7 @@ index 346a091..0d2cb13 100644
  import csv
  from datetime import datetime, timezone
 diff --git a/tools/measure/ANALYZE.md b/tools/measure/ANALYZE.md
-index 1e9dbc7..ef42444 100644
+index 1e9dbc7e..ef424446 100644
 --- a/tools/measure/ANALYZE.md
 +++ b/tools/measure/ANALYZE.md
 @@ -5,7 +5,7 @@
@@ -57672,7 +58133,7 @@ index 1e9dbc7..ef42444 100644
  ```
  
 diff --git a/tools/measure/analyze.py b/tools/measure/analyze.py
-index 2fc5ccb..b5732f0 100644
+index 2fc5ccb0..b5732f0a 100644
 --- a/tools/measure/analyze.py
 +++ b/tools/measure/analyze.py
 @@ -32,7 +32,7 @@ import sys
@@ -57778,7 +58239,7 @@ index 2fc5ccb..b5732f0 100644
      parser.add_argument("--summary-md", help="output summary.md (default: <tag>.summary.md)")
      parser.add_argument("--scene-id", help="stable scene name for comparable reports")
 diff --git a/tools/measure/report.schema.json b/tools/measure/report.schema.json
-index 8d57a96..553a8fb 100644
+index 8d57a964..553a8fb8 100644
 --- a/tools/measure/report.schema.json
 +++ b/tools/measure/report.schema.json
 @@ -1,7 +1,7 @@
@@ -57825,7 +58286,7 @@ index 8d57a96..553a8fb 100644
              "string",
              "null"
 diff --git a/tools/measure/tests/support.py b/tools/measure/tests/support.py
-index 1e6f002..a3d4c6d 100644
+index 1e6f002b..a3d4c6d2 100644
 --- a/tools/measure/tests/support.py
 +++ b/tools/measure/tests/support.py
 @@ -41,8 +41,8 @@ FAKE_HOST = {
@@ -57861,7 +58322,7 @@ index 1e6f002..a3d4c6d 100644
              return base
          shown = at_ms / 1000.0 if time_unit == "s" else at_ms
 diff --git a/tools/measure/tests/test_analyze.py b/tools/measure/tests/test_analyze.py
-index 4a416d7..8bc3303 100644
+index 4a416d74..8bc3303c 100644
 --- a/tools/measure/tests/test_analyze.py
 +++ b/tools/measure/tests/test_analyze.py
 @@ -25,7 +25,7 @@ def text_of(path: Path, encoding: str) -> str:
@@ -58138,7 +58599,7 @@ index 4a416d7..8bc3303 100644
                  paths = support.write_run(Path(sub.name), **write_kwargs)
                  code, report, _ = support.run_analyze(paths)
 diff --git a/tools/pr-groups/README.md b/tools/pr-groups/README.md
-index 89405e2..17a072a 100644
+index 89405e2e..17a072a3 100644
 --- a/tools/pr-groups/README.md
 +++ b/tools/pr-groups/README.md
 @@ -18,7 +18,7 @@ Two open PRs on the same base branch are related when they:
@@ -58160,7 +58621,7 @@ index 89405e2..17a072a 100644
  every open PR, about 15 GraphQL points, against the workflow token's 1,000 an
  hour. Below 100 points left, `--post` skips the update and the next CI run on
 diff --git a/tools/pr-groups/pr_groups.py b/tools/pr-groups/pr_groups.py
-index 2b18f53..075dc59 100644
+index 2b18f530..075dc591 100644
 --- a/tools/pr-groups/pr_groups.py
 +++ b/tools/pr-groups/pr_groups.py
 @@ -7,7 +7,7 @@ import sys
@@ -58173,7 +58634,7 @@ index 2b18f53..075dc59 100644
  BIG_PR_FILES = 40
  MIN_GRAPHQL_POINTS = 100
 diff --git a/tools/pr-groups/test_pr_groups.py b/tools/pr-groups/test_pr_groups.py
-index e2ea273..ab7f4b5 100644
+index e2ea273b..ab7f4b5a 100644
 --- a/tools/pr-groups/test_pr_groups.py
 +++ b/tools/pr-groups/test_pr_groups.py
 @@ -56,7 +56,7 @@ class LinkTests(unittest.TestCase):
