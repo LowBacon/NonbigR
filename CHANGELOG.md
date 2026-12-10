@@ -3,6 +3,15 @@
 
 ## Unreleased
 
+- **Runtime `72a686c`: the shader cache is one pack file instead of a file per shader**
+  (`NONBIGR_SHADER_PACK`, default on; 1274 of 1274 tests pass, 13 of them new; **not yet measured in
+  game**). With real-time antivirus on, a cache file's first open costs about 3.4 ms and the start
+  opened about 20,000 of them; a read from the open pack costs 0.02 to 0.04 ms. This shortens the
+  loading at the start; in play the pipelines are all made within the first 32 s (2026-12-10 log), so
+  it does not change fps. Old cached shaders move into the pack the first time they are read.
+- **Corrected:** an earlier note said areas and cutscenes pay the cache's open cost again in play;
+  the 2026-12-10 log shows they do not (10 late draws in 12 minutes).
+
 - **Runtime `6178170` (0.6.4 preview 1): six fixes from larp and LarpCeption** (built, 1261 of
   1261 tests pass; **not yet measured in game**):
   - ray tracing's counters move into the card's own memory, so the ray-traced passes' atomic adds no

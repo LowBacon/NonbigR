@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 116 commits in order (thirteen taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 117 commits in order (thirteen taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -92,6 +92,7 @@ cargo build --release -p nonbigr-runtime
 | `b950a1e`, `6c65e5c` | The frame-rate cap paces by the cap the title's settings hold after a live change, and the cap and asked interval are read under one lock (larp `8a3e171` #3556, `f93e8f7`). |
 | `80c9905` | **The sun shadow's min/max mips are no longer one texel off on NVIDIA**: the tile classifier could call 16x16 tiles of lit ground shadowed. Only `CS_MinMaxGenerateMipMaps` (`52a86f2c41d1882b`) changes (larp `332aebd`, `a905289`, `8adb43f`, `ac74f01` by aptenstudio). |
 | `2863fc5` | **Streamed textures are made on the unpacking worker, not the submitting thread** (`NONBIGR_MIPS_PRECREATE`, default on): making a placed texture and its heap took 3-8 ms of a submit. After REA's `LARP_MIPS_PRECREATE` in LarpCeption `28cdbec` (its author: 99th-percentile frame 2.66 ms shorter). |
+| `72a686c` | **The shader cache is one pack file, not a file per shader** (`NONBIGR_SHADER_PACK`, default on): with real-time antivirus on a file's first open costs about 3.4 ms, a read from the open pack 0.02 to 0.04 ms. Entries carry a BLAKE3 check; a cut record is dropped, one process writes at a time, the pack starts over past 8 GiB. Shortens the start's loading, not play. Our own. |
 
 ## Tried and not taken
 
@@ -103,8 +104,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `6178170` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
-**1261 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `72a686c` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
+**1274 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

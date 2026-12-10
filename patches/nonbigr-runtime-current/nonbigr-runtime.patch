@@ -35288,10 +35288,10 @@ similarity index 100%
 rename from crates/larp-gpu/src/sampler.rs
 rename to crates/nonbigr-gpu/src/sampler.rs
 diff --git a/crates/larp-gpu/src/shader_cache.rs b/crates/nonbigr-gpu/src/shader_cache.rs
-similarity index 76%
+similarity index 71%
 rename from crates/larp-gpu/src/shader_cache.rs
 rename to crates/nonbigr-gpu/src/shader_cache.rs
-index 97f99ca8..614f8d15 100644
+index 97f99ca8..e133aee8 100644
 --- a/crates/larp-gpu/src/shader_cache.rs
 +++ b/crates/nonbigr-gpu/src/shader_cache.rs
 @@ -2,11 +2,11 @@
@@ -35308,7 +35308,7 @@ index 97f99ca8..614f8d15 100644
  //! atomically; an entry that does not read back is translated again.
  //!
  //! The entry is our own encoding of [`HostShader`]: a field added to it
-@@ -17,10 +17,10 @@ use std::path::PathBuf;
+@@ -17,18 +17,27 @@ use std::path::PathBuf;
  use std::sync::OnceLock;
  use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
  
@@ -35323,7 +35323,26 @@ index 97f99ca8..614f8d15 100644
  
  static CACHE: OnceLock<Cache> = OnceLock::new();
  static HITS: AtomicU64 = AtomicU64::new(0);
-@@ -42,42 +42,44 @@ pub(crate) fn counts() -> (u64, u64) {
+ static MISSES: AtomicU64 = AtomicU64::new(0);
+ 
+-/// Keeps translated shaders in `dir` from now on.
++/// The most the shader cache's pack holds; one build's translations took
++/// about a gigabyte (2026-12-10). Past it the pack is started over at the
++/// next start (`nonbigr_pipeline::Cache::open_packed`).
++const PACK_CAP: u64 = 8 << 30;
++
++/// Keeps translated shaders in `dir` from now on: in one pack file
++/// (`nonbigr_pipeline::Cache::open_packed`), unless `NONBIGR_SHADER_PACK=0`,
++/// which keeps a file for each as before.
+ pub fn use_shader_cache(dir: PathBuf) {
+-    match Cache::open(dir) {
++    let packed = std::env::var("NONBIGR_SHADER_PACK").map_or(true, |v| v.trim() != "0");
++    let opened = if packed { Cache::open_packed(dir, PACK_CAP) } else { Cache::open(dir) };
++    match opened {
+         Ok(cache) => {
+             let _ = CACHE.set(cache);
+         }
+@@ -42,42 +51,44 @@ pub(crate) fn counts() -> (u64, u64) {
  }
  
  /// What identifies this translator: the BLAKE3 of its sources
@@ -35380,7 +35399,7 @@ index 97f99ca8..614f8d15 100644
              hash.update(name.as_bytes());
              hash.update(b"=");
              if let Some(value) = std::env::var_os(name) {
-@@ -86,7 +88,7 @@ fn build() -> &'static [u8; 32] {
+@@ -86,7 +97,7 @@ fn build() -> &'static [u8; 32] {
              hash.update(&[0]);
          }
          // And which clean-up passes ran over the translated code.
@@ -35389,7 +35408,7 @@ index 97f99ca8..614f8d15 100644
          *hash.finalize().as_bytes()
      })
  }
-@@ -94,18 +96,63 @@ fn build() -> &'static [u8; 32] {
+@@ -94,18 +105,63 @@ fn build() -> &'static [u8; 32] {
  /// The translation of a console shader container, from the cache when
  /// there is one.
  pub(crate) fn host_shader(container: &[u8]) -> Result<HostShader, String> {
@@ -35456,7 +35475,7 @@ index 97f99ca8..614f8d15 100644
  fn translation(
      container: &[u8],
      id: &'static str,
-@@ -116,9 +163,9 @@ fn translation(
+@@ -116,9 +172,9 @@ fn translation(
              cache,
              id,
              build(),
@@ -35469,7 +35488,7 @@ index 97f99ca8..614f8d15 100644
              container,
              translate,
          ),
-@@ -147,7 +194,7 @@ impl<F: Fn(&[u8]) -> Result<HostShader, String> + Send + Sync> Converter for Tra
+@@ -147,7 +203,7 @@ impl<F: Fn(&[u8]) -> Result<HostShader, String> + Send + Sync> Converter for Tra
      fn convert(&self, input: &[u8]) -> anyhow::Result<Vec<u8>> {
          self.ran.store(true, Ordering::Relaxed);
          let shader = (self.translate)(&input[KEYED..]).map_err(anyhow::Error::msg)?;
@@ -35478,7 +35497,7 @@ index 97f99ca8..614f8d15 100644
          Ok(encode(&shader))
      }
  }
-@@ -158,10 +205,10 @@ const KEYED: usize = 32 + 1 + 1 + 32;
+@@ -158,10 +214,10 @@ const KEYED: usize = 32 + 1 + 1 + 32;
  
  /// `diagnostics`: whether this build's translation of the container is one a
  /// build without the diagnostics feature does not make
@@ -35491,16 +35510,42 @@ index 97f99ca8..614f8d15 100644
  fn cached(
      cache: &Cache,
      id: &'static str,
-@@ -184,7 +231,7 @@ fn cached(
-             .get_or_convert(&converter, &input)
-             .map_err(|e| format!("{e:#}"))?;
-         let read = {
+@@ -180,25 +236,24 @@ fn cached(
+         ran: AtomicBool::new(false),
+     };
+     for _ in 0..2 {
+-        let path = cache
+-            .get_or_convert(&converter, &input)
+-            .map_err(|e| format!("{e:#}"))?;
+-        let read = {
 -            let _zone = larp_tracy::zone!("shader cache: read");
+-            std::fs::read(&path).ok().and_then(|b| decode(&b))
++        let bytes = {
 +            let _zone = nonbigr_tracy::zone!("shader cache: read");
-             std::fs::read(&path).ok().and_then(|b| decode(&b))
++            cache
++                .get_or_convert_bytes(&converter, &input)
++                .map_err(|e| format!("{e:#}"))?
          };
-         if let Some(shader) = read {
-@@ -419,21 +466,21 @@ fn decode(bytes: &[u8]) -> Option<HostShader> {
+-        if let Some(shader) = read {
++        if let Some(shader) = decode(&bytes) {
+             let (counter, what) = if converter.ran.load(Ordering::Relaxed) {
+                 (&MISSES, "translated and cached")
+             } else {
+                 (&HITS, "from the cache")
+             };
+             counter.fetch_add(1, Ordering::Relaxed);
+-            tracing::trace!(path = %path.display(), "shader cache: {what}");
++            tracing::trace!(id, "shader cache: {what}");
+             return Ok(shader);
+         }
+-        tracing::debug!(path = %path.display(), "shader cache: entry unreadable, translated again");
+-        let _ = std::fs::remove_file(&path);
++        tracing::debug!(id, "shader cache: entry unreadable, translated again");
++        cache.forget(&converter, &input);
+     }
+     MISSES.fetch_add(1, Ordering::Relaxed);
+     (converter.translate)(container)
+@@ -419,21 +474,21 @@ fn decode(bytes: &[u8]) -> Option<HostShader> {
  }
  
  #[cfg(test)]
@@ -45596,22 +45641,120 @@ index da3df3fd..13f9be25 100644
  [lints]
  workspace = true
 diff --git a/crates/larp-pipeline/src/cache.rs b/crates/nonbigr-pipeline/src/cache.rs
-similarity index 98%
+similarity index 57%
 rename from crates/larp-pipeline/src/cache.rs
 rename to crates/nonbigr-pipeline/src/cache.rs
-index 13dd9d97..6a8210a2 100644
+index 13dd9d97..328a5894 100644
 --- a/crates/larp-pipeline/src/cache.rs
 +++ b/crates/nonbigr-pipeline/src/cache.rs
-@@ -36,7 +36,7 @@ impl Cache {
+@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex, OnceLock};
+ use anyhow::{Context, Result};
+ 
+ use crate::Converter;
++use crate::pack::Pack;
+ 
+ /// Identifies one conversion result.
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+@@ -26,19 +27,95 @@ impl CacheKey {
+     }
+ }
+ 
+-/// Content-addressed store under the user's cache directory.
++/// Content-addressed store under the user's cache directory: a file for
++/// each entry, or ([`Cache::open_packed`]) one pack file for them all.
+ #[derive(Debug, Clone)]
+ pub struct Cache {
+     root: PathBuf,
++    pack: Option<Arc<Pack>>,
+ }
+ 
+ impl Cache {
      /// Opens (creating) a cache at `root`. Refuses locations inside the repo.
      pub fn open(root: impl Into<PathBuf>) -> Result<Self> {
          let root = root.into();
 -        larp_core::ensure_outside_repo(&root)?;
 +        nonbigr_core::ensure_outside_repo(&root)?;
          std::fs::create_dir_all(&root).with_context(|| format!("creating {}", root.display()))?;
-         Ok(Cache { root })
+-        Ok(Cache { root })
++        Ok(Cache { root, pack: None })
++    }
++
++    /// [`Cache::open`], with the entries [`Cache::get_or_convert_bytes`]
++    /// serves kept in one pack file of at most `cap` bytes (`pack.rs` says
++    /// why). When the pack cannot be opened (another process has it), the
++    /// cache keeps a file for each entry, as [`Cache::open`]'s.
++    pub fn open_packed(root: impl Into<PathBuf>, cap: u64) -> Result<Self> {
++        let mut cache = Self::open(root)?;
++        match Pack::open(&cache.root, cap) {
++            Ok(pack) => {
++                tracing::info!(entries = pack.len(), root = %cache.root.display(), "cache: pack opened");
++                cache.pack = Some(Arc::new(pack));
++            }
++            Err(e) => tracing::warn!(
++                error = %format!("{e:#}"),
++                root = %cache.root.display(),
++                "cache: pack not opened, each entry is a file of its own"
++            ),
++        }
++        Ok(cache)
++    }
++
++    /// Whether the entries are kept in a pack.
++    pub fn packed(&self) -> bool {
++        self.pack.is_some()
++    }
++
++    /// The cached output for `input`, converting it first if needed, as
++    /// bytes. With a pack: from the pack; an entry still kept as a file of
++    /// its own (from before the pack) is read and put in the pack, and a new
++    /// one goes in the pack (in a file of its own when the pack is full).
++    pub fn get_or_convert_bytes(&self, converter: &dyn Converter, input: &[u8]) -> Result<Vec<u8>> {
++        let Some(pack) = &self.pack else {
++            let path = self.get_or_convert(converter, input)?;
++            return std::fs::read(&path).with_context(|| format!("reading {}", path.display()));
++        };
++        let looking = nonbigr_tracy::zone!("cache: look up in the pack");
++        let key = CacheKey::new(converter, input);
++        let packed = key.0.as_bytes();
++        if let Some(bytes) = pack.get(packed) {
++            tracing::trace!(converter = converter.id(), key = %key.to_hex(), "cache: hit in the pack");
++            return Ok(bytes);
++        }
++        let path = self.path_for(&key);
++        if path.is_file()
++            && let Ok(bytes) = std::fs::read(&path)
++        {
++            pack.put(packed, &bytes);
++            tracing::trace!(converter = converter.id(), key = %key.to_hex(), "cache: hit in a file, put in the pack");
++            return Ok(bytes);
++        }
++        drop(looking);
++        let flight = Flight::new(&path);
++        let _guard = flight.lock().lock().unwrap_or_else(|e| e.into_inner());
++        if let Some(bytes) = pack.get(packed) {
++            return Ok(bytes);
++        }
++        let output = converter
++            .convert(input)
++            .with_context(|| format!("converter {} v{}", converter.id(), converter.version()))?;
++        if !pack.put(packed, &output) {
++            self.publish(&path, &output)?;
++        }
++        Ok(output)
++    }
++
++    /// Forgets the cached output for `input` (an entry its reader could not
++    /// use), so the next look-up converts it again.
++    pub fn forget(&self, converter: &dyn Converter, input: &[u8]) {
++        let key = CacheKey::new(converter, input);
++        if let Some(pack) = &self.pack {
++            pack.remove(key.0.as_bytes());
++        }
++        let _ = std::fs::remove_file(self.path_for(&key));
      }
-@@ -48,7 +48,7 @@ impl Cache {
+ 
+     pub fn path_for(&self, key: &CacheKey) -> PathBuf {
+@@ -48,7 +125,7 @@ impl Cache {
  
      /// Returns the cached output for `input`, converting it first if needed.
      pub fn get_or_convert(&self, converter: &dyn Converter, input: &[u8]) -> Result<PathBuf> {
@@ -45620,19 +45763,606 @@ index 13dd9d97..6a8210a2 100644
          let key = CacheKey::new(converter, input);
          let path = self.path_for(&key);
          let found = path.is_file();
-@@ -66,7 +66,7 @@ impl Cache {
+@@ -66,7 +143,13 @@ impl Cache {
          let output = converter
              .convert(input)
              .with_context(|| format!("converter {} v{}", converter.id(), converter.version()))?;
 -        let _zone = larp_tracy::zone!("cache: write");
++        self.publish(&path, &output)?;
++        Ok(path.clone())
++    }
++
++    /// Writes `output` as the file at `path`, whole or not at all.
++    fn publish(&self, path: &Path, output: &[u8]) -> Result<()> {
 +        let _zone = nonbigr_tracy::zone!("cache: write");
          let dir = path.parent().expect("hashed path has a parent");
          std::fs::create_dir_all(dir)?;
          // Write-then-rename so readers never see partial output. A stale
+@@ -88,19 +171,19 @@ impl Cache {
+                 Err(e) => return Err(e.into()),
+             }
+         };
+-        let written = file.write_all(&output);
++        let written = file.write_all(output);
+         drop(file);
+-        let published = written.and_then(|()| std::fs::rename(&tmp, &path));
++        let published = written.and_then(|()| std::fs::rename(&tmp, path));
+         if published.is_err() {
+             let _ = std::fs::remove_file(&tmp);
+             // A concurrent process may have published the same key while we
+             // converted. If the destination now exists, treat it as a hit.
+             if path.is_file() {
+-                return Ok(path.clone());
++                return Ok(());
+             }
+         }
+         published?;
+-        Ok(path.clone())
++        Ok(())
+     }
+ }
+ 
+@@ -170,7 +253,7 @@ mod tests {
+         fn new() -> Self {
+             let root = tempfile_in(&std::env::temp_dir());
+             std::fs::create_dir(&root).unwrap();
+-            Self(Cache { root })
++            Self(Cache { root, pack: None })
+         }
+     }
+ 
+@@ -334,4 +417,121 @@ mod tests {
+         assert_eq!(std::fs::read(&path).unwrap(), b"retry");
+         assert!(!flights().lock().unwrap().contains_key(&path));
+     }
++
++    struct PackDir(PathBuf);
++
++    impl PackDir {
++        fn new() -> Self {
++            let root = tempfile_in(&std::env::temp_dir());
++            std::fs::create_dir(&root).unwrap();
++            Self(root)
++        }
++    }
++
++    impl Drop for PackDir {
++        fn drop(&mut self) {
++            let _ = std::fs::remove_dir_all(&self.0);
++        }
++    }
++
++    #[test]
++    fn a_packed_cache_converts_once_and_keeps_no_file() {
++        let dir = PackDir::new();
++        let calls = AtomicUsize::new(0);
++        let converter = TestConverter(|input: &[u8]| -> Result<Vec<u8>> {
++            calls.fetch_add(1, Ordering::SeqCst);
++            Ok(input.iter().rev().copied().collect())
++        });
++        {
++            let cache = Cache::open_packed(&dir.0, 1 << 20).unwrap();
++            assert!(cache.packed());
++            assert_eq!(cache.get_or_convert_bytes(&converter, b"abc").unwrap(), b"cba");
++            assert_eq!(cache.get_or_convert_bytes(&converter, b"abc").unwrap(), b"cba");
++        }
++        let cache = Cache::open_packed(&dir.0, 1 << 20).unwrap();
++        assert!(!cache.path_for(&CacheKey::new(&converter, b"abc")).exists());
++        assert_eq!(cache.get_or_convert_bytes(&converter, b"abc").unwrap(), b"cba");
++        assert_eq!(calls.load(Ordering::SeqCst), 1);
++    }
++
++    #[test]
++    fn a_file_entry_moves_into_the_pack() {
++        let dir = PackDir::new();
++        let converter = TestConverter(|input: &[u8]| -> Result<Vec<u8>> { Ok(input.to_vec()) });
++        let path = Cache::open(&dir.0).unwrap().get_or_convert(&converter, b"old").unwrap();
++        assert!(path.is_file());
++        let refuse = TestConverter(|_: &[u8]| -> Result<Vec<u8>> { panic!("converted again") });
++        {
++            let cache = Cache::open_packed(&dir.0, 1 << 20).unwrap();
++            assert_eq!(cache.get_or_convert_bytes(&refuse, b"old").unwrap(), b"old");
++        }
++        std::fs::remove_file(&path).unwrap();
++        let cache = Cache::open_packed(&dir.0, 1 << 20).unwrap();
++        assert_eq!(cache.get_or_convert_bytes(&refuse, b"old").unwrap(), b"old");
++    }
++
++    #[test]
++    fn a_forgotten_entry_is_converted_again() {
++        let dir = PackDir::new();
++        let calls = AtomicUsize::new(0);
++        let converter = TestConverter(|input: &[u8]| -> Result<Vec<u8>> {
++            calls.fetch_add(1, Ordering::SeqCst);
++            Ok(input.to_vec())
++        });
++        {
++            let cache = Cache::open_packed(&dir.0, 1 << 20).unwrap();
++            cache.get_or_convert_bytes(&converter, b"x").unwrap();
++            cache.forget(&converter, b"x");
++            cache.get_or_convert_bytes(&converter, b"x").unwrap();
++        }
++        assert_eq!(calls.load(Ordering::SeqCst), 2);
++        let cache = Cache::open_packed(&dir.0, 1 << 20).unwrap();
++        cache.get_or_convert_bytes(&converter, b"x").unwrap();
++        assert_eq!(calls.load(Ordering::SeqCst), 2);
++    }
++
++    #[test]
++    fn a_full_pack_keeps_new_entries_as_files() {
++        let dir = PackDir::new();
++        let converter = TestConverter(|input: &[u8]| -> Result<Vec<u8>> { Ok(input.to_vec()) });
++        let cache = Cache::open_packed(&dir.0, 4).unwrap();
++        assert_eq!(cache.get_or_convert_bytes(&converter, b"longer than four").unwrap(), b"longer than four");
++        assert!(cache.path_for(&CacheKey::new(&converter, b"longer than four")).is_file());
++    }
++
++    #[cfg(windows)]
++    #[test]
++    fn a_second_process_uses_files() {
++        let dir = PackDir::new();
++        let converter = TestConverter(|input: &[u8]| -> Result<Vec<u8>> { Ok(input.to_vec()) });
++        let first = Cache::open_packed(&dir.0, 1 << 20).unwrap();
++        let second = Cache::open_packed(&dir.0, 1 << 20).unwrap();
++        assert!(first.packed());
++        assert!(!second.packed());
++        assert_eq!(second.get_or_convert_bytes(&converter, b"y").unwrap(), b"y");
++        assert!(second.path_for(&CacheKey::new(&converter, b"y")).is_file());
++    }
++
++    #[test]
++    fn one_packed_conversion_for_concurrent_requests() {
++        const WORKERS: usize = 16;
++        let dir = PackDir::new();
++        let calls = AtomicUsize::new(0);
++        let converter = TestConverter(|input: &[u8]| -> Result<Vec<u8>> {
++            calls.fetch_add(1, Ordering::SeqCst);
++            std::thread::sleep(Duration::from_millis(20));
++            Ok(input.to_vec())
++        });
++        let cache = Cache::open_packed(&dir.0, 1 << 20).unwrap();
++        let start = Barrier::new(WORKERS);
++        std::thread::scope(|s| {
++            for _ in 0..WORKERS {
++                s.spawn(|| {
++                    start.wait();
++                    assert_eq!(cache.get_or_convert_bytes(&converter, b"same").unwrap(), b"same");
++                });
++            }
++        });
++        assert_eq!(calls.load(Ordering::SeqCst), 1);
++    }
+ }
 diff --git a/crates/larp-pipeline/src/lib.rs b/crates/nonbigr-pipeline/src/lib.rs
-similarity index 100%
+similarity index 98%
 rename from crates/larp-pipeline/src/lib.rs
 rename to crates/nonbigr-pipeline/src/lib.rs
+index cd4b0f58..6837017e 100644
+--- a/crates/larp-pipeline/src/lib.rs
++++ b/crates/nonbigr-pipeline/src/lib.rs
+@@ -10,6 +10,7 @@
+ //! a game update or a converter fix only redoes what changed.
+ 
+ mod cache;
++mod pack;
+ 
+ pub use cache::{Cache, CacheKey};
+ 
+diff --git a/crates/nonbigr-pipeline/src/pack.rs b/crates/nonbigr-pipeline/src/pack.rs
+new file mode 100644
+index 00000000..a12c5288
+--- /dev/null
++++ b/crates/nonbigr-pipeline/src/pack.rs
+@@ -0,0 +1,409 @@
++//! A cache's entries in one file (`pack.dat`), with where each one is in a
++//! second (`pack.idx`), in place of a file for each entry.
++//!
++//! Why: on Windows with real-time antivirus on, opening a file the first
++//! time costs about 3.4 ms (the scan when it is opened), and reading 46 KB
++//! from it 0.16 ms more; a read by offset from a file already open costs
++//! 0.02 to 0.04 ms (measured 2026-12-10 on the play folder's shader cache,
++//! 77,909 files). A session that finds 20,000 shaders in the cache opened
++//! 20,000 files.
++//!
++//! The data file only grows: an entry is written at its end, then its index
++//! record (the key, where the bytes start, how many, and the first eight
++//! bytes of their BLAKE3) at the index's end. Reading an entry checks those
++//! bytes, so an index record whose data did not reach the disk is dropped,
++//! not served. A process that stops between the two writes leaves data no
++//! record names; it is never read. One process at a time: the files are
++//! opened so that others can only read them, and a second runtime goes on
++//! with a file per entry.
++
++use std::collections::HashMap;
++use std::fs::{File, OpenOptions};
++use std::io::Read;
++use std::path::Path;
++use std::sync::{Mutex, MutexGuard, RwLock};
++
++use anyhow::{Context, Result};
++
++/// An index record: the key (32 bytes), the offset (8), the length (4) and
++/// the check (8), little-endian.
++const RECORD: usize = 32 + 8 + 4 + 8;
++/// The offset of a record that removes its key.
++const REMOVED: u64 = u64::MAX;
++
++#[derive(Clone, Copy)]
++struct Entry {
++    offset: u64,
++    len: u32,
++    check: u64,
++}
++
++/// Where the next entry and the next index record go, and the index file;
++/// one writer at a time.
++struct Ends {
++    index: File,
++    data: u64,
++    records: u64,
++}
++
++pub(crate) struct Pack {
++    data: File,
++    ends: Mutex<Ends>,
++    map: RwLock<HashMap<[u8; 32], Entry>>,
++    cap: u64,
++}
++
++impl std::fmt::Debug for Pack {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.debug_struct("Pack").field("entries", &self.len()).field("cap", &self.cap).finish()
++    }
++}
++
++fn check(bytes: &[u8]) -> u64 {
++    let hash = blake3::hash(bytes);
++    let mut first = [0; 8];
++    first.copy_from_slice(&hash.as_bytes()[..8]);
++    u64::from_le_bytes(first)
++}
++
++fn record(key: &[u8; 32], offset: u64, len: u32, check: u64) -> [u8; RECORD] {
++    let mut r = [0; RECORD];
++    r[..32].copy_from_slice(key);
++    r[32..40].copy_from_slice(&offset.to_le_bytes());
++    r[40..44].copy_from_slice(&len.to_le_bytes());
++    r[44..].copy_from_slice(&check.to_le_bytes());
++    r
++}
++
++fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
++    m.lock().unwrap_or_else(|e| e.into_inner())
++}
++
++/// Opens (creating) `path` for reading and writing, others only reading.
++fn exclusive(path: &Path) -> std::io::Result<File> {
++    let mut options = OpenOptions::new();
++    options.read(true).write(true).create(true).truncate(false);
++    #[cfg(windows)]
++    {
++        use std::os::windows::fs::OpenOptionsExt;
++        /// `FILE_SHARE_READ`.
++        const SHARE_READ: u32 = 1;
++        options.share_mode(SHARE_READ);
++    }
++    options.open(path)
++}
++
++#[cfg(windows)]
++fn read_at(file: &File, mut buf: &mut [u8], mut offset: u64) -> std::io::Result<()> {
++    use std::os::windows::fs::FileExt;
++    while !buf.is_empty() {
++        match file.seek_read(buf, offset) {
++            Ok(0) => return Err(std::io::ErrorKind::UnexpectedEof.into()),
++            Ok(n) => {
++                buf = &mut buf[n..];
++                offset += n as u64;
++            }
++            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
++            Err(e) => return Err(e),
++        }
++    }
++    Ok(())
++}
++
++#[cfg(windows)]
++fn write_at(file: &File, mut buf: &[u8], mut offset: u64) -> std::io::Result<()> {
++    use std::os::windows::fs::FileExt;
++    while !buf.is_empty() {
++        match file.seek_write(buf, offset) {
++            Ok(0) => return Err(std::io::ErrorKind::WriteZero.into()),
++            Ok(n) => {
++                buf = &buf[n..];
++                offset += n as u64;
++            }
++            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
++            Err(e) => return Err(e),
++        }
++    }
++    Ok(())
++}
++
++#[cfg(unix)]
++fn read_at(file: &File, buf: &mut [u8], offset: u64) -> std::io::Result<()> {
++    std::os::unix::fs::FileExt::read_exact_at(file, buf, offset)
++}
++
++#[cfg(unix)]
++fn write_at(file: &File, buf: &[u8], offset: u64) -> std::io::Result<()> {
++    std::os::unix::fs::FileExt::write_all_at(file, buf, offset)
++}
++
++impl Pack {
++    /// Opens (creating) the pack in `dir`. A data file already past `cap`
++    /// bytes is started over: the cache keeps no record of which entries a
++    /// build still uses, so the pack is emptied, not trimmed.
++    pub(crate) fn open(dir: &Path, cap: u64) -> Result<Self> {
++        let data_path = dir.join("pack.dat");
++        let index_path = dir.join("pack.idx");
++        let data = exclusive(&data_path).with_context(|| format!("opening {}", data_path.display()))?;
++        let index = exclusive(&index_path).with_context(|| format!("opening {}", index_path.display()))?;
++        let mut data_end = data.metadata()?.len();
++        let mut bytes = Vec::new();
++        (&index).read_to_end(&mut bytes)?;
++        let mut whole = bytes.len() / RECORD * RECORD;
++        let mut map = HashMap::new();
++        if data_end > cap {
++            tracing::info!(bytes = data_end, cap, "cache pack: past its cap, started over");
++            data.set_len(0)?;
++            index.set_len(0)?;
++            data_end = 0;
++            whole = 0;
++        } else {
++            for r in bytes[..whole].chunks_exact(RECORD) {
++                let mut key = [0; 32];
++                key.copy_from_slice(&r[..32]);
++                let mut eight = [0; 8];
++                eight.copy_from_slice(&r[32..40]);
++                let offset = u64::from_le_bytes(eight);
++                let mut four = [0; 4];
++                four.copy_from_slice(&r[40..44]);
++                let len = u32::from_le_bytes(four);
++                eight.copy_from_slice(&r[44..]);
++                let check = u64::from_le_bytes(eight);
++                if offset == REMOVED {
++                    map.remove(&key);
++                } else if offset.checked_add(u64::from(len)).is_some_and(|end| end <= data_end) {
++                    map.insert(key, Entry { offset, len, check });
++                }
++            }
++            if whole != bytes.len() {
++                // A record cut short when the last process stopped.
++                index.set_len(whole as u64)?;
++            }
++        }
++        Ok(Pack {
++            data,
++            ends: Mutex::new(Ends {
++                index,
++                data: data_end,
++                records: whole as u64,
++            }),
++            map: RwLock::new(map),
++            cap,
++        })
++    }
++
++    pub(crate) fn len(&self) -> usize {
++        self.map.read().unwrap_or_else(|e| e.into_inner()).len()
++    }
++
++    /// The bytes kept for `key`; none when there are none or they do not
++    /// match their check (the record is removed then).
++    pub(crate) fn get(&self, key: &[u8; 32]) -> Option<Vec<u8>> {
++        let entry = *self.map.read().unwrap_or_else(|e| e.into_inner()).get(key)?;
++        let mut buf = vec![0; entry.len as usize];
++        if read_at(&self.data, &mut buf, entry.offset).is_err() || check(&buf) != entry.check {
++            tracing::debug!(offset = entry.offset, len = entry.len, "cache pack: an entry does not match its check, removed");
++            self.remove(key);
++            return None;
++        }
++        Some(buf)
++    }
++
++    /// Keeps `bytes` for `key`; false when they were not kept (past the cap,
++    /// or a write failed), and the caller keeps them another way.
++    pub(crate) fn put(&self, key: &[u8; 32], bytes: &[u8]) -> bool {
++        let Ok(len) = u32::try_from(bytes.len()) else {
++            return false;
++        };
++        let check = check(bytes);
++        let mut ends = lock(&self.ends);
++        let offset = ends.data;
++        if offset + u64::from(len) > self.cap || offset == REMOVED {
++            return false;
++        }
++        if write_at(&self.data, bytes, offset).is_err() {
++            return false;
++        }
++        ends.data = offset + u64::from(len);
++        let at = ends.records;
++        if write_at(&ends.index, &record(key, offset, len, check), at).is_err() {
++            return false;
++        }
++        ends.records = at + RECORD as u64;
++        self.map
++            .write()
++            .unwrap_or_else(|e| e.into_inner())
++            .insert(*key, Entry { offset, len, check });
++        true
++    }
++
++    /// Forgets `key`, in this process and the next.
++    pub(crate) fn remove(&self, key: &[u8; 32]) {
++        let mut ends = lock(&self.ends);
++        if self.map.write().unwrap_or_else(|e| e.into_inner()).remove(key).is_none() {
++            return;
++        }
++        let at = ends.records;
++        if write_at(&ends.index, &record(key, REMOVED, 0, 0), at).is_ok() {
++            ends.records = at + RECORD as u64;
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::path::PathBuf;
++    use std::sync::atomic::{AtomicU64, Ordering};
++
++    struct Dir(PathBuf);
++
++    impl Dir {
++        fn new() -> Self {
++            static N: AtomicU64 = AtomicU64::new(0);
++            let n = N.fetch_add(1, Ordering::Relaxed);
++            let dir = std::env::temp_dir().join(format!("nonbigr-pack-test-{}-{n}", std::process::id()));
++            let _ = std::fs::remove_dir_all(&dir);
++            std::fs::create_dir_all(&dir).unwrap();
++            Self(dir)
++        }
++    }
++
++    impl Drop for Dir {
++        fn drop(&mut self) {
++            let _ = std::fs::remove_dir_all(&self.0);
++        }
++    }
++
++    fn key(n: u32) -> [u8; 32] {
++        let mut k = [0; 32];
++        k[..4].copy_from_slice(&n.to_le_bytes());
++        k
++    }
++
++    #[test]
++    fn entries_are_kept_across_opens() {
++        let dir = Dir::new();
++        {
++            let pack = Pack::open(&dir.0, 1 << 20).unwrap();
++            assert!(pack.put(&key(1), b"first"));
++            assert!(pack.put(&key(2), b"second entry"));
++            assert_eq!(pack.get(&key(1)).as_deref(), Some(&b"first"[..]));
++            assert_eq!(pack.get(&key(3)), None);
++        }
++        let pack = Pack::open(&dir.0, 1 << 20).unwrap();
++        assert_eq!(pack.len(), 2);
++        assert_eq!(pack.get(&key(2)).as_deref(), Some(&b"second entry"[..]));
++        assert!(pack.put(&key(3), b"third"));
++        assert_eq!(pack.get(&key(1)).as_deref(), Some(&b"first"[..]));
++        assert_eq!(pack.get(&key(3)).as_deref(), Some(&b"third"[..]));
++    }
++
++    #[test]
++    fn changed_bytes_are_not_served() {
++        let dir = Dir::new();
++        {
++            let pack = Pack::open(&dir.0, 1 << 20).unwrap();
++            assert!(pack.put(&key(1), b"aaaa"));
++            assert!(pack.put(&key(2), b"bbbb"));
++        }
++        let mut data = std::fs::read(dir.0.join("pack.dat")).unwrap();
++        data[0] ^= 0xff;
++        std::fs::write(dir.0.join("pack.dat"), data).unwrap();
++        let pack = Pack::open(&dir.0, 1 << 20).unwrap();
++        assert_eq!(pack.get(&key(1)), None);
++        assert_eq!(pack.get(&key(2)).as_deref(), Some(&b"bbbb"[..]));
++        drop(pack);
++        // The failed check removed the record for good.
++        assert_eq!(Pack::open(&dir.0, 1 << 20).unwrap().len(), 1);
++    }
++
++    #[test]
++    fn a_cut_index_record_and_missing_data_are_dropped() {
++        let dir = Dir::new();
++        {
++            let pack = Pack::open(&dir.0, 1 << 20).unwrap();
++            assert!(pack.put(&key(1), b"kept"));
++            assert!(pack.put(&key(2), b"cut off"));
++        }
++        // The second entry's data lost, and half a record after the index.
++        std::fs::OpenOptions::new()
++            .write(true)
++            .open(dir.0.join("pack.dat"))
++            .unwrap()
++            .set_len(4)
++            .unwrap();
++        let mut index = std::fs::read(dir.0.join("pack.idx")).unwrap();
++        index.extend_from_slice(&[7; RECORD / 2]);
++        std::fs::write(dir.0.join("pack.idx"), index).unwrap();
++        let pack = Pack::open(&dir.0, 1 << 20).unwrap();
++        assert_eq!(pack.len(), 1);
++        assert_eq!(pack.get(&key(1)).as_deref(), Some(&b"kept"[..]));
++        assert!(pack.put(&key(3), b"after"));
++        drop(pack);
++        let pack = Pack::open(&dir.0, 1 << 20).unwrap();
++        assert_eq!(pack.get(&key(3)).as_deref(), Some(&b"after"[..]));
++        assert_eq!(std::fs::metadata(dir.0.join("pack.idx")).unwrap().len(), 3 * RECORD as u64);
++    }
++
++    #[test]
++    fn removed_keys_stay_removed() {
++        let dir = Dir::new();
++        {
++            let pack = Pack::open(&dir.0, 1 << 20).unwrap();
++            assert!(pack.put(&key(1), b"gone"));
++            assert!(pack.put(&key(2), b"stays"));
++            pack.remove(&key(1));
++            assert_eq!(pack.get(&key(1)), None);
++        }
++        let pack = Pack::open(&dir.0, 1 << 20).unwrap();
++        assert_eq!(pack.get(&key(1)), None);
++        assert_eq!(pack.get(&key(2)).as_deref(), Some(&b"stays"[..]));
++    }
++
++    #[test]
++    fn the_cap_holds() {
++        let dir = Dir::new();
++        {
++            let pack = Pack::open(&dir.0, 10).unwrap();
++            assert!(pack.put(&key(1), b"123456"));
++            assert!(!pack.put(&key(2), b"123456"), "past the cap");
++            assert_eq!(pack.get(&key(2)), None);
++        }
++        // A pack past a smaller cap is started over.
++        let pack = Pack::open(&dir.0, 4).unwrap();
++        assert_eq!(pack.len(), 0);
++        assert!(pack.put(&key(3), b"1234"));
++        assert_eq!(pack.get(&key(3)).as_deref(), Some(&b"1234"[..]));
++    }
++
++    #[cfg(windows)]
++    #[test]
++    fn one_process_writes_at_a_time() {
++        let dir = Dir::new();
++        let first = Pack::open(&dir.0, 1 << 20).unwrap();
++        assert!(Pack::open(&dir.0, 1 << 20).is_err());
++        drop(first);
++        assert!(Pack::open(&dir.0, 1 << 20).is_ok());
++    }
++
++    #[test]
++    fn threads_read_and_write_together() {
++        let dir = Dir::new();
++        let pack = Pack::open(&dir.0, 1 << 24).unwrap();
++        std::thread::scope(|s| {
++            for t in 0..8u32 {
++                let pack = &pack;
++                s.spawn(move || {
++                    for i in 0..50u32 {
++                        let k = key(t * 50 + i);
++                        let bytes = vec![(t ^ i) as u8; i as usize * 97 + 1];
++                        assert!(pack.put(&k, &bytes));
++                        assert_eq!(pack.get(&k), Some(bytes));
++                    }
++                });
++            }
++        });
++        assert_eq!(pack.len(), 400);
++    }
++}
 diff --git a/crates/larp-shader/Cargo.toml b/crates/nonbigr-shader/Cargo.toml
 similarity index 95%
 rename from crates/larp-shader/Cargo.toml
@@ -53587,10 +54317,10 @@ index 1b317f6e..4ecd7be4 100644
  
  The ignored test exercises the actual `Lanes::submit` implementation using actual
 diff --git a/docs/environment-variables.md b/docs/environment-variables.md
-index 58c2f3d8..4016a052 100644
+index 58c2f3d8..0011b0c8 100644
 --- a/docs/environment-variables.md
 +++ b/docs/environment-variables.md
-@@ -2,174 +2,187 @@
+@@ -2,174 +2,188 @@
  
  ---
  
@@ -53897,6 +54627,7 @@ index 58c2f3d8..4016a052 100644
 +| `NONBIGR_PIX` | `0`, `1` (and the other words `NONBIGR_D3D12_DEBUG` takes) | `0` | Loads Microsoft PIX's capture libraries (`WinPixGpuCapturer.dll` and `WinPixTimingCapturer.dll` of the newest version under `%ProgramFiles%\Microsoft PIX`) before the device is made, so PIX can attach to the running process. Compiled pipelines kept on disk are kept apart from those of runs without it. |
 +| `NONBIGR_PIX_MARKERS` | `0`, `off`, `false`, `no`, `1`, `on`, `true`, `yes`, `log`, `all` (case and surrounding whitespace ignored; unknown values warn and fall back to default) | auto (forwards when PIX is attached via `NONBIGR_PIX` or PIX launch, off otherwise) | Controls decoding and forwarding of Xbox `SetMarker`/`BeginEvent`/`EndEvent`/`InsertGpuMarker` calls to the host D3D12 list/queue. When unset or empty, `NONBIGR_PIX` (or launching under PIX with `WinPixGpuCapturer.dll` / `WinPixTimingCapturer.dll` attached) forwards markers by default. `1`/`on`/`true`/`yes` forces forwarding without PIX attached (useful for RenderDoc/Nsight or manual profiling), `log` logs marker names via `tracing` without forwarding, `all` both forwards and logs, and `0`/`off`/`false`/`no` disables decoding and forwarding even when PIX is attached. Single-atomic check in release builds when off. |
 +| `NONBIGR_BYTE_VIEWS` | `0` | unset (on where supported) | `0` makes every buffer view by element instead of `ID3D12Device15::TryCreateShaderResourceView` byte-offset views. For bisecting `0x887A0005`. |
++| `NONBIGR_SHADER_PACK` | `0`, `1` | `1` | Keeps translated shaders in one pack file (`pack.dat`, with `pack.idx`) in the shader cache folder, rather than a file for each. With real-time antivirus on, opening a file the first time costs about 3.4 ms; a read from the pack costs 0.02 to 0.04 ms. Shaders cached as files by earlier runs are read once and put in the pack. The pack is started over when it passes 8 GiB. A second runtime started while one has the pack keeps a file for each. `0` keeps a file for each as before. |
 +| `NONBIGR_SHADER_OPT` | Decimal or `0x` hex bitmask | All passes | Selects cleanup passes on translated shaders. Use `0` to disable all passes when isolating a translation problem. |
 +| `NONBIGR_SHADER_LOOP_LIMIT` | Positive 32-bit integer, decimal or `0x` hex | Per-stage limits | Diagnostics builds can override the translated loop iteration limit. Unset, invalid, `0` or `1048576` selects the stage defaults (128 for pixel, 256 for vertex or mesh, 4096 for compute). |
 +| `NONBIGR_LOOP_REPORT` | `1` to enable, `0` to disable | Off | In a diagnostics build, logs the shader hash and loop offset when a translated loop hits its iteration limit. Any set value other than the literal `0` enables it. |

@@ -105,14 +105,22 @@ own `cache\shaders` (77,909 files, about 46 KB each), 1,500 files picked at rand
 The cost is the first open, not the bytes: the scan each file gets when it is opened. In the
 2026-12-10 session the runtime opened 19,932 cached shaders and 7,877 pipeline blobs at the start
 (about 95 s of thread time of the 166 s logged as translating), and the CPU profile's long frames
-had the pipeline workers 32.6 % of their time in `NtCreateFile`. Every area or cutscene that needs
-shaders not opened yet pays it again; with *draw later* the draws that wait for them come late.
+had the pipeline workers 32.6 % of their time in `NtCreateFile`.
 
-What helps, without touching the runtime: excluding the runtime's own cache folder (only shaders
-and pipelines it wrote itself) from real-time scanning, in an administrator PowerShell:
+**This is the start, not play.** The same log has all 89,628 pipelines made 32 s after the swap
+chain (17:13:13 to 17:13:45 UTC); after that the game asked for 1 to 8 new ones a minute, and 10
+draws in the whole session came late. Faster opens shorten the loading at the start; they do not
+raise fps or remove stutter in play.
+
+What the runtime does since `72a686c` (`NONBIGR_SHADER_PACK`, default on): the shader cache is one
+pack file (`pack.dat` with `pack.idx`), opened once, entries read by offset (0.02 to 0.04 ms each
+in the measurement above). Shaders cached as files by earlier runs are read once and put in the
+pack. Not measured in game yet. The pipeline blobs (7,877 opens) are still a file each.
+
+What else helps, without touching the runtime: excluding the runtime's own cache folder (only
+shaders and pipelines it wrote itself) from real-time scanning, in an administrator PowerShell:
 `Add-MpPreference -ExclusionPath '<play folder>\cache'`. That is a security setting each player
-decides on. What would help in the runtime: keeping the caches in a few pack files instead of one
-file per shader (one open, then reads by offset); not done yet.
+decides on.
 
 ### `7f3c442` with `stream_budget = 5000` at a 1968x1104 render (2026-12-10, 17:13-17:25 UTC)
 
