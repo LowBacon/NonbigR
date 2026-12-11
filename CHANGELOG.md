@@ -3,6 +3,11 @@
 
 ## Unreleased
 
+- **Runtime `02f0912`: the broken lower half of the picture with VODKA's shaders is fixed.** The
+  deferred lighting replacement (and two foliage ones) had no quad mask variant, so draws the title
+  limits with a quad sample mask were drawn whole. Those draws now use the translation's variant.
+  Not yet seen in game.
+
 - **Runtime `cffa400` (branch `nonbigr/runtime7`, from the stable `556f726`)**: 21 hand-written
   replacement shaders from VODKA by skuza (depth of field, foliage, terrain, deferred lighting, GI,
   clouds, hair, ped meshes, tiled lights), all of them programs the title creates here; the

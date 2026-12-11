@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 125 commits in order (branch `nonbigr/runtime7`) (thirteen taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 126 commits in order (branch `nonbigr/runtime7`) (thirteen taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -95,6 +95,7 @@ cargo build --release -p nonbigr-runtime
 | `72a686c` | **The shader cache is one pack file, not a file per shader** (`NONBIGR_SHADER_PACK`, default on): with real-time antivirus on a file's first open costs about 3.4 ms, a read from the open pack 0.02 to 0.04 ms. Entries carry a BLAKE3 check; a cut record is dropped, one process writes at a time, the pack starts over past 8 GiB. Shortens the start's loading, not play. Our own. |
 | `556f726` | **The title's render-target alias pool gets the most pages its count holds** (0xFFFF, 4 GiB less a page, from 2 GiB): at a high render size the title's placer broke at `+0x2473E88` when the targets alive at one step passed the pool. Reserved pages, committed only where touched: address space, not memory (larp `b9dc437` #4585 by gamingwithhomie). |
 | `d905783` | **21 hand-written replacement shaders from VODKA** (skuza): depth of field, foliage G-buffer, terrain, deferred PBR, GI, MaterialMasks, clouds, hair, ped meshes, tiled light rects; all 21 programs are created by the title on the test PC. See [VODKA_COMPARISON.md](../../docs/VODKA_COMPARISON.md). Not measured in game yet. |
+| `02f0912` | **A replaced pixel program's quad-masked draws use the translation's variant**: VODKA's deferred lighting replacement drawn whole painted the lower half of an interior (2026-12-11); masked draws now kill the pixels the mask leaves out. |
 | `420f666` | **Water-edge halos**: the alias pool's host overlap bounded to the common console bytes, and its heaps kept at HIGH residency (from VODKA, after larpcity #1816 and #3789/#4650). |
 | `66847a1` | The ray tracing shader change of `40c32d5`, taken onto this branch. |
 | `af83cb8` | Release build with fat LTO in one code generation unit (after VODKA). |

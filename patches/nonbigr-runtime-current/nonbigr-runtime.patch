@@ -27368,10 +27368,10 @@ index ca9ee9f1..9b7ef08d 100644
      let began = std::time::Instant::now();
      let kind = kind_of(vtable);
 diff --git a/crates/larp-gpu/src/pipeline.rs b/crates/nonbigr-gpu/src/pipeline.rs
-similarity index 93%
+similarity index 91%
 rename from crates/larp-gpu/src/pipeline.rs
 rename to crates/nonbigr-gpu/src/pipeline.rs
-index b29fb4ea..7dc81c0c 100644
+index b29fb4ea..3b44fc54 100644
 --- a/crates/larp-gpu/src/pipeline.rs
 +++ b/crates/nonbigr-gpu/src/pipeline.rs
 @@ -119,8 +119,8 @@ fn shader_hashed(stage: &'static str, bytes: &[u8], full: blake3::Hash) -> Arc<S
@@ -27433,25 +27433,48 @@ index b29fb4ea..7dc81c0c 100644
                          if n > 0 {
                              LANE_READS[2 * k].fetch_add(1, Relaxed);
                              LANE_READS[2 * k + 1].fetch_add(n as u64, Relaxed);
-@@ -258,7 +258,7 @@ impl Shader {
+@@ -258,25 +258,27 @@ impl Shader {
      /// A pixel program's quad mask variant, made on first use: its translation
      /// that begins by killing the pixels the draw's quad sample mask leaves out
      /// and is depth-tested after it runs
 -    /// (`larp_shader::emit::translate_quad_masked`). None for other stages, for
-+    /// (`nonbigr_shader::emit::translate_quad_masked`). None for other stages, for
-     /// a program that does not translate, and for one whose code is a
-     /// replacement's (a replacement has no variant): its draws with a quad
-     /// sample mask are drawn whole. Each is said once.
-@@ -276,7 +276,7 @@ impl Shader {
-                     }
+-    /// a program that does not translate, and for one whose code is a
+-    /// replacement's (a replacement has no variant): its draws with a quad
+-    /// sample mask are drawn whole. Each is said once.
++    /// (`nonbigr_shader::emit::translate_quad_masked`). None for other stages and
++    /// for a program that does not translate. A program whose code is a
++    /// replacement's takes the translation's variant: the replacement binds the
++    /// translation's interface, so the variant fits the same root signature, and a
++    /// draw the quad mask limits is drawn by the translation, killing the pixels
++    /// the mask leaves out, instead of whole (a deferred lighting replacement
++    /// drawn whole painted half the screen). Each is said once.
+     pub(crate) fn quad_translated(&self) -> Option<&Translated> {
+         timed(
+             &self.quad,
+             || {
+-                if self.stage != "pixel" || self.translated()?.replaced {
+-                    if self.stage == "pixel" {
+-                        tracing::warn!(
+-                            hash = %self.hash,
+-                            "quad mask variant: none for a replaced pixel program, its draws with a quad sample \
+-                             mask are drawn whole"
+-                        );
+-                    }
++                if self.stage != "pixel" {
                      return None;
                  }
 -                let zone = larp_tracy::zone!("shader translation (quad mask variant)", "{}", self.hash);
++                if self.translated()?.replaced {
++                    tracing::info!(
++                        hash = %self.hash,
++                        "quad mask variant: a replaced pixel program's masked draws use the translation's variant"
++                    );
++                }
 +                let zone = nonbigr_tracy::zone!("shader translation (quad mask variant)", "{}", self.hash);
                  let done = translate(&self.container, true);
                  drop(zone);
                  match done {
-@@ -336,13 +336,13 @@ fn timed(cell: &OnceLock<Option<Translated>>, init: impl FnOnce() -> Option<Tran
+@@ -336,13 +338,13 @@ fn timed(cell: &OnceLock<Option<Translated>>, init: impl FnOnce() -> Option<Tran
  /// runs (its depth control's test-before-the-program bit, 12, with no depth,
  /// stencil or coverage export, bits 0 to 2 and 8). For the diagnostics'
  /// counts: the translation declares such a program early depth and stencil
@@ -27468,7 +27491,7 @@ index b29fb4ea..7dc81c0c 100644
      else {
          return false;
      };
-@@ -353,10 +353,10 @@ fn depth_first(container: &[u8]) -> bool {
+@@ -353,10 +355,10 @@ fn depth_first(container: &[u8]) -> bool {
  }
  
  /// The pixel stage of the quad mask variant of a pipeline that has none, for
@@ -27481,7 +27504,7 @@ index b29fb4ea..7dc81c0c 100644
          Ok(host) => host,
          Err(e) => {
              tracing::warn!(first = %first.hash, error = %e, "quad mask variant: no pixel stage made");
-@@ -387,24 +387,24 @@ pub(crate) fn quad_mask_stage(first: &Shader) -> Option<Arc<Shader>> {
+@@ -387,24 +389,24 @@ pub(crate) fn quad_mask_stage(first: &Shader) -> Option<Arc<Shader>> {
  /// the folder has one with an interface (`shader_replace::without_translation`),
  /// and the console resources its code reads, as [`translate`] gives them.
  fn untranslated(container: &[u8], hash: &str, stage: &str) -> Option<Translated> {
@@ -27512,7 +27535,7 @@ index b29fb4ea..7dc81c0c 100644
          None => Vec::new(),
      };
      let host = if quad_masked {
-@@ -416,13 +416,13 @@ fn translate(container: &[u8], quad_masked: bool) -> Result<Translated, String>
+@@ -416,13 +418,13 @@ fn translate(container: &[u8], quad_masked: bool) -> Result<Translated, String>
  }
  
  /// [`Translated`] of `host` and the console programs of its container.
@@ -27529,7 +27552,7 @@ index b29fb4ea..7dc81c0c 100644
          _ => None,
      });
      let used = programs
-@@ -445,7 +445,7 @@ fn native_half(host: larp_shader::emit::HostShader, programs: Vec<larp_shader::N
+@@ -445,7 +447,7 @@ fn native_half(host: larp_shader::emit::HostShader, programs: Vec<larp_shader::N
  /// one is dropped (`draw.rs`).
  /// Whether `shaders` are a pipeline of the structure builder.
  fn of_builder(shaders: &[Arc<Shader>]) -> bool {
@@ -27538,7 +27561,7 @@ index b29fb4ea..7dc81c0c 100644
      let [shader] = shaders else { return false };
      if shader.stage != "compute" {
          return false;
-@@ -454,8 +454,8 @@ fn of_builder(shaders: &[Arc<Shader>]) -> bool {
+@@ -454,8 +456,8 @@ fn of_builder(shaders: &[Arc<Shader>]) -> bool {
          return false;
      };
      c.part(FourCC::DXIL)
@@ -27549,7 +27572,7 @@ index b29fb4ea..7dc81c0c 100644
  }
  
  /// Whether the title's pipeline `this` is one of the structure builder's.
-@@ -470,8 +470,8 @@ pub(crate) fn is_builder(this: This) -> bool {
+@@ -470,8 +472,8 @@ pub(crate) fn is_builder(this: This) -> bool {
  /// (image instructions) and to the program's own scratch memory do not
  /// count: neither reaches a buffer's host copy. After upstream #413,
  /// which leaves scalar-memory stores out and counts image stores.
@@ -27560,7 +27583,7 @@ index b29fb4ea..7dc81c0c 100644
      let Ok(code) = decode(&program.code) else {
          return true;
      };
-@@ -494,8 +494,8 @@ fn stores(program: &larp_shader::NativeProgram) -> bool {
+@@ -494,8 +496,8 @@ fn stores(program: &larp_shader::NativeProgram) -> bool {
  /// Whether a console program can store to a texture through unordered
  /// access: an image store or atomic, or code that does not decode. With
  /// [`stores`] these are all of a program's unordered-access writes.
@@ -27571,7 +27594,7 @@ index b29fb4ea..7dc81c0c 100644
      let Ok(code) = decode(&program.code) else {
          return true;
      };
-@@ -509,8 +509,8 @@ fn stores_images(program: &larp_shader::NativeProgram) -> bool {
+@@ -509,8 +511,8 @@ fn stores_images(program: &larp_shader::NativeProgram) -> bool {
  /// or atomic, or code that is not all known. A program that reads by
  /// address and stores only through its views writes no copy of title
  /// memory by address.
@@ -27582,7 +27605,7 @@ index b29fb4ea..7dc81c0c 100644
      let Ok(code) = decode(&program.code) else {
          return true;
      };
-@@ -623,7 +623,7 @@ fn parse_skip_hashes(value: &str) -> Vec<String> {
+@@ -623,7 +625,7 @@ fn parse_skip_hashes(value: &str) -> Vec<String> {
              } else {
                  tracing::warn!(
                      hash,
@@ -27591,7 +27614,7 @@ index b29fb4ea..7dc81c0c 100644
                  );
                  None
              }
-@@ -634,7 +634,7 @@ fn parse_skip_hashes(value: &str) -> Vec<String> {
+@@ -634,7 +636,7 @@ fn parse_skip_hashes(value: &str) -> Vec<String> {
  fn skipped_shader(shaders: &[Arc<Shader>]) -> Option<&str> {
      static HASHES: OnceLock<Vec<String>> = OnceLock::new();
      let hashes = HASHES.get_or_init(|| {
@@ -27600,7 +27623,7 @@ index b29fb4ea..7dc81c0c 100644
          parse_skip_hashes(&value)
      });
      if hashes.is_empty() {
-@@ -966,7 +966,7 @@ pub(crate) fn removal_note() -> String {
+@@ -966,7 +968,7 @@ pub(crate) fn removal_note() -> String {
      blobs::removal_note()
  }
  
@@ -27609,7 +27632,7 @@ index b29fb4ea..7dc81c0c 100644
  /// stall observer calls it once a run, at its second report of a stall
  /// (`crate::stall`).
  pub fn stacks_at_stall(dump: fn()) {
-@@ -981,7 +981,7 @@ pub fn use_pipeline_cache(dir: std::path::PathBuf) {
+@@ -981,7 +983,7 @@ pub fn use_pipeline_cache(dir: std::path::PathBuf) {
      blobs::use_pipeline_cache(dir);
  }
  
@@ -27618,7 +27641,7 @@ index b29fb4ea..7dc81c0c 100644
  /// while the title's threads wait for pipelines it is fed ([`make`]).
  pub fn feed_watchdog_at(at: usize) {
      make::feed_watchdog_at(at);
-@@ -1025,13 +1025,13 @@ pub(crate) fn blobs_report() {
+@@ -1025,13 +1027,13 @@ pub(crate) fn blobs_report() {
  }
  
  /// Pixel programs translated (or taken from the cache) whose killed lanes go on with their
@@ -27634,7 +27657,7 @@ index b29fb4ea..7dc81c0c 100644
  #[cfg(feature = "diagnostics")]
  static LDS_MEETINGS: [std::sync::atomic::AtomicU64; 3] = [const { std::sync::atomic::AtomicU64::new(0) }; 3];
  
-@@ -1050,7 +1050,7 @@ pub(crate) fn lds_meetings_report() {
+@@ -1050,7 +1052,7 @@ pub(crate) fn lds_meetings_report() {
  }
  
  /// Programs translated (or taken from the cache) that read other lanes as the console's lanes, and
