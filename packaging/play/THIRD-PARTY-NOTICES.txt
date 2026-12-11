@@ -59,6 +59,19 @@ bin\nonbigr-runtime.exe, bin\shader-replace\, bin\launch.ps1
     one change marked in its source (the search fix of VulkanMemoryAllocator 59734bb, from larp
     #3700).
 
+bin\shader-replace\ (21 programs), bin\nonbigr-runtime.exe (parts)
+    From VODKA (https://github.com/skuza-oss/vodka, skuza, GPL-3.0-or-later): the hand-written
+    HLSL 6.6 replacement shaders 0908c3a85098c08c, 1d7b30217b395cd8, 23f70fe3863757dc,
+    25ebc92075b62822, 2d0cace65bc05bb2, 2dc364df5d3278b8, 34fb51b8a0312e82, 43e24028d4a1faef,
+    43fc2af1f70920f1, 456f02b52910aabc, 5bd95fdec765c0d6, 64ea0f3428db6a24, 6539386abadf88c7,
+    72c739b61097456d, 940c2635dc1312f4, a25ed0e3d4d521ba, b1317a69b11072be, e732a8b4bea4c0dd,
+    eae3498e6553afa8, f0c91b4d2578f5bf, f841ad74ec6e7367 and their includes ped_mesh_common,
+    prop_foliage_gbuffer and tiled_light_rect; the alias pool's overlap limit and HIGH residency
+    (poolheap.rs, after larpcity #1816 by hasmangreg and ivorycrayon, and #3789/#4650); the idea
+    of release ray tracing shaders without counters and with triangles-only ray queries; and
+    fat LTO for the release build. VODKA is GPL-3.0-or-later like this runtime; its source is at
+    the address above and this runtime's in patches/nonbigr-runtime-current.
+
 bin\dlss\nvngx_dlss*.dll
     NVIDIA DLSS (Super Resolution, Ray Reconstruction, Frame Generation), redistributed under
     the NVIDIA DLSS SDK license: https://github.com/NVIDIA/DLSS

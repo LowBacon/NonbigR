@@ -8,7 +8,7 @@ README's [Third party](../../README.md#third-party) section) plus NonbigR's own 
 |---|---|
 | [BASE.txt](BASE.txt) | The base commit the patch applies to (`06c7b85`, 2026-12-08) |
 | [nonbigr-runtime.patch](nonbigr-runtime.patch) | Every change: `git diff --binary -M` from the base, renames included |
-| [COMMITS.txt](COMMITS.txt) | The runtime's 141 commits in order (thirteen taken from upstream and larp-amd with their authors) |
+| [COMMITS.txt](COMMITS.txt) | The runtime's 125 commits in order (branch `nonbigr/runtime7`) (thirteen taken from upstream and larp-amd with their authors) |
 
 Build:
 
@@ -94,6 +94,12 @@ cargo build --release -p nonbigr-runtime
 | `2863fc5` | **Streamed textures are made on the unpacking worker, not the submitting thread** (`NONBIGR_MIPS_PRECREATE`, default on): making a placed texture and its heap took 3-8 ms of a submit. After REA's `LARP_MIPS_PRECREATE` in LarpCeption `28cdbec` (its author: 99th-percentile frame 2.66 ms shorter). |
 | `72a686c` | **The shader cache is one pack file, not a file per shader** (`NONBIGR_SHADER_PACK`, default on): with real-time antivirus on a file's first open costs about 3.4 ms, a read from the open pack 0.02 to 0.04 ms. Entries carry a BLAKE3 check; a cut record is dropped, one process writes at a time, the pack starts over past 8 GiB. Shortens the start's loading, not play. Our own. |
 | `556f726` | **The title's render-target alias pool gets the most pages its count holds** (0xFFFF, 4 GiB less a page, from 2 GiB): at a high render size the title's placer broke at `+0x2473E88` when the targets alive at one step passed the pool. Reserved pages, committed only where touched: address space, not memory (larp `b9dc437` #4585 by gamingwithhomie). |
+| `d905783` | **21 hand-written replacement shaders from VODKA** (skuza): depth of field, foliage G-buffer, terrain, deferred PBR, GI, MaterialMasks, clouds, hair, ped meshes, tiled light rects; all 21 programs are created by the title on the test PC. See [VODKA_COMPARISON.md](../../docs/VODKA_COMPARISON.md). Not measured in game yet. |
+| `420f666` | **Water-edge halos**: the alias pool's host overlap bounded to the common console bytes, and its heaps kept at HIGH residency (from VODKA, after larpcity #1816 and #3789/#4650). |
+| `66847a1` | The ray tracing shader change of `40c32d5`, taken onto this branch. |
+| `af83cb8` | Release build with fat LTO in one code generation unit (after VODKA). |
+| `cffa400` | A guard on the console BVH prebuild call (larp #4927 by Saurabh Bhoir). |
+| | **The rows below, `40c32d5` to `0215d1e`, are on branch `nonbigr/runtime6` only.** `0215d1e` hung the card (`0x887A0006`) nine minutes into play on 2026-12-11, so `nonbigr/runtime7` starts again from `556f726`, the build that ran 1 h 40 min and 55 min without a fault. |
 | `40c32d5` | **Ray tracing shaders count rays only in diagnostics builds** (the six counting passes did a wave-wide vote and an atomic at 72 sites in every build; only diagnostics builds read them), and **every ray query skips procedural primitives** (254 queries; the runtime builds triangles only). After the idea of larp `91bd9f7` by xinsys, without its fp16 part. Not measured in game yet. |
 | `eaed204` | **Frame generation's pacer thread and the submission thread no longer use the graphics queue at once**: one lock over every ExecuteCommandLists, Signal, Wait and Present on it, against a race in NVIDIA's driver (`nvwgf2umx.dll` crashes). larp `278c845` #5673 by larping-clanker. |
 | `e8a7722` to `0215d1e` | Seven more fixes from larp, merged by hand where our code had moved: ray tracing builds in one batch that share scratch or destination memory get a barrier between them, and an update whose geometry or flags no longer match becomes a full build (gsucristo, #5464); shader cache files are synced before they are renamed into place, and a torn (empty) file is no longer moved into the shader pack (s3lverd, #4355, the pack check ours); pipelines kept by the commit guard sample the headroom when they finish (cjt42554-crypto, #4499); a relay keeps only what reached title memory (liam-mcelhaney122, #5122); the write-combined heap's locks and carded shadow copies (yaro, #5591, #5561); a twin copy's subresource range clamped (al-elessar, #5576). Not taken: #4726 (fixes a span cache we never took) and #5497 (marks the strides table static for the driver, but ours is written while lists run). |
@@ -112,8 +118,8 @@ cargo build --release -p nonbigr-runtime
 
 ## Tests
 
-`cargo test --release --workspace` at `0215d1e` (2026-12-10, RTX 4070 Ti, Rust 1.98.1):
-**1318 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
+`cargo test --release --workspace` at `cffa400` (2026-12-11, RTX 4070 Ti, Rust 1.98.1, fat LTO):
+**1285 passed, 0 failed**, 57 ignored (GPU benchmarks and machine-specific checks). Built with
 the user folder remapped (`--remap-path-prefix`): the program names no user folder.
 
 The runtime of 0.6.0 was played on the test PC: median 30.0 fps at the 30 cap with the

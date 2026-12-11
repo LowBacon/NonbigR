@@ -3,6 +3,18 @@
 
 ## Unreleased
 
+- **Runtime `cffa400` (branch `nonbigr/runtime7`, from the stable `556f726`)**: 21 hand-written
+  replacement shaders from VODKA by skuza (depth of field, foliage, terrain, deferred lighting, GI,
+  clouds, hair, ped meshes, tiled lights), all of them programs the title creates here; the
+  water-edge halo fix and HIGH residency for the render-target pool (from VODKA, after larpcity
+  #1816); the ray tracing counters out of release builds; fat LTO; a BVH guard. 1285 of 1285 tests
+  pass. **Not measured in game yet.** Comparison and reasons: `docs/VODKA_COMPARISON.md`.
+- **2026-12-11, 55 min on `556f726` with DLSS performance and reflections low**: median 33.4 fps
+  native (26.2 before), 27.6 at 10,000+ draws (20.5), under 25 fps 3 % of the time (39 %), card
+  memory never over budget (34 % before), card busy 87 %.
+- **2026-12-11: runtime `0215d1e` hung the card** (`0x887A0006`) nine minutes into play; the play
+  folder went back to `556f726`. Cause not found (device-removed data was off).
+
 - **Runtime `0215d1e`: seven more fixes from larp, merged by hand** (1318 of 1318 tests pass;
   **not yet seen in game**). Ray tracing builds in one batch that share scratch or destination
   memory now get a barrier between them, and an update whose geometry no longer matches becomes a

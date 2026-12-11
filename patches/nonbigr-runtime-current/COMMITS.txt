@@ -118,24 +118,8 @@ b950a1ec fix(frame): pace by the cap the title's settings hold after a live chan
 68950a1f Settings: ray-traced local shadows take effect at the next start
 8c33f400 Crash report: say the known cause and what helps under a documented crash address
 556f7269 Hooks: give the title's alias pool the most pages its count holds
-57f7afc1 Ray tracing: barrier the destination structure and positions pool before rt::copied
-7b5825ef Rectangles: round the fourth vertex to f16 ties-to-even, keep NaN
-f3aa759e Command allocators: keep a reset allocator affine to its thread
-40c32d57 Ray tracing shaders: count rays only in diagnostics builds; skip procedural primitives
-c83ab3d4 fix(gpu/rt): order cross-queue RT writes against RT reads/writes in Touch::meet (#5507)
-1540a9fe fix(gpu/wcheap): ignore read-lock unlocks so active write locks stay intact (#5466)
-2ac66473 fix(gpu/shadow): retire removed and replaced shadows outside BUFFERS.write() (#5470)
-05c05089 fix(gpu/tablefill): guard zero-length writes, u64 bounds, and acquire/release ordering (#5556)
-5dd9d192 fix(gpu/resource): saturate HostTexture::stated subresource bounds and skip invalid expansions (#5557)
-1a450bd7 fix(gpu/copyback): validate item subresource and GetCopyableFootprints sentinels (#5681)
-90df1c23 fix(gpu/descriptor): warn periodically on dynamic slot exhaustion (#4967)
-53415532 fix(gpu): report queued retirements on device loss (#5469)
-eaed2046 Frame generation: serialize graphics queue submissions and Present across the pacer and submit threads
-e8a7722c fix(gpu/wcheap): balance open write locks on null-resource and post-leave unlocks (#5591)
-51c29d56 fix(gpu/shadow): register carded copies in CARDED before publishing entry.shadow (#5561)
-28161195 fix(gpu): clamp a twin copy's subresource range to the texture (#5563) (#5576)
-ad8f45d4 fix(pipeline): sync cache writes and reject empty entries (#4355)
-ae80745e fix(gpu): sample commit headroom on guarded pipeline completions (#4499)
-8935b0f9 fix(gpu/shadow): a relay's reference takes only what reached title memory (#5122)
-d612f56e fix(gpu/rt): validate PERFORM_UPDATE compatibility and add intra-batch overlap UAV barriers (#5464)
-0215d1e8 Descriptors: is_multiple_of in the dynamic slot warning (clippy)
+d905783e Replacement shaders: 21 hand-written HLSL 6.6 programs from VODKA
+420f666c Alias pool: limit host overlap to common console bytes; keep its heaps at HIGH residency
+66847a13 Ray tracing shaders: count rays only in diagnostics builds; skip procedural primitives
+af83cb84 Release build: fat LTO in one code generation unit
+cffa4004 fix(gpu/bvh): guard the console prebuild call and empty-buffer sizing (#4927)
