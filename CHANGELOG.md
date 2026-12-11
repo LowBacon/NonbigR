@@ -3,6 +3,17 @@
 
 ## Unreleased
 
+- **The game's intro plays again.** The launcher passed the game's `-skipToIIS` argument unless
+  started with `-Intro`; now it plays unless `options.ini` says `intro = no`.
+- **Runtime `dd08f1e`: the broken lower half of the picture is fixed** (seen in play). Five of
+  VODKA's replacement shaders were written for a runtime that turns each 3-corner rectangle into
+  6 vertices; NonbigR completes rectangles as the console does, so they drew light tiles in the
+  wrong places. 16 of VODKA's 21 stay. Fat LTO measured against thin on the same runtime: 26.8
+  against 20.1 fps at 8,000-10,000 draws; fat stays.
+- **`docs/XBOX_PARITY_STATUS.md`**: where the picture and start differ from the console's and how
+  each item stands. 89,733 of 89,733 pipelines made and 0 dropped draws in three sessions; the
+  "29 pipelines skipped" and "draws dropped" rows were from an earlier runtime.
+
 - **Runtime `02f0912`: the broken lower half of the picture with VODKA's shaders is fixed.** The
   deferred lighting replacement (and two foliage ones) had no quad mask variant, so draws the title
   limits with a quad sample mask were drawn whole. Those draws now use the translation's variant.

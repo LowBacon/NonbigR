@@ -1,7 +1,8 @@
 # NonbigR: starts the game with NonbigR's runtime in this folder and waits for it to end.
 # Adapted from larp's package launcher (gamingwithhomie/larp, GPL-3.0-or-later). Started by
 # Play-NonbigR.cmd (the game sees an Xbox Series X) and Play-NonbigR-SeriesS.cmd (-SeriesS);
-# -Intro keeps the game's intro video.
+# The game's intro plays unless options.ini says intro = no or -NoIntro is given (-Intro is
+# kept for older shortcuts and changes nothing now).
 #
 # The game's folder is read from game-dir.txt, the frame-rate cap and the stream budget from
 # options.ini, both in this folder, at each launch. The shader cache, the game's saves and
@@ -9,7 +10,7 @@
 # Nothing is downloaded. The game's own folder is only read.
 # -DataDir and -LogPath (tools/play-bench.ps1) put the saves and settings and the log elsewhere,
 # so a bench run works on its own copy and never on data\ or logs\play.log.
-param([switch]$Intro, [switch]$SeriesS, [string]$DataDir, [string]$LogPath)
+param([switch]$Intro, [switch]$NoIntro, [switch]$SeriesS, [string]$DataDir, [string]$LogPath)
 $ErrorActionPreference = 'Stop'
 $bin = $PSScriptRoot
 $here = Split-Path -Parent $bin
@@ -22,7 +23,7 @@ if (-not (Test-Path $title)) { throw "no game at ${title}: fix game-dir.txt" }
 
 # options.ini: `key = value` lines, `;` starts a comment. A key left out keeps the value below.
 $ini = Join-Path $here 'options.ini'
-$opt = @{ frame_rate = '30'; stream_budget = 'default'; wait_at_menu = 'no'; list_threads = 'off'; cache_folder = 'default'; cpu_profile = 'no'; card_times = 'no' }
+$opt = @{ frame_rate = '30'; stream_budget = 'default'; wait_at_menu = 'no'; list_threads = 'off'; cache_folder = 'default'; cpu_profile = 'no'; card_times = 'no'; intro = 'yes' }
 if (Test-Path $ini) {
     foreach ($line in Get-Content $ini) {
         $t = ($line -replace '[;#].*$', '').Trim()
@@ -43,7 +44,7 @@ if ($opt['wait_at_menu'] -notin 'yes', 'no') {
 if ($opt['list_threads'] -notin 'off', 'on', 'auto') {
     throw "${ini}: list_threads is off, on or auto, not $($opt['list_threads'])"
 }
-foreach ($k in 'cpu_profile', 'card_times') {
+foreach ($k in 'cpu_profile', 'card_times', 'intro') {
     if ($opt[$k] -notin 'yes', 'no') { throw "${ini}: $k is yes or no, not $($opt[$k])" }
 }
 $cache = if ($opt['cache_folder'] -ieq 'default') { Join-Path $here 'cache' } else { $opt['cache_folder'] }
@@ -112,10 +113,12 @@ $args_ = @('run', "`"$title`"", '--execute')
 if ($SeriesS) { $args_ += @('--console', 'series-s') }
 if ($opt['stream_budget'] -ne 'default') { $args_ += @('--stream-budget', $opt['stream_budget']) }
 $args_ += '--'
-if (-not $Intro) { $args_ += '-skipToIIS' }
+# -skipToIIS is the game's own argument that starts it past its intro (straight to the first
+# interactive screen); it is given only when asked for.
+if ($NoIntro -or ($opt['intro'] -eq 'no' -and -not $Intro)) { $args_ += '-skipToIIS' }
 Write-Host "NonbigR runtime (github.com/LowBacon/NonbigR)"
 Write-Host "game: $title, as an Xbox Series $(if ($SeriesS) { 'S' } else { 'X' })"
-Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu']), list threads $($opt['list_threads']), cache $cache, CPU profile $($opt['cpu_profile']), card times $($opt['card_times'])"
+Write-Host "options.ini: $($opt['frame_rate']) fps cap, stream budget $($opt['stream_budget']), wait at menu $($opt['wait_at_menu']), list threads $($opt['list_threads']), cache $cache, CPU profile $($opt['cpu_profile']), card times $($opt['card_times']), intro $($opt['intro'])"
 Write-Host "in the game: F1 = settings (even pacing, compile threads, HDR... under Frames, Memory, Display), F3 = performance panel"
 Write-Host "log:  $log"
 $p = Start-Process -FilePath $exe -ArgumentList $args_ -NoNewWindow -PassThru `

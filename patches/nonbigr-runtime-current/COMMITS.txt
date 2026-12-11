@@ -124,3 +124,6 @@ d905783e Replacement shaders: 21 hand-written HLSL 6.6 programs from VODKA
 af83cb84 Release build: fat LTO in one code generation unit
 cffa4004 fix(gpu/bvh): guard the console prebuild call and empty-buffer sizing (#4927)
 02f0912f Pipelines: a replaced pixel program's quad-masked draws use the translation's variant
+8bcdebca Replacement shaders: hold VODKA's tiled light rects and deferred lighting 43e24028
+2f179595 Held-out shaders: why VODKA's tiled light rectangles are wrong here
+dd08f1ef Replacement shaders: hold VODKA's depth of field tile grid e732a8b4
